@@ -1,6 +1,6 @@
 /* Reframe service worker - offline shell.
    Bump CACHE on every reframe.html change so old copies never stick. */
-const CACHE = 'reframe-v1_8';
+const CACHE = 'reframe-v1_8_1';
 const ASSETS = [
   './',
   './index.html',
@@ -16,14 +16,16 @@ self.addEventListener('install', function(e){
 self.addEventListener('activate', function(e){
   e.waitUntil(
     caches.keys().then(function(keys){
-      return Promise.all(keys.filter(function(k){ return k !== CACHE; }).map(function(k){ return caches.delete(k); }));
+      return Promise.all(keys.filter(function(k){ return k.indexOf('reframe-') === 0 && k !== CACHE; }).map(function(k){ return caches.delete(k); }));
     }).then(function(){ return self.clients.claim(); })
   );
 });
 
+self.addEventListener('message', function(e){ if(e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('fetch', function(e){
   var req = e.request;
   if(req.method !== 'GET') return;
+  try{ if(new URL(req.url).searchParams.has('vc')) return; }catch(err){} // version checks always go to the network, never cached
   var isPage = req.mode === 'navigate' || (req.headers.get('accept')||'').indexOf('text/html') > -1;
   if(isPage){
     // network-first so an updated page is never masked by a stale cache
