@@ -1,1 +1,1965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Journal (Mot)</title>
+<meta name="build" content="v1.2">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="A free birding life list and collector cards that work offline. Pick your region, mark what you see, photograph male and female. No account, nothing leaves your phone.">
+<meta name="theme-color" content="#8b4513">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link href="fonts.css" rel="stylesheet">
+<style>
+:root {
+  --paper:#f2e8d5; --paper-dark:#e8d9be;
+  --leather:#8b4513; --leather-dk:#5c2d0a;
+  --ink:#1a0e04; --ink-faded:#5a3e28;
+  --ruled:rgba(140,180,220,0.22); --margin:rgba(200,100,100,0.28);
+  --gold:#c8962a; --gold-lt:#f5d880;
+  --moss:#3d6a1a; --rust:#8b3010;
+  --muted:#6b5335; --tape:rgba(255,240,180,0.55);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background:var(--paper); font-family:'IM Fell English',Georgia,serif;
+  color:var(--ink); min-height:100vh;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
 
+/* ═══ SETUP / REGION PICKER ═══ */
+#setup-view { max-width:480px; margin:0 auto; padding:0 0 60px; }
+.setup-cover {
+  background:var(--leather); padding:56px 24px 28px; position:relative;
+  box-shadow:0 3px 12px rgba(0,0,0,0.3);
+  background-image:repeating-linear-gradient(90deg,rgba(0,0,0,0.03) 0,rgba(0,0,0,0.03) 1px,transparent 1px,transparent 10px);
+}
+.setup-cover::before { content:''; position:absolute; inset:8px; border:1px solid rgba(255,220,150,0.2); pointer-events:none; }
+.setup-cover h1 {
+  font-family:'Special Elite',serif; font-size:30px; color:#f5e6c8;
+  line-height:1.1; text-shadow:1px 2px 6px rgba(0,0,0,0.5);
+}
+.setup-cover h1 em { font-family:'Caveat',cursive; font-style:normal; font-size:36px; color:var(--gold-lt); }
+.setup-cover p { font-family:'Caveat',cursive; font-size:15px; color:rgba(255,220,150,0.7); margin-top:8px; }
+.setup-body { padding:24px 20px; }
+.setup-label {
+  font-family:'Caveat',cursive; font-size:13px; color:var(--leather);
+  text-transform:uppercase; letter-spacing:1px; margin-bottom:10px;
+}
+.pack-card {
+  display:flex; align-items:center; gap:12px;
+  border:1.5px solid rgba(139,112,80,0.3); background:rgba(200,160,80,0.05);
+  padding:14px; margin-bottom:8px; cursor:pointer; transition:all .18s;
+}
+.pack-card:hover { border-color:var(--gold); background:rgba(200,150,42,0.08); }
+.pack-card.soon { opacity:.45; cursor:default; }
+.pack-card.soon:hover { border-color:rgba(139,112,80,0.3); background:rgba(200,160,80,0.05); }
+.pack-emoji { font-size:26px; flex-shrink:0; }
+.pack-info { flex:1; min-width:0; }
+.pack-name { font-family:'Special Elite',serif; font-size:15px; color:var(--ink); }
+.pack-sub { font-family:'IM Fell English',serif; font-style:italic; font-size:11px; color:var(--muted); margin-top:2px; }
+.pack-count {
+  font-family:'Caveat',cursive; font-size:13px; color:var(--moss);
+  border:1px solid rgba(61,106,26,0.3); background:rgba(61,106,26,0.08);
+  padding:1px 8px; flex-shrink:0;
+}
+.pack-count.soon { color:var(--muted); border-color:rgba(139,112,80,0.3); background:transparent; }
+.setup-note {
+  font-family:'IM Fell English',serif; font-size:12px; color:var(--muted);
+  line-height:1.6; margin-top:16px; padding-top:14px;
+  border-top:1px solid rgba(139,112,80,0.2);
+}
+.setup-note a { color:var(--leather); cursor:pointer; text-decoration:underline; }
+
+/* ═══ LIST VIEW ═══ */
+#list-view {
+  display:none; max-width:480px; margin:0 auto; padding:0 0 100px; position:relative;
+  background-image:linear-gradient(var(--margin) 0,var(--margin) 100%);
+  background-size:1px 100%; background-position:44px 0; background-repeat:no-repeat;
+}
+.list-header {
+  padding:52px 20px 22px; position:relative;
+  box-shadow:0 3px 12px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,220,150,0.1);
+  background-image:repeating-linear-gradient(90deg,rgba(0,0,0,0.03) 0,rgba(0,0,0,0.03) 1px,transparent 1px,transparent 10px);
+  background-color:var(--leather); transition:background-color 2s ease;
+}
+.list-header::before { content:''; position:absolute; inset:8px; border:1px solid rgba(255,220,150,0.2); pointer-events:none; }
+.list-header::after { content:''; position:absolute; left:32px; top:0; bottom:0; width:2px; background:rgba(255,220,150,0.12); }
+.list-header.tod-dawn{background-color:#7a4a2a}
+.list-header.tod-morning{background-color:#6b5a1a}
+.list-header.tod-midday{background-color:#3a5a3a}
+.list-header.tod-afternoon{background-color:#5a3a1a}
+.list-header.tod-dusk{background-color:#4a2a4a}
+.list-header.tod-evening{background-color:#1a2a3a}
+.list-header.tod-night{background-color:#0e1a14}
+.list-header h1 {
+  font-family:'Special Elite',serif; font-size:28px; color:#f5e6c8;
+  line-height:1; text-shadow:1px 2px 6px rgba(0,0,0,0.5); position:relative;
+}
+.list-header h1 em { font-family:'Caveat',cursive; font-style:normal; font-size:34px; color:var(--gold-lt); }
+.list-subtitle { font-family:'Caveat',cursive; font-size:14px; color:rgba(255,220,150,0.6); margin-top:6px; position:relative; }
+.list-header-stamp {
+  position:absolute; top:14px; right:16px; width:52px; height:52px;
+  border:2px solid rgba(255,220,150,0.35); border-radius:50%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-family:'Cutive Mono',monospace; font-size:6px; letter-spacing:1px;
+  color:rgba(255,220,150,0.45); text-align:center; line-height:1.5;
+}
+.list-header-stamp span { font-size:20px; display:block; }
+.tod-label {
+  position:absolute; top:72px; right:16px; width:52px; text-align:center;
+  font-family:'Cutive Mono',monospace; font-size:7px; letter-spacing:2px;
+  color:rgba(255,220,150,0.45); text-transform:uppercase;
+}
+.header-tape {
+  display:block; height:20px; background:var(--tape); margin:0 56px;
+  transform:rotate(-0.4deg); box-shadow:0 1px 4px rgba(0,0,0,0.08); position:relative; z-index:1;
+}
+.region-bar {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:6px 14px 6px 52px; background:rgba(139,69,19,0.05);
+  border-bottom:1px solid rgba(139,112,80,0.18);
+  font-family:'Cutive Mono',monospace; font-size:8px; letter-spacing:1.5px;
+  color:var(--muted); text-transform:uppercase;
+}
+.region-switch {
+  font-family:'Caveat',cursive; font-size:12px; text-transform:none;
+  letter-spacing:0; color:var(--leather); cursor:pointer;
+  background:none; border:none; text-decoration:underline; flex-shrink:0;
+}
+.filter-bar {
+  display:flex; gap:6px; padding:10px 14px 10px 52px; overflow-x:auto;
+  border-bottom:1px solid rgba(160,130,90,0.25); scrollbar-width:none;
+}
+.filter-bar::-webkit-scrollbar { display:none; }
+.filter-btn {
+  font-family:'Caveat',cursive; font-size:13px; padding:3px 10px;
+  border:1px solid rgba(139,112,80,0.35); background:transparent; color:var(--muted);
+  cursor:pointer; white-space:nowrap; transition:all .18s;
+}
+.filter-btn.active, .filter-btn:hover { background:var(--leather); color:#f5e6c8; border-color:var(--leather); }
+.search-bar { padding:8px 14px 8px 52px; border-bottom:1px solid rgba(160,130,90,0.2); }
+.search-bar input {
+  width:100%; background:rgba(200,160,80,0.08); border:1px solid rgba(139,112,80,0.25);
+  padding:7px 12px; font-family:'Caveat',cursive; font-size:15px; color:var(--ink); outline:none;
+}
+.search-bar input::placeholder { color:var(--muted); opacity:.85; }
+.search-bar input:focus { border-color:var(--gold); }
+.group-label {
+  padding:10px 14px 3px 52px; font-family:'Caveat',cursive; font-size:13px;
+  color:var(--muted); letter-spacing:1px;
+}
+.group-label::after {
+  content:''; display:block; height:1px; margin-top:3px; opacity:.35;
+  background:repeating-linear-gradient(90deg,var(--gold) 0,var(--gold) 3px,transparent 3px,transparent 7px);
+}
+.bird-card {
+  display:flex; align-items:center; padding:0 12px 0 0; gap:10px;
+  border-bottom:1px solid rgba(160,130,90,0.18); cursor:pointer;
+  transition:background .14s; position:relative; min-height:54px;
+  background-image:linear-gradient(var(--ruled) 0,var(--ruled) 100%);
+  background-size:100% 1px; background-position:0 27px; background-repeat:no-repeat;
+  animation:fadeSlideUp .28s ease both;
+}
+.bird-card:hover { background-color:rgba(200,150,40,0.07); }
+.bird-card-num {
+  width:44px; flex-shrink:0; text-align:center;
+  font-family:'Cutive Mono',monospace; font-size:9px; color:rgba(139,96,64,0.4); padding-top:2px;
+}
+.bird-icon { color:var(--ink); background:linear-gradient(135deg,#f2e8d5,#e2cfa8);
+  width:40px; height:40px; background:var(--paper-dark); flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:19px;
+  box-shadow:0 2px 5px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.6); position:relative;
+}
+.bird-icon::after {
+  content:''; position:absolute; bottom:0; right:0;
+  border-style:solid; border-width:0 0 7px 7px;
+  border-color:transparent transparent rgba(0,0,0,0.14) transparent;
+}
+.bird-info { flex:1; min-width:0; padding:8px 0; }
+.bird-name {
+  font-family:'Special Elite',serif; font-size:14px; color:var(--ink);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2;
+}
+.bird-meta { font-family:'IM Fell English',serif; font-style:italic; font-size:10px; color:var(--muted); margin-top:1px; }
+.badge { font-family:'Caveat',cursive; font-size:11px; padding:1px 7px; flex-shrink:0; }
+.badge.rare     { background:rgba(139,48,16,0.16); color:#7a2a0e;     border:1px solid rgba(139,48,16,0.42); }
+.badge.uncommon { background:rgba(200,150,42,0.18); color:#6b4e08;    border:1px solid rgba(200,150,42,0.45); }
+.badge.common   { background:rgba(61,106,26,0.16); color:#2f5214;     border:1px solid rgba(61,106,26,0.4); }
+.seen-stamp {
+  font-family:'Caveat',cursive; font-size:12px; color:var(--moss);
+  flex-shrink:0; transform:rotate(-3deg);
+}
+.arrow { color:var(--gold); font-size:14px; font-family:serif; }
+.no-results { padding:50px 16px 50px 52px; font-family:'Caveat',cursive; font-size:16px; color:var(--muted); }
+.backup-row { display:flex; gap:8px; padding:20px 16px 96px 52px; flex-wrap:wrap; }
+
+/* ═══ DETAIL VIEW ═══ */
+#detail-view {
+  display:none; max-width:480px; margin:0 auto; min-height:100vh; position:relative;
+  background-image:
+    repeating-linear-gradient(transparent,transparent 27px,var(--ruled) 27px,var(--ruled) 28px),
+    linear-gradient(var(--margin) 0,var(--margin) 100%);
+  background-size:100% 28px, 1px 100%;
+  background-position:0 120px, 54px 0;
+}
+#detail-view.visible { animation:fadeSlideUp .3s ease both; }
+.spiral-binding {
+  position:fixed; top:0; left:50%; transform:translateX(-240px);
+  width:18px; height:100vh; display:flex; flex-direction:column; align-items:center;
+  padding-top:130px; gap:16px; pointer-events:none; z-index:50;
+}
+.spiral-ring {
+  width:14px; height:14px; border:2px solid #8b7050; border-radius:50%;
+  background:#c8a870; box-shadow:inset 0 1px 2px rgba(0,0,0,0.3); flex-shrink:0;
+}
+.detail-back {
+  display:flex; align-items:center; gap:6px; padding:16px 16px 6px 64px;
+  font-family:'Caveat',cursive; font-size:16px; color:var(--muted);
+  cursor:pointer; background:none; border:none; width:100%; text-align:left;
+  position:relative; z-index:10;
+}
+.detail-back:hover { color:var(--leather); }
+.detail-back-arrow { font-size:20px; color:var(--leather); font-family:serif; }
+.detail-hero {
+  margin:4px 22px 0 64px; height:180px; position:relative;
+  box-shadow:2px 4px 10px rgba(0,0,0,0.22), -1px -1px 0 rgba(255,255,255,0.5);
+  transform:rotate(-0.4deg); background:linear-gradient(135deg,#f2e8d5,#e2cfa8);
+}
+.detail-hero::before {
+  content:''; position:absolute; top:-7px; left:18px; width:40px; height:14px;
+  background:var(--tape); transform:rotate(-1.5deg); z-index:5;
+}
+.detail-hero::after {
+  content:''; position:absolute; bottom:-7px; right:22px; width:40px; height:14px;
+  background:var(--tape); transform:rotate(1deg); z-index:5;
+}
+.hero-pattern {
+  position:absolute; inset:0;
+  background-image:repeating-linear-gradient(45deg,var(--paper-dark) 0,var(--paper-dark) 8px,rgba(160,130,90,0.07) 8px,rgba(160,130,90,0.07) 9px);
+  display:flex; align-items:center; justify-content:center;
+}
+.hero-emoji { font-size:76px; opacity:.85; color:var(--ink); }
+.detail-body { padding:14px 22px 100px 64px; position:relative; }
+.detail-order {
+  font-family:'Cutive Mono',monospace; font-size:8px; letter-spacing:2px;
+  color:var(--muted); text-transform:uppercase; margin:8px 0 2px;
+}
+.detail-title {
+  font-family:'Special Elite',serif; font-size:25px; color:var(--ink);
+  line-height:1.1; display:inline-block; position:relative;
+}
+.detail-title::after {
+  content:''; display:block; height:2px; background:var(--leather);
+  margin-top:3px; transform:scaleX(1.02) rotate(-0.2deg); transform-origin:left; opacity:.55;
+}
+.detail-sci { font-family:'IM Fell English',serif; font-style:italic; font-size:13px; color:var(--ink-faded); margin-top:4px; }
+.detail-status-row { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 14px; }
+.status-pill { font-family:'Caveat',cursive; font-size:13px; padding:2px 10px; }
+.status-pill.common   { background:rgba(61,106,26,0.1);  color:var(--moss); border:1px solid rgba(61,106,26,0.25); }
+.status-pill.uncommon { background:rgba(200,150,42,0.1); color:#7a5a0a;     border:1px solid rgba(200,150,42,0.25); }
+.status-pill.rare     { background:rgba(139,48,16,0.1);  color:var(--rust); border:1px solid rgba(139,48,16,0.25); }
+.status-pill.order    { background:rgba(60,80,120,0.07); color:#2a3a6a;     border:1px solid rgba(60,80,120,0.2); }
+.section-label {
+  font-family:'Caveat',cursive; font-size:12px; color:var(--leather);
+  letter-spacing:1px; text-transform:uppercase; margin:18px 0 4px; opacity:.85;
+}
+.section-text { font-family:'IM Fell English',serif; font-size:14px; line-height:1.7; }
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:4px 0 2px; }
+.stat-box { padding:8px 10px 10px; position:relative; box-shadow:1px 2px 5px rgba(0,0,0,0.15); }
+.stat-box:nth-child(1){background:#fef3a0;transform:rotate(-1deg)}
+.stat-box:nth-child(2){background:#b8e4c0;transform:rotate(.7deg)}
+.stat-box:nth-child(3){background:#ffd4a8;transform:rotate(-.4deg)}
+.stat-box:nth-child(4){background:#c8d8f0;transform:rotate(.9deg)}
+.stat-box::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:rgba(0,0,0,0.07); }
+.stat-label {
+  font-family:'Cutive Mono',monospace; font-size:7px; letter-spacing:1px;
+  color:rgba(40,20,0,0.5); text-transform:uppercase; margin-bottom:3px;
+}
+.stat-value { font-family:'Caveat',cursive; font-size:16px; font-weight:700; line-height:1.1; }
+.sex-tab { min-height:44px; }
+body { padding-bottom:calc(52px + env(safe-area-inset-bottom)); }
+.sex-tabs { display:flex; border:1.5px solid rgba(139,69,19,0.35); margin-bottom:8px; }
+.sex-tab {
+  flex:1; padding:7px; font-family:'Caveat',cursive; font-size:14px;
+  text-align:center; cursor:pointer; border:none; background:transparent;
+  color:var(--muted); transition:all .18s;
+}
+.sex-tab.active { background:var(--leather); color:#f5e6c8; }
+.diet-tags { display:flex; flex-wrap:wrap; gap:6px; }
+.diet-tag {
+  font-family:'Cutive Mono',monospace; font-size:8px; letter-spacing:1px;
+  padding:4px 8px; border:1.5px solid rgba(139,69,19,0.38);
+  color:rgba(139,69,19,0.7); text-transform:uppercase;
+}
+.freq-bar { margin-top:6px; height:7px; background:rgba(160,130,90,0.15); overflow:hidden; }
+.freq-fill {
+  height:100%; transition:width 1s ease;
+  background:repeating-linear-gradient(90deg,var(--leather) 0,var(--leather) 3px,transparent 3px,transparent 5px);
+}
+.freq-labels {
+  display:flex; justify-content:space-between;
+  font-family:'Caveat',cursive; font-size:10px; color:var(--muted); margin-top:3px;
+}
+.seen-toggle {
+  display:block; width:100%; padding:11px; margin-bottom:8px;
+  border:1.5px solid rgba(61,106,26,0.4); background:transparent;
+  font-family:'Caveat',cursive; font-size:16px; color:var(--moss);
+  cursor:pointer; transition:all .18s;
+}
+.seen-toggle.seen { background:var(--moss); color:#f5e6c8; }
+
+/* ═══ FAB + PANEL ═══ */
+.fab {
+  position:fixed; bottom:28px; right:max(16px,calc(50% - 225px));
+  width:54px; height:54px; background:var(--leather); border-radius:50%;
+  border:none; color:#f5e6c8; font-size:28px; cursor:pointer; font-family:serif;
+  box-shadow:0 3px 14px rgba(0,0,0,0.35); display:none;
+  align-items:center; justify-content:center; transition:all .2s; z-index:100; line-height:1;
+}
+.fab.show { display:flex; }
+.fab:hover { background:var(--gold); transform:scale(1.08); color:var(--ink); }
+#panel-overlay { display:none; position:fixed; inset:0; background:rgba(26,14,4,0.5); z-index:200; }
+#panel-overlay.open { display:block; }
+#action-panel {
+  position:fixed; bottom:0; left:0; right:0; max-width:480px; margin:0 auto;
+  background:var(--paper); border-top:3px solid var(--leather); z-index:300;
+  transform:translateY(100%); transition:transform .35s cubic-bezier(.32,.72,0,1);
+  max-height:90vh; overflow-y:auto;
+}
+#action-panel.open { transform:translateY(0); }
+.panel-handle { width:36px; height:4px; background:var(--muted); border-radius:2px; margin:12px auto 0; opacity:.35; }
+.panel-title {
+  font-family:'Special Elite',serif; font-size:15px; text-align:center;
+  padding:14px 0 12px; border-bottom:1px solid rgba(139,112,80,0.3);
+  position:relative;
+}
+.panel-close {
+  position:absolute; top:6px; right:10px;
+  width:34px; height:34px; border:none; background:none;
+  font-family:serif; font-size:24px; line-height:1;
+  color:var(--muted); cursor:pointer;
+}
+.panel-close:active { color:var(--leather); }
+.panel-body { padding:16px 20px 24px; }
+.panel-field { margin-bottom:12px; }
+.panel-label {
+  display:block; font-family:'Caveat',cursive; font-size:12px; letter-spacing:1px;
+  color:var(--muted); margin-bottom:4px; text-transform:uppercase;
+}
+.panel-hint { font-size:10px; opacity:.7; }
+.req { color:var(--rust); }
+.panel-input {
+  width:100%; background:rgba(200,160,80,0.08); border:1px solid rgba(139,112,80,0.28);
+  padding:9px 12px; font-family:'IM Fell English',serif; font-size:15px;
+  color:var(--ink); outline:none; transition:border-color .18s; resize:vertical;
+}
+.panel-input:focus { border-color:var(--gold); }
+.panel-error { font-family:'Caveat',cursive; font-size:12px; color:var(--rust); min-height:16px; margin-bottom:6px; }
+.panel-submit {
+  width:100%; padding:13px; background:var(--leather); color:#f5e6c8; border:none;
+  font-family:'Special Elite',serif; font-size:13px; letter-spacing:2px;
+  cursor:pointer; transition:background .18s; margin-top:6px;
+}
+.panel-submit:hover { background:var(--leather-dk); }
+.panel-clear {
+  padding:9px 12px; background:transparent; color:var(--muted);
+  border:1px solid rgba(139,112,80,0.3); font-family:'Caveat',cursive;
+  font-size:12px; cursor:pointer; transition:all .18s; min-height:44px;
+}
+.panel-clear:hover { border-color:var(--leather); color:var(--leather); }
+#ask-sheet { position:fixed; inset:0; background:rgba(26,14,4,0.55); z-index:400; display:flex; align-items:flex-end; justify-content:center; }
+.ask-box { background:var(--paper); width:100%; max-width:480px; padding:20px 18px calc(18px + env(safe-area-inset-bottom)); border-top:3px solid var(--leather); }
+.ask-title { font-family:'Special Elite',serif; font-size:18px; color:var(--leather-dk); margin-bottom:8px; }
+.ask-text { font-size:15px; line-height:1.45; color:var(--ink); margin-bottom:16px; }
+.ask-btns { display:flex; flex-wrap:wrap; gap:10px; }
+.ask-btns button { flex:1 1 140px; min-height:44px; font-family:'Special Elite',serif; font-size:15px; background:transparent; color:var(--leather-dk); border:1.5px solid var(--leather); cursor:pointer; }
+.ask-btns button.primary { background:var(--leather); color:#f5e6c8; }
+.version-badge {
+  position:fixed; bottom:calc(10px + env(safe-area-inset-bottom)); left:10px;
+  font-family:'Cutive Mono',monospace; font-size:11px; font-weight:bold;
+  letter-spacing:1px;
+  color:var(--gold-lt); z-index:200; cursor:pointer;
+  background:var(--leather-dk);
+  border:1px solid var(--gold); border-radius:3px;
+  padding:4px 9px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,220,150,0.25);
+  transform:rotate(-2deg);
+  min-height:32px;
+}
+
+/* ═══ MODE TABS (Field Notes / Cards) ═══ */
+.mode-tabs { display:flex; margin:0 16px 0 52px; border:1.5px solid rgba(139,69,19,0.4); }
+.mode-tab {
+  flex:1; padding:9px 4px; background:transparent; border:0; cursor:pointer;
+  font-family:'Special Elite',serif; font-size:13px; color:var(--leather);
+  letter-spacing:.5px;
+}
+.mode-tab.active { background:var(--leather); color:#f5e6c8; }
+body.mode-cards #filter-bar, body.mode-cards .search-bar, body.mode-cards #bird-list { display:none; }
+#cards-view { display:none; padding:12px 12px 24px 48px; }
+body.mode-cards #cards-view { display:block; }
+
+.cards-progress {
+  display:flex; align-items:flex-end; justify-content:space-between;
+  margin-bottom:10px; padding:0 2px;
+}
+.cards-progress .big { font-family:'Special Elite',serif; font-size:22px; color:var(--ink); line-height:1; }
+.cards-progress .big small { font-family:'Caveat',cursive; font-size:14px; color:var(--muted); }
+.cards-progress .pts { font-family:'Caveat',cursive; font-size:17px; color:var(--gold); text-align:right; }
+.cards-progress .pts b { font-size:22px; color:#7a5a10; }
+.cards-bar { height:6px; background:rgba(139,69,19,0.15); margin-bottom:12px; overflow:hidden; }
+.cards-bar div { height:100%; background:var(--gold); transition:width .6s ease; }
+
+.card-filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.card-filter {
+  font-family:'Caveat',cursive; font-size:14px; padding:3px 10px; cursor:pointer;
+  background:transparent; border:1px solid rgba(139,69,19,0.35); color:var(--leather);
+}
+.card-filter.active { background:var(--leather); color:#f5e6c8; }
+
+.card-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+@media (min-width:520px) { .card-grid { grid-template-columns:repeat(3,1fr); } }
+@media (min-width:760px) { .card-grid { grid-template-columns:repeat(4,1fr); } }
+
+.tcard {
+  position:relative; background:var(--leather-dk); padding:5px; cursor:pointer;
+  box-shadow:0 2px 6px rgba(0,0,0,0.25); transition:transform .12s;
+  animation:fadeSlideUp .3s ease both;
+}
+.tcard:active { transform:scale(.97); }
+.tcard-inner { background:var(--paper); border:1px solid rgba(200,150,42,0.4); padding:6px 6px 7px; }
+.tcard.blank { opacity:.55; }
+.tcard.blank .tcard-inner { background:var(--paper-dark); }
+.tcard.full { background:linear-gradient(135deg,#7a5a10,var(--gold),#f5d880,var(--gold),#7a5a10); }
+.tcard.full .tcard-inner { border-color:var(--gold); }
+.tcard-art { display:flex; gap:3px; aspect-ratio:1/1; margin-bottom:6px; }
+.slot {
+  flex:1; position:relative; overflow:hidden; background:rgba(139,69,19,0.08);
+  display:flex; align-items:center; justify-content:center; color:rgba(90,62,40,0.5);
+}
+.slot img { width:100%; height:100%; object-fit:cover; display:block; }
+.slot .sex { position:absolute; bottom:2px; left:4px; font-family:'Caveat',cursive; font-size:13px;
+  color:#f5e6c8; text-shadow:0 1px 2px rgba(0,0,0,.7); }
+.slot.empty .sex { color:var(--muted); text-shadow:none; }
+.slot.need::after { content:'needed'; position:absolute; top:3px; right:4px; font-family:'Caveat',cursive;
+  font-size:11px; color:var(--rust); }
+.tcard-name { font-family:'Special Elite',serif; font-size:11.5px; color:var(--ink); line-height:1.15;
+  min-height:27px; }
+.tcard-foot { display:flex; justify-content:space-between; align-items:center; margin-top:4px; }
+.tcard-pts { font-family:'Caveat',cursive; font-size:13px; color:#7a5a10; }
+.tcard-target { position:absolute; top:2px; right:5px; font-size:12px; color:var(--gold-lt);
+  text-shadow:0 1px 2px rgba(0,0,0,.6); }
+.tcard-stamp { position:absolute; top:34%; left:8%; right:8%; text-align:center; transform:rotate(-14deg);
+  font-family:'Special Elite',serif; font-size:13px; color:var(--rust); letter-spacing:2px;
+  border:2px solid var(--rust); padding:2px 0; opacity:.75; pointer-events:none; background:rgba(242,232,213,.6); }
+
+/* Detail: photo slots */
+.photo-row { display:flex; gap:8px; margin:8px 0 6px; }
+.photo-slot {
+  flex:1; aspect-ratio:1/1; position:relative; overflow:hidden; cursor:pointer;
+  border:1.5px dashed rgba(139,69,19,0.45); background:rgba(139,69,19,0.06);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  font-family:'Caveat',cursive; font-size:15px; color:var(--leather);
+}
+.photo-slot.has { border-style:solid; border-color:var(--gold); }
+.photo-slot img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.photo-slot .ps-label { position:absolute; bottom:4px; left:6px; color:#f5e6c8; text-shadow:0 1px 2px rgba(0,0,0,.7); z-index:1; }
+.photo-slot .ps-x {
+  position:absolute; top:2px; right:2px; z-index:2; width:26px; height:26px; border:0;
+  background:rgba(26,14,4,0.7); color:var(--paper); font-size:16px; cursor:pointer;
+}
+.photo-slot .ps-icon { font-size:26px; }
+.mini-toggle {
+  display:flex; align-items:center; gap:8px; font-family:'Caveat',cursive; font-size:15px;
+  color:var(--ink-faded); margin:6px 0 2px; cursor:pointer;
+}
+.mini-toggle input { width:18px; height:18px; accent-color:var(--leather); }
+.target-btn {
+  width:100%; padding:9px; margin-top:8px; cursor:pointer; background:transparent;
+  border:1.5px solid rgba(200,150,42,0.6); color:#7a5a10;
+  font-family:'Special Elite',serif; font-size:13px;
+}
+.target-btn.on { background:var(--gold); color:var(--ink); border-color:var(--gold); }
+
+
+/* ═══ INTRO GUIDE ═══ */
+#guide { position:fixed; inset:0; z-index:400; display:none; background:rgba(26,14,4,0.55); }
+#guide.open { display:flex; align-items:flex-end; justify-content:center; }
+.guide-book {
+  width:100%; max-width:480px; max-height:92vh; background:var(--paper); display:flex; flex-direction:column;
+  box-shadow:0 -6px 24px rgba(0,0,0,0.4); border-top:6px solid var(--leather);
+  animation:fadeSlideUp .3s ease both;
+}
+.guide-head { display:flex; align-items:center; justify-content:space-between; padding:12px 16px 0; }
+.guide-step-label { font-family:'Caveat',cursive; font-size:14px; color:var(--leather); letter-spacing:1px; text-transform:uppercase; }
+.guide-skip { background:transparent; border:0; font-family:'Caveat',cursive; font-size:15px; color:var(--muted); cursor:pointer; padding:4px 6px; }
+.guide-body { flex:1; overflow-y:auto; padding:6px 18px 12px; }
+.guide-title { font-family:'Special Elite',serif; font-size:22px; color:var(--ink); line-height:1.15; margin:4px 0 8px; }
+.guide-text { font-family:'IM Fell English',serif; font-size:15.5px; line-height:1.5; color:var(--ink); margin-bottom:10px; }
+.guide-text b { color:var(--leather-dk); }
+.guide-ex { border:1.5px dashed rgba(139,69,19,0.4); background:rgba(200,160,80,0.07); padding:10px; margin:8px 0 12px; }
+.guide-ex-label { font-family:'Caveat',cursive; font-size:13px; color:var(--rust); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+.guide-ex .card-grid { grid-template-columns:repeat(2,1fr); }
+.guide-ex .tcard { animation:none; cursor:default; }
+.guide-ex .tcard:active { transform:none; }
+.guide-caption { display:flex; gap:10px; }
+.guide-caption div { flex:1; font-family:'Caveat',cursive; font-size:14px; color:var(--ink-faded); text-align:center; margin-top:4px; }
+.guide-dots { display:flex; gap:6px; justify-content:center; padding:4px 0 2px; }
+.guide-dot { width:7px; height:7px; border-radius:50%; background:rgba(139,69,19,0.25); }
+.guide-dot.on { background:var(--leather); }
+.guide-nav { display:flex; gap:8px; padding:8px 16px 16px; }
+.guide-nav button {
+  flex:1; padding:12px; cursor:pointer; font-family:'Special Elite',serif; font-size:14px;
+  border:1.5px solid var(--leather); background:transparent; color:var(--leather);
+}
+.guide-nav button.primary { background:var(--leather); color:#f5e6c8; }
+.guide-nav button:disabled { opacity:.3; }
+.help-btn {
+  position:absolute; top:12px; left:14px; width:32px; height:32px; border-radius:50%;
+  border:1.5px solid rgba(255,220,150,0.5); background:rgba(0,0,0,0.25); color:#f5e6c8;
+  font-family:'Special Elite',serif; font-size:16px; cursor:pointer; z-index:5;
+}
+.guide-fake { display:inline-flex; align-items:center; gap:8px; margin:4px 0; }
+.guide-pill { font-family:'Caveat',cursive; font-size:14px; padding:2px 10px; border:1px solid var(--leather); color:var(--leather); }
+.guide-pill.on { background:var(--leather); color:#f5e6c8; }
+
+.toast {
+  position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--ink); color:var(--paper); padding:10px 18px;
+  font-family:'Caveat',cursive; font-size:15px; z-index:500;
+  opacity:0; pointer-events:none; transition:all .3s;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+@keyframes fadeSlideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<!-- ═══ SETUP / REGION PICKER ═══ -->
+<div id="setup-view">
+  <div class="setup-cover">
+    <h1>Field <em>Journal</em></h1>
+    <p>A free birding life list &amp; sighting tracker</p>
+  </div>
+  <div class="setup-body">
+    <div class="setup-label">Choose your region</div>
+    <div id="pack-list"></div>
+    <div class="setup-note" id="setup-note">
+      Your sightings are saved on this device and are never sent anywhere.
+      You can add any species yourself, and switching regions later never erases your list.
+      <br><br>
+      Have a pack file? <a onclick="document.getElementById('pack-file').click()">Load it from your device</a>.
+      <input type="file" id="pack-file" accept=".json" style="display:none" onchange="loadPackFromFile(event)">
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LIST VIEW ═══ -->
+<div id="list-view">
+  <div class="list-header">
+    <button class="help-btn" onclick="openGuide(0)" aria-label="How this works">?</button>
+    <h1>Field <em>Journal</em></h1>
+    <div class="list-subtitle" id="list-subtitle"></div>
+    <div class="list-header-stamp"><span id="tod-emoji">🦅</span></div>
+    <div class="tod-label" id="tod-label"></div>
+  </div>
+  <div class="header-tape"></div>
+  <div class="region-bar">
+    <span id="region-name"></span>
+    <button class="region-switch" onclick="showSetup()">change region</button>
+  </div>
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="mode-notes" onclick="setMode('notes')">Field Notes</button>
+    <button class="mode-tab" id="mode-cards" onclick="setMode('cards')">Cards</button>
+  </div>
+  <div id="cards-view">
+    <div class="cards-progress">
+      <div class="big"><span id="cards-done">0</span><small> / <span id="cards-total">0</span> cards</small></div>
+      <div class="pts"><b id="cards-pts">0</b> pts</div>
+    </div>
+    <div class="cards-bar"><div id="cards-bar-fill" style="width:0%"></div></div>
+    <div class="card-filters" id="card-filters">
+      <button class="card-filter active" data-cf="targets">★ Targets</button>
+      <button class="card-filter" data-cf="all">All</button>
+      <button class="card-filter" data-cf="progress">In progress</button>
+      <button class="card-filter" data-cf="full">Complete</button>
+      <button class="card-filter" data-cf="blank">Not started</button>
+    </div>
+    <div class="card-grid" id="card-grid"></div>
+  </div>
+  <div class="filter-bar" id="filter-bar">
+    <button class="filter-btn active" data-f="all">All</button>
+    <button class="filter-btn" data-f="seen">✓ Seen</button>
+    <button class="filter-btn" data-f="unseen">Not yet</button>
+    <button class="filter-btn" data-f="common">Common</button>
+    <button class="filter-btn" data-f="uncommon">Uncommon</button>
+    <button class="filter-btn" data-f="rare">Rare</button>
+    <button class="filter-btn" data-f="raptor">Raptors</button>
+    <button class="filter-btn" data-f="waterfowl">Waterfowl</button>
+    <button class="filter-btn" data-f="songbird">Songbirds</button>
+    <button class="filter-btn" data-f="woodpecker">Woodpeckers</button>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="search-input" placeholder="Search species...">
+  </div>
+  <div id="bird-list"></div>
+  <div class="backup-row">
+    <button class="panel-clear" onclick="exportData()">⬇ Export my list</button>
+    <button class="panel-clear" onclick="document.getElementById('import-file').click()">⬆ Restore backup</button>
+    <button class="panel-clear" onclick="clearTargets()">☆ Clear targets</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</div>
+
+<!-- ═══ DETAIL VIEW ═══ -->
+<div id="detail-view">
+  <div class="spiral-binding" id="spiral"></div>
+  <button class="detail-back" onclick="showList()">
+    <span class="detail-back-arrow">←</span> Back to Field Notes
+  </button>
+  <div class="detail-hero">
+    <div class="hero-pattern"><div class="hero-emoji" id="detail-emoji"></div></div>
+  </div>
+  <div class="detail-body">
+    <div class="detail-order" id="detail-order"></div>
+    <div class="detail-title" id="detail-title"></div>
+    <div class="detail-sci" id="detail-sci"></div>
+    <div class="detail-status-row" id="detail-badges"></div>
+
+    <div class="section-label">My Sighting</div>
+    <button class="seen-toggle" id="seen-toggle" onclick="toggleSeen()">✓ Mark as Seen</button>
+    <textarea class="panel-input" id="sighting-notes" rows="3"
+      placeholder="Where and when did you spot it? Weather, behavior, location..."
+      oninput="saveNotes(this.value)"></textarea>
+
+    <div class="section-label">My Photos</div>
+    <div id="photo-section"></div>
+    <input type="file" id="photo-file" accept="image/*" style="display:none" onchange="photoPicked(event)">
+
+    <div id="detail-rich"></div>
+  </div>
+</div>
+
+<button class="fab" id="fab" onclick="openPanel()">+</button>
+
+<!-- ═══ INTRO GUIDE ═══ -->
+<div id="guide" onclick="if(event.target===this)closeGuide()">
+  <div class="guide-book">
+    <div class="guide-head">
+      <span class="guide-step-label" id="guide-label"></span>
+      <button class="guide-skip" onclick="closeGuide()">skip ×</button>
+    </div>
+    <div class="guide-body" id="guide-body"></div>
+    <div class="guide-dots" id="guide-dots"></div>
+    <div class="guide-nav">
+      <button id="guide-prev" onclick="guideStep(-1)">← Back</button>
+      <button class="primary" id="guide-next" onclick="guideStep(1)">Next →</button>
+    </div>
+  </div>
+</div>
+<button class="version-badge" id="version-badge" onclick="checkForUpdate()" aria-label="Check for an update">v1.2 · Nov 30</button>
+<div class="toast" id="toast"></div>
+
+<!-- ═══ ADD SPECIES PANEL ═══ -->
+<div id="panel-overlay" onclick="closePanel()"></div>
+<div id="action-panel">
+  <div class="panel-handle"></div>
+  <div class="panel-title">Add a Species<button class="panel-close" onclick="closePanel()" aria-label="Close">×</button></div>
+  <div class="panel-body">
+    <div class="panel-field">
+      <label class="panel-label">Common Name <span class="req">*</span></label>
+      <input class="panel-input" id="new-name" type="text" placeholder="e.g. Sandhill Crane">
+    </div>
+    <div class="panel-field">
+      <label class="panel-label">Scientific Name <span class="panel-hint">(optional)</span></label>
+      <input class="panel-input" id="new-sci" type="text" placeholder="e.g. Antigone canadensis">
+    </div>
+    <div class="panel-field">
+      <label class="panel-label">Category</label>
+      <select class="panel-input" id="new-tag">
+        <option value="songbird">Songbird / Other</option>
+        <option value="waterfowl">Waterfowl</option>
+        <option value="raptor">Raptor</option>
+        <option value="woodpecker">Woodpecker</option>
+      </select>
+    </div>
+    <div class="panel-field">
+      <label class="panel-label">How common here?</label>
+      <select class="panel-input" id="new-status">
+        <option value="common">Common</option>
+        <option value="uncommon">Uncommon</option>
+        <option value="rare">Rare</option>
+      </select>
+    </div>
+    <div class="panel-field">
+      <label class="panel-label">Sighting notes <span class="panel-hint">(optional)</span></label>
+      <textarea class="panel-input" id="new-notes" rows="2" placeholder="Where / when / conditions..."></textarea>
+    </div>
+    <div class="panel-error" id="new-error"></div>
+    <button class="panel-submit" onclick="addSpecies()">ADD TO MY LIST</button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   FIELD JOURNAL (MOT)  v1.2, private copy of public v5.4
+   Pack-based architecture:
+     - Species data lives in packs/*.json, loaded at runtime
+     - Sightings are keyed by species NAME and stored separately,
+       so switching or adding packs never erases your list
+     - Everything saves on-device. No account, no cloud, no tracking.
+   ══════════════════════════════════════════════════════════════ */
+
+const VERSION = 'v1.2';
+const BASED_ON = 'v5.4'; // public build this copy was made from
+const BUILD_DATE = 'Nov 30';
+const SK = { // versioned storage keys
+  pack:      'bfm_v1_pack',
+  packMeta:  'bfm_v1_packmeta',
+  sightings: 'bfm_v1_sightings',
+  custom:    'bfm_v1_custom',
+  targets:   'bfm_v1_targets',
+  seeded:    'bfm_v1_seeded',
+  guide:     'bfm_v1_guide',
+  sampleNote:'bfm_v1_samplenote'
+};
+
+// ── Guarded storage (falls back to memory if localStorage blocked) ──
+const mem = {};
+function store(k, v) {
+  try { localStorage.setItem(k, JSON.stringify(v)); }
+  catch(e) { mem[k] = v; }
+}
+function recall(k, fallback) {
+  try {
+    const raw = localStorage.getItem(k);
+    if (raw !== null) return JSON.parse(raw);
+  } catch(e) {
+    if (k in mem) return mem[k];
+  }
+  return fallback;
+}
+
+// ── State ────────────────────────────────────────────────────
+let SPECIES   = [];   // from the active pack
+let CUSTOM    = [];   // user-added species
+let SIGHTINGS = {};   // { "Northern Cardinal": { seen:true, notes:"..." } }
+let packMeta  = null; // { id, name, subtitle }
+let currentBird = null;
+let currentSex  = 'male';
+let currentFilter = 'all';
+let TARGETS = new Set(); // species names being chased first
+let PHOTOS  = {};        // { "Wood Duck|male": dataURL } mirrored from IndexedDB
+let currentMode = 'notes';
+let cardFilter  = 'targets';
+
+// All species = pack + custom
+function allBirds() { return SPECIES.concat(CUSTOM); }
+function sighting(name) { return SIGHTINGS[name] || { seen:false, notes:'' }; }
+
+// ══════════════════════════════════════════════════════════════
+// CARDS — targets, photos, mono rule, points
+// ══════════════════════════════════════════════════════════════
+// Mot's Merlin life list (Sep 2 2026). Private copy only.
+const LEGACY_SAMPLE = ["Canada Goose","Wood Duck","Mallard","Mourning Dove","Chimney Swift",
+  "Ruby-throated Hummingbird","Killdeer","Great Blue Heron","Turkey Vulture","Red-shouldered Hawk",
+  "Red-tailed Hawk","Red-bellied Woodpecker","Downy Woodpecker","Hairy Woodpecker","Northern Flicker",
+  "Great Crested Flycatcher","Red-eyed Vireo","Blue Jay","American Crow","Black-capped Chickadee",
+  "Tufted Titmouse","Barn Swallow","White-breasted Nuthatch","Carolina Wren","European Starling",
+  "Gray Catbird","Eastern Bluebird","American Robin","House Sparrow","House Finch","American Goldfinch",
+  "Chipping Sparrow","Field Sparrow","Song Sparrow","Swamp Sparrow","Eastern Towhee","Baltimore Oriole",
+  "Red-winged Blackbird","Brown-headed Cowbird","Common Grackle","Common Yellowthroat","Northern Cardinal",
+  "Rose-breasted Grosbeak","Indigo Bunting","Trumpeter Swan","Green-winged Teal","Ruddy Duck","Wild Turkey",
+  "Green Heron","Osprey","Cooper's Hawk","Bald Eagle","American Kestrel","White-eyed Vireo","Brown Thrasher",
+  "Cedar Waxwing","Northern Bobwhite","Rock Pigeon","White-winged Dove","American Barn Owl"];
+const LEGACY_SAMPLE_CUSTOM = ['Northern Bobwhite','White-winged Dove','American Barn Owl'];
+
+// Sexes look alike → one photo completes the card.
+// Derived from the pack's female text, minus species where the text says
+// "identical" but a real field mark exists (red patch, moustache, brown-for-black).
+const MONO_RE = /^(identical|nearly identical|very similar|sexes (are )?identical|indistinguishable|the sexes)/i;
+const MONO_NOT = new Set(['Downy Woodpecker','Hairy Woodpecker','Northern Flicker','Eastern Towhee',
+  'Mallard','Osprey','Cooper\'s Hawk','Green Heron','Pileated Woodpecker','Red-headed Woodpecker']);
+function isMono(b) {
+  const s = sighting(b.name);
+  if (s.mono === true || s.mono === false) return s.mono;   // user override
+  if (b.mono === true || b.mono === false) return b.mono;   // pack says so
+  if (b.custom) return false;
+  if (MONO_NOT.has(b.name)) return false;
+  return MONO_RE.test(String(b.female || '').trim());
+}
+function slotsFor(b) { return isMono(b) ? ['bird'] : ['male','female']; }
+function photoKey(name, sex) { return name + '|' + sex; }
+// Which stored photo fills a slot. A bird's photo rule can change when a pack
+// improves, so a one-photo card falls back to an old male or female shot, and
+// a two-photo card shows an old one-photo shot in the male slot.
+function shownKey(name, sex) {
+  const order = sex === 'bird' ? ['bird','male','female'] : sex === 'male' ? ['male','bird'] : ['female'];
+  for (const s of order) { const k = photoKey(name, s); if (PHOTOS[k]) return k; }
+  return null;
+}
+function photoOf(name, sex) { const k = shownKey(name, sex); return k ? PHOTOS[k] : null; }
+
+// Card value from eBird frequency (freq = % of checklists). Rarer = more.
+function tierPts(b) {
+  if (b.freq !== undefined) {
+    const f = Math.max(b.freq, 0.5);
+    return Math.max(10, Math.min(120, Math.round(120 / Math.sqrt(f))));
+  }
+  return { common:10, uncommon:25, rare:60 }[b.status] || 10;
+}
+function cardState(b) {
+  const slots = slotsFor(b);
+  const have  = slots.filter(s => photoOf(b.name, s)).length;
+  if (have === slots.length) return 'full';
+  if (have > 0) return 'half';
+  return sighting(b.name).seen ? 'seen' : 'blank';
+}
+function cardPts(b) {
+  const slots = slotsFor(b);
+  const have  = slots.filter(s => photoOf(b.name, s)).length;
+  const t = tierPts(b);
+  let p = have * t;
+  if (have === slots.length && slots.length === 2) p += t;   // pair bonus
+  return p;
+}
+
+// ── IndexedDB for thumbnails (falls back to memory) ──
+let idb = null;
+function openIDB() {
+  return new Promise(res => {
+    if (!('indexedDB' in window)) return res(null);
+    try {
+      const r = indexedDB.open('fjm-photos', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('thumbs');
+      r.onsuccess = () => res(r.result);
+      r.onerror   = () => res(null);
+    } catch(e) { res(null); }
+  });
+}
+function idbAll() {
+  return new Promise(res => {
+    if (!idb) return res({});
+    const out = {};
+    const st = idb.transaction('thumbs','readonly').objectStore('thumbs');
+    const cur = st.openCursor();
+    cur.onsuccess = e => { const c = e.target.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); };
+    cur.onerror = () => res(out);
+  });
+}
+function idbPut(k, v) {
+  return new Promise(res => {
+    if (!idb) return res(false);
+    const tx = idb.transaction('thumbs','readwrite');
+    tx.objectStore('thumbs').put(v, k);
+    tx.oncomplete = () => res(true); tx.onerror = () => res(false);
+  });
+}
+function idbDel(k) {
+  return new Promise(res => {
+    if (!idb) return res(false);
+    const tx = idb.transaction('thumbs','readwrite');
+    tx.objectStore('thumbs').delete(k);
+    tx.oncomplete = () => res(true); tx.onerror = () => res(false);
+  });
+}
+function idbClear() {
+  return new Promise(res => {
+    if (!idb) return res(false);
+    const tx = idb.transaction('thumbs','readwrite');
+    tx.objectStore('thumbs').clear();
+    tx.oncomplete = () => res(true); tx.onerror = () => res(false);
+  });
+}
+
+// ── Photo capture: downscale to a 360px thumbnail, JPEG ──
+let pendingSex = null;
+function pickPhoto(sex) {
+  pendingSex = sex;
+  document.getElementById('photo-file').click();
+}
+function photoPicked(e) {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file || !currentBird || !pendingSex) return;
+  const sex = pendingSex; pendingSex = null;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = async () => {
+    const MAX = 360;
+    const sc = Math.min(1, MAX / Math.max(img.width, img.height));
+    const w = Math.round(img.width * sc), h = Math.round(img.height * sc);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    const data = c.toDataURL('image/jpeg', 0.82);
+    const k = photoKey(currentBird.name, sex);
+    PHOTOS[k] = data;
+    await idbPut(k, data);
+    // A photo is a sighting.
+    const s = sighting(currentBird.name);
+    if (!s.seen) { SIGHTINGS[currentBird.name] = Object.assign({}, s, { seen:true }); store(SK.sightings, SIGHTINGS); }
+    renderPhotoSection(); refreshSeen(); renderList(); renderCards(); updateCount();
+    const st = cardState(currentBird);
+    toast(st === 'full' ? currentBird.name + ' card complete! +' + cardPts(currentBird) + ' pts' : 'Photo saved');
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast("Couldn't read that image."); };
+  img.src = url;
+}
+async function removePhoto(sex, ev) {
+  if (ev) ev.stopPropagation();
+  if (!currentBird) return;
+  const k = shownKey(currentBird.name, sex) || photoKey(currentBird.name, sex);
+  delete PHOTOS[k];
+  await idbDel(k);
+  renderPhotoSection(); renderCards();
+  toast('Photo removed');
+}
+function toggleMono(v) {
+  if (!currentBird) return;
+  const s = sighting(currentBird.name);
+  SIGHTINGS[currentBird.name] = Object.assign({}, s, { mono: !!v });
+  store(SK.sightings, SIGHTINGS);
+  renderPhotoSection(); renderCards();
+}
+function toggleTarget() {
+  if (!currentBird) return;
+  if (TARGETS.has(currentBird.name)) TARGETS.delete(currentBird.name); else TARGETS.add(currentBird.name);
+  store(SK.targets, Array.from(TARGETS));
+  renderPhotoSection(); renderCards();
+}
+const SEX_LABEL = { male:'♂ Male', female:'♀ Female', bird:'Photo' };
+function renderPhotoSection() {
+  const el = document.getElementById('photo-section');
+  if (!el || !currentBird) return;
+  const b = currentBird;
+  const mono = isMono(b);
+  const slots = slotsFor(b);
+  let html = '<div class="photo-row">';
+  slots.forEach(sex => {
+    const p = photoOf(b.name, sex);
+    html += `<div class="photo-slot ${p ? 'has' : ''}" onclick="pickPhoto('${sex}')">
+      ${p ? `<img src="${p}" alt=""><button class="ps-x" onclick="removePhoto('${sex}',event)" aria-label="Remove">×</button>` : `<span class="ps-icon">📷</span><span>add ${sex === 'bird' ? 'photo' : sex}</span>`}
+      <span class="ps-label">${SEX_LABEL[sex]}</span>
+    </div>`;
+  });
+  html += '</div>';
+  if (!b.custom) {
+    html += `<label class="mini-toggle"><input type="checkbox" ${mono ? 'checked' : ''} onchange="toggleMono(this.checked)">
+      Sexes look alike here: one photo completes the card</label>`;
+  } else {
+    html += `<label class="mini-toggle"><input type="checkbox" ${mono ? 'checked' : ''} onchange="toggleMono(this.checked)">
+      One photo completes this card</label>`;
+  }
+  const st = cardState(b);
+  const worth = tierPts(b);
+  html += `<div class="section-text" style="font-family:'Caveat',cursive;font-size:15px;color:var(--muted)">
+    ${mono ? worth + ' pts for the card' : worth + ' pts per side, ' + (worth*3) + ' complete'} · ${st === 'full' ? 'complete' : st === 'half' ? 'one side done' : 'no photos yet'}</div>`;
+  html += `<button class="target-btn ${TARGETS.has(b.name) ? 'on' : ''}" onclick="toggleTarget()">${TARGETS.has(b.name) ? '★ On my target list' : '☆ Add to targets'}</button>`;
+  el.innerHTML = html;
+}
+
+
+// ══════════════════════════════════════════════════════════════
+// INTRO GUIDE — first run, and from the ? button any time
+// Example cards are rendered with the real card code so they always
+// match what the app actually shows.
+// ══════════════════════════════════════════════════════════════
+let guideIdx = 0;
+
+// Runtime-drawn stand-in "photos" for examples (no image files, no base64 assets).
+function fakePhoto(c1, c2) {
+  const c = document.createElement('canvas'); c.width = c.height = 120;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0,0,120,120); gr.addColorStop(0,c1); gr.addColorStop(1,c2);
+  g.fillStyle = gr; g.fillRect(0,0,120,120);
+  g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.ellipse(60,68,30,20,0,0,7); g.fill();
+  return c.toDataURL('image/jpeg', 0.7);
+}
+// Build one example card from a real species (or a stub), with chosen photo slots filled.
+function exCard(name, opts) {
+  const b = allBirds().find(x => x.name === name) || { name, status:opts.status || 'common', freq:opts.freq || 20, female:opts.female || '' };
+  const saved = { P: PHOTOS, S: SIGHTINGS };
+  PHOTOS = {}; SIGHTINGS = {};
+  if (opts.seen) SIGHTINGS[b.name] = { seen:true, notes:'' };
+  if (opts.mono !== undefined) SIGHTINGS[b.name] = Object.assign(SIGHTINGS[b.name] || { seen:true, notes:'' }, { mono:opts.mono });
+  (opts.photos || []).forEach((sex, i) => PHOTOS[photoKey(b.name, sex)] = fakePhoto(opts.colors[i][0], opts.colors[i][1]));
+  const st = cardState(b), slots = slotsFor(b);
+  const art = slots.map(sex => {
+    const p = photoOf(b.name, sex); const need = !p && st !== 'blank';
+    return `<div class="slot ${p ? '' : 'empty'} ${need ? 'need' : ''}">${p ? `<img src="${p}" alt="">` : silSVG(b.name, 44)}
+      ${sex === 'bird' ? '' : `<span class="sex">${sex === 'male' ? '♂' : '♀'}</span>`}</div>`;
+  }).join('');
+  const html = `<div class="tcard ${st}">${opts.target ? '<span class="tcard-target">★</span>' : ''}
+    <div class="tcard-inner"><div class="tcard-art">${art}</div><div class="tcard-name">${b.name}</div>
+    <div class="tcard-foot">${b.status ? `<span class="badge ${b.status}">${b.status}</span>` : '<span></span>'}
+    <span class="tcard-pts">${cardPts(b) || tierPts(b) * slots.length}${st === 'full' ? ' ✓' : ''}</span></div></div>
+    ${st === 'seen' ? '<div class="tcard-stamp">SEEN</div>' : ''}</div>`;
+  PHOTOS = saved.P; SIGHTINGS = saved.S;
+  return html;
+}
+function ex(label, cards, captions) {
+  return `<div class="guide-ex"><div class="guide-ex-label">${label}</div>
+    <div class="card-grid">${cards.join('')}</div>
+    ${captions ? `<div class="guide-caption">${captions.map(c => `<div>${c}</div>`).join('')}</div>` : ''}</div>`;
+}
+
+const GUIDE = [
+  { label:'How this works', title:'Two ways to look at the same list',
+    body: () => `
+    <div class="guide-text">Field Journal is one list of birds with two faces. <b>Field Notes</b> is the checklist: mark a bird seen, write where and when. <b>Cards</b> turns that same list into a collection you fill with your own photos.</div>
+    <div class="guide-ex"><div class="guide-ex-label">The switch under the region bar</div>
+      <div class="guide-fake"><span class="guide-pill on">Field Notes</span><span class="guide-pill">Cards</span></div>
+      <div class="guide-text" style="margin:6px 0 0">Nothing you do on one side breaks the other. A photo on a card marks the bird seen in Field Notes. Marking a bird seen in Field Notes stamps its card.</div>
+    </div>
+    <div class="guide-text">Everything stays on this phone. No account, no upload.</div>` },
+
+  { label:'Cards · 1 of 4', title:'A card fills up with photos',
+    body: () => `
+    <div class="guide-text">Every species is a card. It starts blank, gets a <b>SEEN</b> stamp once you've logged the bird, and turns <b>gold</b> when every photo slot is filled with a shot you took.</div>
+    ${ex('Four states of a card', [
+      exCard('Eastern Bluebird', { colors:[] }),
+      exCard('Eastern Bluebird', { seen:true, colors:[] }),
+      exCard('Eastern Bluebird', { seen:true, photos:['male'], colors:[['#3a6fb0','#c8962a']] }),
+      exCard('Eastern Bluebird', { seen:true, photos:['male','female'], colors:[['#3a6fb0','#c8962a'],['#7a8a9a','#c8a070']] })
+    ], ['Not started','Seen, no photo','Half: ♂ only','Complete'])}
+    <div class="guide-text">Tap any card to open its page, then tap a photo slot to add a picture from your camera roll.</div>` },
+
+  { label:'Cards · 2 of 4', title:'Male and female, or just one shot',
+    body: () => `
+    <div class="guide-text">When the sexes look different, the card has <b>two slots</b>, ♂ and ♀. When they look the same, one photo completes the card. Each bird's call was checked against a field guide, and you can flip it per bird with the checkbox on the bird's page.</div>
+    ${ex('Two kinds of card', [
+      exCard('Wood Duck', { seen:true, photos:['male','female'], colors:[['#2f6b3a','#c8962a'],['#7a6a55','#3d3a33']] }),
+      exCard('Blue Jay', { seen:true, photos:['bird'], colors:[['#3a6fb0','#dfe8f2']] })
+    ], ['Wood Duck: two slots','Blue Jay: one slot'])}
+    <div class="guide-text">Close calls, like a female that is only a shade duller or a bit bigger, count as one photo. Two slots means you can really tell them apart.</div>` },
+
+  { label:'Cards · 3 of 4', title:'Rarer birds are worth more',
+    body: () => `
+    <div class="guide-text">Points come from <b>eBird frequency</b>: how often real Ohio birders report the species. A robin is about 14 a side. A barn owl is 120. Two-slot cards pay per side, plus a bonus for the pair.</div>
+    ${ex('Same effort, different value', [
+      exCard('American Robin', { seen:true, photos:['male','female'], colors:[['#8a4a2a','#3a3a3a'],['#a07a5a','#5a5a5a']] }),
+      exCard('American Kestrel', { seen:true, photos:['male','female'], colors:[['#b07040','#4a6a9a'],['#a06a3a','#7a5a3a']] })
+    ], ['Robin, complete','Kestrel, complete'])}
+    <div class="guide-text">Your total shows at the top of the Cards tab. Completed cards sort to the front, rarest first.</div>` },
+
+  { label:'Cards · 4 of 4', title:'Targets: the birds you\'re chasing',
+    body: () => `
+    <div class="guide-text">The <b>★ Targets</b> filter is the default view. It holds the birds you're going after right now, so you're not scrolling the whole region to find your next shot.</div>
+    ${ex('Starred cards', [
+      exCard('Cedar Waxwing', { seen:true, target:true, colors:[] }),
+      exCard('Cedar Waxwing', { seen:true, colors:[] })
+    ], ['On the target list','Not on it'])}
+    <div class="guide-text">To start a list, open any bird's page and tap <b>☆ Add to targets</b> to chase something new, or tap the same button to drop one you've finished.</div>
+    <div class="guide-text">Other filters: <b>In progress</b> shows seen-or-half cards, <b>Complete</b> shows gold ones, <b>Not started</b> shows blanks.</div>` },
+
+  { label:'Photos & backup', title:'Where your photos go',
+    body: () => `
+    <div class="guide-text">The app keeps a <b>small thumbnail</b> of each photo, about the size of a postcard. Your full-resolution original stays in your camera roll. That keeps the whole collection light: 60 birds with two shots each is under 3 MB.</div>
+    <div class="guide-text">Tap the × on a photo slot to remove it. Adding a photo to an unseen bird marks it seen automatically.</div>
+    <div class="guide-text"><b>Back it up.</b> At the bottom of Field Notes, <b>Export my list</b> saves one file with your sightings, notes, targets and thumbnails. <b>Restore backup</b> puts it all back on a new phone. Do this after a good day out.</div>
+    <div class="guide-text">Bring this guide back any time with the <b>?</b> in the top corner.</div>` }
+];
+
+function openGuide(i) {
+  guideIdx = i || 0;
+  document.getElementById('guide').classList.add('open');
+  renderGuide();
+}
+function closeGuide() {
+  document.getElementById('guide').classList.remove('open');
+  store(SK.guide, true);
+}
+function guideStep(d) {
+  const n = guideIdx + d;
+  if (n < 0) return;
+  if (n >= GUIDE.length) { closeGuide(); return; }
+  guideIdx = n; renderGuide();
+  document.getElementById('guide-body').scrollTop = 0;
+}
+function renderGuide() {
+  const g = GUIDE[guideIdx];
+  document.getElementById('guide-label').textContent = g.label;
+  document.getElementById('guide-body').innerHTML = `<div class="guide-title">${g.title}</div>` + g.body();
+  document.getElementById('guide-dots').innerHTML = GUIDE.map((_, i) => `<span class="guide-dot ${i === guideIdx ? 'on' : ''}"></span>`).join('');
+  document.getElementById('guide-prev').disabled = guideIdx === 0;
+  document.getElementById('guide-next').textContent = guideIdx === GUIDE.length - 1 ? 'Start collecting' : 'Next →';
+}
+function maybeShowGuide() {
+  if (recall(SK.guide, false)) return;
+  setTimeout(() => openGuide(0), 900);
+}
+
+// ── Mode + card grid ──
+function setMode(m) {
+  currentMode = m;
+  document.body.classList.toggle('mode-cards', m === 'cards');
+  document.getElementById('mode-notes').classList.toggle('active', m === 'notes');
+  document.getElementById('mode-cards').classList.toggle('active', m === 'cards');
+  if (m === 'cards') renderCards();
+}
+function renderCards() {
+  const grid = document.getElementById('card-grid');
+  if (!grid) return;
+  const birds = allBirds();
+  const pool = birds.filter(b => {
+    const st = cardState(b);
+    if (cardFilter === 'targets')  return TARGETS.has(b.name);
+    if (cardFilter === 'progress') return st === 'half' || st === 'seen';
+    if (cardFilter === 'full')     return st === 'full';
+    if (cardFilter === 'blank')    return st === 'blank';
+    return true;
+  });
+  // Progress header counts the current filter's pool
+  const done = pool.filter(b => cardState(b) === 'full').length;
+  const pts  = birds.reduce((a,b) => a + cardPts(b), 0);
+  document.getElementById('cards-done').textContent  = done;
+  document.getElementById('cards-total').textContent = pool.length;
+  document.getElementById('cards-pts').textContent   = pts;
+  document.getElementById('cards-bar-fill').style.width = (pool.length ? (100*done/pool.length) : 0) + '%';
+
+  // Sort: complete first, then in progress, then seen, then blank; rarer first within
+  const rank = { full:0, half:1, seen:2, blank:3 };
+  pool.sort((a,b) => (rank[cardState(a)] - rank[cardState(b)]) || (tierPts(b) - tierPts(a)) || a.name.localeCompare(b.name));
+  if (!pool.length) {
+    grid.innerHTML = cardFilter === 'targets'
+      ? '<div class="no-results" style="grid-column:1/-1">No targets yet.<br>Open any bird and tap ☆ Add to targets,<br>or tap All to see every card.</div>'
+      : '<div class="no-results" style="grid-column:1/-1">No cards here yet.</div>';
+    return;
+  }
+
+  grid.innerHTML = pool.map((b, i) => {
+    const st = cardState(b);
+    const slots = slotsFor(b);
+    const art = slots.map(sex => {
+      const p = photoOf(b.name, sex);
+      const need = !p && st !== 'blank';
+      return `<div class="slot ${p ? '' : 'empty'} ${need ? 'need' : ''}">${p ? `<img src="${p}" alt="">` : silSVG(b.name, 44)}
+        ${sex === 'bird' ? '' : `<span class="sex">${sex === 'male' ? '♂' : '♀'}</span>`}</div>`;
+    }).join('');
+    return `<div class="tcard ${st}" style="animation-delay:${Math.min(i,14)*0.02}s" onclick="showDetail(${JSON.stringify(b.name).replace(/"/g,'&quot;')})">
+      ${TARGETS.has(b.name) ? '<span class="tcard-target">★</span>' : ''}
+      <div class="tcard-inner">
+        <div class="tcard-art">${art}</div>
+        <div class="tcard-name">${b.name}</div>
+        <div class="tcard-foot">
+          ${b.status ? `<span class="badge ${b.status}">${b.status}</span>` : '<span></span>'}
+          <span class="tcard-pts">${cardPts(b) || tierPts(b) * slots.length}${st === 'full' ? ' ✓' : ''}</span>
+        </div>
+      </div>
+      ${st === 'seen' ? '<div class="tcard-stamp">SEEN</div>' : ''}
+    </div>`;
+  }).join('');
+}
+document.getElementById('card-filters').addEventListener('click', e => {
+  const btn = e.target.closest('.card-filter');
+  if (!btn) return;
+  cardFilter = btn.dataset.cf;
+  document.querySelectorAll('.card-filter').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards();
+});
+
+// ── Private copy: first launch copies everything from the public journal ──
+// Both apps live on motbuchanan.github.io, so this page can read the public
+// app's storage. It copies, never deletes. Runs once (bfm_v1_migrated).
+const PUBLIC_KEYS = ['pack','packmeta','sightings','custom','targets','seeded','guide'];
+async function migrateFromPublic() {
+  if (recall('bfm_v1_migrated', false)) return 0;
+  let hasMine = false, hasPublic = false;
+  try { hasMine = localStorage.getItem('bfm_v1_sightings') !== null; hasPublic = localStorage.getItem('bft_v1_sightings') !== null || localStorage.getItem('bft_v1_pack') !== null; } catch(e) { return 0; }
+  if (hasMine || !hasPublic) { store('bfm_v1_migrated', true); return 0; }
+  PUBLIC_KEYS.forEach(k => {
+    try { const v = localStorage.getItem('bft_v1_' + k); if (v !== null) localStorage.setItem('bfm_v1_' + k, v); } catch(e) {}
+  });
+  let photos = 0;
+  try {
+    const pub = await new Promise(res => {
+      const r = indexedDB.open('fj-photos', 1);
+      r.onupgradeneeded = () => { r.transaction.abort(); res(null); }; // public db never made: nothing to copy
+      r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+    });
+    if (pub && pub.objectStoreNames.contains('thumbs')) {
+      const all = await new Promise(res => {
+        const out = {}; const cur = pub.transaction('thumbs','readonly').objectStore('thumbs').openCursor();
+        cur.onsuccess = e => { const c = e.target.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); };
+        cur.onerror = () => res(out);
+      });
+      pub.close();
+      const mine = await openIDB();
+      if (mine) {
+        await new Promise(res => {
+          const tx = mine.transaction('thumbs','readwrite'); const st = tx.objectStore('thumbs');
+          Object.keys(all).forEach(k => { st.put(all[k], k); photos++; });
+          tx.oncomplete = res; tx.onerror = res;
+        });
+        mine.close();
+      }
+    }
+  } catch(e) {}
+  store('bfm_v1_migrated', true);
+  return 1 + photos;
+}
+// Fallback when there was nothing to copy: load Mot's life list once.
+function seedMine() {
+  if (recall(SK.seeded, false)) return;
+  const have = new Set(allBirds().map(b => b.name.toLowerCase()));
+  const extra = { 'Northern Bobwhite':['Colinus virginianus','songbird'], 'White-winged Dove':['Zenaida asiatica','songbird'], 'American Barn Owl':['Tyto furcata','raptor'] };
+  Object.keys(extra).forEach(n => {
+    if (!have.has(n.toLowerCase())) CUSTOM.push({ name:n, sci:extra[n][0], tags:[extra[n][1]], status:'rare', order:'', emoji:'🐦', custom:true });
+  });
+  LEGACY_SAMPLE.forEach(n => {
+    TARGETS.add(n);
+    const s = sighting(n);
+    if (!s.seen) SIGHTINGS[n] = Object.assign({}, s, { seen:true });
+  });
+  store(SK.custom, CUSTOM); store(SK.sightings, SIGHTINGS); store(SK.targets, Array.from(TARGETS));
+  store(SK.seeded, true);
+  setTimeout(() => toast(`Life list loaded: ${LEGACY_SAMPLE.length} birds`), 400);
+}
+
+// One-time notice for installs that received the old built-in sample list.
+// SK.seeded was only ever written by that sample loader, so it marks them.
+function maybeSampleNotice() {
+  if (!recall(SK.seeded, false) || recall(SK.sampleNote, false)) return;
+  if (!LEGACY_SAMPLE.some(n => TARGETS.has(n))) { store(SK.sampleNote, true); return; }
+  askSheet('A note about your targets',
+    'Earlier versions of Field Journal came with a sample target list and marked those birds as seen. If those are not your birds, you can clear them. Birds with your notes or photos stay marked. Any other bird on that sample list gets unmarked, even if you really saw it.',
+    [{ label:'Keep them', primary:true, run:() => store(SK.sampleNote, true) },
+     { label:'Clear the sample', run:() => { clearSample(); store(SK.sampleNote, true); } }]);
+}
+// Removes the sample: targets off, and seen marks off where the bird has no
+// notes and no photos (anything the user added is left alone).
+function clearSample() {
+  let n = 0;
+  LEGACY_SAMPLE.forEach(name => {
+    TARGETS.delete(name);
+    const s = SIGHTINGS[name];
+    const hasPhoto = Object.keys(PHOTOS).some(k => k.split('|')[0] === name);
+    if (s && s.seen && !String(s.notes||'').trim() && !hasPhoto) {
+      if (Object.keys(s).every(k => k === 'seen' || k === 'notes')) delete SIGHTINGS[name];
+      else s.seen = false;   // keep the user's own settings (like the one-photo switch)
+      n++;
+    }
+  });
+  CUSTOM = CUSTOM.filter(c => !(LEGACY_SAMPLE_CUSTOM.includes(c.name) && !String((SIGHTINGS[c.name]||{}).notes||'').trim()
+                            && !Object.keys(PHOTOS).some(k => k.split('|')[0] === c.name)));
+  store(SK.custom, CUSTOM); store(SK.sightings, SIGHTINGS); store(SK.targets, Array.from(TARGETS));
+  renderList(); renderCards(); updateCount();
+  toast(`Sample cleared${n ? `: ${n} birds unmarked` : ''}`);
+}
+function clearTargets() {
+  if (!TARGETS.size) { toast('No targets to clear'); return; }
+  askSheet('Clear all targets?',
+    `This takes the star off ${TARGETS.size === 1 ? 'your 1 target bird' : `all ${TARGETS.size} target birds`}. Sightings, notes and photos stay.`,
+    [{ label:'Keep them', primary:true, run:() => {} },
+     { label:'Clear targets', run:() => { TARGETS.clear(); store(SK.targets, []); renderList(); renderCards(); toast('Targets cleared'); } }]);
+}
+// Small bottom sheet with buttons (no browser dialogs).
+function askSheet(title, text, buttons) {
+  const old = document.getElementById('ask-sheet'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'ask-sheet';
+  el.innerHTML = `<div class="ask-box" role="dialog" aria-modal="true"><div class="ask-title"></div><div class="ask-text"></div><div class="ask-btns"></div></div>`;
+  el.querySelector('.ask-title').textContent = title;
+  el.querySelector('.ask-text').textContent = text;
+  const row = el.querySelector('.ask-btns');
+  buttons.forEach(b => {
+    const btn = document.createElement('button');
+    btn.textContent = b.label; if (b.primary) btn.className = 'primary';
+    btn.onclick = () => { el.remove(); b.run(); };
+    row.appendChild(btn);
+  });
+  document.body.appendChild(el);
+}
+
+// ── Update check: tap the version badge ──
+async function checkForUpdate() {
+  if (!navigator.onLine) { toast(`${VERSION} · ${BUILD_DATE}. No connection, could not check.`); return; }
+  toast('Checking for an update...');
+  try {
+    const txt = await (await fetch(location.pathname, { cache:'no-store' })).text();
+    const m = txt.match(/<meta name="build" content="([^"]+)">/);
+    if (!m) throw new Error('no build');
+    if (m[1] === VERSION) { toast(`You have the newest version, ${VERSION} · ${BUILD_DATE}`); return; }
+    toast(`Updating to ${m[1]}...`);
+    try { sessionStorage.setItem('fjm_upd', m[1]); } catch(e) {}
+    try {
+      const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.update();
+    } catch(e) {}
+    setTimeout(() => location.replace(location.pathname + '?v=' + encodeURIComponent(m[1])), 600);
+  } catch(e) {
+    toast(`${VERSION} · ${BUILD_DATE}. Could not check right now.`);
+  }
+}
+// After an update reload: say so if the newer build didn't actually arrive.
+(function updateLanded() {
+  let want = null;
+  try { want = sessionStorage.getItem('fjm_upd'); sessionStorage.removeItem('fjm_upd'); } catch(e) { return; }
+  if (!want) return;
+  setTimeout(() => toast(want === VERSION ? `Updated to ${VERSION} · ${BUILD_DATE}` : `The update isn't fully live yet. Try again in a minute.`), 900);
+})();
+// Version buster: if the deployed page is a newer build, load it once.
+(function bustStale() {
+  if (location.protocol === 'file:') return;
+  try { if (sessionStorage.getItem('fjm_bust') === VERSION) return; sessionStorage.setItem('fjm_bust', VERSION); } catch(e) { return; }
+  fetch(location.pathname, { cache:'no-store' }).then(r => r.text()).then(t => {
+    const m = t.match(/<meta name="build" content="([^"]+)">/);
+    if (m && m[1] !== VERSION) location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]));
+  }).catch(() => {});
+})();
+
+// ══════════════════════════════════════════════════════════════
+// PACK LOADING
+// ══════════════════════════════════════════════════════════════
+const FALLBACK_MANIFEST = {
+  packs: [
+    { id:'blank', name:'Start From Scratch', subtitle:'Empty list. Add every species yourself.', speciesCount:0, file:'pack-blank.json', status:'available' }
+  ]
+};
+
+async function loadManifest() {
+  try {
+    const res = await fetch('packs.json', { cache:'no-cache' });
+    if (!res.ok) throw new Error('no manifest');
+    return await res.json();
+  } catch(e) {
+    // Opened as a local file (file://) — fetch is blocked. Offer file-load instead.
+    return null;
+  }
+}
+
+function packEmoji(id) {
+  const m = {
+    'ohio':'🌾','northeast-ohio':'🌾','blank':'📓','northeast':'🍁','southeast':'🌴',
+    'midwest':'🌽','northwest':'🌲','southwest':'🌵','california':'🌊','texas-oklahoma':'🤠'
+  };
+  return m[id] || '🗺️';
+}
+
+async function renderPackList() {
+  const el = document.getElementById('pack-list');
+  const manifest = await loadManifest();
+
+  if (!manifest) {
+    // file:// mode — can't fetch. Show blank-start + file loader only.
+    el.innerHTML = `
+      <div class="pack-card" onclick="startBlank()">
+        <div class="pack-emoji">📓</div>
+        <div class="pack-info">
+          <div class="pack-name">Start From Scratch</div>
+          <div class="pack-sub">Build your own list. Add every species yourself.</div>
+        </div>
+        <div class="pack-count">0</div>
+      </div>`;
+    document.getElementById('setup-note').insertAdjacentHTML('afterbegin',
+      `<div style="color:var(--rust);margin-bottom:10px">
+        Region packs can't load from a downloaded file. Use the hosted version,
+        or load a pack file from your device below.
+      </div>`);
+    return;
+  }
+
+  el.innerHTML = manifest.packs.map(p => {
+    const soon = p.status === 'coming-soon';
+    const count = soon ? 'soon' : (p.speciesCount === 0 ? '0' : p.speciesCount);
+    return `
+      <div class="pack-card ${soon ? 'soon' : ''}" ${soon ? '' : `onclick="choosePack('${p.id}','${p.file}')"`}>
+        <div class="pack-emoji">${packEmoji(p.id)}</div>
+        <div class="pack-info">
+          <div class="pack-name">${p.name}</div>
+          <div class="pack-sub">${p.subtitle}</div>
+        </div>
+        <div class="pack-count ${soon ? 'soon' : ''}">${count}</div>
+      </div>`;
+  }).join('');
+}
+
+async function choosePack(id, file) {
+  try {
+    const res = await fetch(file, { cache:'no-cache' });
+    if (!res.ok) throw new Error('fetch failed');
+    const pack = await res.json();
+    installPack(pack);
+  } catch(e) {
+    toast("Couldn't load that pack.");
+  }
+}
+
+function startBlank() {
+  installPack({ id:'blank', name:'My Own List', subtitle:'Species you add yourself', species:[] });
+}
+
+function loadPackFromFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const pack = JSON.parse(ev.target.result);
+      if (!pack.species || !Array.isArray(pack.species)) throw new Error('bad pack');
+      installPack(pack);
+    } catch(err) { toast("That doesn't look like a pack file."); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// Returning users keep a saved copy of their pack. When the repo has a newer
+// packVersion of the same pack, swap it in quietly. Sightings are untouched.
+async function refreshPack() {
+  if (!packMeta || !packMeta.id || packMeta.id === 'blank' || location.protocol === 'file:') return;
+  try {
+    const manifest = await loadManifest();
+    const entry = manifest && manifest.packs.find(p => p.id === packMeta.id && p.status === 'available');
+    if (!entry) return;
+    const pack = await (await fetch(entry.file, { cache:'no-cache' })).json();
+    if (!pack || !Array.isArray(pack.species) || !pack.species.length || !pack.packVersion || pack.packVersion === packMeta.packVersion) return;
+    SPECIES = pack.species;
+    packMeta = { id: pack.id, name: pack.name, subtitle: pack.subtitle || '', packVersion: pack.packVersion };
+    store(SK.pack, SPECIES); store(SK.packMeta, packMeta);
+    renderList(); renderCards(); updateCount();
+    toast(`${pack.name} pack updated`);
+  } catch(e) {}
+}
+
+// Install a pack — sightings are NOT touched
+function installPack(pack) {
+  SPECIES  = pack.species || [];
+  packMeta = { id: pack.id, name: pack.name, subtitle: pack.subtitle || '', packVersion: pack.packVersion || '' };
+  store(SK.pack, SPECIES);
+  store(SK.packMeta, packMeta);
+  seedMine();
+  showList();
+  renderList();
+  renderCards();
+  updateCount();
+  maybeShowGuide();
+  toast(SPECIES.length ? `${pack.name} loaded: ${SPECIES.length} species` : 'Blank list ready');
+}
+
+
+// ══════════════════════════════════════════════════════════════
+// BIRD SILHOUETTES
+// 11 hand-drawn shapes, assigned by family. Emoji could not do this:
+// Unicode has no heron, no gull, no woodpecker, no sparrow. When I
+// tried to fill those gaps with the nearest-looking glyph I ended up
+// with a flamingo standing in for a Great Blue Heron — a pink bird for
+// a grey one. A birder reads that as an error, and rightly.
+//
+// These are drawn at the FAMILY level, not the species level. Drawing
+// 269 species-accurate silhouettes would mean inventing shapes I don't
+// actually know. A body plan I can do honestly: a heron has an S-neck,
+// a dagger bill and stilt legs; a finch's bill is a seed-cracking cone
+// and a warbler's is a needle. That difference is a real field mark.
+// ══════════════════════════════════════════════════════════════
+const SIL = {
+  songbird:{t:'translate(22.1,28.7) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M663 3116 c-56 -18 -108 -51 -168 -107 -50 -47 -50 -47 -151 -51 -184 -7 -191 -45 -15 -94 122 -34 137 -50 171 -191 23 -91 23 -94 5 -145 -22 -65 -31 -216 -17 -283 39 -187 53 -240 80 -306 70 -174 202 -340 351 -441 46 -31 46 -31 21 -3 -19 22 -10 18 41 -18 68 -48 86 -57 72 -34 -4 7 2 6 17 -4 33 -20 63 -31 55 -20 -3 5 13 2 35 -6 22 -9 39 -19 38 -23 -41 -103 -127 -190 -180 -184 -51 5 -61 3 -87 -18 -16 -12 -41 -31 -55 -41 -14 -10 -26 -23 -26 -29 0 -6 8 -4 18 5 21 19 48 22 57 7 3 -5 26 -7 52 -3 47 6 47 6 8 -41 -39 -48 -40 -48 -85 -42 -81 12 -84 12 -88 -9 -2 -12 0 -16 5 -8 6 8 13 8 27 -3 29 -21 16 -26 -91 -33 -106 -8 -117 -11 -134 -43 -11 -20 -10 -20 12 -4 26 18 66 21 71 6 3 -10 97 -1 168 16 20 4 22 3 10 -5 -8 -6 -25 -11 -37 -11 -12 0 -31 -12 -42 -26 -27 -34 -27 -55 -1 -26 12 12 27 19 36 15 19 -7 119 41 157 76 31 28 102 33 175 12 38 -11 62 -5 62 15 0 21 33 17 64 -7 31 -24 35 -12 6 19 -24 25 -17 24 -132 26 -47 0 -89 4 -92 7 -12 12 15 68 32 67 9 -1 46 9 80 21 70 25 106 19 188 -30 28 -17 33 -17 44 -4 18 22 36 18 59 -11 19 -24 21 -24 21 -7 0 30 -40 59 -101 72 -61 13 -99 34 -99 56 0 34 133 214 163 221 23 5 26 8 16 16 -10 6 -3 8 23 6 20 -2 35 -1 32 3 -26 43 140 -5 282 -82 115 -62 128 -74 299 -283 172 -210 165 -202 208 -225 61 -34 87 -25 87 29 0 18 3 18 53 -5 174 -81 138 4 -117 280 -179 194 -190 208 -137 181 61 -32 21 46 -54 106 -79 62 -177 216 -157 248 31 51 -77 263 -223 434 -31 37 -79 104 -107 149 -114 185 -216 283 -420 400 -33 19 -61 48 -93 96 -25 37 -57 79 -70 91 -14 13 -25 29 -25 35 0 6 -18 29 -40 50 -22 21 -40 43 -40 48 0 16 -64 66 -92 72 -15 4 -26 10 -23 14 12 21 -142 25 -202 7z m689 -1696 c13 0 -53 -92 -106 -148 -38 -41 -83 -68 -93 -58 -11 11 121 179 150 191 16 7 26 14 21 17 -5 3 -3 3 4 1 8 -1 18 -3 24 -3z m-357 -240 c4 -6 -7 -10 -27 -10 -25 0 -29 3 -18 10 19 13 37 13 45 0z'},
+  finch:{t:'translate(22.5,35.1) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M481 2878 c-45 -15 -79 -35 -110 -66 -26 -25 -75 -60 -111 -78 -136 -69 -126 -95 51 -136 73 -17 119 -130 119 -293 0 -311 205 -576 554 -716 104 -41 105 -30 -11 -114 -52 -38 -116 -87 -140 -107 -53 -46 -83 -54 -133 -39 -74 22 -137 -8 -178 -86 -19 -35 -14 -40 13 -10 30 32 34 33 50 10 11 -14 17 -15 36 -6 54 26 119 23 119 -6 1 -26 1 -26 13 -3 7 12 16 20 20 16 7 -7 84 21 104 38 12 10 92 18 166 18 31 0 39 4 47 25 12 31 36 32 68 3 22 -21 24 -21 21 -4 -10 49 -49 60 -135 38 -147 -37 -137 -1 34 129 50 38 70 48 86 42 25 -8 189 -7 217 2 59 19 45 -51 -36 -175 -87 -133 -115 -154 -193 -146 -99 11 -115 10 -132 -11 -8 -10 -32 -26 -52 -35 -36 -17 -70 -58 -48 -58 5 0 10 4 10 8 0 9 44 32 59 32 5 0 11 -10 14 -21 4 -16 10 -20 24 -14 10 4 44 9 75 10 31 2 62 6 68 10 6 4 10 -5 10 -22 1 -26 2 -27 14 -10 8 10 16 17 18 16 7 -5 98 40 98 49 0 5 17 12 38 16 109 18 117 21 120 44 4 27 37 30 65 4 19 -17 20 -16 7 8 -24 46 -53 51 -118 20 -66 -32 -75 -28 -52 25 25 58 84 150 126 197 18 21 36 49 40 63 4 15 13 25 25 25 10 0 29 11 43 25 13 13 36 27 50 31 15 3 29 10 32 15 3 5 15 9 26 9 11 0 28 9 37 19 13 15 53 26 167 45 82 14 163 28 180 32 38 7 159 -17 313 -62 143 -42 239 -45 140 -4 -18 8 -26 16 -19 20 16 10 -99 58 -318 134 -233 79 -266 95 -207 96 52 1 9 42 -82 80 -36 14 -71 38 -91 62 -19 21 -55 53 -80 70 -26 17 -63 45 -84 62 -20 17 -69 49 -110 70 -40 22 -100 64 -133 95 -85 78 -160 131 -252 179 -73 38 -163 121 -163 150 0 20 -123 121 -191 157 -97 51 -230 60 -338 23z m159 -1578 c0 -5 -11 -10 -25 -10 -14 0 -25 5 -25 10 0 6 11 10 25 10 14 0 25 -4 25 -10z m437 -116 c14 -14 -16 -17 -55 -5 -2 1 0 6 3 11 9 15 34 12 52 -6z'},
+  warbler:{t:'translate(23.3,40.3) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M630 2702 c-31 -10 -85 -39 -121 -63 -58 -40 -77 -47 -167 -63 -121 -21 -134 -32 -49 -41 216 -22 289 -91 378 -352 73 -217 314 -421 578 -489 89 -23 93 -16 -50 -99 -181 -105 -257 -178 -244 -236 7 -31 7 -31 23 -7 8 13 17 25 18 27 2 2 12 -7 23 -20 19 -24 19 -24 14 3 -13 70 163 114 264 66 16 -8 26 -8 36 1 20 16 44 4 56 -27 9 -27 9 -27 10 -2 1 47 -24 64 -111 74 -80 10 -79 16 20 89 129 95 164 117 189 117 12 0 25 5 29 11 13 21 122 1 228 -43 55 -23 129 -51 163 -62 50 -17 90 -44 195 -131 229 -189 285 -216 232 -114 -20 39 -15 43 29 24 112 -47 68 5 -148 175 -168 133 -297 257 -255 246 171 -44 173 -31 12 71 -76 48 -137 98 -212 173 -58 58 -143 132 -190 165 -47 32 -109 80 -137 106 -69 62 -176 132 -255 168 -35 16 -81 48 -103 71 -139 145 -316 208 -455 162z m699 -1081 c-54 -42 -182 -121 -188 -115 -3 3 1 10 9 14 8 5 53 34 100 64 84 54 125 73 79 37z'},
+  duck:{t:'translate(23.3,39.7) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M690 2727 c-97 -27 -150 -78 -213 -203 -45 -90 -116 -155 -239 -220 -109 -58 -138 -80 -138 -104 0 -25 27 -45 42 -33 7 6 49 13 94 16 58 3 94 12 130 30 339 172 461 32 243 -279 -252 -359 -246 -567 17 -634 322 -83 1310 -22 1419 86 8 9 32 20 52 26 51 14 160 85 175 114 57 110 139 221 194 266 34 27 67 62 74 76 7 15 16 35 21 44 13 25 11 28 -8 21 -15 -5 -16 -3 -5 8 20 21 16 42 -7 30 -10 -6 -21 -8 -23 -6 -3 3 -21 -2 -41 -10 -57 -24 -86 6 -39 41 16 12 16 13 0 14 -9 0 -28 11 -42 25 -14 14 -37 25 -52 25 -26 0 -26 0 -4 -18 34 -27 -185 -29 -335 -2 -422 76 -683 80 -867 13 -86 -30 -84 -32 -67 74 66 422 -98 680 -381 600z m1680 -755 c0 -39 -26 -59 -56 -42 -34 19 -32 32 9 47 44 16 47 16 47 -5z'},
+  heron:{t:'translate(22.9,11.1) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M866 3591 c-23 -7 -48 -19 -57 -27 -8 -8 -19 -14 -24 -14 -5 0 -21 -11 -35 -25 -21 -20 -68 -36 -221 -76 -380 -97 -432 -127 -201 -114 81 5 170 8 197 7 28 -1 150 -3 273 -6 199 -3 225 -6 243 -22 70 -63 48 -163 -33 -150 -159 26 -285 -279 -233 -564 22 -116 30 -150 37 -150 4 0 8 -18 8 -41 0 -23 4 -38 9 -34 6 3 13 -10 17 -30 3 -19 10 -38 15 -41 5 -3 10 -24 10 -47 2 -42 2 -42 9 -7 6 30 8 31 9 8 2 -41 12 -63 22 -46 6 9 9 1 10 -22 2 -35 2 -35 8 0 7 36 39 -58 42 -122 1 -23 1 -22 9 2 8 25 8 25 9 1 1 -13 4 -22 7 -18 3 3 1 29 -6 56 -15 65 -6 90 11 29 7 -26 16 -45 20 -43 3 3 16 -32 29 -78 29 -107 28 -105 29 -82 0 11 -6 54 -13 95 -8 41 -13 76 -11 78 5 6 60 -116 87 -191 16 -45 26 -66 22 -47 -4 19 -7 50 -7 68 0 20 -3 28 -9 20 -5 -9 -8 -9 -8 -1 0 6 -3 20 -6 30 -5 15 -4 16 6 3 10 -13 11 -12 6 3 -3 10 -6 24 -6 30 0 7 -4 6 -10 -3 -5 -8 -10 -10 -10 -5 0 55 39 23 77 -64 48 -107 62 -136 63 -124 0 7 -9 36 -21 65 -38 95 -49 129 -39 123 13 -8 13 1 0 26 -22 41 1 16 26 -28 45 -80 87 -145 104 -162 9 -9 40 -46 69 -83 29 -38 55 -68 58 -68 3 0 0 7 -7 15 -7 9 -10 18 -8 21 51 51 142 -361 107 -488 -6 -23 -8 -63 -5 -89 14 -104 -84 -648 -122 -677 -20 -15 -134 -16 -201 0 -42 9 -54 9 -64 -2 -10 -10 -9 -12 5 -7 12 4 18 1 18 -8 0 -8 15 -17 38 -22 47 -9 -25 -20 -146 -22 -72 -1 -112 -12 -112 -31 0 -6 8 -5 19 2 16 9 25 9 44 -1 19 -10 51 -9 176 4 168 17 188 16 113 -9 -28 -10 -53 -24 -56 -32 -9 -24 -7 -27 8 -15 7 6 20 9 28 6 13 -5 65 15 166 62 27 13 55 15 143 10 91 -5 109 -3 109 9 0 8 5 14 10 14 18 0 10 -18 -17 -40 -26 -20 -37 -21 -145 -18 -89 2 -120 0 -130 -11 -11 -11 -9 -12 11 -6 14 4 26 3 31 -5 7 -11 27 -18 59 -19 41 -2 -8 -12 -105 -21 -88 -9 -113 -15 -129 -31 -20 -20 -20 -20 7 -8 19 8 31 9 40 1 13 -10 77 -4 285 29 95 15 103 12 73 -29 -14 -19 -20 -37 -16 -48 7 -19 37 8 83 77 26 39 26 39 109 39 73 0 85 2 94 20 9 17 14 19 33 8 20 -10 21 -10 8 5 -12 15 -27 16 -107 11 -93 -7 -93 -7 -100 20 -10 39 3 618 15 704 9 66 8 80 -10 135 -60 177 -82 328 -44 303 21 -14 24 -14 18 -1 -4 12 6 10 40 -9 30 -15 47 -20 50 -13 2 8 11 7 28 -4 28 -17 79 -23 79 -9 0 23 29 7 72 -40 25 -27 51 -50 59 -52 32 -7 145 -102 175 -147 37 -54 56 -71 62 -53 2 6 10 8 18 5 10 -4 14 3 14 26 0 31 0 31 33 11 43 -26 57 -25 57 5 0 16 6 25 15 25 24 0 26 19 9 90 -8 36 -19 86 -24 112 -11 58 -51 152 -102 237 -43 71 -47 84 -17 50 20 -24 20 -24 13 1 -4 14 20 -10 56 -57 34 -46 64 -83 67 -83 6 0 -81 124 -123 173 -18 21 -35 54 -39 74 -8 47 -26 84 -36 77 -5 -3 -6 2 -3 10 3 9 -6 36 -20 61 -15 25 -24 45 -22 45 3 0 27 -36 52 -80 53 -90 67 -105 29 -29 -81 159 -291 431 -494 640 -241 247 -505 292 -638 109 -70 -98 -68 -96 -99 -85 -43 15 -74 83 -74 163 0 94 11 111 96 138 145 45 228 233 175 392 -21 62 -24 105 -6 95 5 -4 51 -34 100 -68 50 -34 113 -74 140 -89 28 -15 42 -21 31 -14 -162 112 -330 234 -371 270 -83 71 -212 95 -319 59z m780 -1996 c47 -29 114 -349 84 -405 -7 -13 -6 -38 5 -82 16 -69 20 -311 8 -526 -6 -121 -6 -121 -67 -127 -112 -11 -150 3 -154 54 -5 71 56 455 100 625 19 76 19 83 4 155 -16 73 -46 286 -46 323 0 19 12 16 66 -17z M1298 3395 c45 -63 66 -85 45 -47 -10 18 -29 43 -42 55 -25 22 -25 22 -3 -8z M1210 2004 c0 -11 48 -84 55 -84 3 0 -7 19 -21 43 -32 50 -34 53 -34 41z'},
+  gull:{t:'translate(23.5,28.2) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M641 3144 c-25 -9 -61 -26 -80 -39 -36 -22 -46 -32 -115 -111 -30 -35 -48 -45 -124 -67 -94 -29 -135 -59 -147 -110 -9 -33 60 -31 167 4 85 28 114 23 185 -29 46 -34 46 -42 8 -156 -162 -484 -5 -916 384 -1052 71 -25 71 -27 67 -271 -5 -309 -13 -324 -187 -309 -77 7 -129 1 -129 -15 0 -5 7 -6 15 -3 8 4 15 1 15 -5 0 -7 6 -11 13 -10 34 4 40 -3 15 -17 -38 -20 -35 -30 10 -28 151 6 179 5 214 -10 21 -9 50 -16 65 -16 27 0 27 0 5 -20 -24 -22 -31 -40 -9 -21 8 6 17 8 20 4 4 -3 51 -7 104 -8 54 -1 114 -5 133 -9 41 -9 72 22 50 49 -24 29 -28 218 -8 350 14 95 15 129 6 173 -6 25 -4 32 7 32 8 0 15 6 15 14 0 19 81 39 138 34 32 -3 52 0 60 9 7 7 34 13 62 13 28 0 50 4 50 8 0 43 235 47 365 6 96 -30 175 -42 175 -26 0 8 19 10 60 5 71 -7 74 -2 18 31 -52 31 -44 32 102 1 148 -30 157 -19 35 42 l-58 30 68 -1 c139 -2 95 29 -140 98 -183 54 -226 72 -219 91 3 7 -15 29 -43 50 -49 38 -42 40 37 9 43 -17 1 23 -80 77 -45 30 -45 30 -5 24 63 -9 -5 24 -133 66 -89 29 -105 38 -126 69 -75 112 -234 230 -364 271 -90 29 -123 47 -226 120 -122 87 -130 104 -107 219 13 63 17 188 8 210 -4 8 -8 24 -10 35 -6 35 -36 95 -47 95 -6 0 -9 4 -5 9 33 54 -216 121 -314 85z m584 -1628 c36 -24 53 -108 29 -151 -15 -28 -16 -38 -6 -60 14 -29 15 -120 3 -243 -11 -111 -22 -122 -127 -129 -79 -6 -79 -6 -81 41 -1 45 -1 46 25 40 27 -5 27 -5 -3 22 -35 32 -40 134 -16 304 8 57 9 99 3 126 -11 51 -3 68 32 62 16 -3 23 -1 19 5 -9 15 95 1 122 -17z'},
+  shorebird:{t:'translate(22.0,28.4) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M558 3130 c-92 -16 -138 -61 -162 -160 -11 -44 -12 -46 -112 -95 -172 -85 -172 -127 1 -82 133 35 232 -69 201 -210 -87 -398 153 -821 515 -908 66 -16 74 -233 19 -485 -52 -236 -57 -243 -174 -242 -86 2 -125 -7 -86 -19 20 -6 16 -7 -21 -8 -25 -1 -54 -8 -65 -16 -14 -11 -15 -15 -4 -14 8 1 23 -1 33 -6 18 -8 130 -2 217 11 41 7 44 6 31 -9 -12 -15 -11 -17 11 -17 24 0 58 27 58 46 1 25 17 35 43 25 35 -13 35 2 2 31 -39 33 -29 113 47 385 31 112 31 112 10 180 -39 130 -47 120 83 103 44 -6 89 -12 100 -13 11 -1 23 -6 27 -12 5 -6 8 -5 8 4 0 10 3 11 14 2 21 -17 29 -106 13 -137 -11 -20 -11 -36 -3 -71 12 -56 -7 -336 -29 -410 -18 -61 -40 -73 -138 -73 -64 0 -139 -19 -82 -20 17 -1 16 -3 -7 -16 -63 -33 -1 -41 141 -17 92 15 94 15 132 -6 40 -23 59 -5 28 26 -13 13 -16 176 -6 258 5 33 16 110 25 170 20 133 19 172 -1 250 -18 67 -17 71 12 55 22 -11 31 3 10 16 -19 11 132 45 186 42 47 -3 50 -2 50 22 0 21 6 26 37 31 20 3 45 12 54 20 51 42 310 -2 449 -76 141 -75 380 -149 320 -99 -19 16 -18 16 30 10 50 -6 50 -6 -10 29 -33 19 -75 40 -92 46 -18 6 -33 15 -33 20 0 6 -26 22 -58 35 -61 27 -175 94 -170 99 2 2 64 -9 138 -25 173 -37 172 -34 -6 51 -458 218 -479 232 -580 376 -151 215 -308 329 -666 483 -101 43 -120 66 -167 189 -62 164 -125 213 -301 236 -14 1 -46 -1 -72 -5z'},
+  raptor:{t:'translate(23.3,13.5) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M590 3675 c-82 -23 -155 -62 -170 -91 -8 -14 -31 -34 -51 -44 -86 -44 -128 -147 -84 -206 14 -18 14 -17 15 12 0 44 114 45 170 2 140 -108 160 -182 101 -365 -42 -130 -36 -237 20 -361 16 -37 39 -101 50 -144 11 -43 39 -131 63 -196 24 -64 51 -141 60 -170 10 -28 21 -50 26 -47 10 6 66 -81 74 -118 4 -15 10 -25 15 -23 10 7 159 -216 167 -250 3 -13 10 -24 15 -24 5 0 9 -6 9 -12 0 -31 22 -87 33 -85 34 6 -4 -130 -61 -215 -27 -42 -44 -46 -100 -22 -68 28 -122 4 -124 -55 -1 -28 -4 -31 -56 -42 -86 -17 -153 -113 -102 -144 6 -4 10 5 10 20 0 36 49 85 62 62 11 -20 41 -22 71 -5 12 7 31 13 42 13 11 1 31 5 44 9 23 8 21 5 -12 -35 -40 -46 -49 -98 -24 -134 13 -16 14 -15 9 13 -6 41 23 89 43 72 10 -8 25 -1 64 34 103 91 181 102 253 35 35 -32 48 -39 70 -35 40 8 49 -31 23 -99 -7 -18 -6 -18 18 3 47 44 43 120 -9 161 -14 11 -20 22 -15 25 5 3 32 -20 60 -51 46 -53 52 -57 71 -45 18 11 21 10 30 -13 11 -30 -1 -69 -27 -84 -17 -10 -17 -10 3 -11 96 -1 84 141 -18 211 -75 50 -84 68 -69 134 16 69 23 73 61 33 26 -26 33 -30 40 -18 7 11 10 12 10 2 0 -7 4 -11 9 -8 10 6 12 2 47 -89 13 -33 23 -52 23 -42 2 41 29 9 72 -85 27 -62 39 -79 39 -58 0 9 6 8 20 -5 20 -18 21 -18 15 1 -3 10 0 8 7 -6 7 -14 16 -28 21 -31 4 -3 26 -75 49 -160 22 -85 46 -167 53 -184 7 -16 18 -55 25 -85 39 -177 48 -204 88 -252 14 -17 16 -17 28 0 12 15 13 15 14 1 0 -19 36 -45 75 -55 32 -8 45 6 45 51 0 22 3 26 12 17 17 -17 28 -15 29 6 0 12 3 9 10 -8 16 -44 69 -66 69 -30 0 17 5 30 10 30 19 0 10 55 -41 233 -27 99 -70 264 -95 366 -25 102 -47 195 -50 206 -8 35 144 -135 217 -243 73 -106 89 -116 89 -54 0 32 1 34 13 17 24 -31 37 -8 37 63 0 71 -30 153 -83 225 -13 18 -29 51 -36 74 -6 23 -28 75 -48 115 -29 58 -37 85 -37 130 -1 57 6 73 18 43 21 -55 22 91 1 183 -7 28 -5 32 10 25 14 -5 9 10 -21 66 -31 58 -36 74 -25 80 11 7 9 12 -9 22 -25 16 -84 132 -69 137 29 11 -4 114 -76 242 -30 52 -53 97 -52 100 1 3 -12 30 -29 60 -16 30 -29 62 -27 71 2 9 -3 22 -12 29 -8 7 -15 16 -15 21 0 5 -12 28 -27 52 -63 98 -120 162 -230 259 -63 56 -150 145 -193 198 -43 52 -108 127 -145 165 -68 72 -169 192 -171 203 -11 50 -104 132 -214 188 -69 34 -229 44 -320 19z m692 -2257 c-35 -88 -132 -151 -117 -75 10 51 37 137 43 137 3 0 17 -10 30 -22 25 -23 25 -23 13 -1 -16 31 -14 33 18 17 29 -15 29 -15 13 -56z m-406 -175 c-19 -20 -45 4 -30 26 17 24 17 24 26 1 5 -13 6 -25 4 -27z'},
+  owl:{t:'translate(23.2,19.9) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M692 3392 c3 -32 15 -78 27 -102 25 -52 25 -51 5 -43 -31 12 27 -97 75 -141 27 -25 27 -23 -14 -92 -72 -119 -103 -284 -84 -445 11 -96 11 -96 -36 -160 -251 -341 -188 -1003 134 -1401 70 -87 70 -87 18 -104 -91 -30 -104 -39 -122 -95 -24 -71 -22 -119 5 -168 30 -53 35 -52 35 8 0 57 17 81 57 81 19 0 38 10 55 28 23 24 25 25 19 5 -17 -54 33 -170 87 -203 38 -24 42 -21 22 16 -24 46 -19 82 15 114 17 16 30 39 30 52 1 69 60 83 74 17 3 -19 16 -36 35 -47 34 -19 47 -64 31 -107 -14 -36 -8 -41 23 -20 32 21 59 78 63 134 2 24 6 46 8 49 3 2 -1 20 -9 39 -8 20 -15 37 -15 39 0 2 50 4 110 4 111 0 111 0 95 -31 -29 -56 3 -189 57 -234 34 -29 45 -27 29 3 -24 45 -14 98 24 126 19 15 35 35 35 45 0 67 61 56 74 -14 4 -19 17 -42 30 -52 33 -26 39 -54 22 -104 -18 -53 -18 -53 22 -27 49 31 85 114 83 191 0 29 0 29 20 3 15 -19 30 -26 55 -26 41 0 70 -50 60 -103 -8 -38 15 -22 38 27 50 106 -3 211 -126 252 -58 19 -58 15 -1 78 336 372 411 1087 150 1431 -43 58 -45 62 -37 105 31 170 -18 424 -103 535 -14 18 -12 23 23 65 57 68 89 139 57 127 -8 -3 -4 13 11 45 22 47 42 158 28 158 -3 0 -53 -31 -111 -69 -58 -38 -105 -68 -105 -66 0 2 4 15 10 29 19 52 -67 -12 -120 -88 -29 -43 -29 -43 -92 -28 -91 21 -372 21 -458 0 -36 -9 -65 -16 -66 -15 -38 79 -171 192 -144 123 6 -16 6 -25 0 -21 -5 3 -53 35 -106 70 -116 78 -108 78 -102 7z m274 -398 c27 -21 32 -30 23 -40 -62 -75 5 -214 104 -214 46 0 99 27 117 59 11 21 11 21 50 -5 42 -28 41 -23 7 -103 -14 -32 -13 -37 26 -122 42 -91 51 -102 60 -71 3 9 20 49 38 89 32 71 32 71 11 122 -27 62 -28 54 13 85 34 26 34 26 67 -10 103 -112 299 30 212 154 -18 26 -14 33 27 62 79 57 161 -153 113 -293 -15 -45 -99 -137 -125 -137 -6 0 -9 -7 -5 -15 4 -12 -6 -15 -58 -15 -84 0 -179 -30 -250 -80 -57 -40 -57 -40 -102 -9 -83 57 -152 81 -247 87 -49 3 -84 8 -78 11 5 4 -11 22 -37 41 -123 92 -145 272 -47 388 43 50 38 49 81 16z'},
+  woodpecker:{t:'translate(23.2,10.8) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M1240 3616 c-36 -13 -91 -32 -122 -44 -44 -16 -65 -19 -90 -12 -135 37 -428 51 -428 20 0 -10 160 -82 270 -120 134 -47 266 -157 316 -264 39 -83 32 -113 -43 -198 -175 -201 -213 -519 -113 -950 19 -85 18 -91 -12 -53 -10 13 -47 39 -81 57 -34 18 -90 61 -126 96 -66 64 -94 79 -130 67 -26 -8 -28 -25 -2 -18 25 6 61 -14 61 -34 0 -10 12 -28 28 -40 27 -24 27 -24 -11 -3 -81 43 -168 33 -167 -19 1 -14 2 -13 11 2 16 27 73 23 93 -8 9 -14 23 -25 31 -25 35 0 193 -94 193 -114 -1 -108 6 -228 14 -232 26 -17 -20 -74 -60 -74 -13 0 -20 -4 -17 -10 10 -16 61 -12 84 8 28 22 40 76 41 177 1 76 24 80 36 6 2 -8 10 -18 18 -23 20 -11 20 -35 2 -71 -14 -26 -14 -27 5 -16 30 16 43 57 30 98 -20 65 15 11 38 -59 22 -68 41 -105 41 -82 0 29 29 8 50 -39 13 -28 41 -64 62 -81 35 -27 38 -34 38 -78 0 -27 5 -52 10 -55 6 -3 10 -19 10 -34 0 -43 11 -91 20 -86 23 14 14 -47 -34 -238 -78 -305 -102 -445 -73 -434 13 5 15 -3 10 -50 -6 -51 -5 -55 13 -49 18 5 19 2 16 -36 -4 -33 -2 -40 10 -35 13 4 16 -12 21 -96 10 -184 28 -181 92 12 29 89 86 193 93 170 3 -8 10 -27 18 -44 7 -16 22 -86 34 -155 30 -185 41 -179 75 40 9 58 25 123 37 145 38 73 88 307 88 413 0 45 10 40 49 -24 72 -120 131 -150 131 -66 0 13 3 13 19 -2 32 -29 42 5 34 120 -13 189 -10 326 9 364 45 93 77 346 89 685 5 154 10 287 11 295 4 53 -15 176 -35 237 -14 40 -23 74 -20 76 2 3 -13 38 -33 78 -21 41 -37 77 -36 82 1 4 -22 42 -51 85 -30 42 -59 91 -66 108 -13 33 -13 254 0 254 13 0 -17 86 -53 152 -19 35 -33 68 -31 74 5 16 -82 91 -142 122 -115 58 -261 69 -375 28z'},
+  hummingbird:{t:'translate(23.2,26.5) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M2410 3279 c-66 -275 -199 -516 -386 -699 -47 -47 -81 -74 -74 -61 34 67 -95 34 -234 -61 -69 -47 -135 -100 -253 -206 -106 -95 -116 -90 -178 81 -68 189 -234 245 -454 154 -88 -36 -114 -37 -482 -23 -221 9 -302 5 -268 -14 9 -5 96 -14 193 -20 434 -26 540 -89 610 -363 7 -28 15 -44 18 -36 3 7 9 -3 13 -23 6 -34 25 -54 25 -28 0 31 19 1 39 -62 13 -40 38 -102 56 -138 18 -36 45 -92 60 -125 36 -76 177 -219 293 -295 45 -30 82 -60 82 -66 0 -37 90 -82 137 -69 28 8 28 8 3 15 -16 5 -19 8 -7 9 9 1 17 8 17 16 0 13 4 14 21 4 17 -9 23 -8 30 2 7 12 9 12 9 0 0 -10 3 -11 13 -2 8 6 17 8 20 4 4 -3 7 -1 7 5 0 7 5 12 10 12 6 0 10 -7 10 -15 0 -18 52 -52 93 -61 16 -3 49 -20 74 -37 25 -16 87 -49 139 -72 86 -39 104 -53 241 -183 150 -142 185 -169 119 -88 -48 59 -46 69 6 21 47 -45 44 -41 -87 132 -54 71 -124 180 -174 273 -95 175 -190 319 -286 432 -63 75 -81 104 -50 78 21 -18 48 5 39 34 -6 18 -5 19 8 8 19 -15 43 8 36 36 -4 13 1 17 21 17 22 0 26 4 26 28 -1 22 4 27 22 27 35 0 41 29 12 53 -24 20 -24 20 12 13 58 -10 96 25 51 48 -36 19 -41 27 -12 19 49 -13 141 26 110 47 -8 5 -25 10 -37 10 -35 0 -27 15 10 18 83 6 160 71 85 73 -43 0 -43 0 11 20 105 37 151 89 74 83 -45 -4 -46 -3 -18 7 95 37 193 128 123 115 -33 -6 -33 -6 -8 11 91 64 134 127 73 105 -24 -8 -18 1 34 53 73 73 80 92 27 70 -37 -15 -37 -15 4 29 81 88 86 128 10 80 -41 -26 -41 -26 0 22 39 46 86 134 77 143 -3 2 -26 -14 -52 -35 -45 -37 -47 -37 -29 -10 85 132 100 213 26 141 -39 -38 -39 -38 -15 21 50 125 43 168 -14 89 -41 -57 -42 -57 -25 11 8 30 14 77 12 102 -3 47 -3 47 -31 -5 -34 -65 -33 -66 -29 9 6 117 -12 125 -38 17z'},
+  cardinal:{t:'translate(23.3,5.0) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M789 3873 c-126 -130 -175 -186 -296 -343 -45 -58 -107 -132 -138 -165 -50 -52 -76 -91 -79 -117 -1 -5 -32 -29 -71 -55 -67 -44 -205 -173 -205 -191 0 -5 12 -9 28 -9 66 0 312 -86 296 -104 -13 -15 -13 -17 1 -23 13 -5 14 -10 4 -27 -10 -20 -9 -21 7 -15 15 6 17 5 7 -5 -15 -15 -17 -33 -3 -24 13 8 13 -1 -2 -28 -10 -20 -10 -21 7 -7 16 14 17 13 11 -8 -5 -15 -3 -24 8 -28 12 -5 13 -11 6 -24 -15 -29 -13 -45 4 -31 12 10 13 6 6 -26 -6 -25 -5 -40 2 -44 6 -4 9 -21 6 -37 -2 -17 -1 -29 2 -27 4 2 10 -57 13 -133 17 -382 182 -680 493 -892 57 -39 106 -75 109 -80 4 -6 11 -8 16 -5 5 3 18 -9 30 -27 17 -27 20 -29 16 -9 -6 23 -5 23 24 -5 24 -23 29 -25 23 -9 -7 20 -7 20 13 0 61 -60 46 -91 -133 -262 -199 -191 -198 -191 -264 -162 -64 27 -131 19 -70 -9 58 -26 -6 -28 -89 -2 -80 24 -109 20 -152 -22 -37 -38 -32 -46 12 -19 44 27 69 27 69 1 0 -13 7 -20 20 -20 24 0 25 -4 4 -35 -20 -30 -11 -32 23 -5 30 23 49 25 56 6 10 -25 194 -7 243 24 18 11 31 10 92 -9 38 -11 84 -21 101 -21 17 0 31 -5 31 -10 0 -27 54 -32 75 -6 25 31 64 18 110 -35 28 -34 28 -34 22 1 -13 67 -87 110 -189 110 -54 0 -128 26 -128 45 0 29 165 202 283 298 26 21 56 56 67 78 24 46 16 44 77 18 26 -11 42 -15 36 -8 -23 23 -14 28 22 13 43 -18 67 -18 44 -1 -13 10 -8 12 33 13 56 1 56 2 23 -79 -56 -137 -105 -179 -180 -153 -43 14 -85 12 -85 -5 0 -5 9 -9 20 -9 11 0 20 -4 20 -10 0 -14 -27 -12 -84 5 -60 18 -105 8 -136 -32 -28 -36 -25 -48 6 -24 34 27 74 28 68 4 -5 -17 8 -18 168 -17 128 0 178 -3 193 -13 11 -7 29 -13 40 -13 12 0 30 -7 41 -15 27 -20 55 -18 61 4 7 29 29 15 49 -32 15 -36 18 -39 22 -19 11 70 -40 122 -121 122 -77 0 -79 9 -25 162 30 87 30 87 86 42 31 -25 73 -55 94 -67 45 -26 232 -404 393 -797 100 -245 197 -385 279 -406 29 -7 66 17 66 43 0 17 15 17 30 -2 7 -9 18 -14 24 -12 6 2 24 -2 39 -10 137 -69 56 150 -289 787 -199 369 -259 495 -214 455 17 -16 16 -8 -10 56 -17 41 -25 68 -18 61 24 -24 26 -11 3 31 -48 88 -43 96 21 41 175 -149 198 -134 83 53 -29 47 -52 99 -55 120 -14 118 -117 305 -271 494 -38 46 -88 115 -111 152 -73 119 -147 211 -270 338 -119 124 -120 125 -207 297 -52 104 -112 207 -151 258 -69 92 -73 100 -47 90 14 -6 14 -3 -3 16 -12 13 -20 28 -18 33 3 6 -12 26 -31 45 -42 41 -43 48 -8 52 25 3 23 5 -26 32 -53 28 -53 28 -4 51 53 25 50 29 -32 43 -50 8 -50 8 -3 38 61 37 60 41 -6 34 -54 -6 -54 -6 -24 47 34 60 31 63 -29 27 -43 -25 -43 -25 17 67 83 126 79 130 -45 35 -21 -17 -36 -24 -32 -16 18 42 75 188 81 208 13 40 -8 24 -125 -95z'},
+  nuthatch:{t:'translate(23.3,5.0) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M2456 3979 c-27 -15 -41 -18 -49 -10 -46 46 -110 -3 -179 -139 -23 -47 -61 -106 -84 -132 -24 -28 -81 -125 -134 -230 -116 -229 -165 -303 -241 -364 -180 -144 -529 -660 -782 -1155 -123 -243 -153 -291 -238 -389 -350 -399 -400 -502 -403 -830 -2 -217 0 -213 -132 -390 -310 -418 -263 -446 133 -79 147 137 236 205 297 228 105 39 426 86 696 101 478 28 631 128 934 615 38 61 70 112 73 114 2 3 3 -63 2 -146 -1 -93 3 -158 10 -171 18 -34 13 -89 -14 -140 -23 -44 -25 -92 -5 -92 4 0 10 -21 13 -46 6 -54 19 -73 41 -55 12 10 19 8 35 -8 50 -50 64 -16 29 69 -22 53 -22 53 1 93 17 29 25 65 31 131 10 116 18 144 40 151 11 3 17 12 14 19 -3 7 7 30 22 52 57 84 74 125 68 165 -5 29 -1 47 15 74 23 40 28 85 9 85 -34 -1 -128 -115 -128 -154 0 -33 -61 -159 -71 -149 -25 25 -22 207 4 259 14 29 31 72 38 98 6 25 14 46 18 46 34 0 42 26 21 73 -23 53 -16 108 29 207 21 48 19 64 -9 57 -37 -10 -33 39 10 123 12 24 18 46 13 47 -42 14 -47 29 -24 67 19 30 20 36 7 36 -21 0 -20 10 1 25 23 17 7 35 -33 35 -43 0 -46 33 -10 96 13 23 24 54 24 68 0 27 0 27 -45 9 -6 -2 -13 6 -15 19 -2 17 -14 26 -45 36 -32 10 -43 19 -45 35 -2 32 -1 40 7 59 4 11 1 18 -12 20 -15 4 -13 7 10 18 33 16 31 30 -9 50 -41 21 -42 22 -36 123 2 58 -2 133 -13 205 -28 190 -9 343 68 537 156 396 166 499 43 434z'},
+  kingfisher:{t:'translate(23.3,31.7) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M915 2949 c-36 -75 -46 -69 -21 14 20 66 0 48 -40 -37 -30 -64 -40 -57 -18 14 4 11 2 12 -6 4 -6 -6 -20 -51 -30 -100 -10 -49 -19 -75 -20 -59 -2 63 -17 -2 -24 -100 -9 -145 -48 -223 -121 -244 -234 -66 -555 -183 -555 -202 0 -20 341 -4 507 23 65 11 76 10 114 -8 24 -10 49 -18 55 -16 6 1 17 -5 24 -13 18 -21 35 -19 19 3 -7 9 -2 7 12 -5 14 -13 31 -23 37 -23 30 0 42 -43 27 -94 -19 -62 -19 -148 -1 -211 54 -183 71 -234 76 -225 3 5 14 -14 24 -43 11 -29 21 -46 24 -38 3 10 10 8 24 -10 11 -13 16 -17 12 -9 -4 8 37 -28 92 -80 81 -79 219 -184 268 -204 20 -8 -36 -43 -122 -76 -87 -35 -113 -60 -97 -97 8 -16 9 -15 13 7 4 25 18 40 37 40 5 0 4 -5 -3 -12 -20 -20 -14 -73 9 -94 22 -19 22 -19 10 3 -16 31 -14 54 4 47 10 -4 14 -2 10 7 -6 17 3 30 35 52 37 25 40 21 17 -22 -23 -43 -7 -91 30 -91 15 0 15 1 -1 13 -23 17 -13 56 21 81 78 57 263 10 201 -52 -9 -9 -9 -12 0 -12 46 0 47 95 2 107 -16 4 -18 8 -9 19 8 10 16 11 29 4 25 -14 43 -13 34 2 -4 7 8 1 27 -12 21 -15 29 -18 20 -7 -15 19 9 21 38 3 10 -7 12 -5 6 3 -6 10 -3 11 13 2 26 -14 45 -14 36 0 -3 6 7 4 24 -5 16 -8 32 -12 35 -9 4 3 15 0 24 -8 14 -11 14 -9 -2 9 -21 25 9 25 57 1 22 -12 31 -11 23 1 -3 5 11 3 32 -6 34 -13 36 -13 19 1 -63 49 105 -13 444 -164 134 -60 135 -60 149 -21 5 17 15 30 20 30 31 0 0 35 -93 109 -122 95 -197 165 -225 212 -27 45 -28 63 -1 49 60 -32 -20 155 -119 279 -31 39 -78 110 -106 158 -83 146 -227 279 -421 390 -38 22 -38 22 -11 23 33 0 34 6 5 31 -13 10 -18 18 -11 19 6 0 15 -4 18 -10 3 -5 11 -10 18 -10 6 0 -9 21 -33 46 -45 47 -45 47 -15 40 30 -6 30 -6 -5 25 -19 18 -27 29 -17 25 51 -18 53 -18 33 -2 -15 12 -16 16 -5 16 8 0 -2 10 -21 23 -28 18 -31 22 -16 25 15 3 16 6 5 13 -10 6 -8 9 11 10 24 1 23 1 -7 15 -32 14 -47 29 -18 18 8 -4 15 -3 15 0 0 4 -10 11 -22 16 -23 9 -23 9 2 10 23 1 23 2 5 10 -17 7 -14 9 13 9 44 1 32 19 -19 27 -53 9 -60 24 -10 24 22 0 43 5 46 10 4 6 -19 10 -62 10 -73 0 -70 16 8 38 34 10 34 10 -1 12 -35 1 -35 1 -5 15 30 15 30 15 -17 9 -55 -6 -63 7 -20 31 29 17 9 16 -45 -1 -10 -3 1 6 25 21 55 34 53 37 -8 14 -64 -24 -63 -20 5 25 54 35 75 57 35 36 -41 -22 -56 3 -20 33 39 34 28 34 -29 2 -51 -30 -58 -31 -40 -8 8 10 -1 5 -20 -10 -35 -29 -92 -61 -139 -77 -26 -10 -26 -9 -7 6 19 15 18 16 -15 10 -35 -7 -35 -7 -10 8 33 20 12 20 -34 1 -51 -22 -45 -12 22 30 58 37 40 39 -33 3 -40 -20 -40 -20 -6 16 42 44 33 47 -19 6 -50 -40 -58 -38 -26 5 33 43 20 46 -19 5 -38 -40 -52 -38 -23 3 23 32 23 32 -6 10 -15 -13 -32 -20 -36 -18 -5 3 -12 0 -16 -6 -4 -8 -3 -9 4 -5 18 11 14 -9 -3 -24 -13 -11 -14 -10 -9 5 6 14 4 16 -6 10 -7 -4 3 22 22 58 41 77 33 79 -17 4 -19 -28 -35 -45 -35 -36 0 8 6 24 14 34 8 11 12 25 9 31 -2 7 0 15 6 19 6 3 11 11 11 18 0 19 -27 -14 -59 -73 -35 -64 -39 -49 -11 41 27 87 17 86 -25 -2z'},
+  grebe:{t:'translate(23.3,40.3) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M620 2704 c-127 -34 -199 -89 -254 -194 -36 -69 -40 -72 -109 -104 -184 -85 -165 -143 46 -145 108 -1 121 -3 150 -25 44 -32 89 -46 177 -53 150 -12 151 -20 23 -155 -278 -293 -317 -606 -85 -682 249 -83 1378 -90 1679 -12 142 37 208 151 183 313 -12 75 -13 75 48 110 82 47 67 76 -61 114 -57 17 -78 29 -101 58 -221 272 -628 399 -981 307 -125 -33 -117 -34 -110 17 43 287 -290 535 -605 451z'},
+  pelican:{t:'translate(23.3,33.9) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M1025 2931 c-55 -25 -119 -103 -164 -197 -12 -27 -66 -84 -162 -171 -79 -71 -218 -197 -309 -280 -91 -82 -199 -185 -240 -229 -41 -44 -90 -90 -107 -102 -57 -40 -55 -135 1 -109 14 7 26 17 26 23 0 6 44 28 98 48 137 54 268 124 484 259 213 133 398 213 398 170 0 -1 -15 -33 -34 -70 -40 -78 -80 -178 -141 -348 -24 -66 -63 -172 -88 -235 -102 -259 -101 -491 3 -585 41 -37 213 -48 760 -49 694 -1 718 2 849 94 133 93 140 96 195 80 57 -16 94 -6 56 15 -19 11 -21 14 -7 15 42 1 -47 55 -101 61 -4 0 -24 34 -44 75 -37 75 -37 75 3 40 88 -80 56 -29 -65 104 -87 94 -156 190 -138 190 4 0 23 -4 41 -10 53 -15 49 -6 -19 44 -51 38 -58 46 -39 46 51 1 -15 23 -150 51 -75 15 -129 28 -121 28 33 3 -15 21 -55 21 -22 0 -92 9 -155 20 -212 37 -314 24 -578 -68 -99 -35 -112 -38 -112 -22 0 43 46 164 107 278 74 142 123 264 158 394 13 50 30 95 36 99 7 4 9 15 5 24 -5 15 -4 16 9 5 18 -15 20 3 6 63 -8 32 -7 38 5 33 16 -6 14 0 -20 48 -18 26 -18 29 -2 23 18 -7 -12 44 -35 58 -5 4 -7 10 -4 15 6 9 -76 45 -136 59 -71 17 -169 13 -214 -8z'},
+  falcon:{t:'translate(22.9,15.2) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M530 3590 c-112 -20 -188 -54 -197 -90 -3 -10 -26 -32 -51 -50 -81 -55 -110 -122 -82 -190 15 -35 30 -39 30 -7 0 35 113 33 142 -3 64 -79 72 -111 73 -310 1 -102 5 -198 9 -215 4 -16 11 -49 17 -73 8 -37 54 -171 105 -307 37 -97 140 -252 264 -397 44 -50 61 -79 70 -120 18 -74 77 -243 105 -298 24 -47 24 -47 -2 -91 -60 -103 -79 -111 -183 -79 -104 31 -185 -7 -178 -84 3 -28 0 -31 -37 -37 -86 -15 -135 -60 -135 -123 0 -39 15 -50 17 -14 3 35 51 78 64 56 11 -20 49 -24 65 -8 10 10 147 49 174 50 11 0 11 -3 2 -12 -7 -7 -12 -30 -11 -52 1 -40 1 -40 11 -13 7 18 15 26 24 23 8 -3 32 6 53 19 51 35 136 64 163 58 40 -9 128 -46 128 -55 0 -19 49 -39 69 -29 24 13 51 -18 51 -57 0 -58 18 -4 24 73 9 122 -18 154 -134 165 -52 5 -55 6 -58 35 -7 68 19 73 77 14 39 -40 51 -48 46 -31 -7 26 26 14 51 -17 6 -8 16 -11 22 -7 6 3 13 2 17 -4 14 -22 23 -8 19 30 -4 31 -2 40 11 40 8 0 16 9 16 20 6 96 77 75 161 -49 48 -70 222 -293 247 -316 13 -11 81 -134 152 -275 162 -321 273 -477 225 -315 -19 63 -15 67 17 13 105 -179 93 -121 -72 337 -72 197 -129 361 -127 363 4 3 199 -206 317 -343 106 -121 109 -110 15 71 l-76 145 75 -63 c143 -120 185 -151 192 -144 20 19 -130 242 -313 466 -84 103 -194 278 -194 309 -1 49 -49 162 -129 305 -45 79 -102 197 -127 262 -93 247 -205 450 -333 604 -39 47 -103 132 -142 190 -96 140 -133 184 -198 237 -38 31 -69 69 -99 122 -127 223 -260 304 -442 271z m198 -2291 c9 -15 19 -18 35 -13 15 4 19 3 12 -4 -30 -31 -109 -34 -98 -4 16 44 32 51 51 21z m560 -83 c8 -15 11 -30 8 -33 -9 -9 -53 42 -48 56 6 18 26 8 40 -23z'},
+  swallow:{t:'translate(21.0,45.3) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M412 2575 c-56 -17 -87 -38 -145 -96 -56 -57 -59 -70 -13 -62 58 9 125 -99 107 -173 -60 -237 107 -564 332 -649 48 -18 48 -18 5 -56 -46 -41 -35 -52 20 -19 36 22 105 29 84 8 -25 -25 -14 -40 18 -23 40 21 75 19 121 -7 40 -22 61 -19 40 6 -23 27 -2 36 85 36 90 0 208 20 270 46 24 10 52 14 75 10 23 -4 40 -2 45 5 20 34 516 0 676 -45 271 -77 368 -100 380 -88 13 13 -27 34 -257 132 -93 41 -174 77 -178 80 -5 4 40 13 100 19 541 60 599 125 145 161 -383 32 -492 46 -574 79 -40 15 -86 31 -103 35 -56 14 -160 59 -223 98 -99 60 -247 131 -372 178 -143 53 -159 64 -220 154 -110 165 -253 223 -418 171z'},
+  avocet:{t:'translate(23.2,12.4) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M928 3721 c-69 -22 -128 -79 -128 -123 -1 -114 -360 -291 -675 -332 -110 -15 -110 -15 30 -11 158 4 166 6 425 102 192 71 223 75 316 33 66 -29 66 -30 13 -338 -39 -232 -44 -684 -8 -812 56 -202 212 -381 397 -456 90 -35 196 -391 168 -562 -3 -20 -8 -80 -9 -132 -4 -93 -85 -583 -108 -649 -15 -43 -39 -51 -167 -52 -99 0 -104 -1 -72 -13 35 -13 34 -13 -42 -17 -150 -8 -116 -29 41 -25 115 2 141 0 137 -11 -8 -20 44 -16 109 8 30 11 55 23 55 27 1 27 18 33 44 17 33 -22 34 -6 1 25 -43 41 -21 259 66 651 17 77 29 152 26 167 -2 15 -21 106 -41 202 -35 173 -44 262 -27 289 26 40 154 -21 180 -86 19 -50 82 -345 82 -387 0 -23 -1 -57 -2 -76 0 -19 4 -62 10 -95 11 -58 7 -498 -5 -605 -10 -85 -51 -109 -191 -111 -37 0 -62 -3 -55 -6 24 -9 12 -23 -21 -23 -18 0 -42 -6 -53 -14 -22 -16 32 -17 214 -1 81 7 92 6 87 -7 -10 -26 22 -28 49 -3 15 14 29 38 32 55 5 24 11 29 25 25 25 -8 24 3 -3 33 -27 28 -33 453 -9 673 11 108 11 119 -8 170 -11 30 -39 128 -61 218 -54 214 -52 225 55 215 81 -7 248 4 240 16 -13 21 231 17 360 -6 185 -34 209 -23 119 53 -43 36 -34 38 66 12 116 -30 76 13 -92 97 -71 35 -128 68 -128 73 0 5 -62 54 -137 109 -98 71 -155 121 -198 173 -131 158 -297 275 -488 344 -44 16 -149 91 -259 185 -103 89 -123 216 -68 435 89 352 -56 622 -292 546z'},
+  woodcock:{t:'translate(23.3,36.7) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M783 2831 c-43 -27 -78 -90 -114 -205 -36 -117 -35 -116 -294 -351 -218 -199 -285 -266 -285 -290 0 -31 23 -16 207 127 154 120 365 268 383 268 13 0 13 -6 -5 -64 -56 -184 67 -452 294 -642 81 -68 159 -110 327 -179 154 -63 151 -60 110 -113 -19 -24 -37 -49 -39 -55 -2 -8 -36 -12 -107 -12 -74 0 -105 -4 -108 -13 -2 -8 -27 -12 -77 -12 -58 0 -77 -4 -96 -20 -18 -15 -19 -18 -6 -14 10 4 29 1 42 -6 17 -9 47 -11 97 -7 67 5 71 5 42 -8 -42 -17 -55 -38 -20 -29 15 3 32 2 39 -3 6 -5 60 -9 118 -9 102 1 105 0 101 -20 -6 -35 145 5 199 52 13 12 22 12 45 3 16 -7 46 -13 66 -14 51 -4 40 17 -23 43 -64 27 -67 39 -29 115 32 63 34 64 94 80 33 10 99 29 146 44 47 15 103 29 124 30 42 3 96 23 96 35 0 4 7 4 17 1 11 -4 14 -3 9 5 -5 8 -1 11 11 10 41 -3 59 2 43 12 -11 7 -1 10 35 10 28 0 91 7 140 16 105 19 127 20 178 6 57 -15 49 14 -28 101 -64 74 -69 87 -32 87 14 0 18 5 14 20 -3 13 0 20 9 20 28 0 13 21 -31 42 -30 14 -41 25 -32 30 19 12 -43 68 -193 173 -74 52 -182 134 -240 181 -180 150 -285 208 -520 289 -178 62 -200 74 -292 162 -121 115 -318 165 -415 104z m783 -1421 c12 0 -20 -84 -41 -108 -7 -8 -35 12 -40 28 -8 24 35 92 53 85 8 -3 20 -5 28 -5z m-92 -139 c3 -5 -5 -11 -19 -13 -20 -4 -23 -3 -14 8 13 16 25 18 33 5z m-201 -28 c-13 -2 -35 -2 -50 0 -16 2 -5 4 22 4 28 0 40 -2 28 -4z'},
+  flycatcher:{t:'translate(23.3,36.7) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M517 2850 c-80 -14 -173 -64 -235 -127 -31 -32 -60 -59 -64 -59 -4 -1 -13 -2 -19 -3 -5 0 -8 -5 -5 -10 3 -5 -20 -12 -52 -16 -82 -10 -185 -59 -129 -62 6 -1 36 -6 66 -12 29 -6 71 -11 92 -11 22 0 39 -4 39 -9 0 -5 9 -12 20 -16 14 -4 25 -23 35 -63 9 -31 20 -65 25 -74 6 -10 10 -25 10 -33 0 -8 5 -15 10 -15 6 0 10 -9 10 -20 0 -11 4 -20 9 -20 5 0 7 -28 4 -62 -13 -164 104 -404 258 -529 87 -71 307 -199 342 -199 68 0 78 -31 27 -82 -39 -40 -41 -40 -95 -33 -45 5 -56 4 -61 -9 -4 -11 -20 -16 -53 -16 -50 0 -91 -21 -91 -47 0 -15 2 -14 18 0 21 19 48 22 57 7 4 -6 21 -8 38 -6 18 3 49 8 70 11 51 8 47 -7 -15 -56 -48 -37 -56 -41 -95 -35 -30 4 -46 1 -57 -9 -11 -11 -29 -13 -73 -9 -51 6 -60 4 -78 -15 -19 -22 -19 -22 9 -11 23 8 32 7 46 -5 9 -8 25 -13 34 -9 11 4 16 1 16 -12 0 -13 3 -15 11 -7 6 6 28 9 48 6 21 -3 63 2 94 11 31 9 91 18 134 21 43 2 81 4 86 4 4 1 7 8 7 16 0 20 44 20 60 0 16 -20 31 -19 23 0 -12 32 -62 48 -107 35 -97 -27 -117 -11 -61 47 50 51 50 51 125 42 62 -7 77 -6 86 6 15 20 43 19 66 -2 27 -24 22 0 -6 26 -22 21 -30 22 -99 16 -91 -9 -101 1 -46 48 37 33 45 35 105 34 36 -1 68 3 72 8 4 6 23 10 44 10 20 0 34 3 32 7 -3 4 12 11 31 17 43 12 96 -9 296 -113 201 -105 233 -73 85 83 -51 54 -51 54 -17 47 19 -3 73 -9 120 -13 95 -7 205 -59 516 -243 259 -154 309 -167 247 -65 -19 30 -19 30 26 30 158 0 62 72 -465 348 -212 112 -341 194 -390 247 -12 14 -49 57 -81 95 -32 39 -88 95 -124 125 -35 30 -89 88 -119 129 -75 103 -188 216 -289 287 -58 41 -97 78 -124 117 -142 208 -301 290 -499 257z'},
+  crow:{t:'translate(23.3,32.0) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M480 3011 c-33 -11 -91 -40 -110 -56 -8 -7 -66 -24 -128 -39 -123 -28 -202 -63 -227 -98 -19 -28 -6 -32 163 -47 194 -16 225 -53 258 -301 36 -271 211 -595 459 -848 134 -138 178 -175 154 -130 -12 23 -12 23 10 4 22 -20 30 -9 9 13 -7 8 -1 6 14 -4 78 -49 52 -101 -139 -286 -78 -76 -96 -83 -175 -67 -50 10 -59 10 -76 -5 -10 -9 -25 -17 -34 -17 -18 0 -68 -37 -68 -50 0 -5 13 -1 30 8 28 16 30 16 43 -2 11 -16 23 -18 65 -14 48 5 52 3 52 -16 0 -20 1 -20 16 3 12 17 19 20 24 10 9 -14 114 4 125 22 4 5 18 9 32 9 25 0 26 0 8 -20 -10 -11 -26 -20 -35 -20 -18 0 -67 -46 -58 -55 3 -3 11 1 18 10 14 17 50 21 50 5 0 -19 36 -28 82 -21 36 6 45 5 41 -6 -3 -7 -1 -13 5 -13 5 0 13 8 17 18 6 16 7 16 21 -2 16 -22 74 -9 118 25 18 14 38 17 95 15 76 -3 106 10 95 39 -10 25 42 18 60 -7 13 -18 16 -19 16 -5 0 49 -50 66 -123 41 -70 -24 -82 -11 -52 53 28 62 95 163 141 215 19 21 39 58 45 83 10 38 15 45 30 40 14 -5 17 -2 13 9 -6 15 16 22 55 17 7 -2 10 2 7 7 -10 17 68 5 112 -18 24 -11 51 -18 62 -15 11 3 40 -5 67 -19 27 -13 75 -32 108 -41 37 -11 81 -35 119 -65 133 -103 283 -190 328 -190 13 0 45 -7 72 -15 62 -19 76 -19 76 1 0 14 2 14 22 0 37 -26 67 -22 42 5 -19 21 -19 21 1 18 56 -10 -27 69 -261 248 -29 21 84 -17 219 -76 53 -23 52 -23 33 22 -20 48 -76 92 -251 196 -170 101 -335 240 -286 241 21 0 23 3 17 31 -18 90 -175 223 -418 353 -70 38 -109 70 -205 165 -123 123 -229 200 -369 270 -68 34 -86 49 -127 105 -154 210 -356 316 -507 267z m853 -1557 c4 -1 11 -2 17 -3 37 -5 33 -80 -10 -153 -89 -152 -109 -172 -136 -143 -27 29 -34 30 -93 9 -48 -16 -101 -11 -101 11 0 46 252 290 283 274 17 -10 19 -9 14 5 -5 12 -3 15 6 9 6 -4 15 -8 20 -9z m-137 -319 c45 -35 -67 -73 -131 -45 -14 7 -9 8 18 4 40 -7 72 9 63 32 -10 26 20 32 50 9z m-466 -5 c0 -5 -7 -10 -15 -10 -8 0 -15 5 -15 10 0 6 7 10 15 10 8 0 15 -4 15 -10z'},
+  dove:{t:'translate(23.1,32.3) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M255 2996 c-53 -23 -105 -103 -105 -162 0 -6 -27 -36 -60 -67 -86 -79 -84 -107 5 -65 74 34 117 33 160 -5 45 -39 48 -73 25 -276 -56 -500 61 -722 493 -932 107 -52 107 -52 72 -76 -56 -38 -81 -44 -130 -31 -35 9 -48 9 -57 0 -9 -9 -8 -12 4 -12 9 0 20 -5 24 -12 5 -8 -16 -10 -80 -6 -75 5 -89 3 -109 -13 -22 -19 -22 -19 11 -13 22 5 32 3 32 -6 0 -10 17 -11 70 -6 58 6 70 5 70 -7 0 -10 7 -13 20 -10 12 3 20 0 20 -7 0 -7 8 -9 19 -5 11 3 22 1 26 -5 4 -7 -24 -10 -83 -10 -67 0 -93 -4 -102 -15 -11 -13 -8 -14 19 -9 20 4 31 3 31 -5 0 -7 28 -11 82 -11 78 0 80 -1 65 -18 -19 -21 -24 -43 -6 -25 6 6 17 9 23 7 15 -6 104 31 128 53 14 13 32 15 92 10 49 -4 77 -3 82 4 3 6 15 9 25 6 11 -3 19 -2 19 2 0 13 -45 32 -71 30 -57 -5 -81 0 -67 15 9 10 18 11 31 4 16 -8 18 -7 12 11 -9 30 47 64 97 58 20 -3 38 -1 40 4 2 4 22 9 46 10 23 2 42 7 42 12 0 4 4 5 10 2 5 -3 29 -1 52 6 24 7 51 12 61 11 9 0 15 3 12 9 -9 14 16 11 49 -6 25 -13 27 -13 22 0 -7 20 37 20 94 0 39 -14 41 -14 29 2 -13 14 -11 16 11 11 120 -26 305 -80 347 -101 67 -35 289 -157 468 -259 174 -100 191 -106 94 -35 -35 26 -13 15 58 -27 34 -21 67 -36 74 -34 15 5 -57 63 -368 302 -237 182 -253 196 -207 196 17 0 28 6 31 19 3 11 13 21 24 24 57 15 12 58 -144 137 -145 73 -208 117 -241 168 -25 38 -95 114 -156 168 -19 17 -77 76 -128 132 -113 123 -218 204 -360 276 -411 209 -384 184 -514 463 -51 111 -217 170 -333 119z m715 -1611 c-23 -25 -60 -34 -60 -15 0 11 49 39 69 40 10 0 7 -8 -9 -25z m-70 -63 c0 -17 -50 -31 -82 -25 -33 7 -33 7 -3 19 34 15 85 18 85 6z'},
+  gamebird:{t:'translate(23.2,18.5) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M350 3409 c-34 -14 -60 -39 -60 -58 0 -14 -29 -37 -85 -67 -19 -11 -68 -74 -62 -80 2 -2 20 1 41 7 51 14 96 3 96 -22 0 -32 15 -53 60 -84 48 -33 47 -40 -11 -130 -184 -288 -135 -785 112 -1121 62 -85 192 -225 199 -214 3 5 35 -20 70 -55 60 -60 91 -83 74 -52 -4 6 4 2 17 -10 13 -11 33 -23 44 -25 26 -5 23 -34 -19 -158 -35 -106 -20 -96 -128 -88 -37 3 -49 -16 -16 -27 17 -6 -2 -11 -68 -19 -85 -10 -124 -25 -124 -48 0 -5 9 -4 19 2 12 6 22 6 26 1 3 -5 48 -8 100 -6 86 3 112 -3 85 -20 -13 -8 -13 -55 -1 -55 5 0 11 3 13 8 2 4 21 16 43 27 57 28 105 65 105 82 0 11 4 11 20 3 16 -9 18 -15 10 -30 -9 -16 -7 -20 7 -18 94 8 87 -10 -8 -21 -57 -8 -78 -15 -92 -32 -21 -26 -16 -35 12 -20 14 8 22 8 27 0 4 -7 19 -8 38 -4 17 3 49 8 71 11 22 3 62 11 88 19 52 15 50 17 32 -28 -3 -7 1 -21 9 -32 13 -17 15 -17 16 -4 0 9 7 19 15 23 8 3 15 12 15 19 0 8 7 20 15 27 8 7 15 23 15 36 0 12 5 26 11 29 6 4 8 14 5 22 -5 11 -2 13 11 8 72 -30 97 4 28 37 -36 18 -47 29 -55 58 -14 51 -14 53 33 75 42 20 42 20 -3 25 -45 5 -45 5 -48 57 -3 57 -2 58 112 79 22 4 50 13 64 20 14 7 29 11 34 8 4 -3 13 6 20 20 7 17 15 23 22 17 25 -19 196 -36 196 -19 0 23 45 1 107 -49 83 -70 150 -116 170 -119 9 -2 27 -13 42 -26 54 -49 78 -66 60 -43 -41 52 -26 44 54 -28 81 -73 110 -91 70 -43 -18 21 -18 21 6 1 13 -11 46 -49 74 -85 28 -36 58 -72 68 -80 74 -65 99 -236 48 -337 -14 -29 -19 -48 -12 -41 75 62 97 252 43 377 -14 32 -15 40 -4 26 8 -11 19 -19 24 -18 4 1 21 -27 36 -62 16 -35 31 -59 35 -53 4 6 10 -8 14 -31 4 -23 12 -47 19 -53 17 -17 3 -134 -23 -190 -38 -78 -130 -151 -259 -204 -69 -29 -47 -32 32 -4 544 187 408 705 -326 1243 -92 68 -104 85 -152 209 -137 358 -396 609 -802 778 -172 71 -219 107 -219 166 0 19 4 34 8 34 4 0 4 8 -1 18 -5 9 -13 58 -17 107 -4 50 -15 114 -26 144 -17 50 -17 55 -2 66 36 26 26 52 -22 58 -25 4 -63 16 -85 27 -35 18 -77 29 -165 45 -11 2 -31 -1 -45 -6z m726 -1967 c16 -103 11 -222 -10 -238 -60 -43 -171 23 -164 97 3 36 11 39 58 24 24 -7 23 -5 -9 28 -34 36 -37 68 -11 117 23 43 129 22 136 -28z'},
+  vulture:{t:'translate(22.9,26.0) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M305 3201 c-28 -16 -66 -47 -85 -69 -84 -98 -110 -131 -110 -144 0 -8 -12 -30 -26 -49 -51 -67 -50 -120 2 -154 25 -16 25 -16 22 6 -4 25 99 102 160 118 45 13 47 11 32 -35 -14 -43 -8 -180 9 -197 6 -6 11 -21 11 -34 0 -13 4 -23 9 -23 5 0 12 -13 16 -30 4 -16 11 -32 16 -36 20 -12 60 -107 84 -200 32 -123 94 -278 147 -369 52 -89 139 -208 146 -200 3 3 26 -14 50 -37 37 -36 43 -39 37 -19 -16 53 16 6 63 -94 28 -57 65 -118 83 -136 33 -32 33 -32 20 -116 -18 -129 -24 -137 -91 -128 -84 11 -100 9 -125 -15 -18 -16 -42 -24 -91 -29 -56 -6 -71 -12 -90 -35 -34 -39 -32 -70 2 -33 20 21 29 25 39 17 9 -8 38 -8 93 -2 45 4 78 4 76 0 -3 -4 -11 -8 -18 -8 -16 0 -56 -42 -56 -60 0 -9 6 -8 21 6 17 15 22 16 29 4 7 -12 15 -11 52 4 77 32 86 35 106 29 13 -3 33 4 52 17 30 21 76 27 224 29 15 0 35 6 43 13 12 10 18 8 34 -12 14 -19 19 -21 19 -8 0 44 -51 85 -91 73 -29 -9 -32 12 -15 115 16 100 20 110 38 92 7 -7 18 -12 25 -12 8 0 46 -25 86 -55 82 -63 118 -73 172 -51 51 22 52 21 75 -24 24 -47 29 -50 22 -12 -6 31 -2 29 83 -51 54 -51 85 -69 61 -36 -23 34 -21 63 4 56 16 -4 18 -2 10 13 -8 14 -5 16 15 12 18 -3 51 -42 124 -146 156 -223 265 -339 279 -298 6 19 20 14 73 -28 45 -35 80 -46 64 -19 -10 15 4 10 42 -16 41 -27 56 -25 30 3 -49 54 12 62 73 9 35 -31 50 -24 30 13 -16 29 -6 36 22 16 63 -44 43 15 -56 168 -43 66 -42 66 89 -21 59 -39 80 -42 72 -11 -4 14 0 29 10 40 39 44 -41 168 -201 310 -88 77 -102 94 -113 136 -18 68 -17 69 21 33 39 -38 51 -26 34 36 -30 109 -125 256 -255 393 -63 68 -66 72 -38 66 91 -19 92 98 2 220 -50 69 -128 149 -247 257 -77 71 -82 76 -46 62 56 -22 58 -9 6 37 -128 114 -313 206 -518 258 -46 11 -128 44 -185 73 -56 29 -135 63 -175 76 -65 21 -79 30 -125 83 -29 32 -68 69 -87 81 -19 11 -39 26 -45 33 -15 17 -89 26 -121 14 -22 -9 -29 -7 -40 8 -39 56 -134 66 -209 23z m831 -1787 c-24 -139 -67 -192 -65 -81 1 86 19 152 42 151 9 -1 17 5 17 14 0 11 3 13 10 6 7 -7 6 -36 -4 -90z'},
+  wren:{t:'translate(23.5,19.6) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M2317 3280 c-14 -11 -35 -20 -48 -20 -41 0 -113 -91 -178 -224 -57 -117 -84 -184 -226 -574 -37 -100 -71 -184 -75 -187 -22 -14 -231 104 -301 170 -307 289 -668 337 -886 116 -53 -54 -53 -54 -153 -52 -111 2 -207 -18 -236 -50 -17 -18 -16 -19 28 -19 53 0 176 -30 246 -60 80 -35 100 -186 40 -305 -194 -385 46 -836 555 -1041 l80 -32 -92 -61 c-51 -33 -110 -71 -132 -83 -21 -12 -39 -25 -39 -30 0 -23 -66 -39 -187 -43 -138 -4 -164 -14 -191 -69 -20 -41 -7 -43 34 -6 45 39 82 24 50 -21 -17 -25 -22 -69 -7 -69 5 0 12 8 16 19 11 35 41 54 63 40 17 -11 27 -10 59 3 79 34 93 33 93 -7 0 -40 15 -47 24 -11 4 15 16 26 33 31 16 3 44 16 63 28 19 12 40 20 45 19 68 -23 191 -21 212 3 26 29 68 33 95 8 21 -19 32 -12 24 15 -13 40 -100 57 -186 35 -46 -12 -105 -2 -105 17 0 19 225 172 243 165 83 -32 330 -6 441 45 35 17 65 30 67 30 11 0 -179 -263 -218 -302 -62 -60 -100 -72 -204 -64 -52 4 -85 2 -89 -4 -3 -5 -22 -10 -40 -10 -39 0 -89 -39 -100 -77 -8 -30 6 -29 35 2 38 41 87 33 55 -9 -29 -38 -20 -77 9 -41 19 23 33 30 63 32 21 1 55 5 76 8 36 7 37 6 37 -21 0 -29 0 -29 18 -8 11 14 33 24 61 27 26 3 62 18 85 34 40 28 43 29 131 22 105 -9 123 -6 135 27 12 30 28 30 74 -1 31 -21 36 -22 36 -7 -1 59 -120 97 -174 57 -38 -29 -116 -15 -116 21 0 14 231 365 251 382 8 7 41 32 73 57 102 77 178 198 192 305 8 59 0 59 142 -2 120 -52 125 -41 35 85 -26 37 -29 46 -13 37 55 -29 -29 132 -138 264 -60 73 -72 115 -43 150 13 16 4 27 -16 19 -12 -5 -10 3 6 35 27 53 27 55 -9 37 -31 -16 -31 -16 -5 35 32 63 29 79 -10 48 -27 -21 -28 -21 -21 -3 56 139 57 165 4 107 -16 -19 -31 -32 -33 -30 -12 13 79 231 210 498 152 312 160 330 169 382 6 34 -15 54 -42 39 -18 -10 -19 -7 -14 34 8 72 -28 96 -81 55z'},
+  swan:{t:'translate(22.0,38.4) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M520 2776 c-82 -23 -120 -46 -141 -88 -11 -21 -31 -44 -44 -50 -28 -13 -39 -36 -26 -52 16 -19 -44 -113 -121 -189 -38 -38 -68 -77 -68 -87 0 -21 15 -27 25 -10 11 18 296 150 324 150 14 0 50 7 79 14 88 24 108 0 123 -146 22 -218 -32 -390 -220 -696 -98 -159 -131 -269 -102 -345 9 -24 11 -24 198 -31 103 -3 240 -11 303 -17 139 -14 795 -6 1039 12 164 12 165 12 179 -10 22 -33 107 -31 98 3 -5 22 -1 24 61 40 88 21 131 53 207 150 34 44 85 97 113 116 97 67 91 61 63 56 -23 -5 -22 -3 10 25 35 30 35 30 0 24 -83 -12 -147 -24 -170 -33 -21 -8 -31 -4 -67 27 -67 60 -144 92 -232 98 -81 6 -212 48 -325 105 -76 38 -147 45 -251 25 -44 -9 -114 -19 -155 -23 -229 -20 -439 -107 -632 -261 -38 -30 -68 -52 -68 -49 0 2 20 55 44 118 200 519 140 1053 -127 1124 -60 16 -58 16 -117 0z'},
+  chickadee:{t:'translate(23.3,31.7) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M555 3017 c-138 -36 -264 -141 -289 -242 -8 -32 -21 -45 -48 -45 -25 0 -128 -40 -128 -49 0 -9 101 -56 142 -66 16 -4 26 -11 23 -15 -11 -17 -14 -80 -4 -80 6 0 8 -3 6 -7 -3 -5 -1 -35 4 -68 6 -43 4 -83 -6 -139 -38 -201 13 -389 157 -581 58 -77 177 -200 185 -191 3 3 22 -7 42 -22 53 -41 121 -79 158 -87 53 -11 49 -18 -67 -125 -111 -101 -111 -101 -203 -97 -100 5 -148 -7 -166 -41 -14 -27 -14 -54 0 -30 16 28 54 46 40 19 -19 -34 -12 -41 15 -14 24 23 26 24 38 8 10 -14 21 -16 49 -11 35 7 37 6 38 -21 1 -21 3 -23 6 -8 6 24 23 44 23 27 0 -14 36 -16 45 -2 3 6 20 10 36 10 17 0 43 6 58 14 20 11 53 14 119 11 95 -3 121 6 108 40 -14 37 59 17 87 -25 20 -29 25 -4 6 32 -11 21 -74 52 -88 43 -45 -27 -171 -34 -171 -9 0 30 121 144 141 133 13 -7 19 -6 19 1 0 6 12 4 30 -5 22 -11 30 -12 30 -3 0 9 3 9 12 0 15 -15 31 -16 22 0 -4 6 3 4 17 -5 26 -19 43 -22 34 -7 -8 12 -3 13 29 0 14 -5 26 -6 26 -2 0 7 50 8 83 3 14 -2 -78 -136 -131 -190 -53 -54 -53 -54 -108 -48 -62 6 -142 -13 -167 -40 -20 -23 -39 -73 -27 -73 5 0 12 9 15 20 10 33 61 55 68 30 6 -22 45 -28 64 -9 24 24 49 1 46 -43 -3 -43 -3 -43 9 -8 11 30 17 35 41 32 15 -2 27 1 27 6 0 5 13 12 30 15 16 4 39 16 50 27 12 12 28 19 36 16 9 -3 25 -1 37 6 12 6 38 10 58 10 38 -2 54 14 43 43 -11 27 42 18 65 -11 24 -31 29 -10 5 24 -29 41 -48 44 -119 18 -81 -31 -85 -19 -29 83 52 95 81 131 107 131 13 0 33 7 45 16 12 8 22 12 22 8 0 -4 10 2 23 13 12 11 35 23 50 27 15 4 25 11 22 16 -4 6 7 7 27 4 31 -6 32 -6 13 9 -19 14 -18 15 9 10 20 -4 27 -2 22 6 -4 6 -1 11 9 11 9 0 13 5 9 11 -4 8 1 9 16 4 15 -5 20 -4 16 4 -5 7 2 11 16 11 18 0 20 2 8 10 -13 8 -12 10 4 10 12 0 16 5 12 16 -3 8 -2 12 4 9 6 -3 10 2 10 13 0 15 5 18 24 15 12 -3 40 0 60 5 37 11 37 11 262 -158 218 -164 293 -210 362 -225 39 -8 65 9 57 36 -7 23 -10 22 40 4 266 -95 29 139 -388 385 -94 55 -111 69 -132 109 -12 25 -37 63 -54 85 -17 21 -31 47 -31 58 0 66 -202 327 -306 395 -13 8 -39 43 -57 76 -17 34 -67 97 -109 142 -43 44 -78 85 -78 91 0 6 -7 17 -15 24 -9 7 -13 15 -11 18 3 2 -12 25 -34 50 -22 24 -37 48 -35 52 3 5 -13 21 -34 37 -22 15 -42 35 -44 44 -5 19 -197 119 -287 149 -81 27 -233 35 -305 17z'},
+  nightjar:{t:'translate(23.3,43.0) scale(0.2757) translate(0.000000,400.000000) scale(0.100000,-0.100000)',d:'M294 2586 c-66 -16 -142 -61 -156 -92 -6 -13 -15 -24 -20 -24 -13 0 -58 -42 -58 -55 0 -7 13 -9 35 -7 22 3 35 0 35 -7 0 -7 4 -10 9 -7 5 3 16 -5 24 -18 9 -13 34 -44 56 -70 41 -47 41 -47 35 -129 -11 -154 78 -372 202 -495 107 -105 122 -108 469 -117 110 -3 255 -6 323 -8 67 -2 117 0 110 4 -22 14 -4 17 59 9 34 -4 148 -8 254 -9 215 -2 195 2 658 -127 214 -60 242 -63 121 -14 -73 29 -109 51 -60 35 57 -18 5 8 -120 61 l-140 59 225 5 c235 5 271 12 223 44 -21 14 -288 72 -423 92 -60 8 -42 18 55 28 491 52 531 124 80 145 -609 29 -738 55 -970 196 -128 78 -212 117 -357 166 -143 47 -204 84 -253 154 -123 175 -237 224 -416 181z'}
+};
+
+const SIL_RULES = [
+  [['owl'], 'owl'],
+  [['nighthawk','nightjar','poorwill','whip','pauraque','nyctidromus','chuck'], 'nightjar'],
+  [['falcon','kestrel','merlin','peregrine','gyrfalcon'], 'falcon'],
+  [['vulture','condor'], 'vulture'],
+  [['hawk','eagle','harrier','osprey','kite','goshawk','accipiter'], 'raptor'],
+  [['woodpecker','sapsucker','flicker'], 'woodpecker'],
+  [['nuthatch'], 'nuthatch'],
+  [['kingfisher'], 'kingfisher'],
+  [['heron','egret','bittern','night-heron','crane'], 'heron'],
+  [['ibis','spoonbill','stork'], 'heron'],
+  [['pelican'], 'pelican'],
+  [['cormorant','anhinga'], 'heron'],
+  [['grebe','loon'], 'grebe'],
+  [['swallow','martin','swift'], 'swallow'],
+  [['hummingbird'], 'hummingbird'],
+  [['tern','skimmer'], 'gull'],
+  [['gull','jaeger','kittiwake'], 'gull'],
+  [['avocet','stilt'], 'avocet'],
+  [['woodcock','snipe','dowitcher'], 'woodcock'],
+  [['sandpiper','plover','killdeer','yellowlegs','dunlin','sanderling',
+    'godwit','curlew','whimbrel','turnstone','phalarope','willet','knot','ruff',
+    'oystercatcher'], 'shorebird'],
+  [['swan'], 'swan'],
+  [['duck','goose','geese','brant','teal','merganser','scaup','wigeon',
+    'pintail','shoveler','gadwall','redhead','canvasback','bufflehead','goldeneye',
+    'scoter','eider','mallard','coot','gallinule','moorhen'], 'duck'],
+  [['rail','sora'], 'duck'],
+  [['dove','pigeon'], 'dove'],
+  [['turkey','pheasant','grouse','bobwhite','prairie-chicken','ptarmigan',
+    'quail'], 'gamebird'],
+  [['crow','raven','grackle','starling','blackbird','cowbird','oriole',
+    'meadowlark','bobolink'], 'crow'],
+  [['flycatcher','pewee','phoebe','kingbird','wood-pewee'], 'flycatcher'],
+  [['wren'], 'wren'],
+  [['chickadee','titmouse'], 'chickadee'],
+  [['sparrow','finch','grosbeak','bunting','towhee','junco','crossbill','siskin',
+    'goldfinch','dickcissel','longspur','redpoll','cardinal'], 'finch'],
+  [['warbler','kinglet','gnatcatcher','vireo','redstart','ovenbird','waterthrush',
+    'yellowthroat','chat','parula'], 'warbler'],
+];
+
+const SIL_SPECIES = { 'northern cardinal': 'cardinal' };
+
+function silFor(name) {
+  const exact = SIL_SPECIES[String(name).toLowerCase()];
+  if (exact) return exact;
+  // Whole-word match. Substring matching is a trap: "Yellowlegs" contains
+  // "owl" and "Nighthawk" contains "hawk".
+  const low = String(name).toLowerCase();
+  const toks = new Set(low.split(/[\s\-]+/).concat(low.split(/\s+/)));
+  for (const [words, key] of SIL_RULES) {
+    if (words.some(w => toks.has(w))) return key;
+  }
+  return 'songbird';
+}
+
+function silSVG(name, size) {
+  const s = SIL[silFor(name)] || SIL.songbird;
+  return '<svg viewBox="0 0 120 120" width="' + size + '" height="' + size +
+         '" xmlns="http://www.w3.org/2000/svg"><g transform="' + s.t +
+         '"><path d="' + s.d + '" fill="currentColor"/></g></svg>';
+}
+
+// ══════════════════════════════════════════════════════════════
+// VIEWS
+// ══════════════════════════════════════════════════════════════
+function showSetup() {
+  document.getElementById('setup-view').style.display = 'block';
+  document.getElementById('list-view').style.display  = 'none';
+  document.getElementById('detail-view').style.display = 'none';
+  document.getElementById('fab').classList.remove('show');
+  renderPackList();
+  window.scrollTo(0,0);
+}
+function showList(fromPop) {
+  // If the user tapped the on-screen back arrow (not the phone back button),
+  // consume the history entry we pushed in showDetail so the two stay in sync.
+  if (!fromPop && history.state && history.state.view === 'detail') {
+    history.back();   // triggers popstate, which calls showList(true)
+    return;
+  }
+  document.getElementById('setup-view').style.display = 'none';
+  document.getElementById('list-view').style.display  = 'block';
+  document.getElementById('detail-view').style.display = 'none';
+  document.getElementById('fab').classList.add('show');
+  document.getElementById('region-name').textContent = packMeta ? packMeta.name : '';
+  if (currentMode === 'cards') renderCards();
+  window.scrollTo(0,0);
+}
+
+// Phone hardware back button: return to the list instead of exiting the app.
+window.addEventListener('popstate', function() {
+  const detail = document.getElementById('detail-view');
+  if (detail && detail.style.display === 'block') {
+    showList(true);
+  }
+});
+
+// ══════════════════════════════════════════════════════════════
+// LIST
+// ══════════════════════════════════════════════════════════════
+const GROUPS = {
+  waterfowl:'Waterfowl & Waterbirds', raptor:'Raptors',
+  woodpecker:'Woodpeckers', songbird:'Songbirds & Others'
+};
+
+function renderList() {
+  const q = (document.getElementById('search-input').value || '').toLowerCase();
+  const list = document.getElementById('bird-list');
+  const birds = allBirds();
+
+  const filtered = birds.filter(b => {
+    const s = sighting(b.name);
+    let f = true;
+    if (currentFilter === 'seen')        f = s.seen;
+    else if (currentFilter === 'unseen') f = !s.seen;
+    else if (currentFilter !== 'all')    f = (b.tags || []).includes(currentFilter) || b.status === currentFilter;
+    const m = !q || b.name.toLowerCase().includes(q) || (b.sci||'').toLowerCase().includes(q);
+    return f && m;
+  });
+
+  if (!birds.length) {
+    list.innerHTML = `<div class="no-results">Your list is empty.<br>Tap + to add your first species.</div>`;
+    return;
+  }
+  if (!filtered.length) {
+    list.innerHTML = `<div class="no-results">No species match that.</div>`;
+    return;
+  }
+
+  const order = ['waterfowl','raptor','woodpecker','songbird'];
+  const grouped = {}; order.forEach(g => grouped[g] = []);
+  filtered.forEach(b => {
+    const g = order.find(x => (b.tags||[]).includes(x)) || 'songbird';
+    grouped[g].push(b);
+  });
+
+  let html = '', n = 0;
+  order.forEach(g => {
+    if (!grouped[g].length) return;
+    html += `<div class="group-label">${GROUPS[g]}</div>`;
+    grouped[g].forEach((b, i) => {
+      n++;
+      const s = sighting(b.name);
+      html += `
+        <div class="bird-card" style="animation-delay:${Math.min(i,12)*0.02}s" onclick="showDetail(${JSON.stringify(b.name).replace(/"/g,'&quot;')})">
+          <div class="bird-card-num">${String(n).padStart(2,'0')}</div>
+          <div class="bird-icon">${silSVG(b.name, 34)}</div>
+          <div class="bird-info">
+            <div class="bird-name">${b.name}</div>
+            <div class="bird-meta">${b.sci || ''}</div>
+          </div>
+          ${b.status ? `<span class="badge ${b.status}">${b.status}</span>` : ''}
+          ${s.seen ? '<span class="seen-stamp">✓ seen</span>' : ''}
+          <span class="arrow">›</span>
+        </div>`;
+    });
+  });
+  list.innerHTML = html;
+}
+
+function updateCount() {
+  const birds = allBirds();
+  const seen = birds.filter(b => sighting(b.name).seen).length;
+  document.getElementById('list-subtitle').textContent =
+    `${birds.length} species · ✓ ${seen} spotted`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// DETAIL
+// ══════════════════════════════════════════════════════════════
+function showDetail(name) {
+  const b = allBirds().find(x => x.name === name);
+  if (!b) return;
+  currentBird = b;
+  currentSex = 'male';
+
+  document.getElementById('detail-emoji').innerHTML = silSVG(b.name, 110);
+  document.getElementById('detail-order').textContent = b.order || '';
+  document.getElementById('detail-title').textContent = b.name;
+  document.getElementById('detail-sci').textContent   = b.sci || '';
+
+  document.getElementById('detail-badges').innerHTML = [
+    b.status ? `<span class="status-pill ${b.status}">${b.status} here</span>` : '',
+    b.order  ? `<span class="status-pill order">${b.order}</span>` : ''
+  ].join('');
+
+  refreshSeen();
+  document.getElementById('sighting-notes').value = sighting(b.name).notes || '';
+  renderPhotoSection();
+
+  // Rich pack data — only shown if the pack provides it
+  const rich = document.getElementById('detail-rich');
+  let html = '';
+
+  if (b.size || b.weight || b.wingspan || b.lifespan) {
+    html += `<div class="section-label">Field Measurements</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">Length</div><div class="stat-value">${b.size||'-'}</div></div>
+        <div class="stat-box"><div class="stat-label">Weight</div><div class="stat-value">${b.weight||'-'}</div></div>
+        <div class="stat-box"><div class="stat-label">Wingspan</div><div class="stat-value">${b.wingspan||'-'}</div></div>
+        <div class="stat-box"><div class="stat-label">Lifespan</div><div class="stat-value">${b.lifespan||'-'}</div></div>
+      </div>`;
+  }
+  if (b.about) html += `<div class="section-label">Field Notes</div><div class="section-text">${b.about}</div>`;
+  if (b.male || b.female) {
+    html += `<div class="section-label">Plumage</div>
+      <div class="sex-tabs">
+        <button class="sex-tab active" id="tab-male" onclick="setSex('male')">♂ Male</button>
+        <button class="sex-tab" id="tab-female" onclick="setSex('female')">♀ Female</button>
+      </div>
+      <div class="section-text" id="plumage-text"></div>`;
+  }
+  if (b.diet && b.diet.length) {
+    html += `<div class="section-label">Diet</div><div class="diet-tags">${
+      b.diet.map(d => `<span class="diet-tag">${d}</span>`).join('')}</div>`;
+  }
+  if (b.region || b.freq !== undefined) {
+    html += `<div class="section-label">Regional Presence</div>`;
+    if (b.region) html += `<div class="section-text">${b.region}</div>`;
+    if (b.freq !== undefined) {
+      html += `<div class="freq-bar"><div class="freq-fill" id="freq-fill" style="width:0%"></div></div>
+        <div class="freq-labels"><span>Scarce</span><span>Occasional</span><span>Abundant</span></div>`;
+    }
+  }
+  if (b.habitat) html += `<div class="section-label">Habitat &amp; Behavior</div><div class="section-text">${b.habitat}</div>`;
+
+  rich.innerHTML = html;
+  if (b.male || b.female) updatePlumage();
+  if (b.freq !== undefined) {
+    setTimeout(() => {
+      const f = document.getElementById('freq-fill');
+      if (f) f.style.width = b.freq + '%';
+    }, 100);
+  }
+
+  // Spiral rings
+  document.getElementById('spiral').innerHTML = '<div class="spiral-ring"></div>'.repeat(15);
+
+  document.getElementById('setup-view').style.display = 'none';
+  document.getElementById('list-view').style.display  = 'none';
+  const dv = document.getElementById('detail-view');
+  dv.style.display = 'block';
+  dv.classList.remove('visible'); void dv.offsetWidth; dv.classList.add('visible');
+  document.getElementById('fab').classList.remove('show');
+  window.scrollTo(0,0);
+  // Push a history entry so the phone's hardware back button returns to
+  // the list instead of closing the whole app. popstate (below) catches it.
+  if (!history.state || history.state.view !== 'detail') {
+    history.pushState({ view: 'detail' }, '');
+  }
+}
+
+function setSex(s) {
+  currentSex = s;
+  const m = document.getElementById('tab-male');
+  const f = document.getElementById('tab-female');
+  if (m) m.classList.toggle('active', s === 'male');
+  if (f) f.classList.toggle('active', s === 'female');
+  updatePlumage();
+}
+function updatePlumage() {
+  const el = document.getElementById('plumage-text');
+  if (!el || !currentBird) return;
+  el.textContent = (currentSex === 'male' ? currentBird.male : currentBird.female)
+    || 'Not recorded in this pack.';
+}
+
+// ══════════════════════════════════════════════════════════════
+// SIGHTINGS
+// ══════════════════════════════════════════════════════════════
+function toggleSeen() {
+  if (!currentBird) return;
+  const s = sighting(currentBird.name);
+  SIGHTINGS[currentBird.name] = Object.assign({}, s, { seen: !s.seen, notes: s.notes || '' });
+  store(SK.sightings, SIGHTINGS);
+  refreshSeen();
+  renderList();
+  renderCards();
+  updateCount();
+}
+function refreshSeen() {
+  const btn = document.getElementById('seen-toggle');
+  if (!btn || !currentBird) return;
+  const seen = sighting(currentBird.name).seen;
+  btn.classList.toggle('seen', seen);
+  btn.textContent = seen ? '✓ Seen!' : '✓ Mark as Seen';
+}
+let notesTimer = null;
+function saveNotes(v) {
+  if (!currentBird) return;
+  const s = sighting(currentBird.name);
+  SIGHTINGS[currentBird.name] = Object.assign({}, s, { notes: v });
+  clearTimeout(notesTimer);
+  notesTimer = setTimeout(() => store(SK.sightings, SIGHTINGS), 600);
+}
+
+// ══════════════════════════════════════════════════════════════
+// ADD SPECIES
+// ══════════════════════════════════════════════════════════════
+function openPanel() {
+  document.getElementById('panel-overlay').classList.add('open');
+  document.getElementById('action-panel').classList.add('open');
+  document.getElementById('new-error').textContent = '';
+}
+function closePanel() {
+  document.getElementById('panel-overlay').classList.remove('open');
+  document.getElementById('action-panel').classList.remove('open');
+}
+
+function addSpecies() {
+  const name = document.getElementById('new-name').value.trim();
+  const err  = document.getElementById('new-error');
+  if (!name) { err.textContent = 'Common name is required.'; return; }
+  if (allBirds().some(b => b.name.toLowerCase() === name.toLowerCase())) {
+    err.textContent = 'That species is already in your list.'; return;
+  }
+
+  CUSTOM.push({
+    name,
+    sci:    document.getElementById('new-sci').value.trim(),
+    order:  '',
+    emoji:  '🐦',
+    status: document.getElementById('new-status').value,
+    tags:   [document.getElementById('new-tag').value],
+    custom: true
+  });
+
+  const notes = document.getElementById('new-notes').value.trim();
+  SIGHTINGS[name] = { seen: true, notes };  // if you're adding it, you saw it
+
+  store(SK.custom, CUSTOM);
+  store(SK.sightings, SIGHTINGS);
+
+  ['new-name','new-sci','new-notes'].forEach(id => document.getElementById(id).value = '');
+  closePanel();
+  renderList();
+  renderCards();
+  updateCount();
+  toast(name + ' added');
+}
+
+// ══════════════════════════════════════════════════════════════
+// EXPORT / IMPORT
+// ══════════════════════════════════════════════════════════════
+function exportData() {
+  const data = {
+    app:'field-journal-bird-tracker', schema:1, version:VERSION,
+    exported:new Date().toISOString(),
+    pack: packMeta, sightings: SIGHTINGS, custom: CUSTOM,
+    targets: Array.from(TARGETS), photos: PHOTOS
+  };
+  const blob = new Blob([JSON.stringify(data,null,2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'field-journal-backup.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Backup downloaded');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if (!d.sightings) throw new Error('bad backup');
+      SIGHTINGS = d.sightings || {};
+      CUSTOM    = d.custom || [];
+      TARGETS   = new Set(d.targets || Array.from(TARGETS));
+      store(SK.sightings, SIGHTINGS);
+      store(SK.custom, CUSTOM);
+      store(SK.targets, Array.from(TARGETS));
+      store(SK.sampleNote, true);
+      if (d.photos && typeof d.photos === 'object') {
+        PHOTOS = d.photos;
+        idbClear().then(() => Promise.all(Object.keys(PHOTOS).map(k => idbPut(k, PHOTOS[k])))).then(renderCards);
+      }
+      renderList();
+      renderCards();
+      updateCount();
+      const n = Object.values(SIGHTINGS).filter(s => s.seen).length;
+      toast(`Restored: ${n} sightings`);
+    } catch(err) { toast("Couldn't read that backup."); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ══════════════════════════════════════════════════════════════
+// CHROME
+// ══════════════════════════════════════════════════════════════
+function applyTimeOfDay() {
+  const h = new Date().getHours();
+  let cls, label, emoji;
+  if      (h>=5  && h<6)  { cls='tod-dawn';      label='Dawn';      emoji='🌅'; }
+  else if (h>=6  && h<11) { cls='tod-morning';   label='Morning';   emoji='🐦'; }
+  else if (h>=11 && h<14) { cls='tod-midday';    label='Midday';    emoji='☀️'; }
+  else if (h>=14 && h<17) { cls='tod-afternoon'; label='Afternoon'; emoji='🦅'; }
+  else if (h>=17 && h<20) { cls='tod-dusk';      label='Dusk';      emoji='🌆'; }
+  else if (h>=20 && h<22) { cls='tod-evening';   label='Evening';   emoji='🦉'; }
+  else                    { cls='tod-night';     label='Night';     emoji='🌙'; }
+  const hd = document.querySelector('.list-header');
+  hd.className = hd.className.split(' ').filter(c => !c.startsWith('tod-')).join(' ');
+  hd.classList.add(cls);
+  document.getElementById('tod-label').textContent = label;
+  document.getElementById('tod-emoji').textContent = emoji;
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Filters
+document.getElementById('filter-bar').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  currentFilter = btn.dataset.f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+});
+document.getElementById('search-input').addEventListener('input', renderList);
+
+// ══════════════════════════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════════════════════════
+// Service worker — cache key in sw.js MUST match the version badge above.
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  if (location.protocol === 'file:') return;   // no SW on downloaded files
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+(async function init() {
+  registerServiceWorker();
+  const moved = await migrateFromPublic();
+  if (moved) setTimeout(() => toast('Copied your journal over from the public app'), 600);
+  SIGHTINGS = recall(SK.sightings, {});
+  CUSTOM    = recall(SK.custom, []);
+  SPECIES   = recall(SK.pack, null);
+  packMeta  = recall(SK.packMeta, null);
+  TARGETS   = new Set(recall(SK.targets, []));
+
+  idb = await openIDB();
+  PHOTOS = await idbAll();
+
+  applyTimeOfDay();
+
+  if (SPECIES && packMeta) {
+    // Returning user — go straight to their list
+    seedMine();
+    refreshPack();
+    showList();
+    renderList();
+    renderCards();
+    updateCount();
+    maybeShowGuide();
+  } else {
+    SPECIES = [];
+    showSetup();
+  }
+})();
+</script>
+</body>
+</html>
