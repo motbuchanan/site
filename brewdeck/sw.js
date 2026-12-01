@@ -1,6 +1,6 @@
 /* The Brew Deck service worker
    RULE: CACHE version must match the index.html version badge on every deploy. */
-const CACHE = 'brewdeck-v6.1';
+const CACHE = 'brewdeck-v6.2';
 
 const PRECACHE = [
   './',
@@ -29,16 +29,19 @@ self.addEventListener('activate', (e) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((k) => k !== CACHE)
+          .filter((k) => k.indexOf('brewdeck-') === 0 && k !== CACHE) // only Brew Deck's own old copies; other apps on the site keep theirs
           .map((k) => caches.delete(k))
       )
     ).then(() => self.clients.claim())
   );
 });
 
+self.addEventListener('message', (e) => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
+
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
+  if (url.searchParams.has('vc')) return; // version checks always go to the network, never cached
 
 
   // Navigations: network-first so a cache-bumped deploy lands, offline falls back to shell
