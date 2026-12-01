@@ -23,6 +23,7 @@ CAT = {'play': ('Play', '#4cf0e0'), 'learn': ('Learn', '#f59847'),
 SHORT = {
     'light-scout': 'a free golden hour planner for photos',
     'rookery': 'a free Hallmark Beauty of Birds checklist',
+    'field-journal': 'a free offline bird life list with photo cards',
     'civic-compass': 'a free civic toolkit for voters',
     'pocket-shark': 'a free 3D pool game with a coach',
     'the-brew-deck': 'free homebrew beer lessons and recipes',
