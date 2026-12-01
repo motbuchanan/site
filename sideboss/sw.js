@@ -1,5 +1,5 @@
 /* Side Boss service worker */
-var CACHE="sideboss-v0.8";
+var CACHE="sideboss-v0.8.1";
 var ASSETS=["./","./index.html","./manifest.webmanifest","./version.json","./icon-192.png","./icon-512.png","./icon-512-maskable.png","./apple-touch-icon.png"];
 self.addEventListener("install", function(e){
   self.skipWaiting();
@@ -7,15 +7,17 @@ self.addEventListener("install", function(e){
 });
 self.addEventListener("activate", function(e){
   e.waitUntil(caches.keys().then(function(keys){
-    return Promise.all(keys.map(function(k){ if(k!==CACHE) return caches.delete(k); }));
+    return Promise.all(keys.map(function(k){ if(k.indexOf("sideboss-")===0 && k!==CACHE) return caches.delete(k); })); /* only Side Boss's own old copies */
   }).then(function(){ return self.clients.claim(); }));
 });
+self.addEventListener("message", function(e){ if(e.data&&e.data.type==="SKIP_WAITING") self.skipWaiting(); });
 self.addEventListener("fetch", function(e){
   var req=e.request;
   if(req.method!=="GET") return;
   var url;
   try{ url=new URL(req.url); }catch(err){ return; }
   if(url.origin!==location.origin) return;
+  if(url.searchParams.has("vc")||url.searchParams.has("ts")) return; /* version checks always go to the network, never cached */
   var isHTML = req.mode==="navigate" || (req.headers.get("accept")||"").indexOf("text/html")>-1;
   if(isHTML){
     /* network-first, no-store: a push shows up on next open */
