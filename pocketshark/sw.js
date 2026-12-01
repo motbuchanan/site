@@ -1,5 +1,5 @@
 /* Pocket Shark service worker: cache the app shell for offline launch, network-first on the page so updates land. */
-var CACHE = 'pocketshark-v1.3.4';
+var CACHE = 'pocketshark-v1.3.5';
 var ASSETS = ['./', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
   './face-dot.jpg', './face-benny.jpg', './face-mari.jpg', './face-hank.jpg', './face-ruth.jpg', './face-silas.jpg',
@@ -15,10 +15,12 @@ self.addEventListener('activate', function (e) {
     return Promise.all(keys.map(function (k) { if (k.indexOf('pocketshark-') === 0 && k !== CACHE) return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
+self.addEventListener('message', function (e) { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('fetch', function (e) {
   var req = e.request; if (req.method !== 'GET') return;
   var url; try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== location.origin) return;
+  if (url.searchParams.has('vc') || url.searchParams.has('cb')) return; /* version checks always go to the network, never cached */
   var isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') > -1;
   if (isHTML) {
     e.respondWith(fetch(req.url, { cache: 'no-store' }).then(function (r) {
