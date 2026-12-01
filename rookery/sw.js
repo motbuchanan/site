@@ -1,7 +1,7 @@
 /* Rookery service worker — offline copy of the checklist.
    Pages load network-first so a new upload shows up on the next open;
    the saved copy is only used when there is no connection. */
-const CACHE = 'rookery-v1.14';
+const CACHE = 'rookery-v1.15';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -16,10 +16,12 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.indexOf('rookery-') === 0 && k !== CACHE).map((k) => caches.delete(k)))) // only Rookery's own old copies; other apps on the site keep theirs
       .then(() => self.clients.claim())
   );
 });
+
+self.addEventListener('message', (e) => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
@@ -27,6 +29,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   // Only same-origin; eBay/Google lookups pass straight through.
   if (url.origin !== self.location.origin) return;
+  if (url.searchParams.has('vc')) return; // version checks always go to the network, never cached
 
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
   if (isPage) {
