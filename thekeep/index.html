@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="keep-version" content="v0.56.2">
+<meta name="keep-version" content="v0.56.3">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000">
 <title>The Keep</title>
@@ -239,7 +239,7 @@ html.fromshelf #inPage #inViews{padding-top:calc(58px + env(safe-area-inset-top)
  </div>
  <div id="stick"><div id="knob"></div></div>
  <div id="fps"></div>
- <button class="mb-ver" id="mbVer" type="button">v0.56.2 &middot; Nov 27</button>
+ <button class="mb-ver" id="mbVer" type="button">v0.56.3 &middot; Dec 4</button>
  <div id="toast"></div>
  <div id="updNudge" hidden role="status"><span>A new version of The Keep is here (<b id="updVer"></b>).<span id="updMsg" style="display:block;font-weight:400"></span></span><button class="btn go" id="updGo" type="button">refresh</button><button class="btn" id="updNo" type="button">later</button></div>
  <div id="bkNudge" hidden role="status"><span>Big moment. Back up your progress?</span><button class="btn go" id="bkNudgeGo" type="button">back up</button><button class="btn" id="bkNudgeNo" type="button">later</button></div>
@@ -1360,8 +1360,8 @@ var SHELF={on:false,url:'https://motbuchanan.com/gameshelf/'};
   SHELF.place=place;
 })();
 
-const VERSION='The Keep v0.56.2 · Nov 27 2026';
-const VER_SHORT='v0.56.2 · Nov 27'; // what the badge shows; bump with VERSION
+const VERSION='The Keep v0.56.3 · Dec 4 2026';
+const VER_SHORT='v0.56.3 · Dec 4'; // what the badge shows; bump with VERSION
 const CHANGELOG=[
  ['v0.56.2 · Nov 27 2026','A proper arm for knocking. Seen from the front, someone knocking at a door raised an arm one dot wide, and it read as a second, tiny arm. Now it is a whole sleeve, raised with the hand up, then bent with the hand out at the latch.'],
  ['v0.56.1 · Nov 27 2026','A link to a valley. Put ?seed= and a number on the end of the address and Wander opens in that exact valley, with its own forest, water, people and animals, so a valley can be shared with anyone. A clean screen: menu, hide the buttons, takes the compass, the buttons and the counters off the screen for filming or just for looking. Everything still works where it was, and the menu (top right) brings them back. Fixed: sheep, cows, deer and the other animals no longer flicker as they walk (a slow walker was flashing between its walking and standing pictures many times a second). Fixed: since v0.56.0, when someone asked you a question the answer buttons never appeared, so no trouble or errand could be answered; they are back. Fixed: the picture on the Deep card, on the page where you pick how to see the world, was missing.'],
@@ -8343,7 +8343,12 @@ function boot(){
     buildGlyphs(cw,ch);
   }
   $('mbVer').textContent=VER_SHORT;
-  $('mbVer').addEventListener('click',function(){ toast(VER_SHORT+' loaded · seed '+W.seed+' · '+RS.C+'x'+RS.R+(RS.letterbox?' · letterboxed':'')); });
+  /* tap the badge: check for a newer Keep now (Dec 4 2026); a newer build brings up the usual refresh card */
+  $('mbVer').addEventListener('click',function(){ if(!window.KeepUpdate){ return; }
+    const info=' · seed '+W.seed+' · '+RS.C+'x'+RS.R+(RS.letterbox?' · letterboxed':'');
+    if(KeepUpdate.state.open){ toast('Newer Keep '+KeepUpdate.state.ver+' is ready. The refresh card shows when this screen closes.'); return; }
+    toast('Checking for a newer Keep...');
+    KeepUpdate.check().then(function(r){ if(r===true) return; toast(r===null||!/^https?:$/.test(location.protocol)?"Can't check right now. Try again when you're online.":'You have the newest ('+VER_SHORT+')'+info); }); });
   // one card at a time: every opener closes the rest first, so nothing paints dead behind another card
   const OVERLAYS=['help','about','menu','seed','log','dials','leave','journal','backup'];
   let skyHud=null;   // set when the menu opens: keeps the Time section's clock in step with the running day
@@ -8594,7 +8599,7 @@ function boot(){
   const updCheck=function(force){ if(UPD.open||typeof fetch!=='function'||!/^https?:$/.test(location.protocol)) return Promise.resolve(false);
     const now=Date.now(); if(!force&&now-UPD.last<120000) return Promise.resolve(false); UPD.last=now;
     return updPeek(updURL('check='+now)).then(function(v){ if(!v||verNum(v)<=verNum(VER_SHORT)||v===updTried()) return false; UPD.ver=v; updShow(); return true; })
-      .catch(function(){ return false; }); };
+      .catch(function(){ return null; }); }; /* null = could not reach the site (the badge says so) */
   $('updGo').addEventListener('click',function(){ const b=$('updGo'); b.disabled=true; b.textContent='refreshing';
     try{ if(!BK.frozen) journalSave(); }catch(e){}
     // a never-before-asked address, so no copy kept anywhere along the way can answer it with the old game
