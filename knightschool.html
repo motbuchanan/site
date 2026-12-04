@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
-<meta name="build" content="v1.2.3 · Dec 4"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="build" content="v1.2.4 · Dec 4"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Knight School: learn and play chess</title><!-- CLOSET FORK: title -->
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
@@ -44,7 +44,8 @@
     color:#06110f;background:var(--mb-teal);cursor:pointer;white-space:nowrap;}
   .act.ghost{background:var(--mb-glass);color:var(--mb-ink);border:1px solid var(--mb-line);font:700 14px var(--mb-ui);padding:11px 16px;}
   .act.on{background:rgba(76,240,224,.12);color:var(--mb-teal);border-color:rgba(76,240,224,.5);}
-  .ov{position:fixed;inset:0;background:rgba(11,15,20,.95);display:none;flex-direction:column;align-items:center;justify-content:center;gap:13px;z-index:60;text-align:center;padding:22px;}
+  .ov{position:fixed;inset:0;background:rgba(11,15,20,.95);display:none;flex-direction:column;align-items:center;justify-content:center;gap:13px;z-index:60;text-align:center;padding:22px;overflow-y:auto;}
+  @media (max-height:520px){.ov{justify-content:flex-start;gap:9px;padding:14px 22px}} /* sideways phone: sheets scroll instead of running off the screen (Dec 4 2026) */
   .ov.show{display:flex;} .ov h1{font:800 25px var(--mb-ui);letter-spacing:-.02em;} .ov p{color:var(--mb-soft);max-width:330px;font-size:14.5px;line-height:1.5;}
   #ovRecap{max-width:344px;font-size:13px;line-height:1.5;color:var(--mb-soft);background:rgba(16,21,28,.92);border:1px solid var(--mb-line);border-radius:16px;padding:11px 13px;text-align:left;display:none;}
   #ovRecap.show{display:block;}
@@ -175,7 +176,7 @@ body:has(#learnBar.show) #turnWrap{visibility:hidden}
   <button class="act ghost" id="backBtn" style="display:none;">&#8617; Takeback</button>
   <button class="act" id="learnBtn">Learn</button><button class="act ghost" id="themeBtn">Theme</button>
 </div>
-<button class="mb-ver" id="mbVer" type="button">v1.2.3 &middot; Dec 4</button><div id="mbToast" role="status"></div>
+<button class="mb-ver" id="mbVer" type="button">v1.2.4 &middot; Dec 4</button><div id="mbToast" role="status"></div>
 <div class="ov" id="learnOv"><h1>Learn chess</h1>
   <div style="max-height:56vh;overflow:auto;width:min(88vw,420px);" id="lsList"></div>
   <button class="act" id="lsClose">Close</button></div>
@@ -1249,8 +1250,9 @@ const LEARN_TIERS_SOON=[
  "Tier 6, Brush-Up: opening principles, endgame rules of thumb"
 ];
 
-function learnProgress(){try{return JSON.parse(localStorage.getItem("ks_learn")||"{}");}catch(e){return{};}}
-function learnMark(id){const p=learnProgress();p[id]=true;try{localStorage.setItem("ks_learn",JSON.stringify(p));}catch(e){}}
+let LEARN_MEM={}; /* lesson ticks still show this visit when storage is blocked (Dec 4 2026) */
+function learnProgress(){try{const v=JSON.parse(localStorage.getItem("ks_learn")||"null");if(v)return Object.assign({},LEARN_MEM,v);}catch(e){}return Object.assign({},LEARN_MEM);}
+function learnMark(id){LEARN_MEM[id]=true;const p=learnProgress();p[id]=true;try{localStorage.setItem("ks_learn",JSON.stringify(p));}catch(e){}}
 
 function learnOpenList(){
   const box=document.getElementById("lsList");box.innerHTML="";
@@ -1480,7 +1482,8 @@ window.__chess={
 window.GN&&GN.sync&&GN.sync();
 
 </script>
-<script>window.VC_CFG={v:"v1.2.3 · Dec 4",badge:"#mbVer"};</script>
+
+<script>window.VC_CFG={v:"v1.2.4 · Dec 4",badge:"#mbVer"};</script>
 <!-- Version check v1 · Dec 1 2026: tap the version badge to check for a newer build; also checks on its own a few seconds after opening and when the app comes back to the front. -->
 <script>
 (function(){

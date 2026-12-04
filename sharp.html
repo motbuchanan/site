@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="v0.3.2 · Dec 4">
+<meta name="build" content="v0.3.3 · Dec 4">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>SHARP</title>
 <link href="fonts/fonts.css" rel="stylesheet">
@@ -237,6 +237,8 @@
   }
   function noteOff(v){ if(!v)return; var a=ac(),t=a.currentTime;
     try{ v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0.0001,t,0.09); v.o1.stop(t+0.7); v.o2.stop(t+0.7);}catch(e){} }
+  /* drill and Listen timers belong to one generation; leaving or switching starts a new one, so old timers do nothing (Dec 4 2026) */
+  var GEN=0; function later(fn,ms){ var g=GEN; return setTimeout(function(){ if(g===GEN) fn(); },ms); } function newGen(){ GEN++; clearNext(); }
   function pluck(m,dur){ var v=noteOn(m); setTimeout(function(){noteOff(v);}, (dur||0.45)*1000); }
 
   /* ---------- note maps ---------- */
@@ -306,24 +308,24 @@
     cueText.innerHTML= st.lights ? '<b>Press the glowing key.</b> That\u2019s '+letter(m)+', '+a.word+'.' : '<b>Lights off.</b> Find '+letter(m)+' yourself, '+a.word+'.';
     if(st.lights&&keyEls[m]) keyEls[m].classList.add("next"); renderProgress();
   }
-  function setFree(){ pmode="free"; song=null; idx=0; busy=false; clearNext(); renderProgress();
+  function setFree(){ newGen(); pmode="free"; song=null; idx=0; busy=false; clearNext(); renderProgress();
     cueLetter.textContent="C"; cueLetter.classList.add("dim"); cueArrow.textContent="";
     cueText.innerHTML='<b>Tap any key to play.</b> C sits just left of the two black keys.';
     noteEl.textContent="Pick a song, hear it once, then practice. Flip the lights off to read the cue and find the keys yourself.";
     el("listen").disabled=true; el("practice").disabled=true; }
-  function selectSong(i){ song=SONGS[i]; idx=0; pmode="free"; busy=false; st.baseOct=4; buildKeyboard();
+  function selectSong(i){ newGen(); song=SONGS[i]; idx=0; pmode="free"; busy=false; st.baseOct=4; buildKeyboard();
     el("listen").disabled=false; el("practice").disabled=false; cueLetter.classList.add("dim"); cueArrow.textContent="";
     cueText.innerHTML='<b>'+song.name+'</b> loaded. Tap \u25B6 Listen to hear it, then \u25CF Practice.';
     noteEl.textContent="Listen first so you know how it goes. Then practice, lights on to learn, lights off to read.";
     clearNext(); renderProgress(); }
-  function startPractice(){ if(!song)return; pmode="practice"; idx=0; busy=false; mistakes=0; showCue();
+  function startPractice(){ if(!song)return; newGen(); pmode="practice"; idx=0; busy=false; mistakes=0; showCue();
     noteEl.textContent= st.lights?"Press each glowing key in turn.":"Read the cue, find the key. No lights to help."; }
-  function listen(){ if(!song)return; pmode="practice"; idx=0; busy=true; renderProgress(); var i=0;
+  function listen(){ if(!song)return; newGen(); pmode="practice"; idx=0; busy=true; renderProgress(); var i=0;
     cueText.innerHTML='<b>Listen first.</b> Watch the keys for '+song.name+'.';
     (function step(){ if(i>=song.steps.length){ busy=false; clearNext(); cueText.innerHTML='<b>Your turn.</b> Hit \u25CF Practice when ready.'; return; }
       clearNext(); var m=song.steps[i]; if(keyEls[m]) keyEls[m].classList.add("next");
       cueLetter.textContent=letter(m); cueLetter.classList.remove("dim"); var a=arrowFor(i); cueArrow.textContent=a.sym; cueArrow.style.color=a.col;
-      pluck(m,0.42); pressVisual(m); idx=i; renderProgress(); i++; setTimeout(step,560); })(); }
+      pluck(m,0.42); pressVisual(m); idx=i; renderProgress(); i++; later(step,560); })(); }
   function songHit(m){
     if(m===song.steps[idx]){ goodFlash(m); idx++;
       if(idx>=song.steps.length){ busy=true; clearNext();
@@ -386,7 +388,7 @@
 
   var drill=null;
   function openDrill(id){
-    var d=DRILLS[id]; ac();
+    var d=DRILLS[id]; ac(); newGen();
     drill={id:id, keys:d.keys, streak:0, expect:null, locked:false, lvl:0};
     if(d.levels){ drill.lvl=Math.min(lsGet(d.key+"_lvl",0), d.levels.length-1); }
     el("woodList").classList.add("hide"); el("drillView").classList.remove("hide"); el("drillCtrls").classList.remove("hide");
@@ -397,7 +399,7 @@
     el("dShow").onclick=function(){ showMe(id); };
     nextRound();
   }
-  function closeDrill(){ drill=null; document.body.classList.remove("noHelp"); clearNext(); showWoodList(); }
+  function closeDrill(){ newGen(); drill=null; document.body.classList.remove("noHelp"); clearNext(); showWoodList(); }
   function updateScore(){ if(!drill)return; var d=DRILLS[drill.id], extra="";
     if(d.levels){ var p=d.levels[drill.lvl];
       if(drill.id==="ntn"){ extra=' &nbsp;·&nbsp; Notes <b>'+p.map(letter).join(" ")+'</b>'; }
@@ -411,9 +413,9 @@
     if(!drill)return; drill.locked=true;
     if(correct){ drill.streak++; setBest(drill.id, drill.streak); el("dAsk").innerHTML='<span style="color:var(--green)">\u2713 Yes!</span>';
       updateScore(); if(bestOf(drill.id)===drill.streak && drill.streak===GOAL){ noteEl.textContent="\u2605 Earned! Keep going or head back."; }
-      setTimeout(function(){ drill.locked=false; nextRound(); }, 650);
+      later(function(){ drill.locked=false; nextRound(); }, 650);
     } else { drill.streak=0; el("dAsk").innerHTML='<span style="color:var(--red)">Not quite.</span>'; updateScore();
-      revealAnswer(); setTimeout(function(){ drill.locked=false; nextRound(); }, 1100); }
+      revealAnswer(); later(function(){ drill.locked=false; nextRound(); }, 1100); }
   }
 
   /* per-drill round + reveal */
@@ -448,7 +450,7 @@
     playPair(a,b);
   }
   function playPair(a,b){ pluck(a,0.45); pressVisual(a); if(keyEls[a])keyEls[a].classList.add("next");
-    setTimeout(function(){ clearNext(); pluck(b,0.45); pressVisual(b); if(keyEls[b])keyEls[b].classList.add("next"); setTimeout(clearNext,420); },560); }
+    later(function(){ clearNext(); pluck(b,0.45); pressVisual(b); if(keyEls[b])keyEls[b].classList.add("next"); later(clearNext,420); },560); }
 
   // Find Home
   function roundHome(){ var pool=DRILLS.home.levels[drill.lvl]; drill.expect=pool[Math.floor(Math.random()*pool.length)];
@@ -461,22 +463,22 @@
   // keyboard answer for key drills
   function drillHit(m){ if(!drill||drill.locked)return;
     if(drill.id==="home"){ var ok=letter(m)===drill.expect;
-      if(ok){ drill.locked=true; goodFlash(m); drill.streak++; setBest(drill.id,drill.streak); el("dAsk").innerHTML='<span style="color:var(--green)">\u2713 That\u2019s '+drill.expect+'!</span>'; maybePromote(); updateScore(); setTimeout(function(){drill.locked=false;nextRound();},650); }
-      else { drill.streak=0; badFlash(m); updateScore(); drill.locked=true; el("dAsk").innerHTML='<span style="color:var(--red)">That was '+letter(m)+'.</span>'; revealAnswer(); setTimeout(function(){drill.locked=false;nextRound();},1100); }
+      if(ok){ drill.locked=true; goodFlash(m); drill.streak++; setBest(drill.id,drill.streak); el("dAsk").innerHTML='<span style="color:var(--green)">\u2713 That\u2019s '+drill.expect+'!</span>'; maybePromote(); updateScore(); later(function(){drill.locked=false;nextRound();},650); }
+      else { drill.streak=0; badFlash(m); updateScore(); drill.locked=true; el("dAsk").innerHTML='<span style="color:var(--red)">That was '+letter(m)+'.</span>'; revealAnswer(); later(function(){drill.locked=false;nextRound();},1100); }
     } else if(drill.id==="ntn"){ var good=m===drill.note;
-      if(good){ drill.locked=true; goodFlash(m); drill.streak++; setBest(drill.id,drill.streak); el("dStaffBox").innerHTML=staffSVG(drill.note,true); el("dAsk").innerHTML='<span style="color:var(--green)">\u2713 Yes!</span>'; maybePromote(); updateScore(); setTimeout(function(){drill.locked=false;nextRound();},750); }
-      else { drill.streak=0; badFlash(m); drill.locked=true; updateScore(); el("dAsk").innerHTML='<span style="color:var(--red)">That was '+letter(m)+'. The note was \u2026</span>'; revealAnswer(); setTimeout(function(){drill.locked=false;nextRound();},1200); }
+      if(good){ drill.locked=true; goodFlash(m); drill.streak++; setBest(drill.id,drill.streak); el("dStaffBox").innerHTML=staffSVG(drill.note,true); el("dAsk").innerHTML='<span style="color:var(--green)">\u2713 Yes!</span>'; maybePromote(); updateScore(); later(function(){drill.locked=false;nextRound();},750); }
+      else { drill.streak=0; badFlash(m); drill.locked=true; updateScore(); el("dAsk").innerHTML='<span style="color:var(--red)">That was '+letter(m)+'. The note was \u2026</span>'; revealAnswer(); later(function(){drill.locked=false;nextRound();},1200); }
     }
   }
 
   // Show me (scaffold)
   function showMe(id){ if(!drill)return; drill.locked=true; clearNext();
-    if(id==="which"){ el("dAsk").textContent="Up\u2026"; playPair(60,64); setTimeout(function(){ el("dAsk").textContent="\u2026and down."; playPair(67,62); setTimeout(function(){ drill.locked=false; nextRound(); },1400); },1300); }
-    else if(id==="steps"){ el("dAsk").textContent="A step (next-door)\u2026"; playPair(60,62); setTimeout(function(){ el("dAsk").textContent="\u2026a skip (hop over one)."; playPair(60,64); setTimeout(function(){ drill.locked=false; nextRound(); },1500); },1400); }
+    if(id==="which"){ el("dAsk").textContent="Up\u2026"; playPair(60,64); later(function(){ el("dAsk").textContent="\u2026and down."; playPair(67,62); later(function(){ drill.locked=false; nextRound(); },1400); },1300); }
+    else if(id==="steps"){ el("dAsk").textContent="A step (next-door)\u2026"; playPair(60,62); later(function(){ el("dAsk").textContent="\u2026a skip (hop over one)."; playPair(60,64); later(function(){ drill.locked=false; nextRound(); },1500); },1400); }
     else if(id==="home"){ el("dAsk").innerHTML="C is just left of the <b>two</b> black keys."; if(keyEls[61])keyEls[61].classList.add("next"); if(keyEls[63])keyEls[63].classList.add("next");
-      setTimeout(function(){ clearNext(); if(keyEls[60])keyEls[60].classList.add("next"); pluck(60,0.6); setTimeout(function(){ clearNext(); drill.locked=false; nextRound(); },1300); },1300); }
+      later(function(){ clearNext(); if(keyEls[60])keyEls[60].classList.add("next"); pluck(60,0.6); later(function(){ clearNext(); drill.locked=false; nextRound(); },1300); },1300); }
     else if(id==="ntn"){ el("dStaffBox").classList.remove("hide"); el("dStaffBox").innerHTML=staffSVG(60,true); el("dAsk").innerHTML="This is middle C, it rides one little line below the staff."; pluck(60,0.6); if(keyEls[60])keyEls[60].classList.add("next");
-      setTimeout(function(){ clearNext(); drill.locked=false; nextRound(); },1900); }
+      later(function(){ clearNext(); drill.locked=false; nextRound(); },1900); }
   }
 
   /* ---------- input dispatch ---------- */
@@ -496,7 +498,7 @@
   window.addEventListener("keyup",function(e){ if(e.key in KMAP){ release("k_"+e.key); delete held[e.key]; } });
 
   /* ---------- nav / controls ---------- */
-  function setView(v){ view=v;
+  function setView(v){ newGen(); view=v;
     el("navPlay").classList.toggle("on",v==="play"); el("navWood").classList.toggle("on",v==="wood");
     el("playTop").classList.toggle("hide",v!=="play"); el("playBottom").classList.toggle("hide",v!=="play");
     el("woodTop").classList.toggle("hide",v!=="wood"); el("woodBottom").classList.toggle("hide",v!=="wood");
@@ -549,8 +551,9 @@
   if(!lsGet("mc_wt",0)) openWT();
 })();
 </script>
-<div class="verbadge" id="verbadge">v0.3.2 &middot; Dec 4</div>
-<script>window.VC_CFG={v:"v0.3.2 · Dec 4",badge:"#verbadge"};</script>
+<div class="verbadge" id="verbadge">v0.3.3 &middot; Dec 4</div>
+
+<script>window.VC_CFG={v:"v0.3.3 · Dec 4",badge:"#verbadge"};</script>
 <!-- Version check v1 · Dec 1 2026: tap the version badge to check for a newer build; also checks on its own a few seconds after opening and when the app comes back to the front. -->
 <script>
 (function(){

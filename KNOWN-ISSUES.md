@@ -7,7 +7,7 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 ## Consolidation plan (Dec 4 2026, no new apps until this is done)
 1. Home screen pass. DONE v8.11 Dec 4.
 2. Bugs found while filming (section A). DONE v8.12 Dec 4, except The Keep and the Game Shelf repo item.
-3. App fixes from the sweep (section B).
+3. App fixes from the sweep (section B). DONE v8.13 Dec 4 for this repo; badge overlap and tap targets moved to step 7; other repos listed below.
 4. Tap-to-check version badges everywhere (section C).
 5. Em dashes and missing badges on the public shelf games (section D).
 6. GitHub Actions check on every upload (section E).
@@ -18,20 +18,9 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 - [ ] Game Shelf (gameshelf repo): the Snakes & Ladders win screen says "1 ladders up"; the gameshelf copy of chess-engine.js still has the repetition leak (the site copy is fixed).
 
 ## B. App fixes from the Dec 1 sweep
-- [ ] SHARP: drill timers keep firing after you leave (sharp.html:467); Listen playback cannot be cancelled and gives away Woodshed answers (:320-325).
-- [ ] Sudoku: in phone landscape the board shrinks to about 50 px (sudoku.html:35); with storage blocked, solving the Daily throws and "Daily solved!" never shows (:378).
-- [ ] Knight School: the vs Computer sheet is taller than a landscape phone and cannot scroll (:46); with storage blocked, finished lessons get no checkmark (:1247-1248).
-- [ ] Brick Breaker: rotating mid-game rebuilds the wall (brickbreak.html:359).
-- [ ] Bloom: rotating wipes the plant (lab/bloom.html:93-94).
-- [ ] Blackjack: pays a blackjack twice if Stand is tapped in the 500 ms window (blackjack.html:198); Cash out works mid-hand (:175).
-- [ ] Poker: skips your bet when the bot checks first (poker.html:262).
-- [ ] Hold'em: "Your best" hand is wrong on the flop.
-- [ ] Rules text disagrees with the game: Checkers (no pass-and-play or level choice), Backgammon (doubling cube), Snakes (overshoot), War, Go Fish on cards.html ("the bot remembers").
 - [ ] RoughCut (own repo): when a new service worker takes over off the editor screen, the app reloads without asking (app.js:21-24).
-- [ ] Rummy, Tonk, Poker, Hold'em, Euchre: sound is created before any tap and never resumed, so it probably never plays.
-- [ ] shelf.html: the lamp animation runs every frame forever and restyles the bookcase while it swings (:395-418). Stop it at rest.
-- [ ] Fixed version badges sit over content on phones: Knight School, Star Stuff, Production Triangle, Pocket Shark's Install button.
-- [ ] Small tap targets: most badges are 18 to 23 px tall; public game Home links about 30 px; Brew Deck SKIP INTRO 74x17; Spectra Skip the tour 82x16; Side Boss Restore a backup 115x20.
+- [ ] Fixed version badges sit over content on phones: Star Stuff, Production Triangle, Pocket Shark's Install button (Knight School lessons fixed v8.12). Moved to step 7.
+- [ ] (step 7) Small tap targets: most badges are 18 to 23 px tall; public game Home links about 30 px; Brew Deck SKIP INTRO 74x17; Spectra Skip the tour 82x16; Side Boss Restore a backup 115x20.
 - [ ] Site and Game Shelf copies have drifted: Jigsaw, Five Letters, Two Cans.
 - [ ] Game Shelf layout: Puff's control bar runs off a 412x915 phone; Marble Helpers' picture box collapses in landscape; Measure Up's Elly button sits over dialogs.
 - [ ] Family shelf: the "Shelf updated" prompt only fires when sw.js changes, so ordinary index.html edits never prompt an installed copy (gameshelf/sw.js:5-6).
@@ -62,6 +51,7 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 - [ ] Spectra card has no screenshots. Cards whose "started" shows a bare 2026 need a month: Star Stuff, Production Triangle, LiftSafe, SHARP, HARP.
 
 ## Closed
+- v8.13 Dec 4 (section B, this repo): SHARP v0.3.3 drill and Listen timers stop when you leave or switch (generation token); Sudoku v2.4 sideways layout (board left at full height, controls right) and in-memory save when storage is blocked; Knight School v1.2.4 sheets scroll on a sideways phone, lesson ticks kept in memory when storage is blocked; Brick Breaker v1.3 and Bloom v1.2 (first badge) keep the game or plant on rotate; Blackjack no double blackjack pay, no cash out mid-hand, em dash gone from "Push"; Poker gives you a turn after the bot checks first; Hold'em best hand counts all 5-card choices on the flop and turn; Rummy, Tonk, Euchre v1.1.1 plus Poker and Hold'em wake sound on the first tap; rules text fixed in Checkers (no levels or pass-and-play promised), Backgammon (no doubling cube or backgammon triple), Snakes (bounce at 100), War (running dry, honest end text at the 200-round cap); shelf.html v0.4 lamp loop sleeps at rest. Go Fish's line lives on the orphan cards.html, left alone.
 - v8.12 Dec 4 (section A, found while filming): SHARP v0.3.2 prompt holds two lines so the keyboard stays put; Five Letters v1.2.3 stats bars styled and toast above the sheets; Brew Deck v6.2.1 West Coast IPA glass is gold; Reframe v1.8.2 swaps stay grammatical (articles, a/an, plurals; bilateral, interproximal and periapical now suggest-only; EOB, SEER, MERV, LOF, corrupted, aforementioned, breach, migration, phishing, DNS propagation plains rewritten); Light Scout v0.7.4 sunrise and sunset labels stack instead of overlapping, badge no longer hidden under the dock; Nazca v0.20.1 brush name fits; Civic Compass CC 1.4.1 history rows stay on one line; Checkers no spin vs the computer, pass-and-play spin animates, "Your turn"; All Thumbs Git and Internet chapters v3.3.1 (terminal input wraps, network map fits, terminal text no longer runs past its box); Knight School v1.2.3 badge moves up in lessons, mate lands before the result card; site chess-engine.js repetition table fix. Every touched app now has the tap-to-check badge except Checkers (no badge yet, section D).
 - v8.11 Dec 4: background grid stops drawing while an app is open and holds still under Reduce Motion (it ran at full frame rate behind every open app).
 - v8.11 Dec 4: apps get only the browser permissions they use. Camera: Pocket Shark, camera.html, lab/dither.html. Microphone: HARP, Two Cans. Clipboard: Five Letters, Light Scout, Reframe, Pigment, The Keep, Civic Compass, Side Boss, Rookery. Everything else: autoplay and fullscreen only.

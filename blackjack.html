@@ -172,7 +172,7 @@ function controls(){
   document.getElementById("bets").style.pointerEvents=betting?"auto":"none";
   on("dealBtn").disabled=!betting||chips<5;
   on("dblBtn").disabled=!(phase==="player"&&player.length===2&&chips>=bet);
-  on("cashBtn").disabled=(GS&&GS.hands>0)?false:true;
+  on("cashBtn").disabled=(GS&&GS.hands>0&&phase==="bet"&&!busy)?false:true; /* no cashing out with chips on the table */
 }
 
 function newSession(name){
@@ -195,7 +195,8 @@ function deal(){if(phase!=="bet"||busy)return;if(chips<5)return;
   phase="player";busy=false;
   renderHands(true);S("place");setMsg("Hit or stand?");controls();
   const pBJ=isBJ(player),dBJ=isBJ(dealer);
-  if(pBJ||dBJ){setTimeout(()=>{phase="dealer";renderHands(false);
+  if(pBJ||dBJ){phase="dealer";busy=true;controls(); /* lock the hand at once: Stand in this window used to pay a blackjack twice (Dec 4 2026) */
+    setTimeout(()=>{renderHands(false);
     if(pBJ&&dBJ){settle("push",roundBet,true);}
     else if(pBJ){settle("bj",Math.round(roundBet*1.5),true);}
     else{settle("lose",roundBet,true);}},500);}
@@ -228,7 +229,7 @@ function settle(kind,amount,fast){
   busy=false;GS.hands++;
   if(kind==="win"){chips+=roundBet+amount;GS.won++;GS.net+=amount;setMsg("You win +"+amount+"!");S("place");}
   else if(kind==="bj"){chips+=roundBet+amount;GS.won++;GS.blackjacks++;GS.net+=amount;setMsg("Blackjack! +"+amount);S("fanfare");}
-  else if(kind==="push"){chips+=roundBet;GS.push++;setMsg("Push \u2014 bet returned.");}
+  else if(kind==="push"){chips+=roundBet;GS.push++;setMsg("Push. Bet returned.");}
   else{GS.lost++;GS.net-=roundBet;setMsg(handValue(player).total>21?"Busted. \u2212"+roundBet:"Dealer wins. \u2212"+roundBet);}
   if(chips>GS.peak)GS.peak=chips;
   refreshChips();
@@ -265,7 +266,7 @@ document.getElementById("dealBtn").addEventListener("click",deal);
 document.getElementById("hitBtn").addEventListener("click",hit);
 document.getElementById("standBtn").addEventListener("click",stand);
 document.getElementById("dblBtn").addEventListener("click",doubleDown);
-document.getElementById("cashBtn").addEventListener("click",()=>conclude("cashout"));
+document.getElementById("cashBtn").addEventListener("click",()=>{if(phase!=="bet"||busy)return;conclude("cashout");});
 document.getElementById("ovBtn").addEventListener("click",()=>newSession(playerName));
 
 GN.rulesButton(document.getElementById("foot"),{title:"Blackjack",sections:[

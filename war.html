@@ -193,7 +193,7 @@ function finish(w){
     flipWinner:GS.flipWinner,rounds,wars:GS.wars,bigPot:GS.bigPot};
   GN.recordGame(KEY,rec);
   document.getElementById("ovTitle").textContent=w?P[w].name+" wins the war!":"Stalemate!";
-  document.getElementById("ovText").textContent=w?("All 52 cards in "+rounds+" rounds."):"Equal armies after "+rounds+" rounds.";
+  document.getElementById("ovText").textContent=(rounds>=MAXR&&decks.A.length&&decks.B.length)?("Round limit reached. "+(w?P[w].name+" leads "+Math.max(decks.A.length,decks.B.length)+" to "+Math.min(decks.A.length,decks.B.length)+".":"Even at "+decks.A.length+" each.")):(w?("All 52 cards in "+rounds+" rounds."):"Equal armies after "+rounds+" rounds."); /* honest end text at the round cap (Dec 4 2026) */
   if(w)confetti(P[w]);
   S("fanfare");document.getElementById("overlay").classList.add("show");refresh();}
 function confetti(pc){const box=document.getElementById("confetti"),cols=[pc.main,pc.light,"#f4c542","#fff"];
@@ -208,7 +208,7 @@ GN.rulesButton(document.getElementById("foot"),{title:"War",sections:[
  {h:"Battle",t:"Each player flips their top card. Higher card takes both \u2014 Aces high. Won cards go under your stack."},
  {h:"WAR!",t:"A tie means WAR: each player lays THREE cards face-down, then one face-up. The new face-up cards fight \u2014 winner takes everything on the table. Tie again? The war grows. The pile gets ridiculous. That's the point.",
   ex:"Two Kings collide with 9 cards already down \u2014 the next flip is suddenly worth 17 cards. The room goes quiet."},
- {h:"Running dry",t:"If you can't fund a war \u2014 not enough cards to lay down \u2014 you lose on the spot. Live by the deck, die by the deck."},
+ {h:"Running dry",t:"Short on cards for a war? You put down what you have and your last card fights. Run out completely and you lose."},
  {h:"How long?",t:"Honestly? Anywhere from two minutes to the heat death of the universe. The card counters track the tide \u2014 a big war swings everything."}]});
 GN.statsButton(document.getElementById("foot"),{title:"War",key:KEY,specials:[
  {label:"Wars won",of:(r,n)=>r.reduce((a,x)=>a+((x.wars&&x.wars[n])||0),0)},

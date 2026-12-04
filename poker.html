@@ -86,7 +86,7 @@
 <script>
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('.home,#roundHome'):null;if(a){e.preventDefault();try{if(window.parent!==window){parent.history.back();return;}}catch(err){}window.location.href='index.html';}},true);
 var AC=null;
-function beep(t){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;var f={deal:520,draw:440,chip:660,win:880,lose:200,fold:300}[t]||440;o.frequency.value=f;o.type=t==='lose'?'sawtooth':'sine';g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.1,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+(t==='win'?.5:.15));o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+(t==='win'?.5:.17));}catch(e){}}
+function beep(t){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'&&AC.resume)AC.resume();var o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;var f={deal:520,draw:440,chip:660,win:880,lose:200,fold:300}[t]||440;o.frequency.value=f;o.type=t==='lose'?'sawtooth':'sine';g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.1,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+(t==='win'?.5:.15));o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+(t==='win'?.5:.17));}catch(e){}}
 
 /* ---------- cards ---------- */
 var SUITS=["\u2660","\u2665","\u2666","\u2663"];
@@ -210,7 +210,7 @@ function doDraw(){
   sortHand(you);sel=[];beep("draw");
   // bot draws
   botDraw();
-  phase="bet-"+((dealer===YOU)?"you":"bot");
+  checks=0;phase="bet-"+((dealer===YOU)?"you":"bot");
   render();
   if(phase==="bet-bot")setTimeout(botBet,700);
   else msg("Your move: check or bet.");
@@ -243,7 +243,8 @@ function bestKeep(h){
 }
 
 /* ---------- betting (one round, heads-up) ---------- */
-function youCheck(){msg("You check.");phase="bet-bot";render();setTimeout(botBet,600);}
+var checks=0; /* both players must check before a showdown; the bot checking first used to skip your turn (Dec 4 2026) */
+function youCheck(){checks++;msg("You check.");if(checks>=2){phase="show";render();setTimeout(showdown,500);return;}phase="bet-bot";render();setTimeout(botBet,600);}
 function youBet(){var b=Math.min(BET,youChips);youChips-=b;pot+=b;betOn=true;beep("chip");msg("You bet "+b+".");phase="bet-bot";render();setTimeout(botBet,600);}
 function youCall(){var b=Math.min(BET,youChips);youChips-=b;pot+=b;beep("chip");showdown();}
 function youFold(){beep("fold");award(BOT,"fold");}
@@ -259,7 +260,7 @@ function botBet(){
     // you checked; bot bets a strong hand, sometimes bluffs
     var betNow = strength>=2 || (strength<=1 && Math.random()<0.2);
     if(betNow && botChips>=1){var b=Math.min(BET,botChips);botChips-=b;pot+=b;betOn=true;beep("chip");msg("Bot bets "+b+".");phase="bet-you";render();}
-    else{msg("Bot checks.");render();setTimeout(showdown,500);}
+    else{checks++;if(checks>=2){msg("Bot checks.");phase="show";render();setTimeout(showdown,500);}else{msg("Bot checks. Your move.");phase="bet-you";render();}}
   }
 }
 
@@ -298,5 +299,6 @@ $("rulesBtn").addEventListener("click",function(){$("rulesOv").classList.add("sh
 $("rulesClose").addEventListener("click",function(){$("rulesOv").classList.remove("show");});
 deal();
 </script>
+<script>/* sound wakes on the first tap; a context made before any tap stays muted otherwise (Dec 4 2026) */document.addEventListener('pointerdown',function(){try{if(typeof AC!=='undefined'&&AC&&AC.state==='suspended')AC.resume();}catch(e){}},true);</script>
 </body>
 </html>

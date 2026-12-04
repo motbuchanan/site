@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="v1.1 · Dec 1">
+<meta name="build" content="v1.1.1 · Dec 4">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Euchre</title>
 <style>
@@ -59,11 +59,11 @@
   <p>Pick trump: order the turned-up suit up, or if all pass, name a different suit. The Jack of trump is the <b>right bower</b> (highest); the other Jack of the same color is the <b>left bower</b> and also counts as trump.</p>
   <p>Follow suit if you can. Highest trump wins a trick, else the highest card of the led suit. Make 3-4 tricks for 1 point, all 5 for 2, going alone and sweeping for 4. Get euchred and the other team scores 2. First to 10 wins.</p>
   <button class="act" id="rulesClose">Got it</button>
-  <div class="vbadge-row"><button class="vbadge" id="vbadge" type="button">v1.1 &middot; Dec 1</button></div></div></div>
+  <div class="vbadge-row"><button class="vbadge" id="vbadge" type="button">v1.1.1 &middot; Dec 4</button></div></div></div>
 
 <script>
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('.home,#ovHome'):null;if(a){e.preventDefault();try{if(window.parent!==window){parent.history.back();return;}}catch(err){}window.location.href='index.html';}},true);
-var AC=null;function beep(t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;var f={play:500,take:360,call:640,win:880,trump:300}[t]||440;o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.08,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+.14);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+.16);}catch(e){}}
+var AC=null;function beep(t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'&&AC.resume)AC.resume();var o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;var f={play:500,take:360,call:640,win:880,trump:300}[t]||440;o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.08,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+.14);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+.16);}catch(e){}}
 var SUITS=["\u2660","\u2665","\u2666","\u2663"],SAMECOLOR={0:3,3:0,1:2,2:1};
 function rankStr(r){return r===14?"A":r===11?"J":r===12?"Q":r===13?"K":(""+r);}
 function newDeck(){var d=[];for(var s=0;s<4;s++)for(var r=9;r<=14;r++)d.push({r:r,s:s});return d;}
@@ -298,7 +298,9 @@ $("rulesBtn").addEventListener("click",function(){$("rulesOv").classList.add("sh
 $("rulesClose").addEventListener("click",function(){$("rulesOv").classList.remove("show");});
 deal();
 </script>
-<script>window.VC_CFG={v:"v1.1 · Dec 1",badge:"#vbadge"};</script>
+
+<script>/* sound wakes on the first tap; a context made before any tap stays muted otherwise (Dec 4 2026) */document.addEventListener('pointerdown',function(){try{if(typeof AC!=='undefined'&&AC&&AC.state==='suspended')AC.resume();}catch(e){}},true);</script>
+<script>window.VC_CFG={v:"v1.1.1 · Dec 4",badge:"#vbadge"};</script>
 <!-- Version check v1 · Dec 1 2026: tap the version badge to check for a newer build; also checks on its own a few seconds after opening and when the app comes back to the front. -->
 <script>
 (function(){
