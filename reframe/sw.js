@@ -1,6 +1,6 @@
 /* Reframe service worker - offline shell.
    Bump CACHE on every reframe.html change so old copies never stick. */
-const CACHE = 'reframe-v1_8_2';
+const CACHE = 'reframe-v1_8_3';
 const ASSETS = [
   './',
   './index.html',
@@ -23,6 +23,7 @@ self.addEventListener('activate', function(e){
 
 self.addEventListener('message', function(e){ if(e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('fetch', function(e){
+  if(/[?&](vc|nc|cb|check|upd|_)=/.test(e.request.url)) return; /* version checks always go to the network and are never stored (Dec 4 2026) */
   var req = e.request;
   if(req.method !== 'GET') return;
   try{ if(new URL(req.url).searchParams.has('vc')) return; }catch(err){} // version checks always go to the network, never cached
