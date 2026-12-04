@@ -1,4 +1,4 @@
-var CACHE = 'civic-compass-cc1.4.1';
+var CACHE = 'civic-compass-cc1.4.3';
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(ks){
@@ -6,6 +6,7 @@ self.addEventListener('activate', function(e){
   }).then(function(){ return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function(e){
+  if(/[?&](vc|nc|cb|check|upd|_)=/.test(e.request.url)) return; /* version checks always go to the network and are never stored (Dec 4 2026) */
   if(e.request.method !== 'GET') return;
   e.respondWith(
     fetch(e.request).then(function(r){ var c = r.clone(); caches.open(CACHE).then(function(ca){ ca.put(e.request, c); }); return r; })

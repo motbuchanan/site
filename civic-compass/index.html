@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14263a">
-<meta name="build" content="CC 1.4.1 · Dec 4 2026">
+<meta name="build" content="CC 1.4.3 · Dec 4 2026">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -533,7 +533,7 @@ body.dark{--teal:#4cf0e0}
   <div class="modal" id="modalBox"></div>
 </div>
 <div class="toast" id="toast"></div>
-<button class="mb-ver" id="verBadge" type="button">CC 1.4.1</button>
+<button class="mb-ver" id="verBadge" type="button">CC 1.4.3 &middot; Dec 4</button>
 
 <script>
 'use strict';
@@ -2215,7 +2215,7 @@ function checkForUpdate(){
       var m = html.match(/<meta name="build" content="([^"]+)">/);
       if(!m) return;
       var latest = m[1];
-      if(latest && latest !== VERSION && latest !== _updSeen){
+      if(latest && (window.VC ? VC.newer(latest, VERSION) : latest !== VERSION) && latest !== _updSeen){
         if(typeof sessActive !== 'undefined' && sessActive) return;
         _updSeen = latest;
         toastAction('Updated info is ready', 'Refresh', function(){ location.reload(); }, 60000);
@@ -2234,7 +2234,7 @@ setInterval(checkForUpdate, 300000);
 /* ---------- boot ---------- */
 applyTheme();
 renderGreet();
-$('verBadge').textContent = VERSION.split(' · ')[0];
+$('verBadge').textContent = VERSION.replace(/ \d{4}$/, ''); /* number and date, Dec 4 2026 */
 renderDates();
 renderPlan();
 renderScripts();
@@ -2246,7 +2246,9 @@ setInterval(renderDates, 60000);
 if(sessActive){ try{ openSession(); }catch(e){ try{ localStorage.removeItem(K_SESS_A); }catch(e2){} sessActive=null; var sb=document.getElementById('sessBg'); if(sb) sb.classList.remove('show'); } }
 if(!prefs.tourDone) startTour();
 </script>
-<script>window.VC_CFG={v:"CC 1.4.1 · Dec 4 2026",badge:"#verBadge",auto:false};</script>
+
+
+<script>window.VC_CFG={v:"CC 1.4.3 · Dec 4 2026",badge:"#verBadge",auto:false};</script>
 <!-- Version check v1 · Dec 1 2026: tap the version badge to check for a newer build; also checks on its own a few seconds after opening and when the app comes back to the front. -->
 <script>
 (function(){
