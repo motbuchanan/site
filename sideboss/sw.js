@@ -1,5 +1,5 @@
 /* Side Boss service worker */
-var CACHE="sideboss-v0.8.1";
+var CACHE="sideboss-v0.8.2";
 var ASSETS=["./","./index.html","./manifest.webmanifest","./version.json","./icon-192.png","./icon-512.png","./icon-512-maskable.png","./apple-touch-icon.png"];
 self.addEventListener("install", function(e){
   self.skipWaiting();
@@ -12,6 +12,7 @@ self.addEventListener("activate", function(e){
 });
 self.addEventListener("message", function(e){ if(e.data&&e.data.type==="SKIP_WAITING") self.skipWaiting(); });
 self.addEventListener("fetch", function(e){
+  if(/[?&](vc|nc|cb|check|upd|_)=/.test(e.request.url)) return; /* version checks always go to the network and are never stored (Dec 4 2026) */
   var req=e.request;
   if(req.method!=="GET") return;
   var url;
