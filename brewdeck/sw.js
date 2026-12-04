@@ -1,6 +1,6 @@
 /* The Brew Deck service worker
    RULE: CACHE version must match the index.html version badge on every deploy. */
-const CACHE = 'brewdeck-v6.2.1';
+const CACHE = 'brewdeck-v6.2.3';
 
 const PRECACHE = [
   './',
@@ -39,6 +39,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('message', (e) => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 
 self.addEventListener('fetch', (e) => {
+  if(/[?&](vc|nc|cb|check|upd|_)=/.test(e.request.url)) return; /* version checks always go to the network and are never stored (Dec 4 2026) */
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
   if (url.searchParams.has('vc')) return; // version checks always go to the network, never cached
