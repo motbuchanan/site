@@ -91,6 +91,7 @@ function seatFrom(p){return{name:p.name,main:p.color,light:p.light,dark:p.dark};
 
 const canvas=document.getElementById("board"),ctx=canvas.getContext("2d");
 let SQ=56,board=Array.from({length:N},()=>Array(N).fill(null)),turn="blue",sel=null,targets=[],phase="pick",chainPiece=null,animFly=null;
+function poss(n){return n==="You"?"Your":n+"'s";}
 let boardAngle=0,boardTarget=0,spinning=false,pulsing=false,GS=null;
 let botLevel=null,botKey="";
 const KEY="checkers_games";let _mem=[];
@@ -113,7 +114,7 @@ function newGame(){board=Array.from({length:N},()=>Array(N).fill(null));
     turn=(m.first===m.a)?"red":"blue";phase="pick";
     GS={start:Date.now(),flipWinner:m.first.name,stats:{}};
     GS.stats[m.a.name]={captures:0,kings:0};GS.stats[m.b.name]={captures:0,kings:0};
-    boardAngle=boardTarget=(TVMODE?0:(turn==="red"?Math.PI:0));
+    boardAngle=boardTarget=(TVMODE?0:(botLevel||turn==="red"?Math.PI:0));
     beginTurn(true);},{bot:true});}
 function fwdDir(color){return color==="red"?1:-1;}
 function inB(r,c){return r>=0&&r<N&&c>=0&&c<N;}
@@ -174,23 +175,23 @@ function beginTurn(first){sel=null;targets=[];phase="pick";chainPiece=null;
   const movable=movablePieces(turn);
   if(!movable.length){gameOver(turn==="red"?"blue":"red","No moves left");return;}
   applyOrientation(first);updateBar();
-  setMessage(sideHasCapture(turn)?P[turn].name+" must capture":P[turn].name+"'s move");
+  setMessage(sideHasCapture(turn)?P[turn].name+" must capture":poss(P[turn].name)+" move");
   render();ensurePulse();}
 function setMessage(t){document.getElementById("msg").textContent=t;}
-function updateBar(){const pc=P[turn];document.getElementById("turnName").textContent=pc.name+"'s turn";
+function updateBar(){const pc=P[turn];document.getElementById("turnName").textContent=poss(pc.name)+" turn";
   const d=document.getElementById("dot");
   d.style.background="radial-gradient(circle at 35% 30%,"+pc.light+","+pc.main+" 70%,"+pc.dark+")";
   d.style.boxShadow="0 0 0 3px rgba(255,255,255,.15),0 0 14px "+pc.main;
   const games=Store.load();let m=0,k=0;for(const g of games){if(g.winner===P.red.name)m++;else if(g.winner===P.blue.name)k++;}
   document.getElementById("score").textContent=P.red.name+" "+m+" \u00b7 "+k+" "+P.blue.name;}
-function applyOrientation(snap){if(TVMODE)return;const want=(turn==="red"?Math.PI:0);
+function applyOrientation(snap){if(TVMODE)return;const want=(botLevel||turn==="red"?Math.PI:0); /* vs the computer the board stays on your side (Dec 4 2026) */
   if(Math.abs(((boardTarget%(2*Math.PI))+2*Math.PI)%(2*Math.PI)-want)<0.01)return;
   boardTarget+=Math.PI;
   if(snap){boardAngle=boardTarget;return;}
   spinning=true;const from=boardAngle,to=boardTarget;let t0=null;
   (function s(ts){if(t0===null)t0=ts;const p=Math.min(1,(ts-t0)/520),e=1-Math.pow(1-p,3);
     boardAngle=from+(to-from)*e;render();
-    if(p<1)requestAnimationFrame(s);else{spinning=false;render();}})(0);}
+    if(p<1)requestAnimationFrame(s);else{spinning=false;render();}})(performance.now());}
 function sqXY(r,c){return{x:c*SQ+SQ/2,y:r*SQ+SQ/2};}
 function drawPiece(x,y,p,glowK,ghost){const pc=P[p.color],r=SQ*0.36;
   ctx.save();if(ghost)ctx.globalAlpha=0.45;

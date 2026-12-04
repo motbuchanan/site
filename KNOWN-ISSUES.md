@@ -6,7 +6,7 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 
 ## Consolidation plan (Dec 4 2026, no new apps until this is done)
 1. Home screen pass. DONE v8.11 Dec 4.
-2. Bugs found while filming (section A).
+2. Bugs found while filming (section A). DONE v8.12 Dec 4, except The Keep and the Game Shelf repo item.
 3. App fixes from the sweep (section B).
 4. Tap-to-check version badges everywhere (section C).
 5. Em dashes and missing badges on the public shelf games (section D).
@@ -14,20 +14,8 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 7. Accessibility pass, then presentation: which 4 to 6 apps lead (section F).
 
 ## A. Found while filming the trailers
-- [ ] SHARP: Woodshed keyboard jumps when the one-line "That's C!" replaces the two-line prompt. The prompt panel needs a fixed height.
-- [ ] Five Letters: the stats distribution bars have no CSS (.drow/.dbar).
-- [ ] Five Letters: the hard-mode toast slides in behind the Today/Practice pills.
-- [ ] The Brew Deck: West Coast IPA shows a lime glass though its SRM says gold (buildResultGlass hardcodes wcipa).
-- [ ] Reframe: one-tap swaps break grammar on the pack examples ("a both sides", "the the", "the how it lines up"). The Reframe trailer waits on this.
-- [ ] Light Scout: Sunset and Sunrise labels overlap on the dial on long summer days (June 21).
-- [ ] Nazca: toolbar clips the active tool name ("echnica", "Firework" cut at the left) and two labels run together ("AirbrushEraser").
-- [ ] Civic Compass: at phone width the Log history rows wrap ("Doors / knocked" and the time break onto two lines).
-- [ ] Checkers: the board spins every turn against the computer and the spin snaps instead of animating; labels read "You's turn" / "You's move".
-- [ ] All Thumbs: the Git chapter's terminal input is 22 px wide on a phone; the Internet chapter's network drawing runs past its box.
-- [ ] Knight School: on a 360 x 640 screen the version badge sits on the Skip / Next button in lessons; the win screen appears the instant the mating move is tapped, so the mate is never seen landing.
-- [ ] chess-engine.js (Game Shelf chess) still has the `st.reps[u.key]--` repetition bug fixed in Knight School.
-- [ ] The Keep: ASCII view renders dark (the trailer brightened it in the edit).
-- [ ] Game Shelf (gameshelf repo): the Snakes & Ladders win screen says "1 ladders up".
+- [ ] The Keep: ASCII view renders dark (the trailer brightened it in the edit). Left for a Keep session; it is a look decision, not a quick fix.
+- [ ] Game Shelf (gameshelf repo): the Snakes & Ladders win screen says "1 ladders up"; the gameshelf copy of chess-engine.js still has the repetition leak (the site copy is fixed).
 
 ## B. App fixes from the Dec 1 sweep
 - [ ] SHARP: drill timers keep firing after you leave (sharp.html:467); Listen playback cannot be cancelled and gives away Woodshed answers (:320-325).
@@ -74,6 +62,7 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 - [ ] Spectra card has no screenshots. Cards whose "started" shows a bare 2026 need a month: Star Stuff, Production Triangle, LiftSafe, SHARP, HARP.
 
 ## Closed
+- v8.12 Dec 4 (section A, found while filming): SHARP v0.3.2 prompt holds two lines so the keyboard stays put; Five Letters v1.2.3 stats bars styled and toast above the sheets; Brew Deck v6.2.1 West Coast IPA glass is gold; Reframe v1.8.2 swaps stay grammatical (articles, a/an, plurals; bilateral, interproximal and periapical now suggest-only; EOB, SEER, MERV, LOF, corrupted, aforementioned, breach, migration, phishing, DNS propagation plains rewritten); Light Scout v0.7.4 sunrise and sunset labels stack instead of overlapping, badge no longer hidden under the dock; Nazca v0.20.1 brush name fits; Civic Compass CC 1.4.1 history rows stay on one line; Checkers no spin vs the computer, pass-and-play spin animates, "Your turn"; All Thumbs Git and Internet chapters v3.3.1 (terminal input wraps, network map fits, terminal text no longer runs past its box); Knight School v1.2.3 badge moves up in lessons, mate lands before the result card; site chess-engine.js repetition table fix. Every touched app now has the tap-to-check badge except Checkers (no badge yet, section D).
 - v8.11 Dec 4: background grid stops drawing while an app is open and holds still under Reduce Motion (it ran at full frame rate behind every open app).
 - v8.11 Dec 4: apps get only the browser permissions they use. Camera: Pocket Shark, camera.html, lab/dither.html. Microphone: HARP, Two Cans. Clipboard: Five Letters, Light Scout, Reframe, Pigment, The Keep, Civic Compass, Side Boss, Rookery. Everything else: autoplay and fullscreen only.
 - v8.11 Dec 4: About page big version number was stuck at 8.05; all four home stamps match again.

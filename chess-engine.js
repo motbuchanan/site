@@ -114,7 +114,7 @@ function make(st,m){
   return u;}
 function unmake(st){
   const u=st.hist.pop();if(!u)return;
-  st.reps[u.key]--;
+  if(--st.reps[u.key]<=0)delete st.reps[u.key]; /* Dec 4 2026: drop spent keys (same fix as Knight School v1.2.2); the table grew by one key per searched position */
   const m=u.m,b=st.b;
   st.turn=st.turn==="w"?"b":"w";
   const c=st.turn;
