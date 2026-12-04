@@ -8,8 +8,8 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 1. Home screen pass. DONE v8.11 Dec 4.
 2. Bugs found while filming (section A). DONE v8.12 Dec 4, except The Keep and the Game Shelf repo item.
 3. App fixes from the sweep (section B). DONE v8.13 Dec 4 for this repo; badge overlap and tap targets moved to step 7; other repos listed below.
-4. Tap-to-check version badges everywhere (section C).
-5. Em dashes and missing badges on the public shelf games (section D).
+4. Tap-to-check version badges everywhere (section C). DONE v8.14 Dec 4 for this repo; Game Shelf, Field Journal, Spectra, Oops Lab remain in their own repos.
+5. Em dashes and missing badges on the public shelf games (section D). DONE v8.15 Dec 4.
 6. GitHub Actions check on every upload (section E).
 7. Accessibility pass, then presentation: which 4 to 6 apps lead (section F).
 
@@ -26,17 +26,11 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 - [ ] Family shelf: the "Shelf updated" prompt only fires when sw.js changes, so ordinary index.html edits never prompt an installed copy (gameshelf/sw.js:5-6).
 
 ## C. Version badges (standing rule: every badge taps to check and update)
-- [ ] 0 of 55 badges passed tap-to-check on Dec 1. Pages fixed in v8.03 carry the shared "Version check v1" block; the rest still only toast. Done so far: home (Settings, Software Update), Build Log (v1.13), plus the apps touched in v8.03.
-- [ ] The Keep and Oops Lab: badge tap only toasts though a working check is already in the page (thekeep/index.html:8346, Oops Lab :764).
-- [ ] String compares instead of number compares: Light Scout :1701, Civic Compass :2216, All Thumbs :487, Field Journal, Spectra :1212, Side Boss :968, Oops Lab :1568, Daycare, Pocket Shark.
-- [ ] Service workers that would answer a ?vc= check from cache when offline: gameshelf/sw.js:47-56, Nazca sw.js:7-9, Two Cans sw.js:20-23, Reframe sw.js:38-40, Brew Deck sw.js:60-75, rpg/sw.js:82-89.
-- [ ] Service workers that save every check URL so the cache grows: Pocket Shark (about 1 MB per launch), Civic Compass, Side Boss, rpg.
+- [ ] Other repos still to do: Oops Lab (badge only toasts, :764), string compares in Field Journal, Spectra, Oops Lab, Daycare; Game Shelf sw.js and rpg/sw.js answer ?vc= from cache offline; rpg/sw.js stores every check URL.
 - [ ] Game Shelf: the Nov 13 "Version check v1" blocks never reached the live repo.
 
 ## D. Text and badges on the public shelf games
-- [ ] Em dashes in visible text: Brew Deck (over 300), Rookery (title, :332, :817), Star Stuff (6), RoughCut toasts (4), Two Cans shelf copy (6), and 17 public shelf games (chess 26, shutbox 13, backgammon 10 including the title, and the rest).
-- [ ] No version badge: all 24 public shelf games, Bloom, Marble Arcade, Game Shelf Five Letters. Badges with no date: Civic Compass, Reframe, family shelf, Astro Merge, Pigment (shelf), Jigsaw (shelf), Haunt Inc, Thumb Stack.
-- [ ] Google Fonts still loaded: Spectra (index.html:17, cached by sw.js:28-37); Game Shelf creature-guide.html:15-17.
+- [ ] Google Fonts still loaded by Spectra (own repo). Everything else in section D is closed.
 
 ## E. Automation
 - [ ] GitHub Actions check on every upload: JavaScript syntax, dead links, missing images and videos, em dashes, Jekyll tokens. Add it with Add file > Create new file, typing `.github/workflows/check.yml` as the name (the slashes make the folders).
@@ -51,6 +45,8 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 - [ ] Spectra card has no screenshots. Cards whose "started" shows a bare 2026 need a month: Star Stuff, Production Triangle, LiftSafe, SHARP, HARP.
 
 ## Closed
+- v8.15 Dec 4 (section D): all 24 public shelf games carry the shared tap-to-check badge (16 new at v1.0: backgammon, blackjack, checkers, chinese, dominoes, dots, gin, holdem, mancala, oldmaid, poker, shutbox, snakes, solitaire, uttt, war; chess, codebreaker, gofish to v1.1.1); 473 em dashes replaced in the shelf games, Brew Deck v6.2.3 (312), Rookery v1.15.1, Star Stuff v6.1.4; Civic Compass CC 1.4.3 badge shows its date; Dots, Shut the Box, Snakes and War scroll on a sideways phone so the footer is reachable. Dither and the foil pieces are not on the site and are out of scope (Mot, Dec 4).
+- v8.14 Dec 4 (section C, this repo): shared "Version check v1" on all 18 All Thumbs pages (hub v1.31.1, chapters bumped a patch, own update bars kept with auto:false and number compares), Pigment v1.5.3, Production Triangle v10.2.1, Star Stuff v6.1.3 (its VERSION constant was stuck at v6.1.1), Paper Wing v0.3.1, Two Cans v0.17.1; The Keep v0.56.3 badge calls KeepUpdate.check() and says newest or offline; Civic Compass CC 1.4.2 number compare; service workers for Nazca v0.20.2, Reframe v1.8.3, Brew Deck v6.2.2, Pocket Shark v1.3.6, Side Boss v0.8.2, Civic Compass and Two Cans let ?vc= / ?nc= / ?cb= / ?_= checks go straight to the network and never store them.
 - v8.13 Dec 4 (section B, this repo): SHARP v0.3.3 drill and Listen timers stop when you leave or switch (generation token); Sudoku v2.4 sideways layout (board left at full height, controls right) and in-memory save when storage is blocked; Knight School v1.2.4 sheets scroll on a sideways phone, lesson ticks kept in memory when storage is blocked; Brick Breaker v1.3 and Bloom v1.2 (first badge) keep the game or plant on rotate; Blackjack no double blackjack pay, no cash out mid-hand, em dash gone from "Push"; Poker gives you a turn after the bot checks first; Hold'em best hand counts all 5-card choices on the flop and turn; Rummy, Tonk, Euchre v1.1.1 plus Poker and Hold'em wake sound on the first tap; rules text fixed in Checkers (no levels or pass-and-play promised), Backgammon (no doubling cube or backgammon triple), Snakes (bounce at 100), War (running dry, honest end text at the 200-round cap); shelf.html v0.4 lamp loop sleeps at rest. Go Fish's line lives on the orphan cards.html, left alone.
 - v8.12 Dec 4 (section A, found while filming): SHARP v0.3.2 prompt holds two lines so the keyboard stays put; Five Letters v1.2.3 stats bars styled and toast above the sheets; Brew Deck v6.2.1 West Coast IPA glass is gold; Reframe v1.8.2 swaps stay grammatical (articles, a/an, plurals; bilateral, interproximal and periapical now suggest-only; EOB, SEER, MERV, LOF, corrupted, aforementioned, breach, migration, phishing, DNS propagation plains rewritten); Light Scout v0.7.4 sunrise and sunset labels stack instead of overlapping, badge no longer hidden under the dock; Nazca v0.20.1 brush name fits; Civic Compass CC 1.4.1 history rows stay on one line; Checkers no spin vs the computer, pass-and-play spin animates, "Your turn"; All Thumbs Git and Internet chapters v3.3.1 (terminal input wraps, network map fits, terminal text no longer runs past its box); Knight School v1.2.3 badge moves up in lessons, mate lands before the result card; site chess-engine.js repetition table fix. Every touched app now has the tap-to-check badge except Checkers (no badge yet, section D).
 - v8.11 Dec 4: background grid stops drawing while an app is open and holds still under Reduce Motion (it ran at full frame rate behind every open app).

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
-<meta name="build" content="v1.1 · Dec 1"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="build" content="v1.1.1 · Dec 4"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Go Fish</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
@@ -163,7 +163,7 @@ function flipWrap(paint,src){if(__RED){paint();return;}flipRecord();paint();flip
 function render(){flipWrap(paintBoard,'#pondPile');}
 function paintBoard(){
   const me=BOTSIDE?"A":turn,opp=me==="A"?"B":"A"; /* vs Computer: always show your own hand */
-  document.getElementById("oppName").textContent=P[opp].name+" \u2014 "+hand[opp].length+" cards";
+  document.getElementById("oppName").textContent=P[opp].name+", "+hand[opp].length+" cards";
   const fan=document.getElementById("oppFan");fan.innerHTML="";
   for(let i=0;i<Math.min(hand[opp].length,13);i++){const b=document.createElement("div");b.className="back";fan.appendChild(b);}
   document.getElementById("booksA").textContent=P.A.name+" books: "+books.A.length+(books.A.length?" ("+books.A.map(rname).join(",")+")":"");
@@ -196,7 +196,7 @@ function newGame(){GID++;busy=false;phase="over";document.getElementById("overla
     GS={start:Date.now(),flipWinner:m.first.name,friendly:m.friendly,asks:{},catches:{}};
     GS.asks[m.a.name]=0;GS.asks[m.b.name]=0;GS.catches[m.a.name]=0;GS.catches[m.b.name]=0;
     curtainTo(()=>{render();turnMsg();},
-      "Pass to "+P[turn].name,"They go first \u2014 don't peek at their hand!");});}
+      "Pass to "+P[turn].name,"They go first: don't peek at their hand!");});}
 function turnMsg(){
   if(BOTSIDE&&turn===BOTSIDE){setMsg(P[turn].name+" is thinking...");later(botTurn,900);}
   else setMsg(P[turn].name+": tap a card to ask for that rank.");}
@@ -217,20 +217,20 @@ function ask(r,byBot){if(phase!=="play"||busy)return;
   const got=pullRank(hand[opp],r);
   if(got.length){hand[turn].push(...got);
     const made=harvestBooks(turn);
-    setMsg(P[turn].name+" asked for "+rname(r)+"s \u2014 got "+got.length+"!"+(made?" \uD83D\uDCDA Book!":"")+" Go again.");
+    setMsg(P[turn].name+" asked for "+rname(r)+"s: got "+got.length+"!"+(made?" \uD83D\uDCDA Book!":"")+" Go again.");
     render();finishOrContinue(true);
   } else { // GO FISH
     if(pond.length){const drawn=pond.pop();hand[turn].push(drawn);
       const made=harvestBooks(turn);
       if(drawn.r===r){GS.catches[P[turn].name]++;
-        setMsg("Go Fish \u2014 and "+P[turn].name+" fished the "+rname(r)+" they wanted! "+(made?"\uD83D\uDCDA Book! ":"")+"Go again.");
+        setMsg("Go Fish: and "+P[turn].name+" fished the "+rname(r)+" they wanted! "+(made?"\uD83D\uDCDA Book! ":"")+"Go again.");
         render();finishOrContinue(true);
       } else {
-        setMsg("Go Fish \u2014 "+P[turn].name+" draws a card."+(made?" \uD83D\uDCDA Book!":""));
+        setMsg("Go Fish: "+P[turn].name+" draws a card."+(made?" \uD83D\uDCDA Book!":""));
         render();finishOrContinue(false);
       }
     } else { // empty pond
-      setMsg("The pond is empty \u2014 no card to draw.");render();finishOrContinue(false);
+      setMsg("The pond is empty, no card to draw.");render();finishOrContinue(false);
     }
   }
 }
@@ -251,7 +251,7 @@ function passTurn(){turn=turn==="A"?"B":"A";busy=false;
     if(gameOver()||(hand.A.length===0&&hand.B.length===0)){finish();return;}
     turn=turn==="A"?"B":"A";} // skip back
   curtainTo(()=>{render();turnMsg();},
-    "Pass to "+P[turn].name,"Books so far \u2014 "+P.A.name+": "+books.A.length+" \u00b7 "+P.B.name+": "+books.B.length);}
+    "Pass to "+P[turn].name,"Books so far: "+P.A.name+": "+books.A.length+" \u00b7 "+P.B.name+": "+books.B.length);}
 
 function curtainTo(fn,title,text){if(BOTSIDE){fn();return;} /* no hand to hide from a computer */
   const cur=document.getElementById("curtain");
@@ -266,7 +266,7 @@ function finish(){phase="over";
     asks:GS.asks,catches:GS.catches};
   if(!GS.friendly)GN.recordGame(KEY,rec);
   document.getElementById("ovTitle").textContent=w?(P[w].name+" wins!"):"It's a tie!";
-  document.getElementById("ovText").textContent="Books \u2014 "+P.A.name+": "+books.A.length+" \u00b7 "+P.B.name+": "+books.B.length;
+  document.getElementById("ovText").textContent="Books: "+P.A.name+": "+books.A.length+" \u00b7 "+P.B.name+": "+books.B.length;
   confettiBurst();S("fanfare");document.getElementById("overlay").classList.add("show");}
 function confettiBurst(){const box=document.getElementById("confetti");box.innerHTML="";
   const cols=["#46b0d2","#f4c542","#d8312b","#7ed957","#e8e4da"];
@@ -276,20 +276,21 @@ function confettiBurst(){const box=document.getElementById("confetti");box.inner
 document.getElementById("newBtn").addEventListener("click",newGame);
 document.getElementById("ovBtn").addEventListener("click",newGame);
 GN.rulesButton(document.getElementById("foot"),{title:"Go Fish",sections:[
- {h:"Goal",t:"Collect the most BOOKS \u2014 all four cards of one rank. Thirteen books exist; majority wins."},
- {h:"Your turn",t:"Ask the other player for a rank you ALREADY hold at least one of: \u201cGot any Sevens?\u201d If they do, they hand over ALL of them \u2014 and you ASK AGAIN. Keep hitting, keep asking."},
- {h:"Go fish!",t:"If they have none, they say \u201cGo fish!\u201d and you draw one card. Draw the very rank you asked for? Show it \u2014 and your turn continues! Otherwise the turn passes."},
+ {h:"Goal",t:"Collect the most BOOKS, all four cards of one rank. Thirteen books exist; majority wins."},
+ {h:"Your turn",t:"Ask the other player for a rank you ALREADY hold at least one of: \u201cGot any Sevens?\u201d If they do, they hand over ALL of them, and you ASK AGAIN. Keep hitting, keep asking."},
+ {h:"Go fish!",t:"If they have none, they say \u201cGo fish!\u201d and you draw one card. Draw the very rank you asked for? Show it: and your turn continues! Otherwise the turn passes."},
  {h:"Books",t:"The moment you hold all four of a rank, the book banks automatically and scores. Your hand groups cards by rank so near-books are easy to spot."},
- {h:"Memory is the game",t:"Every ask is information \u2014 theirs AND yours. If they asked for Queens two turns ago, they still hold Queens\u2026 unless you fished one since.",
-  ex:"They asked for Nines, then drew twice. You just picked up a Nine \u2014 asking for Nines now likely nets you theirs AND another turn."},
- {h:"Empty hands",t:"Out of cards mid-game? Draw from the pond and play on. The game ends when all 13 books are made \u2014 most books takes it."}]});
+ {h:"Memory is the game",t:"Every ask is information, theirs AND yours. If they asked for Queens two turns ago, they still hold Queens\u2026 unless you fished one since.",
+  ex:"They asked for Nines, then drew twice. You just picked up a Nine, asking for Nines now likely nets you theirs AND another turn."},
+ {h:"Empty hands",t:"Out of cards mid-game? Draw from the pond and play on. The game ends when all 13 books are made, most books takes it."}]});
 GN.statsButton(document.getElementById("foot"),{title:"Go Fish",key:KEY,specials:[
   {label:"Lucky catches",of:(recs,name)=>recs.reduce((a,r)=>a+((r.catches&&r.catches[name])||0),0)}]});
 if(window.GNS)GNS.button(document.getElementById("foot"));
 newGame();
 window.GN&&GN.sync&&GN.sync();
-</script><div class="vbadge-row"><button class="vbadge" id="vbadge" type="button">v1.1 &middot; Dec 1</button></div>
-<script>window.VC_CFG={v:"v1.1 · Dec 1",badge:"#vbadge"};</script>
+</script><div class="vbadge-row"><button class="vbadge" id="vbadge" type="button">v1.1.1 &middot; Dec 4</button></div>
+
+<script>window.VC_CFG={v:"v1.1.1 · Dec 4",badge:"#vbadge"};</script>
 <!-- Version check v1 · Dec 1 2026: tap the version badge to check for a newer build; also checks on its own a few seconds after opening and when the app comes back to the front. -->
 <script>
 (function(){

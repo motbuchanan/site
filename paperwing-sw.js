@@ -1,5 +1,5 @@
 /* Paper Wing service worker. Cache name MUST match the app's version badge (v0.3 · Nov 8). */
-const CACHE='paperwing-v0.3';
+const CACHE='paperwing-v0.3.1';
 const FILES=['paperwing.html','paperwing-manifest.json','paperwing-icon-192.png','paperwing-icon-512.png','paperwing-icon-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('paperwing-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

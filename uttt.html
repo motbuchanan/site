@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="build" content="v1.0 · Dec 4">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Ultimate Tic-Tac-Toe</title>
 <style>
@@ -40,6 +41,7 @@
   #confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
   .cf{position:absolute;width:10px;height:14px;top:-20px;animation:fall linear forwards;}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
+.vbadge{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.25);color:inherit;opacity:.8;font:600 12px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.02em;cursor:pointer}
 </style>
 </head>
 <body>
@@ -49,6 +51,7 @@
 <div id="foot">
   <button class="act ghost" id="newBtn">New game</button>
   <div id="score"></div>
+  <button class="vbadge" id="vbadge" type="button">v1.0 &middot; Dec 4</button>
 </div>
 <div class="ov" id="overlay"><div id="confetti"></div><div style="font-size:54px;">&#127942;</div><h1 id="ovTitle"></h1><p id="ovText"></p>
   <button class="act" id="ovBtn">Play again</button><a href="index.html" style="font-size:14px;padding:9px 16px;border-radius:10px;border:1px solid #3a5a47;background:#15241b;color:#cfe6d8;text-decoration:none;">Back to shelf</a></div>
@@ -195,7 +198,7 @@ function newGame(){phase="over";
     turn=(m.first===m.a)?"X":"O";phase="play";
     GS={start:Date.now(),flipWinner:m.first.name,friendly:m.friendly,minis:{},moves:{}};
     for(const n of[m.a.name,m.b.name]){GS.minis[n]=0;GS.moves[n]=0;}
-    setMessage(P[turn].name+" won the flip \u2014 play anywhere. Your square picks their board.");
+    setMessage(P[turn].name+" won the flip: play anywhere. Your square picks their board.");
     build();refresh();});}
 function setMessage(t){document.getElementById("msg").textContent=t;}
 function build(){const M=document.getElementById("macro");M.innerHTML="";
@@ -245,7 +248,7 @@ function play(b,c){if(phase!=="play"||boards[b][c]||macro[b])return;
     paint();finish(x===o?null:(x>o?"X":"O"),"count");return;}
   active=legalBoard(c)?c:-1;
   turn=turn==="X"?"O":"X";
-  setMessage(active===-1?(P[turn].name+" \u2014 that board is closed, play anywhere!"):(P[turn].name+" \u2014 board "+(c+1)+" awaits."));
+  setMessage(active===-1?(P[turn].name+", that board is closed, play anywhere!"):(P[turn].name+", board "+(c+1)+" awaits."));
   paint();refresh();}
 function finish(w,how){phase="over";
   const rec={start:GS.start,end:Date.now(),durationMs:Date.now()-GS.start,
@@ -253,7 +256,7 @@ function finish(w,how){phase="over";
     flipWinner:GS.flipWinner,how,minis:GS.minis,moves:GS.moves};
   GN.recordGame(KEY,rec);
   document.getElementById("ovTitle").textContent=w?P[w].name+" wins!":"Dead heat!";
-  document.getElementById("ovText").textContent=w?(how==="line"?"Three boards in a row \u2014 "+GS.minis[P[w].name]+" boards captured.":"Most boards when the grid filled."):"Equal boards on a full grid.";
+  document.getElementById("ovText").textContent=w?(how==="line"?"Three boards in a row: "+GS.minis[P[w].name]+" boards captured.":"Most boards when the grid filled."):"Equal boards on a full grid.";
   if(w){const box=document.getElementById("confetti"),cols=[P[w].main,P[w].light,"#f4c542","#fff"];
     for(let i=0;i<60;i++){const d=document.createElement("div");d.className="cf";d.style.left=Math.random()*100+"%";
       d.style.background=cols[i%cols.length];d.style.animationDuration=(2.2+Math.random()*1.8)+"s";
@@ -266,16 +269,110 @@ GN.rulesButton(document.getElementById("foot"),{title:"Ultimate Tic-Tac-Toe",sec
  {h:"Goal",t:"It's tic-tac-toe made of tic-tac-toes: win three small boards in a row to win the big board."},
  {h:"The one rule that matters",svg:'<svg viewBox="0 0 280 100"><g stroke="#cfe6d8" stroke-width="1.5"><rect x="20" y="10" width="80" height="80" fill="none" stroke-width="2.5"/><line x1="46" y1="10" x2="46" y2="90"/><line x1="73" y1="10" x2="73" y2="90"/><line x1="20" y1="36" x2="100" y2="36"/><line x1="20" y1="63" x2="100" y2="63"/></g><text x="85" y="32" font-size="16" fill="#f4c542" font-family="system-ui" font-weight="800">X</text><path d="M104 28 Q150 0 196 38" stroke="#f4c542" stroke-width="2.5" fill="none" stroke-dasharray="5 4"/><polygon points="190,30 200,40 186,42" fill="#f4c542"/><g stroke="#cfe6d8" stroke-width="1.5"><rect x="180" y="10" width="80" height="80" fill="none" stroke-width="2.5"/><line x1="206" y1="10" x2="206" y2="90"/><line x1="233" y1="10" x2="233" y2="90"/><line x1="180" y1="36" x2="260" y2="36"/><line x1="180" y1="63" x2="260" y2="63"/></g><text x="120" y="98" font-size="10" fill="#cfe6d8" font-family="system-ui">your square \u2192 their board</text></svg>',
   t:"WHERE you play inside a small board decides WHICH small board your opponent must play in next: top-right square sends them to the top-right board, center square to the center board, and so on."},
- {h:"Free moves",t:"If you're sent to a board that's already won or full, you may play in ANY open board \u2014 a free move, and they're gold. Sometimes the best square is a worse local move that denies your opponent a free move."},
+ {h:"Free moves",t:"If you're sent to a board that's already won or full, you may play in ANY open board, a free move, and they're gold. Sometimes the best square is a worse local move that denies your opponent a free move."},
  {h:"Thinking two layers",t:"Every move is two decisions in one: a square here, and a destination for them. Winning a small board means nothing if the move that wins it hands your opponent the center board.",
-  ex:"You can take the bottom-left board now \u2014 but the winning square sends them to the center board, where they have two in a row. Decline the bait."},
- {h:"Winning",t:"Three small boards in a row \u2014 across, down, diagonal \u2014 takes the game. Drawn small boards count for nobody; if the big board fills with no line, the game is a draw."}]});
+  ex:"You can take the bottom-left board now, but the winning square sends them to the center board, where they have two in a row. Decline the bait."},
+ {h:"Winning",t:"Three small boards in a row (across, down or diagonal) takes the game. Drawn small boards count for nobody; if the big board fills with no line, the game is a draw."}]});
 GN.statsButton(document.getElementById("foot"),{title:"Ultimate Tic-Tac-Toe",key:KEY,specials:[
  {label:"Mini boards won",of:(r,n)=>r.reduce((a,x)=>a+((x.minis&&x.minis[n])||0),0)},
  {label:"Fastest win (moves)",of:(r,n)=>{const w=r.filter(x=>x.winner===n&&x.moves&&x.moves[n]);return w.length?Math.min(...w.map(x=>x.moves[n])):0;}},
  {label:"Coin flips won",of:(r,n)=>r.filter(x=>x.flipWinner===n).length}]});
 if(window.GNS)GNS.button(document.getElementById("foot"));
 newGame();
+</script>
+<script>window.VC_CFG={v:"v1.0 · Dec 4",badge:"#vbadge"};</script>
+<!-- Version check v1 · Dec 1 2026: tap the version badge to check for a newer build; also checks on its own a few seconds after opening and when the app comes back to the front. -->
+<script>
+(function(){
+  var C = window.VC_CFG || {};
+  var CUR = String(C.v || '');
+  var RE = C.re || /<meta\s+name=["']build["']\s+content=["']([^"']+)["']/i;
+  var lastAuto = 0, busy = false, box = null, going = false;
+  function num(s){ var m = String(s||'').match(/(\d+(?:\.\d+)*)/); return m ? m[1].split('.').map(Number) : null; }
+  function newer(a, b){ a = num(a); b = num(b); if(!a || !b) return false;
+    for(var i=0;i<Math.max(a.length,b.length);i++){ var x=a[i]||0, y=b[i]||0; if(x!==y) return x>y; } return false; }
+  function el(tag, css, txt){ var e=document.createElement(tag); if(css) e.style.cssText=css; if(txt!=null) e.textContent=txt; return e; }
+  function close(){ if(box && box.parentNode) box.parentNode.removeChild(box); box=null; }
+  function show(msg, live){
+    close();
+    box = el('div','position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;width:min(92vw,380px);box-sizing:border-box;background:#14181f;color:#f2f4f7;border:1px solid #3a4250;border-radius:14px;padding:14px 16px;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:left');
+    box.setAttribute('role','status'); box.setAttribute('aria-live','polite');
+    var p = el('div','overflow-wrap:anywhere', msg); box.appendChild(p);
+    var row = el('div','display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:flex-end');
+    if(live){
+      var note = el('div','font-size:13px;opacity:.75;margin-top:6px','If it still shows the old number after updating, close the app fully and open it again.');
+      box.appendChild(note);
+      var up = el('button','min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#4cf0e0;color:#071214;font:600 15px system-ui,sans-serif;cursor:pointer','Update');
+      up.onclick = function(){ update(live); };
+      row.appendChild(up);
+    }
+    var x = el('button','min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #3a4250;background:transparent;color:#f2f4f7;font:15px system-ui,sans-serif;cursor:pointer', live ? 'Later' : 'OK');
+    x.onclick = close; row.appendChild(x);
+    if(busy && !live){ x.style.display='none'; }
+    box.appendChild(row);
+    (document.body || document.documentElement).appendChild(box);
+  }
+  function go(live){
+    if(going) return; going = true;
+    var q = location.search.replace(/^\?/, '').split('&').filter(function(x){ return x && !/^(v|vc)=/.test(x); });
+    q.push('v=' + encodeURIComponent(num(live) ? num(live).join('.') : Date.now()));
+    var u = location.pathname + '?' + q.join('&') + location.hash; /* keeps any other address options, like ?app= or ?pat= */
+    try{ location.replace(u); }catch(e){ location.reload(); }
+  }
+  function update(live){
+    show('Updating to ' + live + '...');
+    try{ if(typeof C.save === 'function') C.save(); }catch(e){}
+    var sw = navigator.serviceWorker;
+    if(!sw || !sw.getRegistration){ go(live); return; }
+    sw.getRegistration().then(function(r){
+      if(!r){ go(live); return; }
+      sw.addEventListener('controllerchange', function(){ go(live); });
+      r.update().then(function(){
+        var w = r.waiting || r.installing;
+        if(w){ try{ w.postMessage({type:'SKIP_WAITING'}); }catch(e){} setTimeout(function(){ go(live); }, 4000); }
+        else go(live);
+      }).catch(function(){ go(live); });
+    }).catch(function(){ go(live); });
+  }
+  function fetchLive(){
+    return new Promise(function(res, rej){
+      var done = false, ctl = null;
+      try{ ctl = new AbortController(); }catch(e){}
+      var t = setTimeout(function(){ if(ctl) try{ ctl.abort(); }catch(e){} if(!done){ done = true; rej(new Error('timeout')); } }, 8000);
+      try{
+        fetch(location.pathname + '?vc=' + Date.now(), {cache:'no-store', signal: ctl ? ctl.signal : undefined})
+          .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+          .then(function(txt){ var m = txt.match(RE); if(!m || !num(m[1])) throw new Error('no version'); if(!done){ done = true; clearTimeout(t); res(m[1].trim()); } })
+          .catch(function(e){ if(!done){ done = true; clearTimeout(t); rej(e); } });
+      }catch(e){ done = true; clearTimeout(t); rej(e); }
+    });
+  }
+  var wantShow = false;
+  function check(auto){
+    if(!auto){ wantShow = true; show('Checking for a newer version...'); }
+    if(busy) return; busy = true;
+    fetchLive().then(function(live){ busy = false; var loud = wantShow; wantShow = false;
+      if(newer(live, CUR)) show('New version ' + live + ' is ready.', live);
+      else if(loud) show('You have the latest (' + CUR + ').');
+    }, function(){ busy = false; var loud = wantShow; wantShow = false; if(loud) show("Can't check right now. Try again when you're online."); });
+  }
+  function auto(){ if(document.hidden || /^(file|content):/.test(location.protocol)) return; var n = Date.now(); if(n - lastAuto < 10*60*1000) return; lastAuto = n; check(true); }
+  window.VC = { check: function(){ check(false); }, newer: newer, live: fetchLive, update: update, current: CUR };
+  function bind(){
+    var b = C.badge ? document.querySelectorAll(C.badge) : [];
+    for(var i=0;i<b.length;i++){ (function(e){
+      e.style.cursor = 'pointer'; if(!e.getAttribute('role')) e.setAttribute('role','button');
+      if(!e.hasAttribute('tabindex')) e.setAttribute('tabindex','0');
+      e.setAttribute('aria-label', 'Version ' + CUR + '. Tap to check for a newer version');
+      e.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopImmediatePropagation(); check(false); }, true);
+      e.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); check(false); } });
+    })(b[i]); }
+    if(C.auto === false) return; /* the app runs its own automatic check */
+    setTimeout(auto, 4000);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) auto(); });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+})();
 </script>
 </body>
 </html>
