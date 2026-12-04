@@ -1,5 +1,5 @@
 /* Pocket Shark service worker: cache the app shell for offline launch, network-first on the page so updates land. */
-var CACHE = 'pocketshark-v1.3.5';
+var CACHE = 'pocketshark-v1.3.6';
 var ASSETS = ['./', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
   './face-dot.jpg', './face-benny.jpg', './face-mari.jpg', './face-hank.jpg', './face-ruth.jpg', './face-silas.jpg',
@@ -17,6 +17,7 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('message', function (e) { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('fetch', function (e) {
+  if(/[?&](vc|nc|cb|check|upd|_)=/.test(e.request.url)) return; /* version checks always go to the network and are never stored (Dec 4 2026) */
   var req = e.request; if (req.method !== 'GET') return;
   var url; try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== location.origin) return;
