@@ -1,5 +1,5 @@
 // Two Cans service worker. CACHE name must match the version badge in index.html.
-const CACHE = 'twocans-v0.17';
+const CACHE = 'twocans-v0.17.1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -9,6 +9,7 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
+  if(/[?&](vc|nc|cb|check|upd|_)=/.test(e.request.url)) return; /* version checks always go to the network and are never stored (Dec 4 2026) */
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
