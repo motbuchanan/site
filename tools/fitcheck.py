@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""FITCHECK v1.0 · Oct 25 2026
+"""FITCHECK v1.1 · Dec 4 2026
 Finds things that don't fit the screen: elements that run past the right edge,
-and text clipped inside its own box, at small and common phone sizes plus a
+and text clipped inside its own box, buttons and links cut off at the bottom of a page
+that cannot scroll (v1.1), at small and common phone sizes plus a
 landscape phone. Outside network blocked. Usage:
   python3 fitcheck.py <serve_root> <page path> [more page paths...]
 Prints one line per problem; exit code 1 if any."""
@@ -30,7 +31,21 @@ JS = r"""() => {
       if (tr.width && tr.right > Math.min(W, r.right) + 2 && tr.left < W) { out.push(['letters run past ' + (tr.right > W ? 'the screen' : 'their box') + ' by ' + Math.round(tr.right - Math.min(W, r.right)) + 'px', label(el)]); break; } } }
     if (hasText && el.scrollWidth > el.clientWidth + 2 && /(hidden|clip)/.test(cs.overflowX + cs.overflow) && cs.textOverflow !== 'ellipsis') out.push(['text clipped by ' + (el.scrollWidth - el.clientWidth) + 'px', label(el)]);
   }
-  const seen = new Set(); return out.filter(x => { const k = x.join('|'); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8);
+  /* v1.1 Dec 4 2026: controls cut off at the bottom of a page that cannot scroll */
+  const H = innerHeight, se = document.scrollingElement || document.documentElement;
+  /* a sheet or dialog is open over the page: what sits behind it is not the visitor's problem right now */
+  let modal = false; { let c = document.elementFromPoint(W / 2, innerHeight / 2); while (c && c !== document.body) { const s3 = getComputedStyle(c), r3 = c.getBoundingClientRect(); if (s3.position === 'fixed' && r3.width * r3.height >= W * innerHeight * 0.6) { modal = true; break; } c = c.parentElement; } }
+  const locked = !modal && (/hidden|clip/.test(getComputedStyle(document.documentElement).overflowY) || /hidden|clip/.test(getComputedStyle(document.body).overflowY) || se.scrollHeight <= H + 2);
+  if (locked) for (const el of document.querySelectorAll('button, a[href], input, select, textarea')) {
+    const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0 || cs.position === 'fixed') continue;
+    if (el.closest('[aria-hidden="true"]')) continue;
+    const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.right < 0 || r.left > W) continue;
+    let p = el.parentElement, vs = false, hiddenAnc = false;
+    while (p && p !== document.body) { const s2 = getComputedStyle(p); if (s2.display === 'none' || s2.visibility === 'hidden') { hiddenAnc = true; break; } if (/(auto|scroll)/.test(s2.overflowY) && p.scrollHeight > p.clientHeight) { vs = true; break; } if (s2.position === 'fixed') { vs = true; break; } p = p.parentElement; }
+    if (vs || hiddenAnc) continue;
+    if (r.bottom > H + 2) out.push([(r.top >= H ? 'below the screen' : 'cut off at the bottom by ' + Math.round(r.bottom - H) + 'px') + ', page cannot scroll', label(el)]);
+  }
+  const seen = new Set(); return out.filter(x => { const k = x.join('|'); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 10);
 }"""
 
 def main():
