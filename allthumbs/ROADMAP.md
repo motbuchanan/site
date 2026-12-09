@@ -1,5 +1,21 @@
 # All Thumbs: course roadmap and state
 
+## v1.31.2 (Dec 8 2026) - Accessibility pass, part 7a
+
+- Hub v1.31.2: the shared version badge is 32 px to see and 42 px to tap.
+- Linux v3.3.3: the "type it" buttons and the terminal input are at least 32 px tall (they were 20 and 21).
+- Next (7b): chapter chips, General/Trail tabs, gym tabs and chapter badges go to 44 px.
+
+## Queued (Dec 8 2026) - The site's own check goes into Chapter 14
+
+Mot asked (Dec 8) that the site check built in website phase 6 become part of All Thumbs. It fits inside Chapter 14, Robots on GitHub, so no new chapter:
+
+- What it is: .github/workflows/check.yml at the site root runs tools/sitecheck.py on every push. It fails the commit on broken JavaScript, a missing linked file, a file over 25 MB, version numbers that disagree, or an em dash, and warns on any video over 20 MB. Green check or red X shows on every commit; the Actions tab shows what failed.
+- Where it goes: a new section after "A workflow is a short text file", showing the real 15-line check.yml line by line (on, jobs, runs-on, steps, run), then how sitecheck.py was proven: four planted errors in a copy of the site, all four caught. Its first real run found LiftSafe's missing icons and a link to a deleted folder.
+- How it was added from a phone: Add file, Create new file, type .github/workflows/check.yml (the slashes make the folders), paste, commit. Upload order mattered: the script went up before the workflow that runs it.
+- Gym: 3 or 4 new Trail cases from it (would the check catch this? yes or no), e.g. a renamed icon file (yes), a button cut off on a small phone (no, that is fitcheck, which needs a browser), a version badge that disagrees with the page's build tag (yes).
+- Keep the "a robot only catches what you told it to look for" section pointing at this: the check reads files, it does not tap anything.
+
 ## v1.32 (Nov 15 2026) - General poses
 
 - 11 new general mascot poses for use in any chapter or course: thumb-stop, thumb-handoff, thumb-nametag, thumb-undo, thumb-director, thumb-sleep, thumb-shrug, thumb-celebrate, thumb-filming, thumb-headphones, thumb-stopwatch.
