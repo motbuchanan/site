@@ -10,7 +10,7 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 3. App fixes from the sweep (section B). DONE v8.13 Dec 4 for this repo; badge overlap and tap targets moved to step 7; other repos listed below.
 4. Tap-to-check version badges everywhere (section C). DONE v8.14 Dec 4 for this repo; Game Shelf, Field Journal, Spectra, Oops Lab remain in their own repos.
 5. Em dashes and missing badges on the public shelf games (section D). DONE v8.15 Dec 4.
-6. GitHub Actions check on every upload (section E).
+6. GitHub Actions check on every upload (section E). DONE v8.16 Dec 4.
 7. Accessibility pass, then presentation: which 4 to 6 apps lead (section F).
 
 ## A. Found while filming the trailers
@@ -33,8 +33,7 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 - [ ] Google Fonts still loaded by Spectra (own repo). Everything else in section D is closed.
 
 ## E. Automation
-- [ ] GitHub Actions check on every upload: JavaScript syntax, dead links, missing images and videos, em dashes, Jekyll tokens. Add it with Add file > Create new file, typing `.github/workflows/check.yml` as the name (the slashes make the folders).
-- [ ] fitcheck.py only checks sideways spill, not content cut off at the bottom. Extend it.
+- Done. tools/sitecheck.py runs on every upload (.github/workflows/check.yml); fitcheck.py v1.1 also catches controls cut off at the bottom of a page that cannot scroll.
 
 ## F. Accessibility and presentation
 - [ ] Keyboard and screen-reader pass over the phone shell: focus order, focus trap in sheets and folders, labels on icon buttons, contrast.
@@ -45,6 +44,7 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 - [ ] Spectra card has no screenshots. Cards whose "started" shows a bare 2026 need a month: Star Stuff, Production Triangle, LiftSafe, SHARP, HARP.
 
 ## Closed
+- v8.16 Dec 4 (section E): GitHub Actions site check (JS syntax, missing files and app-card files, files over 25 MB, version stamps, em dashes; warns on videos over 20 MB). Its first run found two real problems, fixed: LiftSafe v3.1.2 pointed at icon files that did not exist (now liftsafe-icon-180.png and -192.png, from its home-screen art), and All Thumbs edit-cut v0.4.2 linked to the deleted roughcut/ folder (now the live RoughCut). fitcheck v1.1's first full run found three more, fixed: Backgammon v1.0.1 (Rules and Sound cut off on a 320 px phone) and Gin v1.0.1 (badge cut off sideways) now scroll on short screens; Pigment v1.5.4 daily color name scales on small phones; All Thumbs Linux v3.3.2 terminal text no longer runs past its box.
 - v8.15 Dec 4 (section D): all 24 public shelf games carry the shared tap-to-check badge (16 new at v1.0: backgammon, blackjack, checkers, chinese, dominoes, dots, gin, holdem, mancala, oldmaid, poker, shutbox, snakes, solitaire, uttt, war; chess, codebreaker, gofish to v1.1.1); 473 em dashes replaced in the shelf games, Brew Deck v6.2.3 (312), Rookery v1.15.1, Star Stuff v6.1.4; Civic Compass CC 1.4.3 badge shows its date; Dots, Shut the Box, Snakes and War scroll on a sideways phone so the footer is reachable. Dither and the foil pieces are not on the site and are out of scope (Mot, Dec 4).
 - v8.14 Dec 4 (section C, this repo): shared "Version check v1" on all 18 All Thumbs pages (hub v1.31.1, chapters bumped a patch, own update bars kept with auto:false and number compares), Pigment v1.5.3, Production Triangle v10.2.1, Star Stuff v6.1.3 (its VERSION constant was stuck at v6.1.1), Paper Wing v0.3.1, Two Cans v0.17.1; The Keep v0.56.3 badge calls KeepUpdate.check() and says newest or offline; Civic Compass CC 1.4.2 number compare; service workers for Nazca v0.20.2, Reframe v1.8.3, Brew Deck v6.2.2, Pocket Shark v1.3.6, Side Boss v0.8.2, Civic Compass and Two Cans let ?vc= / ?nc= / ?cb= / ?_= checks go straight to the network and never store them.
 - v8.13 Dec 4 (section B, this repo): SHARP v0.3.3 drill and Listen timers stop when you leave or switch (generation token); Sudoku v2.4 sideways layout (board left at full height, controls right) and in-memory save when storage is blocked; Knight School v1.2.4 sheets scroll on a sideways phone, lesson ticks kept in memory when storage is blocked; Brick Breaker v1.3 and Bloom v1.2 (first badge) keep the game or plant on rotate; Blackjack no double blackjack pay, no cash out mid-hand, em dash gone from "Push"; Poker gives you a turn after the bot checks first; Hold'em best hand counts all 5-card choices on the flop and turn; Rummy, Tonk, Euchre v1.1.1 plus Poker and Hold'em wake sound on the first tap; rules text fixed in Checkers (no levels or pass-and-play promised), Backgammon (no doubling cube or backgammon triple), Snakes (bounce at 100), War (running dry, honest end text at the 200-round cap); shelf.html v0.4 lamp loop sleeps at rest. Go Fish's line lives on the orphan cards.html, left alone.
