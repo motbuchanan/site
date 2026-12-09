@@ -35,6 +35,12 @@ The "This Phone" portfolio at motbuchanan.com: a phone-shaped home screen of sin
 
 ## What shipped (newest first)
 
+### v8.17 · Dec 8 · Accessibility pass, part 7a
+- index.html v8.17: a small layer manager (after the main script) makes everything under the top screen inert, moves focus in on open and back on close, and handles Esc for folders, Settings and the enlarged picture. A dock app opened while a desktop card is up now closes the card first. Desktop with a card beside the phone keeps the phone usable. Settings rows and switches take the keyboard; switches carry aria-checked and their row's name. Focus rings on every control. Card close, Settings back links, pitch close and the app back button are 44 px to tap.
+- Tap sizes, nothing under 24 px left on the 69 public pages checked: production-triangle v10.2.2, buildlog v1.19, liftsafe v3.1.3, jigsaw v1.2.2, knightschool v1.2.5, starstuff v6.1.5, pigment v1.5.5, sudoku v2.4.1, brickbreak v1.3.1, upcard v0.7.4, shelf v0.4.1, sharp v0.3.4, harp v0.3.3, allthumbs hub v1.31.2, linux-basics v3.3.3, civic-compass CC 1.4.4, lightscout 0.7.5, gather v0.8.3, pocketshark v1.3.7, nazca v0.20.3, rookery v1.15.2, sideboss v0.8.3, brewdeck v6.2.4. Each fix is one labeled style block (id="a11y-dec8") in the page head.
+- Pocket Shark: the badge moves to the empty top-right corner while the menu is up on a phone held upright. Production Triangle: bottom room so the last line clears the badge.
+- Tools kept outside the repo for now: an axe-core audit of the shell and a tap-size sweep. Candidates for tools/ once 7b is done.
+
 ### v8.16 · Dec 4 · Consolidation phase 6: the site checks itself
 - New: tools/sitecheck.py v1.0 (about 7 seconds over the whole repo) and .github/workflows/check.yml (checkout, Node 22, run the check). Proven on a copy with four planted errors (JS syntax, version mismatch, em dash, missing card screenshot): all four caught.
 - tools/fitcheck.py v1.1: flags buttons, links and inputs that sit below the bottom of a page that cannot scroll, skipping anything behind an open sheet or dialog. A full run over the 73 public pages found the problems fixed here.

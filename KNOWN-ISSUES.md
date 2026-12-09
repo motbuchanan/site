@@ -11,7 +11,7 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 4. Tap-to-check version badges everywhere (section C). DONE v8.14 Dec 4 for this repo; Game Shelf, Field Journal, Spectra, Oops Lab remain in their own repos.
 5. Em dashes and missing badges on the public shelf games (section D). DONE v8.15 Dec 4.
 6. GitHub Actions check on every upload (section E). DONE v8.16 Dec 4.
-7. Accessibility pass, then presentation: which 4 to 6 apps lead (section F).
+7. Accessibility pass, then presentation: which 4 to 6 apps lead (section F). 7a DONE v8.17 Dec 8 (shell keyboard and screen reader, everything under 24 px, badges). 7b next: raise the 24 to 43 px controls to 44. Then presentation.
 
 ## A. Found while filming the trailers
 - [ ] The Keep: ASCII view renders dark (the trailer brightened it in the edit). Left for a Keep session; it is a look decision, not a quick fix.
@@ -19,8 +19,7 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 
 ## B. App fixes from the Dec 1 sweep
 - [ ] RoughCut (own repo): when a new service worker takes over off the editor screen, the app reloads without asking (app.js:21-24).
-- [ ] Fixed version badges sit over content on phones: Star Stuff, Production Triangle, Pocket Shark's Install button (Knight School lessons fixed v8.12). Moved to step 7.
-- [ ] (step 7) Small tap targets: most badges are 18 to 23 px tall; public game Home links about 30 px; Brew Deck SKIP INTRO 74x17; Spectra Skip the tour 82x16; Side Boss Restore a backup 115x20.
+- [ ] Spectra (own repo): Skip the tour is 82x16.
 - [ ] Site and Game Shelf copies have drifted: Jigsaw, Five Letters, Two Cans.
 - [ ] Game Shelf layout: Puff's control bar runs off a 412x915 phone; Marble Helpers' picture box collapses in landscape; Measure Up's Elly button sits over dialogs.
 - [ ] Family shelf: the "Shelf updated" prompt only fires when sw.js changes, so ordinary index.html edits never prompt an installed copy (gameshelf/sw.js:5-6).
@@ -36,7 +35,7 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 - Done. tools/sitecheck.py runs on every upload (.github/workflows/check.yml); fitcheck.py v1.1 also catches controls cut off at the bottom of a page that cannot scroll.
 
 ## F. Accessibility and presentation
-- [ ] Keyboard and screen-reader pass over the phone shell: focus order, focus trap in sheets and folders, labels on icon buttons, contrast.
+- [ ] (7b) Controls between 24 and 43 px, measured by a tap sweep at 412x915 on Dec 8: the shared game top bar (Home and Rules about 30 px) on 25 games; All Thumbs chapter chips (35 to 39), General/Trail and gym tabs (31), chapter badges (32); Five Letters icon buttons 38; Bloom buttons 36; Reframe help and pack buttons 28; Paper Wing badge 27 and filter chips 34; Pocket Shark mode pills 34; Brick Breaker mute 26x28; Light Scout, SHARP and HARP mode buttons 31 to 34. Ultimate tic-tac-toe cells are 35 px and cannot grow on a phone (81 cells); leave them.
 - [ ] Presentation: pick the 4 to 6 apps that lead, so the shell does not compete with the work.
 
 ## Repo housekeeping (Mot, on GitHub)
@@ -44,6 +43,7 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 - [ ] Spectra card has no screenshots. Cards whose "started" shows a bare 2026 need a month: Star Stuff, Production Triangle, LiftSafe, SHARP, HARP.
 
 ## Closed
+- v8.17 Dec 8 (section F, part 7a): phone shell keyboard and screen reader pass. Only the top screen can be reached (lock screen, pitch form, Settings, enlarged picture, app card, app, folder); everything under it is inert. Opening moves focus in, closing returns it to the icon or button you came from (also on Safari, which does not focus a tapped button). Esc closes folders, Settings pages and the enlarged picture; Esc on the picture no longer closes the card behind it too. Settings rows and switches work from the keyboard and the switches say on or off; folders are named; screenshots on cards open from the keyboard; the toast is announced. axe-core: 0 problems on the card, folder, Settings and pitch form (one moderate landmark note left on home). On wide desktop the phone stays usable next to an open card. Tap sizes: everything under 24 px fixed across 69 pages (shared badge 32 px to see, 42 px to tap, on 14 apps; Upcard, Shelf, Nazca, Rookery, SHARP, HARP badges; Rookery help, bird and eBay links; Civic Compass install dismiss; Side Boss Restore; Brew Deck Skip intro; Linux type-it buttons and terminal input; Brick Breaker say hi). Shell: Settings back links, card close, pitch close and the app back button now 44 px to tap. Badge overlap: Pocket Shark's badge moves to the empty top-right corner on the menu held upright (it sat on Install); Production Triangle has room at the bottom so its last line scrolls clear; Star Stuff checked, nothing covered.
 - v8.16 Dec 4 (section E): GitHub Actions site check (JS syntax, missing files and app-card files, files over 25 MB, version stamps, em dashes; warns on videos over 20 MB). Its first run found two real problems, fixed: LiftSafe v3.1.2 pointed at icon files that did not exist (now liftsafe-icon-180.png and -192.png, from its home-screen art), and All Thumbs edit-cut v0.4.2 linked to the deleted roughcut/ folder (now the live RoughCut). fitcheck v1.1's first full run found three more, fixed: Backgammon v1.0.1 (Rules and Sound cut off on a 320 px phone) and Gin v1.0.1 (badge cut off sideways) now scroll on short screens; Pigment v1.5.4 daily color name scales on small phones; All Thumbs Linux v3.3.2 terminal text no longer runs past its box.
 - v8.15 Dec 4 (section D): all 24 public shelf games carry the shared tap-to-check badge (16 new at v1.0: backgammon, blackjack, checkers, chinese, dominoes, dots, gin, holdem, mancala, oldmaid, poker, shutbox, snakes, solitaire, uttt, war; chess, codebreaker, gofish to v1.1.1); 473 em dashes replaced in the shelf games, Brew Deck v6.2.3 (312), Rookery v1.15.1, Star Stuff v6.1.4; Civic Compass CC 1.4.3 badge shows its date; Dots, Shut the Box, Snakes and War scroll on a sideways phone so the footer is reachable. Dither and the foil pieces are not on the site and are out of scope (Mot, Dec 4).
 - v8.14 Dec 4 (section C, this repo): shared "Version check v1" on all 18 All Thumbs pages (hub v1.31.1, chapters bumped a patch, own update bars kept with auto:false and number compares), Pigment v1.5.3, Production Triangle v10.2.1, Star Stuff v6.1.3 (its VERSION constant was stuck at v6.1.1), Paper Wing v0.3.1, Two Cans v0.17.1; The Keep v0.56.3 badge calls KeepUpdate.check() and says newest or offline; Civic Compass CC 1.4.2 number compare; service workers for Nazca v0.20.2, Reframe v1.8.3, Brew Deck v6.2.2, Pocket Shark v1.3.6, Side Boss v0.8.2, Civic Compass and Two Cans let ?vc= / ?nc= / ?cb= / ?_= checks go straight to the network and never store them.
