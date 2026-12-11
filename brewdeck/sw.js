@@ -1,6 +1,6 @@
 /* The Brew Deck service worker
    RULE: CACHE version must match the index.html version badge on every deploy. */
-const CACHE = 'brewdeck-v6.2.4';
+const CACHE = 'brewdeck-v6.2.5';
 
 const PRECACHE = [
   './',
