@@ -35,6 +35,11 @@ The "This Phone" portfolio at motbuchanan.com: a phone-shaped home screen of sin
 
 ## What shipped (newest first)
 
+### v8.18 · Dec 9 · Accessibility pass, part 7b
+- Every control at least 44 px to tap on 66 pages: the shared game bar (Home, Rules, Roll, New game, Sound) on every game, All Thumbs chips, tabs, quiz answers and buttons on all 17 chapters plus the hub, icon buttons in Five Letters, Light Scout (including the map zoom), SHARP, HARP, Reframe, Nazca, Bloom, Pocket Shark's menu, Civic Compass, Gather, Camera. Generated from measurements per page, one style block id="a11y-dec9" each. Home page v8.18 only updates card statuses and the changes list.
+- Mancala trims its bar padding at 800 px tall or less; Five Letters tightens its top bar at 380 px wide or less (fixes the sideways scroll that was live at 360 and 320).
+- Versions: every touched page with a version got a patch bump dated Dec 9 (camera.html has no badge yet; logged in KNOWN-ISSUES), sw.js caches in brewdeck, civic-compass, gather, nazca, pocketshark, reframe, rookery and sideboss bumped to match. Build Log v1.20.
+
 ### v8.17 · Dec 8 · Accessibility pass, part 7a
 - index.html v8.17: a small layer manager (after the main script) makes everything under the top screen inert, moves focus in on open and back on close, and handles Esc for folders, Settings and the enlarged picture. A dock app opened while a desktop card is up now closes the card first. Desktop with a card beside the phone keeps the phone usable. Settings rows and switches take the keyboard; switches carry aria-checked and their row's name. Focus rings on every control. Card close, Settings back links, pitch close and the app back button are 44 px to tap.
 - Tap sizes, nothing under 24 px left on the 69 public pages checked: production-triangle v10.2.2, buildlog v1.19, liftsafe v3.1.3, jigsaw v1.2.2, knightschool v1.2.5, starstuff v6.1.5, pigment v1.5.5, sudoku v2.4.1, brickbreak v1.3.1, upcard v0.7.4, shelf v0.4.1, sharp v0.3.4, harp v0.3.3, allthumbs hub v1.31.2, linux-basics v3.3.3, civic-compass CC 1.4.4, lightscout 0.7.5, gather v0.8.3, pocketshark v1.3.7, nazca v0.20.3, rookery v1.15.2, sideboss v0.8.3, brewdeck v6.2.4. Each fix is one labeled style block (id="a11y-dec8") in the page head.
