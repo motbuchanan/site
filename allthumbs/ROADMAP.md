@@ -1,5 +1,9 @@
 # All Thumbs: course roadmap and state
 
+## v1.31.3 (Dec 9 2026) - Accessibility pass, part 7b
+
+- Every chapter: chapter chips, General/Trail tabs, gym tabs, quiz answers, chip buttons and the action buttons are at least 44 px to tap. Each chapter's badge moved up one patch to Dec 9; the hub is v1.31.3.
+
 ## v1.31.2 (Dec 8 2026) - Accessibility pass, part 7a
 
 - Hub v1.31.2: the shared version badge is 32 px to see and 42 px to tap.
