@@ -35,6 +35,9 @@ The "This Phone" portfolio at motbuchanan.com: a phone-shaped home screen of sin
 
 ## What shipped (newest first)
 
+### v8.19 · Dec 17 · RoughCut trailer
+- trailer-roughcut.mp4 (36.7 s, 9.0 MB) and trailer-roughcut.jpg at the repo root; RoughCut card gets its trailer entry. Filmed live in RoughCut v0.50: import, split + Cross, Warm/Vintage/Noir, a SOMEONE'S WATCHING title over the mirror clip, export, then the real exported file as the payoff with the end card over it. Home page v8.19 only adds the trailer and the changes line.
+
 ### v8.18 · Dec 9 · Accessibility pass, part 7b
 - Every control at least 44 px to tap on 66 pages: the shared game bar (Home, Rules, Roll, New game, Sound) on every game, All Thumbs chips, tabs, quiz answers and buttons on all 17 chapters plus the hub, icon buttons in Five Letters, Light Scout (including the map zoom), SHARP, HARP, Reframe, Nazca, Bloom, Pocket Shark's menu, Civic Compass, Gather, Camera. Generated from measurements per page, one style block id="a11y-dec9" each. Home page v8.18 only updates card statuses and the changes list.
 - Mancala trims its bar padding at 800 px tall or less; Five Letters tightens its top bar at 380 px wide or less (fixes the sideways scroll that was live at 360 and 320).
