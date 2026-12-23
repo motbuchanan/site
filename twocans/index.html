@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="v0.21 · Dec 22">
+<meta name="build" content="v0.22 · Dec 22">
 <!-- Only these addresses can be loaded or talked to. A new outside service has to be added here first. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -90,7 +90,7 @@ header .dot{width:46px;height:46px;font-size:22px}
 .empty{margin:auto;text-align:center;color:var(--soft);padding:20px}
 #practiceBar{flex:none;background:#8a5a2c;color:#fff;text-align:center;font-size:13px;font-weight:700;letter-spacing:.5px;padding:5px}
 
-#newPill{position:absolute;left:50%;transform:translateX(-50%);bottom:110px;background:var(--ink);color:#fff;
+#newPill{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;background:var(--ink);color:#fff;
   padding:10px 18px;border-radius:999px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5}
 
 .composer{flex:none;background:var(--paper2);border-top:2px solid var(--line);
@@ -103,11 +103,18 @@ header .dot{width:46px;height:46px;font-size:22px}
   background:#fff;resize:none;max-height:40vh;line-height:1.35;outline:none;white-space:pre-wrap;overflow-wrap:break-word}
 #txt::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #txt:focus{border-color:var(--soft)}
-/* while typing, hide the media buttons so the box takes the full width */
-.bar.typing #emojiBtn,.bar.typing #camBtn,.bar.typing #libBtn,.bar.typing #drawBtn{display:none}
-.bar.typing #txt{font-size:18px}
+/* The message box has a row to itself; emoji, photos and drawing sit under it. */
+#bar{flex-wrap:wrap;gap:8px}
+#txt{flex:1 1 0;min-height:52px;font-size:18px}
+#micBtn,#sendBtn{width:52px;height:52px}
+#tools{flex:0 0 100%;display:flex;gap:10px}
+@media (max-height:480px) and (orientation:landscape){
+  #bar{flex-wrap:nowrap}
+  #tools{flex:none;order:-1;gap:6px;align-self:center}
+  #bar.typing #tools{display:none}
+}
 .round{width:45px;height:45px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);border:2px solid var(--line)}
-#emojiBtn,#camBtn,#libBtn,#drawBtn{width:39px;height:39px}
+#emojiBtn,#camBtn,#libBtn,#drawBtn{width:46px;height:46px}
 #emojiBtn svg,#camBtn svg,#libBtn svg,#drawBtn svg{width:22px;height:22px}
 .round svg{width:25px;height:25px}
 #emojiBtn.on{background:var(--ink);border-color:var(--ink)}
@@ -312,8 +319,9 @@ header .dot{width:46px;height:46px;font-size:22px}
   #list{width:100%;padding-left:max(12px,calc(50% - 430px));padding-right:max(12px,calc(50% - 430px))}
 }
 /* bigger places to tap */
-.badge{min-height:44px;min-width:44px}
-@media (min-width:380px){#emojiBtn,#camBtn,#libBtn,#drawBtn{width:44px;height:44px}}
+.badge{min-height:44px;min-width:44px;flex:none}
+#verBadge span{display:block;line-height:1.35;white-space:nowrap}
+.hname,.hstat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dEdge:not(:disabled)::after{content:'';position:absolute;z-index:1}
 .dEdge.dH:not(:disabled)::after{inset:-14px 0}
 .dEdge.dV:not(:disabled)::after{inset:0 -14px}
@@ -389,6 +397,14 @@ header .dot{width:46px;height:46px;font-size:22px}
       <div id="emojiPanel" class="hidden"></div>
       <div id="attach" class="hidden"><img id="attachImg" alt=""><span class="grow" id="attachInfo" style="font-size:15px;color:var(--soft)"></span><button class="x" id="attachX" aria-label="Remove photo">X</button></div>
       <div class="bar" id="bar">
+        <textarea id="txt" rows="1" placeholder="Message" enterkeyhint="send" autocapitalize="sentences" autocorrect="on" spellcheck="true"></textarea>
+        <button class="round" id="micBtn" aria-label="Record a voice message">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2b2622" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg>
+        </button>
+        <button class="round hidden" id="sendBtn" aria-label="Send" disabled>
+          <svg viewBox="0 0 24 24"><path d="M3 20.5l18-8.5L3 3.5l2.5 8.5z"/></svg>
+        </button>
+        <div id="tools">
         <button class="round" id="emojiBtn" aria-label="Emoji">
           <svg viewBox="0 0 24 24" fill="none" stroke="#2b2622" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.1" fill="#2b2622" stroke="none"/><circle cx="15" cy="10" r="1.1" fill="#2b2622" stroke="none"/><path d="M8.3 14a4.5 4.5 0 007.4 0" stroke-linecap="round"/></svg>
         </button>
@@ -401,13 +417,7 @@ header .dot{width:46px;height:46px;font-size:22px}
         <button class="round" id="drawBtn" aria-label="Draw a picture">
           <svg viewBox="0 0 24 24" fill="none" stroke="#2b2622" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l4 4L8 20H4v-4z"/><path d="M13.5 6.5l4 4"/></svg>
         </button>
-        <textarea id="txt" rows="1" placeholder="Message" enterkeyhint="send" autocapitalize="sentences" autocorrect="on" spellcheck="true"></textarea>
-        <button class="round" id="micBtn" aria-label="Record a voice message">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#2b2622" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg>
-        </button>
-        <button class="round hidden" id="sendBtn" aria-label="Send" disabled>
-          <svg viewBox="0 0 24 24"><path d="M3 20.5l18-8.5L3 3.5l2.5 8.5z"/></svg>
-        </button>
+        </div>
       </div>
       <div class="bar hidden" id="recBar">
         <button class="round" id="recCancel" aria-label="Cancel recording">
@@ -479,7 +489,7 @@ header .dot{width:46px;height:46px;font-size:22px}
 </div>
 
 <script type="module">
-const VERSION = 'v0.21';
+const VERSION = 'v0.22';
 const VDATE = 'Dec 22 2026';
 const FB_VER = '10.12.2';
 const ROOM = 'main';
@@ -531,7 +541,7 @@ function logoSVG(el){
    <rect x="0" y="18" width="34" height="16" fill="#d8742a"/><ellipse cx="17" cy="50" rx="17" ry="5" fill="#9aa2a7"/></g>`;
 }
 logoSVG($('logo1')); logoSVG($('logo2'));
-$('verBadge').textContent = `${VERSION} · ${VDATE.replace(/ \d{4}$/, '')}`;
+$('verBadge').innerHTML = `<span>${VERSION}</span><span>${VDATE.replace(/ \d{4}$/, '')}</span>`;
 // Tapping the badge checks for a newer version: see Version check v1 at the bottom of this file.
 
 /* ---------- sound (silent until a tap unlocks it) ---------- */
@@ -1265,7 +1275,12 @@ $('viewer').onclick = () => { $('viewer').classList.add('hidden'); $('viewImg').
 
 /* ---------- composer ---------- */
 const txt = $('txt');
-function autoGrow(){ txt.style.height = 'auto'; txt.style.height = Math.min(txt.scrollHeight, 150) + 'px'; }
+// Fits the box to the words. While the chat is off screen there is nothing to measure, so leave it alone.
+function autoGrow(){
+  txt.style.height = 'auto';
+  if (txt.offsetParent) txt.style.height = Math.min(txt.scrollHeight + txt.offsetHeight - txt.clientHeight, 180) + 'px';
+}
+window.addEventListener('resize', autoGrow);
 function canSend(){
   const has = !!(txt.value.trim() || pendingImg || pendingAud);
   const showMic = !has && MIC_OK;
@@ -1273,8 +1288,7 @@ function canSend(){
   $('sendBtn').classList.toggle('hidden', showMic);
   $('sendBtn').disabled = !has;
 }
-// When the box is focused or has text, give it the whole width so you can read
-// and edit what you're writing; the media buttons come back once it's empty.
+// On a phone turned sideways there is one row, so the tools step aside while you type.
 function updateTyping(){ $('bar').classList.toggle('typing', document.activeElement === txt || !!txt.value.length); }
 txt.addEventListener('input', () => { autoGrow(); canSend(); updateTyping(); });
 txt.addEventListener('keydown', e => {
@@ -2412,7 +2426,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:'){
   B.onAuth(onUser);
 })();
 </script>
-<script>window.VC_CFG={v:"v0.21 · Dec 22",badge:"#verBadge"};</script>
+<script>window.VC_CFG={v:"v0.22 · Dec 22",badge:"#verBadge"};</script>
 <!-- Version check v1 · Dec 1 2026: tap the version badge to check for a newer build; also checks on its own a few seconds after opening and when the app comes back to the front. -->
 <script>
 (function(){
