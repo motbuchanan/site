@@ -20,7 +20,7 @@ How to use it: fix an item, then move its line to "Closed" at the bottom with th
 ## B. App fixes from the Dec 1 sweep
 - [ ] RoughCut (own repo): when a new service worker takes over off the editor screen, the app reloads without asking (app.js:21-24).
 - [ ] Spectra (own repo): Skip the tour is 82x16.
-- [ ] Site and Game Shelf copies have drifted: Jigsaw, Five Letters, Two Cans.
+- [ ] Site and Game Shelf copies have drifted: Jigsaw, Five Letters. (Two Cans back in step Dec 22, v0.21.)
 - [ ] Game Shelf layout: Puff's control bar runs off a 412x915 phone; Marble Helpers' picture box collapses in landscape; Measure Up's Elly button sits over dialogs.
 - [ ] Family shelf: the "Shelf updated" prompt only fires when sw.js changes, so ordinary index.html edits never prompt an installed copy (gameshelf/sw.js:5-6).
 
