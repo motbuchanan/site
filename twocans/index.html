@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="v0.17.1 · Dec 4">
+<meta name="build" content="v0.21 · Dec 22">
+<!-- Only these addresses can be loaded or talked to. A new outside service has to be added here first. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Two Cans</title>
 <meta name="robots" content="noindex, nofollow">
@@ -64,7 +66,7 @@ header .dot{width:46px;height:46px;font-size:22px}
 #gamesBtn:active{background:#bd641f}
 #gamesBtn svg{width:30px;height:30px}
 
-#list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 12px 8px;
+#list{overflow-anchor:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 12px 8px;
   display:flex;flex-direction:column;gap:4px}
 .day{align-self:center;margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--soft);
   background:var(--paper2);padding:4px 12px;border-radius:999px;letter-spacing:.4px;text-transform:uppercase}
@@ -79,7 +81,11 @@ header .dot{width:46px;height:46px;font-size:22px}
 .pic{display:block;border-radius:18px;max-width:min(340px,100%);max-height:340px;margin:2px 0;background:var(--paper2);
   border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .meta{font-size:12px;color:var(--soft);margin:2px 8px 6px}
-.row.pending .bub,.row.pending .pic{opacity:.6}
+.row.pending .bub,.row.pending .pic,.row.pending .voice{opacity:.6}
+.row.failed .meta{color:var(--bad);font-weight:700;font-size:14px;padding:8px 0;text-decoration:underline;cursor:pointer}
+.bub.long{max-height:320px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.moreBtn{min-height:44px;padding:0 14px;font-size:15px;font-weight:700;color:var(--soft);text-decoration:underline}
+#olderBtn{align-self:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-weight:700;font-size:15px}
 .seen{font-size:12px;font-weight:700;color:var(--soft);align-self:flex-end;margin:-2px 8px 6px}
 .empty{margin:auto;text-align:center;color:var(--soft);padding:20px}
 #practiceBar{flex:none;background:#8a5a2c;color:#fff;text-align:center;font-size:13px;font-weight:700;letter-spacing:.5px;padding:5px}
@@ -139,7 +145,7 @@ header .dot{width:46px;height:46px;font-size:22px}
 #viewer img{max-width:96vw;max-height:82vh;border-radius:10px;-webkit-touch-callout:default}
 #viewer p{color:#ddd;margin:0;font-size:15px}
 #sheet{background:rgba(0,0,0,.35);align-items:flex-end}
-.sheetCard{background:var(--card);width:min(520px,100%);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+.sheetCard{max-height:100%;overflow-y:auto;background:var(--card);width:min(520px,100%);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));
   display:flex;flex-direction:column;gap:10px}
 .sheetCard h3{margin:4px 0 8px;font-size:20px}
 .opt{padding:16px;border-radius:14px;background:var(--paper);text-align:left;font-weight:600;display:flex;justify-content:space-between}
@@ -149,6 +155,12 @@ header .dot{width:46px;height:46px;font-size:22px}
 #diag{position:fixed;left:0;right:0;bottom:0;z-index:40;font:11px/1.5 ui-monospace,monospace;color:#8a6d52;
   background:rgba(243,234,216,.92);padding:3px 8px;text-align:center;pointer-events:none}
 #diag:empty{display:none}
+#scrSetup .big{min-width:240px;text-decoration:none;display:block}
+#scrSetup .big.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+#setupMore{font:12px/1.5 ui-monospace,monospace;color:var(--soft);max-width:440px;overflow-wrap:anywhere}
+.sheetIn{font:inherit;font-size:20px;padding:14px;border-radius:14px;border:2px solid var(--line);background:#fff;width:100%}
+.sheetNote{margin:0;color:var(--soft);font-size:15px}
+
 /* draw pad */
 #drawPad{position:fixed;inset:0;z-index:25;background:var(--paper2);display:flex;flex-direction:column;
   padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -202,8 +214,8 @@ header .dot{width:46px;height:46px;font-size:22px}
 .gBtn{padding:14px 22px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:17px}
 .gBtn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 /* tic-tac-toe */
-.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(86vw,360px);aspect-ratio:1}
-.ttt button{border-radius:16px;background:var(--card);border:3px solid var(--line);font-size:16vw;max-font-size:72px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;width:min(86vw,360px);aspect-ratio:1}
+.ttt button{border-radius:16px;background:var(--card);border:3px solid var(--line);min-width:0;min-height:0;overflow:hidden;font-size:min(16vw,64px);font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
 .ttt button.x{color:var(--bad)} .ttt button.o{color:var(--dad)}
 .ttt button:disabled{opacity:1}
 /* connect 4 */
@@ -299,6 +311,22 @@ header .dot{width:46px;height:46px;font-size:22px}
   #list,.composer>*{width:min(860px,100%);margin-left:auto;margin-right:auto}
   #list{width:100%;padding-left:max(12px,calc(50% - 430px));padding-right:max(12px,calc(50% - 430px))}
 }
+/* bigger places to tap */
+.badge{min-height:44px;min-width:44px}
+@media (min-width:380px){#emojiBtn,#camBtn,#libBtn,#drawBtn{width:44px;height:44px}}
+.dEdge:not(:disabled)::after{content:'';position:absolute;z-index:1}
+.dEdge.dH:not(:disabled)::after{inset:-14px 0}
+.dEdge.dV:not(:disabled)::after{inset:0 -14px}
+.hangKeys button.wait{opacity:.5}
+/* phone turned sideways: keep the chat and the drawing usable */
+@media (max-height:480px) and (orientation:landscape){
+  #emojiPanel{height:38vh}
+  #drawPad{display:grid;grid-template-columns:1fr min(46vw,380px);grid-template-rows:auto 1fr}
+  .drawTop{grid-column:1/3;padding:4px 14px}
+  .drawCanvasWrap{margin:0 0 8px 10px}
+  .drawTools{overflow-y:auto;padding:0 12px 8px}
+  .toolStrip{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -310,7 +338,10 @@ header .dot{width:46px;height:46px;font-size:22px}
       <svg class="logo" viewBox="0 0 120 120" aria-hidden="true" id="logo1"></svg>
       <h1>Two Cans</h1>
       <p class="sub">This copy isn't hooked up yet. Fill in <code>config.js</code> using the setup checklist, then reload.</p>
-      <a class="link" href="?demo">Try the practice version</a>
+      <button class="big" id="retryBtn">Try again</button>
+      <a class="big ghost" href="?demo">Try the practice version</a>
+      <button class="link" id="setupMoreBtn" style="min-height:44px">What went wrong</button>
+      <div id="setupMore" class="hidden"></div>
     </div>
   </section>
 
@@ -325,6 +356,7 @@ header .dot{width:46px;height:46px;font-size:22px}
       </div>
       <div id="pwStep" class="pwBox hidden">
         <p class="sub" id="pwHi"></p>
+        <input id="em" class="hidden" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Login email">
         <input id="pw" type="password" autocomplete="current-password" placeholder="Password">
         <button class="big" id="goBtn">Open</button>
         <div class="err" id="loginErr"></div>
@@ -337,7 +369,7 @@ header .dot{width:46px;height:46px;font-size:22px}
   <!-- chat -->
   <section id="scrChat" class="screen" style="position:relative">
     <header>
-      <div class="dot" id="hDot">K</div>
+      <div class="dot" id="hDot">G</div>
       <div class="grow">
         <div class="hname" id="hName">Kiddo</div>
         <div class="hstat" id="hStat">Two Cans</div>
@@ -447,16 +479,24 @@ header .dot{width:46px;height:46px;font-size:22px}
 </div>
 
 <script type="module">
-const VERSION = 'v0.17.1';
-const VDATE = 'Dec 4 2026';
+const VERSION = 'v0.21';
+const VDATE = 'Dec 22 2026';
 const FB_VER = '10.12.2';
 const ROOM = 'main';
+const TEXT_MAX = 100000;        // same number as firestore.rules
+const DOC_MAX = 1000000;        // Firestore refuses a document over 1 MiB
+const PAGE = 40;                // messages loaded at a time
 
 /* ---------- small helpers ---------- */
 const $ = id => document.getElementById(id);
+// Saved on the device. When saving fails (private mode, storage full) the value is held in memory
+// and wins over any older saved copy. set() says whether it really was saved.
 const store = (() => { const mem = {}; return {
-  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return k in mem ? mem[k] : d; } },
-  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){ mem[k] = v; } }
+  get(k, d){ if (k in mem) return mem[k]; try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); delete mem[k]; return true; } catch(e){ mem[k] = v; return false; } },
+  drop(k){ delete mem[k]; try { localStorage.removeItem(k); } catch(e){} },
+  has(k){ try { return localStorage.getItem(k) !== null; } catch(e){ return false; } },
+  saved(start){ const out = []; try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith(start)) out.push(k); } } catch(e){} return out; }
 };})();
 let toastT;
 function toast(msg, ms = 2400){
@@ -469,14 +509,18 @@ function initial(n){ return (n || '?').trim().charAt(0).toUpperCase(); }
 // Crash breadcrumb: records the last step reached so a crash on the NEXT load
 // still shows how far the LAST load got. Cleared once the app is fully ready.
 function crumb(s){ try { store.set('tc.crumb', s); } catch(e){} }
+let diagText = '';
 function showDiag(extra){
-  const el = $('diag'); if (!el) return;
   const last = store.get('tc.crumb', null);
   const parts = ['v' + VERSION.replace(/^v/, '')];
-  if (last && last !== 'ready') parts.push('last: ' + last);
+  if (last && last !== 'ready') parts.push('last step: ' + last);
   if (extra) parts.push(extra);
-  el.textContent = parts.join('  ·  ');
+  diagText = parts.join('  ·  ');
+  $('setupMore').textContent = diagText;
+  $('diag').textContent = VERSION;
 }
+$('retryBtn').onclick = () => location.reload();
+$('setupMoreBtn').onclick = () => $('setupMore').classList.toggle('hidden');
 
 function logoSVG(el){
   el.innerHTML = `
@@ -488,7 +532,7 @@ function logoSVG(el){
 }
 logoSVG($('logo1')); logoSVG($('logo2'));
 $('verBadge').textContent = `${VERSION} · ${VDATE.replace(/ \d{4}$/, '')}`;
-$('verBadge').onclick = () => toast(`Two Cans ${VERSION} · ${VDATE}`);
+// Tapping the badge checks for a newer version: see Version check v1 at the bottom of this file.
 
 /* ---------- sound (silent until a tap unlocks it) ---------- */
 let actx = null;
@@ -517,25 +561,43 @@ const sndSend = () => tone([660], .09, .1, .12);
 const sndGet  = () => tone([784, 1047], .16, .11, .2);
 
 /* ---------- config ---------- */
-// Website copy: practice only. It never loads a config file and never talks to a server.
+// Website copy: practice only. It loads no config file and never talks to a server.
 const DEMO = true;
+const SEENDEBUG = new URLSearchParams(location.search).has('seendebug');
 const CFG = null;
 function configReady(){
   if (!CFG || !CFG.firebase || !Array.isArray(CFG.people) || CFG.people.length < 2) return false;
   const f = CFG.firebase;
   if (!f.apiKey || /PASTE/.test(f.apiKey) || !f.projectId || /PASTE/.test(f.projectId)) return false;
-  return CFG.people.every(p => p.email && !/PASTE/.test(p.email));
+  return CFG.people.every(p => (p.uid && !/PASTE/.test(p.uid)) || (p.email && !/PASTE/.test(p.email)));
 }
+// The first person in config.js is the parent. Each person is matched to a login by user ID when
+// config.js has one, otherwise by email. The email can be left out: the login screen asks for it.
 const PEOPLE = (DEMO || !configReady())
-  ? [{ name:'Dad', email:'dad@demo', color:'#2c6e8a' }, { name:'Kiddo', email:'kiddo@demo', color:'#d8742a' }]
-  : CFG.people.map(p => ({ name:p.name, email:String(p.email).toLowerCase().trim(), color:p.color || '#555' }));
-function personByEmail(e){ e = String(e || '').toLowerCase(); return PEOPLE.find(p => p.email === e) || null; }
-function personByName(n){ return PEOPLE.find(p => p.name === n) || null; }
+  ? [{ name:'Dad', uid:'u-dad', email:'dad@demo', color:'#2c6e8a' }, { name:'Kiddo', uid:'u-kiddo', email:'kiddo@demo', color:'#d8742a' }]
+  : CFG.people.slice(0, 2).map(p => ({ name:p.name, uid:p.uid || '', email:String(p.email || '').toLowerCase().trim(), color:p.color || '#555' }));
+const PARENT = PEOPLE[0], KID = PEOPLE[1];
+function personForUser(u){
+  const e = String(u.email || '').toLowerCase();
+  return PEOPLE.find(p => p.uid && p.uid === u.uid) || PEOPLE.find(p => !p.uid && p.email && p.email === e) || null;
+}
+// The kid's name can be changed, so saved games are read as "the parent" or "the other one".
+const nameNow = n => !n ? '' : (n === PARENT.name ? PARENT.name : KID.name);
+function readGame(g){
+  if (!g) return null;
+  const o = { ...g }; for (const k of ['a','b','turn','winner','guessBy']) if (k in o) o[k] = nameNow(o[k]);
+  return o;
+}
+class GameError extends Error { constructor(code){ super(code); this.code = code; } }
+const isPic = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,/.test(s);
+const isSound = s => typeof s === 'string' && /^data:audio\//.test(s);
 
 /* ---------- backends ---------- */
-// Same shape for both: init, onAuth(cb), signIn(email,pw), signOut(), listen(cb), send({text,img}), unsend(id), clearAll(), markSeen(), onSeen(cb)
+// Same shape for both. The screens below never know which one they have.
+//   send(m)            m.id is made on the device, so sending the same message twice cannot make two
+//   gameUpdate(id,fn)  fn gets the newest saved game and returns the changes, or null to refuse
 function demoBackend(){
-  const K = 'tc.demo.v2';
+  const K = 'tc.demo.v3';
   let db = store.get(K, null);
   if (!db){
     const now = Date.now();
@@ -548,35 +610,48 @@ function demoBackend(){
     store.set(K, db);
   }
   if (!db.games) db.games = {};
-  let user = store.get('tc.demo.user2', null);
-  const authCbs = [], msgCbs = [], seenCbs = [], gameListCbs = [], gameWatchers = {};
+  let user = store.get('tc.demo.user3', null);
+  const authCbs = [], msgCbs = new Map(), seenCbs = [], gameListCbs = [], gameWatchers = {};
   const save = () => store.set(K, db);
-  const emitMsgs = () => { const list = db.msgs.slice().sort((a,b) => a.ts - b.ts).map(m => ({ ...m, pending:false })); msgCbs.forEach(cb => cb(list)); };
+  const emitMsgs = () => { const list = db.msgs.slice().sort((a,b) => a.ts - b.ts).map(m => ({ ...m, pending:false })); msgCbs.forEach((n, cb) => cb(list.slice(-n), list.length > n)); };
   const emitSeen = () => seenCbs.forEach(cb => cb({ ...db.seen }));
   const gamesArr = () => Object.values(db.games).sort((a,b) => b.created - a.created);
-  const emitGames = () => gameListCbs.forEach(cb => cb(gamesArr()));
-  const emitGame = id => (gameWatchers[id] || []).forEach(cb => cb(db.games[id] ? { ...db.games[id] } : null));
-  const uidFor = email => 'u-' + (personByEmail(email)?.name || 'x').toLowerCase();
+  const emitGames = () => gameListCbs.forEach(cb => cb(gamesArr().map(readGame)));
+  const emitGame = id => (gameWatchers[id] || []).forEach(cb => cb(db.games[id] ? readGame(db.games[id]) : null));
+  const uidFor = email => (PEOPLE.find(p => p.email === email) || KID).uid;
+  const rid = p => p + Date.now() + Math.random().toString(36).slice(2,8);
+  const nameCbs = []; const emitNames = () => nameCbs.forEach(cb => cb(db.kid || ''));
   // second tab / second login on same device stays in sync
-  window.addEventListener('storage', e => { if (e.key && e.key.endsWith(K)) { db = store.get(K, db); if (!db.games) db.games = {}; emitMsgs(); emitSeen(); emitGames(); Object.keys(gameWatchers).forEach(emitGame); } });
+  window.addEventListener('storage', e => { if (e.key && e.key.endsWith(K)) { db = store.get(K, db); if (!db.games) db.games = {}; emitMsgs(); emitSeen(); emitGames(); emitNames(); Object.keys(gameWatchers).forEach(emitGame); } });
   return {
     demo: true,
     async init(){},
     onAuth(cb){ authCbs.push(cb); setTimeout(() => cb(user), 0); },
-    async signIn(email){ user = { uid: uidFor(email), email }; store.set('tc.demo.user2', user); authCbs.forEach(cb => cb(user)); },
-    async signOut(){ user = null; store.set('tc.demo.user2', null); authCbs.forEach(cb => cb(null)); },
-    listen(cb){ msgCbs.push(cb); setTimeout(emitMsgs, 0); return () => {}; },
-    async send({ text, img, aud }){
-      const me = personByEmail(user.email);
-      db.msgs.push({ id: 'm' + Date.now() + Math.random().toString(36).slice(2,6), from:user.uid, name:me.name, text, img, aud: aud || '', ts: Date.now() });
+    async signIn(email){ user = { uid: uidFor(email), email }; store.set('tc.demo.user3', user); authCbs.forEach(cb => cb(user)); },
+    async signOut(){ user = null; store.set('tc.demo.user3', null); authCbs.forEach(cb => cb(null)); },
+    newId: () => rid('m'),
+    listen(cb, onErr, n){ msgCbs.set(cb, n); setTimeout(emitMsgs, 0); return () => msgCbs.delete(cb); },
+    async send(m){
+      if (db.msgs.some(x => x.id === m.id)) return;
+      db.msgs.push({ id:m.id, from:user.uid, name:personForUser(user).name, text:m.text, img:m.img, aud:m.aud, ts:Date.now() });
       save(); emitMsgs();
     },
+    async exists(id){ return db.msgs.some(x => x.id === id); },
+    async allMessages(){ return db.msgs.slice().sort((a,b) => a.ts - b.ts); },
+    onNames(cb){ nameCbs.push(cb); setTimeout(emitNames, 0); return () => {}; },
+    async setKidName(n){ db.kid = n; save(); emitNames(); },
     async unsend(id){ db.msgs = db.msgs.filter(m => m.id !== id); save(); emitMsgs(); },
     async clearAll(){ db.msgs = []; save(); emitMsgs(); },
     async markSeen(){ db.seen[user.uid] = Date.now(); save(); emitSeen(); },
     onSeen(cb){ seenCbs.push(cb); setTimeout(emitSeen, 0); return () => {}; },
-    async gameCreate(data){ const id = 'g' + Date.now() + Math.random().toString(36).slice(2,6); db.games[id] = { id, created: Date.now(), ...data }; save(); emitGames(); emitGame(id); return id; },
-    async gameSet(id, data){ if (db.games[id]){ Object.assign(db.games[id], data); save(); emitGame(id); emitGames(); } },
+    async gameCreate(data){ const id = rid('g'); db.games[id] = { id, created:Date.now(), rev:0, ...data }; save(); emitGames(); emitGame(id); return id; },
+    async gameUpdate(id, fn){
+      const cur = db.games[id]; if (!cur) throw new GameError('gone');
+      const upd = fn(readGame(cur)); if (!upd) throw new GameError('stale');
+      Object.assign(cur, upd, { rev:(cur.rev || 0) + 1 }); save(); emitGame(id); emitGames();
+    },
+    async gameFlip(id, data){ if (db.games[id]){ Object.assign(db.games[id], data); save(); emitGame(id); } },
+    async gameDelete(id){ delete db.games[id]; save(); emitGame(id); emitGames(); },
     gameWatch(id, cb){ (gameWatchers[id] = gameWatchers[id] || []).push(cb); setTimeout(() => emitGame(id), 0); return () => { gameWatchers[id] = (gameWatchers[id] || []).filter(f => f !== cb); }; },
     gameList(cb){ gameListCbs.push(cb); setTimeout(emitGames, 0); return () => { const i = gameListCbs.indexOf(cb); if (i >= 0) gameListCbs.splice(i, 1); }; }
   };
@@ -599,13 +674,15 @@ async function firebaseBackend(){
   catch(e){ auth = A.getAuth(app); }
   crumb('init-fs');
   const db = F.getFirestore(app);
-  if (window.__TWOCANS_EMU){ // test harness only, set by the test runner, never by a URL
-    A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings:true });
-    F.connectFirestoreEmulator(db, '127.0.0.1', 8080);
-  }
   const msgsCol = F.collection(db, 'rooms', ROOM, 'messages');
   const seenCol = F.collection(db, 'rooms', ROOM, 'seen');
   const gamesCol = F.collection(db, 'rooms', ROOM, 'games');
+  const namesDoc = F.doc(db, 'rooms', ROOM, 'settings', 'names');
+  const readMsg = d => {
+    const x = d.data({ serverTimestamps:'estimate' });
+    return { id:d.id, from:x.from, name:x.name, text:x.text || '', img:x.img || '', aud:x.aud || '',
+             ts: x.ts && x.ts.toMillis ? x.ts.toMillis() : Date.now(), pending: d.metadata.hasPendingWrites };
+  };
   let user = null;
   return {
     demo: false,
@@ -613,30 +690,39 @@ async function firebaseBackend(){
     onAuth(cb){ A.onAuthStateChanged(auth, u => { user = u; cb(u ? { uid:u.uid, email:u.email } : null); }); },
     async signIn(email, pw){ await A.signInWithEmailAndPassword(auth, email, pw); },
     async signOut(){ await A.signOut(auth); },
-    listen(cb, onErr){
-      const q = F.query(msgsCol, F.orderBy('ts', 'desc'), F.limit(250));
+    newId: () => F.doc(msgsCol).id,
+    // Newest n messages, live. Asks for one extra to know whether older ones exist.
+    listen(cb, onErr, n){
+      const q = F.query(msgsCol, F.orderBy('ts', 'desc'), F.limit(n + 1));
       return F.onSnapshot(q, { includeMetadataChanges:true }, snap => {
-        const list = snap.docs.map(d => {
-          const x = d.data({ serverTimestamps:'estimate' });
-          return { id:d.id, from:x.from, name:x.name, text:x.text || '', img:x.img || '', aud:x.aud || '',
-                   ts: x.ts && x.ts.toMillis ? x.ts.toMillis() : Date.now(), pending: d.metadata.hasPendingWrites };
-        }).reverse();
-        cb(list);
+        const list = snap.docs.map(readMsg);
+        cb(list.slice(0, n).reverse(), list.length > n);
       }, onErr);
     },
-    async send({ text, img, aud }){
-      const me = personByEmail(user.email);
-      await F.addDoc(msgsCol, { from:user.uid, name: me ? me.name : 'Someone', text, img, aud: aud || '', ts: F.serverTimestamp() });
+    // Offline, this promise waits until the server answers. The outbox below allows for that.
+    async send(m){
+      await F.setDoc(F.doc(msgsCol, m.id), { from:user.uid, name:personForUser(user).name, text:m.text, img:m.img, aud:m.aud, ts:F.serverTimestamp() });
     },
+    async exists(id){ return (await F.getDocFromServer(F.doc(msgsCol, id))).exists(); },
+    async allMessages(){
+      const out = []; let last = null;
+      for (;;){
+        const parts = [msgsCol, F.orderBy('ts', 'asc'), F.limit(50)]; if (last) parts.push(F.startAfter(last));
+        const snap = await F.getDocsFromServer(F.query(...parts));
+        snap.docs.forEach(d => out.push(readMsg(d)));
+        if (snap.docs.length < 50) return out;
+        last = snap.docs[snap.docs.length - 1];
+      }
+    },
+    onNames(cb, onErr){ return F.onSnapshot(namesDoc, d => cb(d.exists() ? String(d.data().kid || '') : ''), onErr); },
+    async setKidName(n){ await F.setDoc(namesDoc, { kid:n }); },
     async unsend(id){ await F.deleteDoc(F.doc(msgsCol, id)); },
     async clearAll(){
-      const snap = await F.getDocs(msgsCol);
-      let batch = F.writeBatch(db), n = 0;
-      for (const d of snap.docs){
-        batch.delete(d.ref);
-        if (++n >= 400){ await batch.commit(); batch = F.writeBatch(db); n = 0; }
+      for (;;){
+        const snap = await F.getDocsFromServer(F.query(msgsCol, F.limit(50)));
+        if (snap.empty) return;
+        const batch = F.writeBatch(db); snap.docs.forEach(d => batch.delete(d.ref)); await batch.commit();
       }
-      if (n) await batch.commit();
     },
     async markSeen(){ await F.setDoc(F.doc(seenCol, user.uid), { at: F.serverTimestamp() }); },
     onSeen(cb, onErr){
@@ -645,19 +731,50 @@ async function firebaseBackend(){
         cb(m);
       }, onErr);
     },
-    async gameCreate(data){ const ref = await F.addDoc(gamesCol, { ...data, created: F.serverTimestamp() }); return ref.id; },
-    async gameSet(id, data){ await F.updateDoc(F.doc(gamesCol, id), data); },
-    gameWatch(id, cb, onErr){ return F.onSnapshot(F.doc(gamesCol, id), d => cb(d.exists() ? { id:d.id, ...d.data() } : null), onErr); },
+    // Games are created and changed in transactions: they need the internet, and two devices
+    // moving at once cannot overwrite each other.
+    async gameCreate(data){
+      const ref = F.doc(gamesCol);
+      await F.runTransaction(db, async tx => { tx.set(ref, { ...data, rev:0, created:F.serverTimestamp() }); });
+      return ref.id;
+    },
+    async gameUpdate(id, fn){
+      const ref = F.doc(gamesCol, id);
+      await F.runTransaction(db, async tx => {
+        const d = await tx.get(ref); if (!d.exists()) throw new GameError('gone');
+        const cur = d.data(), upd = fn(readGame({ id, ...cur })); if (!upd) throw new GameError('stale');
+        tx.update(ref, { ...upd, rev:(cur.rev || 0) + 1 });
+      });
+    },
+    // Guess Who face flips: each person only ever writes their own row, so no transaction needed.
+    async gameFlip(id, data){ await F.updateDoc(F.doc(gamesCol, id), data); },
+    async gameDelete(id){ await F.deleteDoc(F.doc(gamesCol, id)); },
+    gameWatch(id, cb, onErr){ return F.onSnapshot(F.doc(gamesCol, id), d => cb(d.exists() ? readGame({ id:d.id, ...d.data() }) : null), onErr); },
+    // Every game still being played, plus the newest finished ones.
     gameList(cb, onErr){
-      const q = F.query(gamesCol, F.orderBy('created', 'desc'), F.limit(12));
-      return F.onSnapshot(q, snap => cb(snap.docs.map(d => ({ id:d.id, ...d.data() }))), onErr);
+      const parts = [new Map(), new Map()];
+      const ms = g => g.created && g.created.toMillis ? g.created.toMillis() : Date.now();
+      const take = i => snap => {
+        parts[i] = new Map();
+        snap.docs.forEach(d => {
+          const g = { id:d.id, ...d.data() };
+          // versions before v0.21 only marked a game as deleted; finish the job
+          if (g.status === 'deleted'){ F.deleteDoc(d.ref).catch(() => {}); return; }
+          parts[i].set(d.id, readGame(g));
+        });
+        cb([...new Map([...parts[1], ...parts[0]]).values()].sort((x, y) => ms(y) - ms(x)));
+      };
+      const u1 = F.onSnapshot(F.query(gamesCol, F.where('status', '==', 'playing'), F.limit(50)), take(0), onErr);
+      const u2 = F.onSnapshot(F.query(gamesCol, F.orderBy('created', 'desc'), F.limit(12)), take(1), onErr);
+      return () => { u1(); u2(); };
     }
   };
 }
 
 /* ---------- app state ---------- */
 let B = null, me = null, other = null, myUid = null;
-let msgs = [], seenMap = {}, unsubs = [], firstLoad = true, lastMarked = 0;
+let msgs = [], serverMsgs = [], hasOlder = false, windowSize = PAGE, msgUnsub = null;
+let seenMap = {}, unsubs = [], firstLoad = true, lastMarked = 0, session = 0;
 let pendingImg = null, pendingAud = null;
 const MIC_OK = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 
@@ -667,7 +784,7 @@ function renderWho(){
   const box = $('whoBtns'); box.innerHTML = '';
   for (const p of PEOPLE){
     const b = document.createElement('button'); b.className = 'whoBtn';
-    b.innerHTML = `<span class="dot" style="background:${p.color}">${initial(p.name)}</span><span></span>`;
+    b.innerHTML = '<span class="dot"></span><span></span>'; b.firstChild.style.background = p.color; b.firstChild.textContent = initial(p.name);
     b.lastChild.textContent = p.name;
     b.onclick = () => pickWho(p);
     box.appendChild(b);
@@ -679,56 +796,186 @@ function pickWho(p){
   $('whoStep').classList.add('hidden'); $('pwStep').classList.remove('hidden');
   $('pwHi').textContent = `Hi ${p.name}. What's the password?`;
   $('loginErr').textContent = ''; $('pw').value = '';
-  setTimeout(() => $('pw').focus(), 50);
+  $('em').classList.toggle('hidden', !!p.email); $('em').value = '';
+  setTimeout(() => $(p.email ? 'pw' : 'em').focus(), 50);
 }
 $('backBtn').onclick = () => { $('pwStep').classList.add('hidden'); $('whoStep').classList.remove('hidden'); };
 async function doLogin(){
   if (!chosen) return;
+  if (!B){ $('goBtn').disabled = true; while (!B) await pause(100); $('goBtn').disabled = false; }   // typed faster than it connected
   const pw = $('pw').value;
   if (!pw && !B.demo){ $('loginErr').textContent = 'Type the password first.'; return; }
+  const email = chosen.email || $('em').value.trim().toLowerCase();
+  if (!email){ $('loginErr').textContent = 'Type the login email first.'; return; }
   $('goBtn').disabled = true; $('loginErr').textContent = '';
-  try { await B.signIn(chosen.email, pw); }
+  try { await B.signIn(email, pw); }
   catch(e){
     const c = (e && e.code) || '';
     $('loginErr').textContent =
       c.includes('too-many-requests') ? 'Too many tries. Wait a few minutes.' :
       c.includes('network') ? 'No internet right now.' :
-      'That password did not match.';
+      (chosen.email ? 'That password did not match.' : 'That email and password did not match.');
   }
   $('goBtn').disabled = false;
 }
 $('goBtn').onclick = doLogin;
+$('em').addEventListener('keydown', e => { if (e.key === 'Enter') $('pw').focus(); });
 $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 
 /* ---------- auth flow ---------- */
-function stopListening(){ unsubs.forEach(u => { try { u && u(); } catch(e){} }); unsubs = []; }
+function stopListening(){ session++; if (msgUnsub){ msgUnsub(); msgUnsub = null; } unsubs.forEach(u => { try { u && u(); } catch(e){} }); unsubs = []; }
 function denied(){
   stopListening();
   toast('This login is not allowed in Two Cans.', 4000);
   B.signOut();
 }
-function onUser(u){
-  stopListening();
-  if (!u){ me = null; myUid = null; show('scrLogin'); $('pwStep').classList.add('hidden'); $('whoStep').classList.remove('hidden'); renderWho(); return; }
-  const p = personByEmail(u.email);
-  if (!p){ denied(); return; }
-  me = p; myUid = u.uid;
-  other = PEOPLE.find(x => x !== p) || p;
+// Keeps a live connection going: if it drops with an error, connect again, waiting longer each time.
+// must: losing permission here means this login does not belong in the chat.
+function keepListening(start, must){
+  let un = null, t = null, over = false, wait = 2000;
+  const go = () => {
+    if (over) return;
+    un = start(() => { wait = 2000; }, err => {
+      if (over) return;
+      if (String(err && err.code).includes('permission')){ if (must) denied(); else t = setTimeout(go, 60000); return; }
+      toast('Lost connection. Trying again.');
+      clearTimeout(t); t = setTimeout(go, wait); wait = Math.min(wait * 2, 60000);
+    });
+  };
+  go();
+  return () => { over = true; clearTimeout(t); try { un && un(); } catch(e){} };
+}
+function listenMessages(){
+  const old = msgUnsub;
+  msgUnsub = keepListening((ok, bad) => B.listen((list, more) => { ok(); serverMsgs = list; hasOlder = more; update(); }, bad, windowSize), true);
+  if (old) old();
+}
+function applyKidName(n){
+  n = (n || '').trim().slice(0, 20); if (!n || n === PARENT.name) return;
+  if (!DEMO) store.set('tc.kid', n);
+  KID.name = n;
+  if (me) paintHeader();
+  if (gCur){ gCur = readGame(gCur); renderGame(gCur); }
+}
+function paintHeader(){
   $('hDot').textContent = initial(other.name); $('hDot').style.background = other.color;
   $('hName').textContent = other.name;
   $('hStat').textContent = `You are ${me.name}`;
+}
+function onUser(u){
+  if (!u && !me && $('scrLogin').classList.contains('on')) return;   // still picking a name: leave the screen alone
+  stopListening(); stopRec(false); closeGame(); closeSheet(); closeDraw(); clearAttach(); pendingAud = null; txt.value = ''; autoGrow(); canSend(); updateTyping(); $('gamesPad').classList.add('hidden'); if (gListUnsub){ gListUnsub(); gListUnsub = null; }
+  if (!u){ me = null; myUid = null; msgs = []; outbox = []; show('scrLogin'); $('pwStep').classList.add('hidden'); $('whoStep').classList.remove('hidden'); renderWho(); return; }
+  const p = personForUser(u);
+  if (!p){ denied(); return; }
+  me = p; myUid = u.uid;
+  other = PEOPLE.find(x => x !== p) || p;
+  paintHeader();
+  windowSize = PAGE; hasOlder = false; serverMsgs = []; gone = new Set(); holdOutbox = false; loadOutbox();
   msgs = []; seenMap = {}; firstLoad = true; lastMarked = 0;
   $('list').innerHTML = ''; nodes.clear();
   $('practiceBar').classList.toggle('hidden', !B.demo);
   show('scrChat');
-  const onErr = err => { if (err && String(err.code).includes('permission')) denied(); else toast('Lost connection. It will catch up.'); };
-  unsubs.push(B.listen(list => { const prev = msgs; msgs = list; render(prev); }, onErr));
-  unsubs.push(B.onSeen(m => { seenMap = m; renderSeen(); }, onErr));
+  listenMessages();
+  unsubs.push(keepListening((ok, bad) => B.onSeen(m => { ok(); seenMap = m; renderSeen(); }, bad)));
+  unsubs.push(keepListening((ok, bad) => B.onNames(n => { ok(); applyKidName(n); }, bad)));
+  if (outbox.length){ update(); firstLoad = true; }   // show what is still waiting, even with no internet
+  repeatUnsends(); flushOutbox();
+}
+
+/* ---------- outbox ---------- */
+// Everything you send goes here first, so a message survives no Wi-Fi, a reload or a closed app.
+// Each waiting message has its own saved entry (tc.outbox.<user>.<message>), so two open tabs
+// cannot overwrite each other. Messages leave one at a time, in order.
+let outbox = [], flushing = 0, holdOutbox = false;
+const heldInMemory = {};          // by user: what this device had no room to save
+const outKey = id => 'tc.outbox.' + myUid + '.' + id;
+const goneKey = id => 'tc.unsend.' + myUid + '.' + id;
+let gone = new Set();             // unsent here, waiting for the server to agree
+function loadOutbox(){
+  const read = store.saved('tc.outbox.' + myUid + '.').map(k => store.get(k, null)).filter(m => m && m.id && (m.text || m.img || m.aud)).map(m => ({ ...m, saved:true }));
+  const have = new Set(read.map(m => m.id));
+  outbox = read.concat((heldInMemory[myUid] || []).filter(m => !have.has(m.id))).sort((a, b) => a.ts - b.ts);
+}
+function keepInOutbox(m){
+  const { saved, ...plain } = m;
+  m.saved = store.set(outKey(m.id), plain);
+  if (!m.saved) store.drop(outKey(m.id));
+  heldInMemory[myUid] = outbox.filter(x => !x.saved);
+  return m.saved;
+}
+function dropFromOutbox(id){ outbox = outbox.filter(m => m.id !== id); store.drop(outKey(id)); heldInMemory[myUid] = outbox.filter(x => !x.saved); }
+let lastQueued = 0;
+function queueSend({ text = '', img = '', aud = '' }){
+  if (!myUid) return;
+  lastQueued = Math.max(lastQueued + 1, Date.now());
+  const m = { id:B.newId(), text, img, aud, ts:lastQueued, failed:false };
+  outbox.push(m);
+  if (!keepInOutbox(m)) toast('This device is out of room. Keep the app open until that sends.', 5000);
+  update(); flushOutbox();
+}
+// Another tab on this login added, sent or unsent something.
+window.addEventListener('storage', e => { if (myUid && e.key && e.key.startsWith('tc.outbox.' + myUid + '.')){ loadOutbox(); update(); flushOutbox(); } });
+// Unsending is remembered until the server confirms it, so it holds through no Wi-Fi and a reload.
+async function unsend(id){
+  const mine = session;
+  gone.add(id); store.set(goneKey(id), 1); update();
+  try { await B.unsend(id); if (session === mine) store.drop(goneKey(id)); }
+  catch(e){ if (session === mine && String(e && e.code).includes('permission')){ gone.delete(id); store.drop(goneKey(id)); update(); toast('Could not remove that.'); } }
+}
+function repeatUnsends(){ const p = 'tc.unsend.' + myUid + '.'; store.saved(p).forEach(k => unsend(k.slice(p.length))); }
+const pause = ms => new Promise(r => setTimeout(r, ms));
+async function flushOutbox(){
+  const mine = session;
+  if (!myUid || flushing === mine) return;
+  flushing = mine;
+  while (session === mine){
+    const m = holdOutbox ? null : outbox.find(x => !x.failed);
+    if (!m) break;
+    if (m.saved && !store.has(outKey(m.id))){ dropFromOutbox(m.id); update(); continue; }   // another tab sent or removed it
+    let sent = false, refused = false;
+    try { await B.send(m); sent = true; }
+    catch(e){
+      const code = String((e && e.code) || '');
+      if (/permission|invalid-argument|failed-precondition|out-of-range/.test(code)){
+        // It may already be there from before a reload. The rules refuse a second copy.
+        try { sent = await B.exists(m.id); refused = !sent; } catch(_){}
+      }
+    }
+    if (session !== mine) return;
+    if (sent) dropFromOutbox(m.id);
+    else if (refused){ m.failed = true; keepInOutbox(m); toast('One message did not send. Tap it to try again.', 4000); }
+    else await pause(3000);
+    if (session === mine) update();
+  }
+  if (flushing === mine) flushing = 0;
+}
+window.addEventListener('online', () => { if (myUid) update(); flushOutbox(); });
+// What the chat shows: messages from the server, then anything still waiting to go.
+function update(){
+  const prev = msgs, have = new Set(serverMsgs.map(m => m.id)), shown = serverMsgs.filter(m => !gone.has(m.id)), held = new Map(outbox.map(m => [m.id, m]));
+  msgs = shown.map(m => held.has(m.id) && m.pending ? { ...m, queuedAt:held.get(m.id).ts } : m)
+    .concat(outbox.filter(m => !have.has(m.id)).map(m => ({ ...m, from:myUid, name:me.name, pending:!m.failed, queuedAt:m.ts })));
+  render(prev);
+}
+setInterval(() => { if (myUid && msgs.some(m => m.pending)) update(); }, 3000);
+function metaText(m){
+  if (m.failed) return 'Did not send. Tap to try again';
+  if (m.pending) return (navigator.onLine === false || Date.now() - (m.queuedAt || m.ts) > 6000) ? 'Waiting for internet' : 'Sending...';
+  return fmtTime(m.ts);
 }
 
 /* ---------- rendering ---------- */
 const nodes = new Map(); // key -> element
 const fmtTime = ms => new Date(ms).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
+function fmtSeenAt(ms){
+  const d = new Date(ms), now = new Date();
+  const t = fmtTime(ms);
+  if (d.toDateString() === now.toDateString()) return t;
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return 'yesterday at ' + t;
+  return d.toLocaleDateString([], { month:'short', day:'numeric' }) + ' at ' + t;
+}
 function dayLabel(ms){
   const d = new Date(ms), t = new Date(); const y = new Date(); y.setDate(t.getDate() - 1);
   const same = (a,b) => a.toDateString() === b.toDateString();
@@ -745,16 +992,15 @@ function msgEl(m){
   const row = document.createElement('div');
   row.className = 'row ' + (mine ? 'me' : 'them');
   row.dataset.id = m.id;
-  const who = personByName(m.name);
-  const color = who ? who.color : (mine ? me.color : other.color);
-  if (m.img){
+  const color = mine ? me.color : other.color;   // from the login that sent it, not the name written in it
+  if (isPic(m.img)){
     const im = document.createElement('img'); im.className = 'pic'; im.alt = 'Photo';
     im.decoding = 'async'; im.src = m.img;
     im.onload = () => { if (stickBottom) toBottom(); };
     im.onclick = () => openViewer(m.img);
     row.appendChild(im);
   }
-  if (m.aud){
+  if (isSound(m.aud)){
     row.appendChild(voiceEl(m.aud, color));
   }
   if (m.text){
@@ -762,9 +1008,17 @@ function msgEl(m){
     b.textContent = m.text;
     if (!m.img && EMOJI_ONLY.test(m.text)) b.classList.add('onlyEmoji');
     row.appendChild(b);
+    if (m.text.length > 1500){
+      b.classList.add('long');
+      const more = document.createElement('button'); more.className = 'moreBtn'; more.textContent = 'Show all of it';
+      more.onclick = () => { more.textContent = b.classList.toggle('long') ? 'Show all of it' : 'Show less'; };
+      const copy = document.createElement('button'); copy.className = 'moreBtn'; copy.textContent = 'Copy all of it'; copy.onclick = () => copyText(m.text);
+      const bar = document.createElement('div'); bar.append(more, copy); row.appendChild(bar);
+    }
   }
   const meta = document.createElement('div'); meta.className = 'meta'; row.appendChild(meta);
-  addLongPress(row, () => askRemove(m.id, mine));
+  meta.onclick = () => { if (row.classList.contains('failed')) retryMessage(m.id); };
+  addLongPress(row, () => messageMenu(m, mine));
   return row;
 }
 
@@ -794,15 +1048,31 @@ function voiceEl(src, color){
   return wrap;
 }
 let stickBottom = true;
+// Pictures get their height only once they load. If one grows above what you are reading, scroll by the same amount.
+const picHeight = new WeakMap();
+const picWatch = window.ResizeObserver ? new ResizeObserver(list => { for (const e of list){
+  const im = e.target, now = im.offsetHeight, grew = now - (picHeight.get(im) || 0); picHeight.set(im, now);
+  if (!grew || !im.isConnected || !now) continue;
+  const l = $('list'); if (stickBottom) toBottom(); else if (im.getBoundingClientRect().top < l.getBoundingClientRect().top) l.scrollTop += grew;
+} }) : null;
 function render(prev){
   const list = $('list');
   const wasNear = nearBottom();
   const prevIds = new Set(prev.map(m => m.id));
   const want = [];
+  // Hold on to the first message you can see, so nothing above it can move it.
+  const top = list.getBoundingClientRect().top, staying = new Set(msgs.map(m => m.id));
+  const seenFirst = wasNear ? null : prev.find(m => { const el = nodes.get(m.id); return el && staying.has(m.id) && el.getBoundingClientRect().bottom > top; });
+  const anchor = seenFirst ? nodes.get(seenFirst.id) : null, anchorTop = anchor ? anchor.getBoundingClientRect().top : 0;
+  if (hasOlder){
+    let el = nodes.get('older');
+    if (!el){ el = document.createElement('button'); el.id = 'olderBtn'; el.textContent = 'Show older messages'; el.onclick = () => { windowSize += PAGE; listenMessages(); }; nodes.set('older', el); }
+    want.push(el);
+  }
   let lastDay = '';
   for (const m of msgs){
     const dl = dayLabel(m.ts);
-    if (dl !== lastDay){
+    if (dl !== lastDay && !(m.pending || m.failed)){   // waiting messages sit at the end with no day of their own
       lastDay = dl; const k = 'day:' + dl;
       let el = nodes.get(k);
       if (!el){ el = document.createElement('div'); el.className = 'day'; el.textContent = dl; nodes.set(k, el); }
@@ -811,7 +1081,8 @@ function render(prev){
     let el = nodes.get(m.id);
     if (!el){ el = msgEl(m); nodes.set(m.id, el); }
     el.classList.toggle('pending', !!m.pending);
-    el.querySelector('.meta').textContent = m.pending ? 'Sending...' : fmtTime(m.ts);
+    el.classList.toggle('failed', !!m.failed);
+    const mt = metaText(m), me2 = el.querySelector('.meta'); if (me2.textContent !== mt) me2.textContent = mt;
     want.push(el);
   }
   const keep = new Set(want);
@@ -826,7 +1097,11 @@ function render(prev){
   if (!msgs.length){ if (!emptyMsg){ const e = document.createElement('div'); e.className = 'empty'; e.textContent = `Say hi to ${other.name}.`; list.appendChild(e); } }
   else if (emptyMsg) emptyMsg.remove();
 
-  const fresh = firstLoad ? [] : msgs.filter(m => !prevIds.has(m.id));
+  // older messages coming in at the top must not move what you are reading, or chime
+  if (anchor && anchor.isConnected) list.scrollTop += anchor.getBoundingClientRect().top - anchorTop;
+  list.querySelectorAll('.pic').forEach(im => { if (!picHeight.has(im)){ picHeight.set(im, im.offsetHeight); if (picWatch) picWatch.observe(im); } });
+  const newestBefore = prev.reduce((t, m) => Math.max(t, m.ts), 0);
+  const fresh = firstLoad ? [] : msgs.filter(m => !prevIds.has(m.id) && (m.pending || m.ts >= newestBefore));
   const freshTheirs = fresh.filter(m => m.from !== myUid);
   const freshMine = fresh.some(m => m.from === myUid);
   if (firstLoad || wasNear || freshMine){ stickBottom = true; toBottom(); }
@@ -836,8 +1111,29 @@ function render(prev){
   renderSeen();
   maybeMarkSeen();
 }
+function showSeenDebug(){
+  let dbg = document.getElementById('seendbg');
+  if (!dbg){ dbg = document.createElement('div'); dbg.id = 'seendbg';
+    dbg.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:70;background:rgba(27,18,11,.96);color:#9fdca0;font:11px/1.45 ui-monospace,monospace;padding:7px 10px;white-space:pre-wrap;pointer-events:none';
+    document.body.appendChild(dbg); }
+  const mine = msgs.filter(m => m.from === myUid && !m.pending);
+  const lastMsg = msgs[msgs.length - 1];
+  const myLast = mine[mine.length - 1];
+  const otherUid = Object.keys(seenMap).find(k => k !== myUid);
+  const at = otherUid ? seenMap[otherUid] : 0;
+  dbg.textContent = [
+    'SEEN DEBUG ' + VERSION,
+    'me=' + (myUid || '').slice(0, 6) + '  other=' + (other ? other.name : '?'),
+    'msgs=' + msgs.length + '  myMsgs=' + mine.length,
+    'lastMsgIsMine=' + (!!(lastMsg && myLast && lastMsg.id === myLast.id)),
+    'seenMap=' + (Object.keys(seenMap).length ? Object.keys(seenMap).map(k => k.slice(0, 6) + '=' + fmtTime(seenMap[k])).join('  |  ') : '(EMPTY)'),
+    'myLastTs=' + (myLast ? fmtTime(myLast.ts) : '-') + '  otherSeenAt=' + (at ? fmtTime(at) : '-'),
+    'wouldShowReceipt=' + (!!(at && myLast && at >= myLast.ts - 1500))
+  ].join('\n');
+}
 function renderSeen(){
   document.querySelectorAll('.seen').forEach(e => e.remove());
+  if (SEENDEBUG) showSeenDebug();
   if (!myUid) return;
   const mine = msgs.filter(m => m.from === myUid && !m.pending);
   if (!mine.length) return;
@@ -848,25 +1144,25 @@ function renderSeen(){
   const at = otherUid ? seenMap[otherUid] : 0;
   if (at && at >= last.ts - 1500){
     const s = document.createElement('div'); s.className = 'seen';
-    s.textContent = `${other.name} saw this`;
+    s.textContent = `${other.name} saw this · ${fmtSeenAt(at)}`;
     $('list').appendChild(s);
     if (nearBottom()) toBottom();
   }
 }
 function maybeMarkSeen(){
   if (!myUid || document.visibilityState !== 'visible' || !$('scrChat').classList.contains('on')) return;
-  const theirs = msgs.filter(m => m.from !== myUid);
+  const theirs = serverMsgs.filter(m => m.from !== myUid);
   if (!theirs.length) return;
   const newest = theirs[theirs.length - 1].ts;
   if (newest <= lastMarked) return;
   lastMarked = newest;
-  B.markSeen().catch(() => { lastMarked = 0; });
+  B.markSeen().then(() => { if (SEENDEBUG) toast('seen write OK'); }).catch(e => { lastMarked = 0; if (SEENDEBUG) toast('seen write FAILED: ' + ((e && e.code) || e), 6000); });
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ maybeMarkSeen(); } });
 $('list').addEventListener('scroll', () => { stickBottom = nearBottom(); if (stickBottom) $('newPill').classList.add('hidden'); }, { passive:true });
 $('newPill').onclick = toBottom;
 
-/* ---------- long press to unsend ---------- */
+/* ---------- long press: copy, unsend ---------- */
 function addLongPress(el, fn){
   let t = null, sx = 0, sy = 0;
   el.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; t = setTimeout(() => { t = null; fn(); }, 650); });
@@ -875,17 +1171,33 @@ function addLongPress(el, fn){
   el.addEventListener('pointermove', e => { if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 12) cancel(); });
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
-function askRemove(id, mine){
-  openSheet(mine ? 'Your message' : 'This message', [
-    { label: mine ? 'Unsend it' : 'Remove it', danger:true,
-      fn: () => B.unsend(id).catch(() => toast('Could not remove that. Try again.')) }
-  ]);
+function retryMessage(id){ const m = outbox.find(x => x.id === id); if (!m) return; m.failed = false; keepInOutbox(m); update(); flushOutbox(); }
+function messageMenu(m, mine){
+  const waiting = outbox.find(x => x.id === m.id), opts = [];
+  if (waiting && waiting.failed) opts.push({ label:'Try again', fn:() => retryMessage(m.id) });
+  if (m.text) opts.push({ label:'Copy the words', fn:() => copyText(m.text) });
+  opts.push({ label: mine ? 'Unsend it' : 'Remove it', danger:true, fn:() => {
+    const neverLeft = waiting && waiting.failed;
+    if (waiting) { dropFromOutbox(m.id); update(); }
+    if (!neverLeft) unsend(m.id);
+  } });
+  openSheet(mine ? 'Your message' : 'This message', opts);
+}
+async function copyText(t){
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch(e){
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; ta.readOnly = true;
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    try { ok = document.execCommand('copy'); } catch(_){} ta.remove();
+  }
+  toast(ok ? 'Copied' : 'Copying is blocked here. Tap Show all, then select the words.', ok ? 1800 : 4000);
 }
 
 /* ---------- sheet + viewer ---------- */
-function openSheet(title, opts){
+function openSheet(title, opts, extra){
   $('sheetTitle').textContent = title;
   const box = $('sheetOpts'); box.innerHTML = '';
+  if (extra) box.appendChild(extra);
   for (const o of opts){
     const b = document.createElement('button'); b.className = 'opt' + (o.danger ? ' danger' : '');
     b.innerHTML = '<span></span><span></span>'; b.firstChild.textContent = o.label; b.lastChild.textContent = o.right || '';
@@ -898,13 +1210,56 @@ function openSheet(title, opts){
 function closeSheet(){ $('sheet').classList.add('hidden'); }
 $('sheetClose').onclick = closeSheet;
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
-$('menuBtn').onclick = () => openSheet('Two Cans', [
-  { label: soundOn ? 'Turn sound off' : 'Turn sound on', right: soundOn ? 'On' : 'Off', fn: () => { soundOn = !soundOn; store.set('tc.sound', soundOn); toast(soundOn ? 'Sound on' : 'Sound off'); } },
-  { label:'Clear the whole chat', danger:true, fn: () => openSheet('Clear every message?', [
-      { label:'Yes, clear everything', danger:true, fn: () => { toast('Clearing...'); B.clearAll().then(() => toast('Chat cleared')).catch(() => toast('Could not clear. Try again.')); } }
-    ]) },
-  { label:'Sign out', fn: () => openSheet('Sign out?', [{ label:'Yes, sign out', danger:true, fn: () => B.signOut() }]) }
-]);
+function note(t){ const p = document.createElement('p'); p.className = 'sheetNote'; p.style.marginBottom = '12px'; p.textContent = t; return p; }
+$('menuBtn').onclick = () => {
+  const opts = [{ label: soundOn ? 'Turn sound off' : 'Turn sound on', right: soundOn ? 'On' : 'Off', fn: () => { soundOn = !soundOn; store.set('tc.sound', soundOn); toast(soundOn ? 'Sound on' : 'Sound off'); } }];
+  // These three are kept off the kid's menu. That is tidiness, not a lock.
+  if (me === PARENT) opts.push(
+    { label:'Save a copy of the chat', fn:saveCopy },
+    { label:'Change the name on the other can', fn:askKidName },
+    { label:'Clear the whole chat', danger:true, fn:askClear });
+  opts.push({ label:'Sign out', fn: () => openSheet('Sign out?', [{ label:'Yes, sign out', danger:true, fn: () => B.signOut() }],
+    !outbox.length ? null : note(outbox.every(m => m.saved) ? outbox.length + ' not sent yet. They stay on this device until you sign in again.'
+      : outbox.length + ' not sent yet, and this device has no room to keep them. Stay signed in until they send.')) });
+  openSheet('Two Cans', opts);
+};
+function askClear(){
+  openSheet('Clear every message?', [
+    { label:'Save a copy first', fn:saveCopy },
+    { label:'Yes, clear everything', danger:true, fn: () => {
+      const waiting = outbox.map(m => m.id); holdOutbox = true; toast('Clearing...', 60000);
+      B.clearAll().then(() => { waiting.forEach(dropFromOutbox); toast('Chat cleared'); }, () => toast('Could not clear all of it. Try again when you are online.', 4000))
+        .then(() => { holdOutbox = false; update(); flushOutbox(); });
+    } }
+  ], note('This removes the chat for both of you. It cannot be undone.'));
+}
+function askKidName(){
+  const inp = document.createElement('input'); inp.className = 'sheetIn'; inp.maxLength = 20; inp.value = KID.name; inp.style.marginBottom = '12px';
+  openSheet('Name on the other can', [{ label:'Save', fn: () => {
+    const n = inp.value.trim();
+    if (!n || n === PARENT.name){ toast('Pick a different name.'); return; }
+    B.setKidName(n).then(() => toast('Saved')).catch(e => toast(String(e && e.code).includes('permission') ? 'The new database rules have to be published first.' : 'Could not save that. Try again.', 4000));
+  } }], inp);
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+// One web page with every message, picture and clip inside it. Opens anywhere, needs nothing else.
+function chatPage(list){
+  return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Two Cans chat</title>'
+    + '<style>body{font:17px/1.4 system-ui;max-width:640px;margin:20px auto;padding:0 14px}div{margin:0 0 14px}b{margin-right:8px}small{color:#666}p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}img{max-width:100%;border-radius:10px}</style>'
+    + '<h1>Two Cans</h1><p>Saved ' + esc(new Date().toLocaleString()) + ' · ' + list.length + ' messages</p>'
+    + list.map(m => '<div><b>' + esc(m.from === myUid ? me.name : other.name) + '</b><small>' + esc(new Date(m.ts).toLocaleString()) + '</small>'
+      + (m.text ? '<p>' + esc(m.text) + '</p>' : '') + (isPic(m.img) ? '<img alt="" src="' + esc(m.img) + '">' : '')
+      + (isSound(m.aud) ? '<audio controls src="' + esc(m.aud) + '"></audio>' : '') + '</div>').join('');
+}
+async function saveCopy(){
+  toast('Getting every message...', 60000);
+  try {
+    const blob = new Blob([chatPage(await B.allMessages())], { type:'text/html' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'two-cans-chat.html';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    toast('Saved as two-cans-chat.html');
+  } catch(e){ toast('Could not save a copy. Check the internet and try again.', 4000); }
+}
 function openViewer(src){ $('viewImg').src = src; $('viewer').classList.remove('hidden'); }
 $('viewer').onclick = () => { $('viewer').classList.add('hidden'); $('viewImg').removeAttribute('src'); };
 
@@ -928,24 +1283,17 @@ txt.addEventListener('keydown', e => {
 txt.addEventListener('focus', () => { updateTyping(); setTimeout(() => { if (stickBottom) toBottom(); }, 300); });
 txt.addEventListener('blur', updateTyping);
 $('sendBtn').onclick = sendNow;
-let sending = false;
-async function sendNow(){
-  const text = txt.value.trim().slice(0, 4000);
-  const img = pendingImg ? pendingImg.data : '';
-  const aud = pendingAud || '';
-  if ((!text && !img && !aud) || sending) return;
-  sending = true;
+function sendNow(){
+  const text = txt.value.trim(), img = pendingImg ? pendingImg.data : '', aud = pendingAud || '';
+  if (!text && !img && !aud) return;
+  if (text.length > TEXT_MAX){ toast('That is ' + text.length.toLocaleString() + ' letters. The most one message can hold is ' + TEXT_MAX.toLocaleString() + '.', 5000); return; }
+  if (new Blob([text, img, aud]).size > DOC_MAX){ toast('That is too much for one message. Send the words and the picture separately.', 5000); return; }
   txt.value = ''; autoGrow(); clearAttach(); pendingAud = null; canSend(); toggleEmoji(false); updateTyping();
   sndSend(); stickBottom = true;
-  try { await B.send({ text, img, aud }); }
-  catch(e){
-    toast('That one did not send. Check the Wi-Fi and try again.', 4000);
-    if (text && !txt.value){ txt.value = text; autoGrow(); canSend(); }
-  }
-  sending = false;
+  queueSend({ text, img, aud });
 }
 // Emoji picker. All glyphs are older (<= 2018) so they render on every iPad.
-// The kid can also tap the emoji key on the iPad keyboard for the full set.
+// Kiddo can also tap the emoji key on the iPad keyboard for the full set.
 const EMOJI = {
   'Faces': '😀 😃 😄 😁 😆 😅 😂 🙂 🙃 😉 😊 😇 😍 😘 😗 😚 😋 😛 😝 😜 🤪 😎 🤓 😏 😌 😔 🙁 😣 😖 😫 😩 😢 😭 😤 😠 😡 🤯 😳 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 🙄 😬 😴 😪 🤤 😵 🤐 🤢 🤮 🤧 😷 🤒 🤕 🤠 🥳 🥺 👻 🤖 💩 🎃',
   'Hands': '👍 👎 👌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ ✋ 🤚 🖐️ 🖖 👋 💪 🙏 👏 🙌 👐 🤝 ✊ 👊 🤛 🤜 🤲',
@@ -989,7 +1337,8 @@ async function takeFile(input){
   if (!f) return;
   $('attach').classList.remove('hidden'); $('attachInfo').textContent = 'Getting the picture ready...';
   try {
-    const data = await shrink(f);
+    const mine = session, data = await shrink(f);
+    if (mine !== session) return;
     pendingImg = { data };
     $('attachImg').src = data;
     $('attachInfo').textContent = 'Add words if you want, then send.';
@@ -1026,9 +1375,10 @@ async function shrink(file){
 
 /* ---------- voice recording ---------- */
 // Record with the native recorder, then re-encode to a small mono WAV so the clip
-// plays on BOTH Safari (iPad) and Chrome (Dad) and fits inside one message.
+// plays on BOTH Safari (Kiddo) and Chrome (Dad) and fits inside one message.
 const VOICE_RATE = 12000;      // 12 kHz mono is clear enough for a voice note
 const VOICE_MAX_SEC = 24;      // keeps the encoded clip under the message size cap
+let micStarting = false, recSession = 0;
 let mediaRec = null, recStream = null, recChunks = [], recTimer = null, recT0 = 0, recAbort = false;
 function recUI(on){
   $('bar').classList.toggle('hidden', on);
@@ -1036,10 +1386,13 @@ function recUI(on){
   if (on) toggleEmoji(false);
 }
 async function startRec(){
-  if (mediaRec || !MIC_OK) return;
+  if (mediaRec || micStarting || !MIC_OK || !myUid) return;
+  micStarting = true; recSession = session;
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true } }); }
   catch(e){ toast('I could not use the microphone. Check that the mic is allowed for this site.', 4500); return; }
+  finally { micStarting = false; }
+  if (recSession !== session){ stream.getTracks().forEach(t => t.stop()); return; }
   recStream = stream; recChunks = []; recAbort = false;
   try { mediaRec = new MediaRecorder(stream); }
   catch(e){ stream.getTracks().forEach(t => t.stop()); recStream = null; toast('This browser cannot record audio.'); return; }
@@ -1077,7 +1430,7 @@ async function onRecStop(){
     const down = resample(mono, ab.sampleRate, VOICE_RATE);
     const url = await blobToDataURL(new Blob([encodeWav(down, VOICE_RATE)], { type:'audio/wav' }));
     if (url.length > 880000){ toast('That clip was a little too long. Try a shorter one.', 4000); return; }
-    pendingAud = url; canSend(); sendNow();
+    if (recSession === session) queueSend({ aud:url }), sndSend();
   } catch(e){ toast('That recording did not work. Try again.'); }
 }
 function decodeAudio(ac, arr){
@@ -1294,7 +1647,7 @@ $('gamesClose').onclick = () => { $('gamesPad').classList.add('hidden'); if (gLi
 function openGames(){
   $('gamesPad').classList.remove('hidden'); toggleEmoji(false); txt.blur();
   if (gListUnsub) gListUnsub();
-  gListUnsub = B.gameList(renderGameList, () => {});
+  gListUnsub = keepListening((ok, bad) => B.gameList(l => { ok(); renderGameList(l); }, bad));
 }
 function renderGameList(list){
   const box = $('gList'); box.innerHTML = '';
@@ -1322,7 +1675,13 @@ function renderGameList(list){
 }
 document.querySelectorAll('.gStart').forEach(btn => btn.onclick = () => startGame(btn.dataset.g));
 function ckStart(){ const a=Array(64).fill('.'); for(let r=0;r<3;r++)for(let c=0;c<8;c++)if((r+c)%2)a[r*8+c]='r'; for(let r=5;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2)a[r*8+c]='b'; return a.join(''); }
+let starting = false;
 async function startGame(type){
+  if (starting) return; starting = true;
+  if (type !== 'hang') toast('Starting...', 20000);
+  try { await startGameNow(type); } finally { starting = false; }
+}
+async function startGameNow(type){
   if (type === 'hang'){ promptHangWord(); return; }
   let data;
   if (type==='ttt') data = { type, a:me.name, b:other.name, board:'.........', turn:me.name, status:'playing', winner:'' };
@@ -1333,11 +1692,13 @@ async function startGame(type){
   else if (type==='uttt') data = { type, a:me.name, b:other.name, board:'.'.repeat(81), won:'.'.repeat(9), active:-1, turn:me.name, status:'playing', winner:'' };
   else if (type==='guess') data = { type, a:me.name, b:other.name, secretA:Math.floor(Math.random()*GW_CHARS.length), secretB:Math.floor(Math.random()*GW_CHARS.length), flipA:'1'.repeat(24), flipB:'1'.repeat(24), turn:'', status:'playing', winner:'' };
   else return;
+  const mine = session;
   try {
-    const id = await B.gameCreate(data);
-    B.send({ text: me.name+' started '+GAME_NAMES[type]+'. Your turn!', img:'', aud:'' }).catch(()=>{});
+    const id = await B.gameCreate(data); if (mine !== session) return;
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    queueSend({ text: me.name+' started '+GAME_NAMES[type]+(type==='guess' ? '. Ask away!' : ' and goes first.') });
     openGame(id);
-  } catch(e){ toast('Could not start the game. Try again.'); }
+  } catch(e){ toast('Could not start the game. Games need the internet.'); }
 }
 function promptHangWord(){
   $('gamesPad').classList.add('hidden'); $('gamePad').classList.remove('hidden');
@@ -1351,23 +1712,38 @@ function promptHangWord(){
   go.onclick = async () => {
     const w=(inp.value||'').toUpperCase().replace(/[^A-Z ]/g,'').replace(/\s+/g,' ').trim();
     if (w.replace(/ /g,'').length < 2){ toast('Type a word with at least 2 letters.'); return; }
+    if (go.disabled) return; go.disabled = true; go.textContent = 'Starting...'; const mine = session;
     try {
-      const id = await B.gameCreate({ type:'hang', a:me.name, b:other.name, word:w, guessed:[], misses:0, turn:other.name, status:'playing', winner:'' });
-      B.send({ text: me.name+' started Hangman. Your turn to guess!', img:'', aud:'' }).catch(()=>{});
+      const id = await B.gameCreate({ type:'hang', a:me.name, b:other.name, word:w, guessed:[], misses:0, turn:other.name, status:'playing', winner:'' }); if (mine !== session) return;
+      queueSend({ text: me.name+' started Hangman. Your turn to guess!' });
       openGame(id);
-    } catch(e){ toast('Could not start the game. Try again.'); }
+    } catch(e){ go.disabled = false; go.textContent = 'Start the game'; toast('Could not start the game. Games need the internet.'); }
   };
   box.append(inp, go); wrap.appendChild(box);
   $('gameBack').onclick = () => { $('gamePad').classList.add('hidden'); };
   setTimeout(()=>inp.focus(), 80);
 }
+// Saves one move. The change is made only if the game is still exactly the one on this screen.
+let savingMove = false;
+async function saveMove(g, upd, anyTurn){
+  if (savingMove) return false;
+  savingMove = true; $('gStatus').textContent = 'Saving...';
+  try {
+    await B.gameUpdate(g.id, cur => (cur.status !== 'playing' || (cur.rev || 0) !== (g.rev || 0) || (!anyTurn && cur.turn !== me.name)) ? null : upd);
+    sndSend(); return true;
+  } catch(e){
+    const c = e && e.code;
+    toast(c === 'stale' ? 'The board just changed. Take another look.' : c === 'gone' ? 'That game was deleted.' : 'That move did not save. Games need the internet.', 3500);
+    return false;
+  } finally { savingMove = false; if (gCur && gCur.id === g.id) renderGame(gCur); }
+}
 function openGame(id){
   $('gamesPad').classList.add('hidden'); $('gamePad').classList.remove('hidden');
   $('gameDel').style.display=''; ckSel = null; gwGuessMode = false; chSel = null;
   gCurId = id; if (gWatchUnsub) gWatchUnsub();
-  gWatchUnsub = B.gameWatch(id, g => { gCur=g; renderGame(g); }, () => {});
+  gWatchUnsub = keepListening((ok, bad) => B.gameWatch(id, g => { ok(); gCur=g; renderGame(g); }, bad));
   $('gameBack').onclick = closeGame;
-  $('gameDel').onclick = () => openSheet('Delete this game?', [{ label:'Yes, delete', danger:true, fn: async () => { try { await B.gameSet(id, { status:'deleted' }); } catch(e){} closeGame(); } }]);
+  $('gameDel').onclick = () => openSheet('Delete this game?', [{ label:'Yes, delete', danger:true, fn: async () => { closeGame(); try { await B.gameDelete(id); } catch(e){ toast('Could not delete that game. Try again.'); } } }]);
 }
 function closeGame(){ if (gWatchUnsub){ gWatchUnsub(); gWatchUnsub=null; } $('gamePad').classList.add('hidden'); gCurId=null; gCur=null; ckSel=null; gwGuessMode=false; chSel=null; }
 function renderGame(g){
@@ -1376,10 +1752,10 @@ function renderGame(g){
   const myTurn = g.status==='playing' && g.turn===me.name;
   let st;
   if (g.type==='guess'){
-    if (g.status==='won') st = g.winner===me.name ? 'You guessed it, you win!' : g.winner+' guessed your character';
+    if (g.status==='won') st = g.winner===me.name ? 'You guessed it. You win!' : g.winner+' guessed your character';
     else st = 'Ask questions in the chat, then guess';
   } else if (g.type==='chess'){
-    if (g.status==='won') st = g.winner===me.name ? 'Checkmate, you win!' : 'Checkmate, '+g.winner+' wins';
+    if (g.status==='won') st = g.winner===me.name ? 'Checkmate. You win!' : 'Checkmate. '+g.winner+' wins';
     else if (g.status==='draw') st = 'Draw';
     else st = myTurn ? 'Your move' : 'Waiting for '+g.turn;
   } else if (g.status==='won'){
@@ -1420,7 +1796,7 @@ async function playTTT(g,i,mark){
   const w=tttWin(nb), full=tttFull(nb);
   const upd={ board:nb, turn: g.turn===g.a ? g.b : g.a };
   if (w){ upd.status='won'; upd.winner = w==='X'?g.a:g.b; } else if (full){ upd.status='draw'; }
-  try { await B.gameSet(g.id, upd); sndSend(); } catch(e){ toast('That move did not save. Try again.'); }
+  await saveMove(g, upd);
 }
 function renderC4(g, myTurn){
   const grid=document.createElement('div'); grid.className='c4';
@@ -1440,7 +1816,7 @@ async function playC4(g,col,disc){
   const w=c4Win(nb), full=c4Full(nb);
   const upd={ board:nb, turn: g.turn===g.a ? g.b : g.a };
   if (w){ upd.status='won'; upd.winner = w==='1'?g.a:g.b; } else if (full){ upd.status='draw'; }
-  try { await B.gameSet(g.id, upd); sndSend(); } catch(e){ toast('That move did not save. Try again.'); }
+  await saveMove(g, upd);
 }
 function renderHang(g){
   const wrap=document.createElement('div'); wrap.className='hang';
@@ -1457,7 +1833,7 @@ function renderHang(g){
     for (const L of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){
       const b=document.createElement('button'); b.textContent=L;
       if (guessed.indexOf(L)>=0){ b.disabled=true; b.classList.add(g.word.indexOf(L)>=0?'good':'bad'); }
-      else b.onclick=()=>guessHang(g,L);
+      else { if (hangQueue.some(q => q.id === g.id && q.L === L)) b.classList.add('wait'); b.onclick=()=>guessHang(g,L,b); }
       keys.appendChild(b);
     }
     wrap.appendChild(keys);
@@ -1467,13 +1843,30 @@ function renderHang(g){
   }
   return wrap;
 }
-async function guessHang(g,L){
-  const guessed=(g.guessed||[]).concat(L);
-  let misses=g.misses||0; if (g.word.indexOf(L)<0) misses++;
-  const upd={ guessed, misses };
-  if (hangDone(g.word, guessed)){ upd.status='won'; upd.winner=g.b; }
-  else if (misses>=HANG_MAX){ upd.status='won'; upd.winner=g.a; }
-  try { await B.gameSet(g.id, upd); sndSend(); } catch(e){ toast('That guess did not save. Try again.'); }
+// Letters tapped quickly wait their turn, so none are lost.
+let hangQueue = [], hangBusy = false;
+async function guessHang(g, L, btn){
+  if (hangQueue.some(q => q.id === g.id && q.L === L)) return;
+  if (btn) btn.classList.add('wait');
+  hangQueue.push({ id:g.id, L }); if (hangBusy) return; hangBusy = true;
+  while (hangQueue.length){
+    const q = hangQueue[0];
+    try {
+      await B.gameUpdate(q.id, cur => {
+        const before = cur.guessed || [];
+        if (cur.status !== 'playing' || before.indexOf(q.L) >= 0) return null;
+        const guessed = before.concat(q.L), misses = (cur.misses || 0) + (cur.word.indexOf(q.L) < 0 ? 1 : 0), upd = { guessed, misses };
+        if (hangDone(cur.word, guessed)){ upd.status='won'; upd.winner=cur.b; }
+        else if (misses >= HANG_MAX){ upd.status='won'; upd.winner=cur.a; }
+        return upd;
+      });
+      sndSend(); hangQueue.shift();
+    } catch(e){
+      if (e && e.code === 'stale') hangQueue.shift();
+      else { hangQueue = []; toast('That guess did not save. Games need the internet.'); if (gCur) renderGame(gCur); }
+    }
+  }
+  hangBusy = false;
 }
 
 /* ---------- Dots & Boxes ---------- */
@@ -1526,7 +1919,7 @@ async function playDots(g, kind, r, c){
   const o=dotsOutcome(upd.owner);
   if (o.filled>=DN*DN){ if (o.a===o.b){ upd.status='draw'; } else { upd.status='won'; upd.winner = o.a>o.b ? g.a : g.b; } }
   else if (completed===0){ upd.turn = g.turn===g.a ? g.b : g.a; }
-  try { await B.gameSet(g.id, upd); sndSend(); } catch(e){ toast('That move did not save. Try again.'); }
+  await saveMove(g, upd);
 }
 
 /* ---------- Checkers ---------- */
@@ -1595,7 +1988,7 @@ async function ckMove(g, fr, fc, t){
     if (!ckMovers(nb, opp).length){ upd.status='won'; upd.winner=g.turn; }
   }
   ckSel = (endTurn ? null : upd.chain);
-  try { await B.gameSet(g.id, upd); sndSend(); } catch(e){ toast('That move did not save. Try again.'); }
+  await saveMove(g, upd);
 }
 
 /* ---------- Ultimate Tic-Tac-Toe ---------- */
@@ -1642,7 +2035,7 @@ async function playU(g, bi, ci){
   const meta=tttWin(nwon.replace(/=/g,'.'));
   if (meta){ upd.status='won'; upd.winner = meta==='X' ? g.a : g.b; }
   else if (nwon.indexOf('.')<0){ upd.status='draw'; }
-  try { await B.gameSet(g.id, upd); sndSend(); } catch(e){ toast('That move did not save. Try again.'); }
+  await saveMove(g, upd);
 }
 
 /* ---------- Guess Who ---------- */
@@ -1703,7 +2096,7 @@ function renderGuess(g){
   const top=document.createElement('div'); top.className='gwTop';
   const bf=document.createElement('span'); bf.innerHTML=gwFace(GW_CHARS[mySecret]); top.appendChild(bf.firstChild);
   const tt=document.createElement('div'); tt.className='gwTopTxt';
-  tt.innerHTML = 'Your secret: '+GW_CHARS[mySecret].n+'<small>Answer '+other.name+"'s questions about this person</small>";
+  tt.innerHTML = 'Your secret: '+GW_CHARS[mySecret].n+'<small>Answer '+esc(other.name)+"'s questions about this person</small>";
   top.append(tt); wrap.appendChild(top);
   const board=document.createElement('div'); board.className='gwBoard';
   let upCount=0;
@@ -1724,7 +2117,7 @@ function renderGuess(g){
   wrap.appendChild(cnt);
   if (!over){
     const foot=$('gFoot');
-    const gb=document.createElement('button'); gb.className='gBtn'; gb.textContent = gwGuessMode ? 'Cancel' : "I’m ready to guess";
+    const gb=document.createElement('button'); gb.className='gBtn'; gb.textContent = gwGuessMode ? 'Cancel' : "I'm ready to guess";
     gb.onclick=()=>{ gwGuessMode=!gwGuessMode; renderGame(gCur); }; foot.appendChild(gb);
     if (!gwGuessMode){ const rs=document.createElement('button'); rs.className='gBtn ghost'; rs.textContent='Flip all up'; rs.onclick=()=>resetBoard(g); foot.appendChild(rs); }
   }
@@ -1735,11 +2128,11 @@ async function toggleFace(g,i){
   const cur = (amA ? g.flipA : g.flipB) || '1'.repeat(24);
   const arr=cur.split(''); arr[i] = arr[i]==='1' ? '0' : '1';
   const upd={}; upd[key]=arr.join('');
-  try { await B.gameSet(g.id, upd); } catch(e){ toast('Could not save. Try again.'); }
+  try { await B.gameFlip(g.id, upd); } catch(e){ toast('Could not save. Try again.'); }
 }
 async function resetBoard(g){
   const amA = g.a===me.name; const upd={}; upd[amA?'flipA':'flipB']='1'.repeat(24);
-  try { await B.gameSet(g.id, upd); } catch(e){ toast('Could not save. Try again.'); }
+  try { await B.gameFlip(g.id, upd); } catch(e){ toast('Could not save. Try again.'); }
 }
 function confirmGuess(g,i){
   openSheet('Guess '+GW_CHARS[i].n+'?', [{ label:'Yes, '+GW_CHARS[i].n+' is my guess', fn:()=>makeGuess(g,i) }]);
@@ -1749,11 +2142,7 @@ async function makeGuess(g,i){
   const amA = g.a===me.name; const oppSecret = amA ? g.secretB : g.secretA;
   const correct = i===oppSecret;
   const upd={ status:'won', winner: correct ? me.name : other.name, guessBy:me.name, guessIdx:i, correct };
-  try {
-    await B.gameSet(g.id, upd);
-    B.send({ text: me.name+(correct ? ' guessed '+GW_CHARS[i].n+' and won Guess Who!' : ' guessed '+GW_CHARS[i].n+'. Wrong! '+other.name+' wins Guess Who.'), img:'', aud:'' }).catch(()=>{});
-    sndSend();
-  } catch(e){ toast('That guess did not save. Try again.'); }
+  if (await saveMove(g, upd, true)) queueSend({ text: me.name+(correct ? ' guessed '+GW_CHARS[i].n+' and won Guess Who!' : ' guessed '+GW_CHARS[i].n+'. Wrong! '+other.name+' wins Guess Who.') });
 }
 
 /* ---------- Chess ---------- */
@@ -1948,7 +2337,7 @@ function renderChess(g, myTurn){
   wrap.appendChild(grid);
   if (live){
     const hint=document.createElement('div'); hint.className='chHint';
-    hint.textContent = checkSq>=0 ? 'You’re in check, get out of it' : ('You play '+(amWhite?'white':'black')+'. Tap a piece');
+    hint.textContent = checkSq>=0 ? "You're in check. Get out of it" : ('You play '+(amWhite?'white':'black')+'. Tap a piece');
     wrap.appendChild(hint);
   }
   return wrap;
@@ -1975,7 +2364,7 @@ async function playChess(g, from, to, promo){
   else if (stat==='play'){ upd.turn = g.turn===g.a ? g.b : g.a; }
   else { upd.status='draw'; }
   chSel=null;
-  try { await B.gameSet(g.id, upd); sndSend(); } catch(e){ toast('That move did not save. Try again.'); }
+  await saveMove(g, upd);
 }
 
 /* ---------- keyboard-safe sizing on iPad ---------- */
@@ -2001,6 +2390,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:'){
   // Paint the login screen and the breadcrumb FIRST, before loading the cloud
   // SDK. If that load ever crashes the tab, the last breadcrumb is already on
   // screen, and the next load shows how far the previous one got.
+  { const k = DEMO ? '' : store.get('tc.kid', ''); if (k && k !== PARENT.name) KID.name = k; }
   show('scrLogin'); renderWho();
   $('pwStep').classList.add('hidden'); $('whoStep').classList.remove('hidden');
   showDiag();
@@ -2012,7 +2402,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:'){
     await B.init();
   } catch(e){
     show('scrSetup');
-    document.querySelector('#scrSetup .sub').textContent = 'Could not reach the message service. Check the internet and reload.';
+    document.querySelector('#scrSetup .sub').textContent = 'Could not reach the message service. ' + (store.saved('tc.outbox.').length ? 'Messages waiting on this device are safe. ' : '') + 'It will try again when the internet is back.';
+    window.addEventListener('online', () => location.reload());
     showDiag('stopped: ' + ((e && e.message) || 'error').slice(0, 60));
     return;
   }
@@ -2021,7 +2412,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:'){
   B.onAuth(onUser);
 })();
 </script>
-<script>window.VC_CFG={v:"v0.17.1 · Dec 4",badge:"#verBadge"};</script>
+<script>window.VC_CFG={v:"v0.21 · Dec 22",badge:"#verBadge"};</script>
 <!-- Version check v1 · Dec 1 2026: tap the version badge to check for a newer build; also checks on its own a few seconds after opening and when the app comes back to the front. -->
 <script>
 (function(){
