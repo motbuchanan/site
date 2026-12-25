@@ -1,0 +1,1469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="build" content="v0.2 · Dec 24 2026">
+<meta name="robots" content="noindex">
+<title>Weather: a live sky</title>
+<meta name="description" content="A weather app where the whole screen is the sky over the place you pick.">
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+  :root{
+    --mb-ink:#ebedef; --mb-soft:#c2c9d1; --mb-dim:#7d8794;
+    --mb-teal:#4cf0e0; --mb-orange:#f59847;
+    --mb-glass:rgba(14,18,23,.62); --mb-line:rgba(255,255,255,.12);
+    --mb-ui:'Archivo',system-ui,-apple-system,sans-serif;
+    --mb-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  }
+  html,body{margin:0;height:100%;background:#05070d;color:var(--mb-ink);font-family:var(--mb-ui);
+    overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+  #stage{position:fixed;inset:0;touch-action:pan-y pinch-zoom;cursor:grab}
+  #lightSky,#sky,#precip{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #sky.off{display:none}   /* when the live sky cannot run, the painted one behind it shows */
+  #precip{pointer-events:none}
+
+  /* readout: top left, on a soft shade so it reads over bright cloud */
+  .readout{position:fixed;left:0;right:0;top:0;pointer-events:none;
+    padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 0 calc(18px + env(safe-area-inset-left));
+    padding-bottom:70px;background:linear-gradient(rgba(4,8,16,.46),rgba(4,8,16,.24) 55%,rgba(4,8,16,0));
+    text-shadow:0 1px 10px rgba(0,0,0,.6);transition:opacity .35s,visibility 0s}
+  .placeBtn{pointer-events:auto;display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-height:44px;max-width:100%;
+    background:none;border:0;padding:0;margin:0;color:var(--mb-ink);text-align:left;text-shadow:inherit;cursor:pointer;
+    font:800 clamp(20px,6vw,26px)/1.1 var(--mb-ui);letter-spacing:-.02em}
+  .placeBtn .name{overflow-wrap:anywhere}
+  .placeBtn .change{font:600 10px var(--mb-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mb-teal);
+    border:1px solid rgba(76,240,224,.4);border-radius:999px;padding:4px 9px;white-space:nowrap;text-shadow:none;background:var(--mb-glass)}
+  .small{font:500 11px/1.6 var(--mb-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mb-ink);overflow-wrap:anywhere}
+  .temp{font:200 clamp(60px,20vw,96px)/1 var(--mb-ui);letter-spacing:-.03em;margin-top:6px}
+  .temp small{font:600 .24em var(--mb-mono);letter-spacing:.04em;margin-left:.2em;vertical-align:.9em}
+  .cond{font:700 clamp(15px,4.4vw,18px)/1.3 var(--mb-ui);margin:2px 0 4px}
+  .notice{pointer-events:auto;display:none;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px;max-width:440px;
+    background:rgba(16,21,28,.92);border:1px solid var(--mb-line);border-radius:13px;padding:10px 12px;text-shadow:none;font:600 13px/1.35 var(--mb-ui)}
+  .notice.show{display:flex}
+  .notice span{flex:1 1 160px}
+
+  /* the next 24 hours, along the bottom */
+  .dock{position:fixed;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));
+    bottom:calc(48px + env(safe-area-inset-bottom));display:flex;align-items:stretch;gap:8px;transition:opacity .35s,transform .35s,visibility 0s}
+  .round{flex:0 0 auto;width:52px;border-radius:16px;border:1px solid var(--mb-line);background:var(--mb-glass);color:var(--mb-ink);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .round svg{width:18px;height:18px;fill:currentColor;pointer-events:none}
+  .round .pauseIcon,.round.playing .playIcon{display:none}
+  .round.playing .pauseIcon{display:block}
+  .strip{flex:1;min-width:0;min-height:68px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--mb-glass);
+    border:1px solid var(--mb-line);border-radius:16px;padding:6px;box-sizing:border-box;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .strip::-webkit-scrollbar{display:none}
+  .hour{flex:0 0 auto;width:54px;min-height:54px;border-radius:11px;border:1px solid transparent;background:none;color:var(--mb-ink);padding:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;
+    font:600 10px var(--mb-mono);letter-spacing:.04em;text-transform:uppercase}
+  .hour b{font:700 15px var(--mb-ui);letter-spacing:0}
+  .hour i{display:block;width:22px;height:3px;border-radius:2px;background:rgba(255,255,255,.14)}
+  .hour i.wet{background:var(--mb-teal)}
+  .hour i.snowy{background:#fff}
+  .hour[aria-pressed="true"]{background:rgba(245,152,71,.2);border-color:var(--mb-orange)}
+  .nowBtn{position:absolute;right:0;bottom:calc(100% + 8px);display:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .dock.ahead .nowBtn{display:block}
+  .stripNote{align-self:center;padding:0 10px;font:600 12px var(--mb-ui);color:var(--mb-soft)}
+
+  /* the place sheet */
+  .scrim{position:fixed;inset:0;z-index:800;background:rgba(3,6,12,.55);display:none}
+  .scrim.show{display:block}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:810;max-width:520px;margin:0 auto;max-height:86vh;overflow-y:auto;box-sizing:border-box;
+    background:rgba(16,21,28,.97);border:1px solid var(--mb-line);border-bottom:0;border-radius:16px 16px 0 0;
+    padding:14px calc(16px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    transform:translateY(103%);visibility:hidden;transition:transform .28s,visibility 0s .28s;user-select:text;-webkit-user-select:text}
+  .sheet.show{transform:none;visibility:visible;transition:transform .28s}
+  /* while typing, the sheet moves to the top so the phone keyboard cannot cover the search results */
+  .sheet.typing{top:0;bottom:auto;max-height:100%;border-radius:0 0 16px 16px;border-top:0;border-bottom:1px solid var(--mb-line);
+    padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:16px}
+  body.sheetOpen .mb-ver{visibility:hidden}
+  .sheetHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .sheet h2{margin:0;font:800 20px/1.2 var(--mb-ui);letter-spacing:-.02em}
+  .primary{display:block;width:100%;min-height:48px;background:var(--mb-teal);color:#06110f;font:800 15px var(--mb-ui);border:0;border-radius:13px;padding:13px 18px;cursor:pointer}
+  .primary[disabled]{opacity:.6}
+  .ghost{min-height:44px;padding:0 16px;border-radius:13px;border:1px solid var(--mb-line);background:var(--mb-glass);
+    color:var(--mb-ink);font:700 14px var(--mb-ui);cursor:pointer;white-space:nowrap}
+  .fine{font:500 13px/1.5 var(--mb-ui);color:var(--mb-soft);margin:10px 0 16px}
+  .fine a{color:var(--mb-teal)}
+  .fieldLabel{display:block;font:600 10px var(--mb-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mb-dim);margin:0 2px 6px}
+  #search{width:100%;min-height:48px;box-sizing:border-box;border-radius:13px;border:1px solid var(--mb-line);background:rgba(5,8,13,.6);
+    color:var(--mb-ink);font:600 16px var(--mb-ui);padding:0 14px}
+  .results{margin-top:8px;min-height:24px}
+  .results button{display:block;width:100%;min-height:48px;text-align:left;background:none;border:0;border-bottom:1px solid var(--mb-line);
+    color:var(--mb-ink);font:600 15px/1.3 var(--mb-ui);padding:10px 4px;cursor:pointer;overflow-wrap:anywhere}
+  .results p{margin:10px 4px;font:500 13px var(--mb-ui);color:var(--mb-soft)}
+  button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--mb-teal);outline-offset:2px}
+
+  /* clean view: fade out, then drop out of the tab order once the fade is done */
+  body.clean .readout,body.clean .dock,body.clean .mb-ver{opacity:0;pointer-events:none;visibility:hidden;
+    transition:opacity .35s,transform .35s,visibility 0s .35s}
+  body.clean .dock{transform:translateY(12px)}
+
+  .mb-ver{position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));z-index:900;
+    font:600 10px var(--mb-mono);letter-spacing:.04em;color:var(--mb-teal);background:var(--mb-glass);
+    border:1px solid rgba(76,240,224,.25);border-radius:999px;padding:4px 11px;min-height:32px;display:inline-flex;align-items:center;backdrop-filter:blur(8px);
+    cursor:pointer;user-select:none;opacity:.85;transition:opacity .35s,visibility 0s}
+  .mb-ver::after{content:"";position:absolute;inset:-8px -6px}   /* invisible, makes the tap area 44px tall */
+  .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:950;
+    background:rgba(16,21,28,.94);border:1px solid var(--mb-line);border-radius:13px;padding:10px 14px;
+    font:600 13px var(--mb-ui);max-width:86vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+  .toast.show{opacity:1}
+
+  @media (orientation:landscape) and (max-height:520px){
+    .readout{padding-bottom:30px}
+    .temp{font-size:48px;margin-top:0}
+    #coords,#sunline{display:none}
+    .notice{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));margin:0;max-width:280px}
+  }
+  @media (prefers-reduced-motion:reduce){ .readout,.dock,.sheet,.mb-ver,.toast{transition:none} }
+</style>
+</head>
+<body>
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Weather: a live sky</h1>
+
+<div id="stage" role="img" aria-label="Live sky. Drag sideways to move through the next 24 hours. Tap to hide or show everything else.">
+  <canvas id="lightSky"></canvas>
+  <canvas id="sky"></canvas>
+  <canvas id="precip"></canvas>
+</div>
+
+<div class="readout" id="readout">
+  <button class="placeBtn" id="placeBtn" type="button" aria-haspopup="dialog"><span class="name" id="placeName">Akron, Ohio</span><span class="change">Change</span></button>
+  <div class="small" id="coords"></div>
+  <div class="temp"><span id="temp">--</span><small id="tempUnit"></small></div>
+  <div class="cond" id="cond"></div>
+  <div class="small" id="whenline"></div>
+  <div class="small" id="dayline"></div>
+  <div class="small" id="sunline"></div>
+  <div class="notice" id="notice" role="status"><span id="noticeText"></span><button type="button" class="ghost" id="retry">Try again</button></div>
+</div>
+
+<div class="dock" id="dock">
+  <button type="button" class="ghost nowBtn" id="backToNow">Back to now</button>
+  <button type="button" class="round" id="play" aria-label="Play the next 24 hours">
+    <svg class="playIcon" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.5z"/></svg>
+    <svg class="pauseIcon" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3h3.5v12H4zM10.5 3H14v12h-3.5z"/></svg>
+  </button>
+  <div class="strip" id="strip" role="group" aria-label="The next 24 hours"></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheetHead">
+    <h2 id="sheetTitle">Choose a place</h2>
+    <button type="button" class="ghost" id="closeSheet">Close</button>
+  </div>
+  <button type="button" class="primary" id="useLocation">Use my location</button>
+  <p class="fine" id="locationNote" role="status">Your device will ask you first. Your location goes from this device straight to the weather services, rounded to about half a mile. I never see it. The last place you pick is saved on this device and nowhere else.</p>
+  <label class="fieldLabel" for="search">Or search for a city</label>
+  <input id="search" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" placeholder="Cleveland, Lisbon, Osaka">
+  <div class="results" id="results" aria-live="polite"></div>
+  <p class="fine">Forecast by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Place search from GeoNames. Town names for US locations by the National Weather Service.</p>
+</div>
+
+<button class="mb-ver" id="mbVer" type="button">v0.2 &middot; Dec 24</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- The sky itself. This small program runs once for every pixel, every frame, on the graphics chip. -->
+<script id="skyVertex" type="x-shader/x-vertex">
+attribute vec2 aPos;
+void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }
+</script>
+
+<script id="skyFragment" type="x-shader/x-fragment">
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+
+uniform vec2  uRes;        // drawing size in pixels
+uniform float uTime;       // seconds since the page opened
+uniform vec3  uSun;        // direction to the sun (x right, y up, z into the screen)
+uniform vec3  uMoon;       // direction to the moon
+uniform float uMoonPhase;  // 0 new, 0.5 full, 1 new again
+uniform float uDay;        // 0 full night .. 1 full day
+uniform float uTwilight;   // 1 right at sunrise or sunset, 0 otherwise
+uniform float uCover;      // how much of the sky the clouds take, 0..1
+uniform float uDark;       // storm darkness, 0..1
+uniform float uFog;        // 0..1
+uniform float uCirrus;     // high thin cloud, 0..1
+uniform float uWet;        // rain or snow in the air, 0..1 (hazes the low sky)
+uniform vec2  uWind;       // how far the clouds have drifted so far
+uniform float uFlash;      // lightning brightness right now, 0..1
+uniform vec2  uFlashPos;   // where in the cloud layer the lightning is
+uniform float uStill;      // 1 when the visitor has asked for reduced motion (stars stop twinkling)
+
+const float LOOK_BOTTOM = 1.0;    // degrees above the horizon at the bottom edge of the screen
+const float LOOK_TOP    = 74.0;   // degrees above the horizon at the top edge
+const float CLOUD_SCALE = 1.7;    // smaller number = bigger clouds
+const float STAR_GRID   = 95.0;   // bigger number = more, smaller stars
+
+/* ---- noise: the raw material clouds are made of ---- */
+float hash(vec2 p){
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+// layered noise: each layer is half the size and half the strength of the one before
+float layered3(vec2 p){
+  float v = 0.5 * noise(p); p = p * 2.03 + 11.7;
+  v += 0.25 * noise(p);     p = p * 2.01 + 5.3;
+  v += 0.125 * noise(p);
+  return v / 0.875;
+}
+float layered4(vec2 p){
+  float v = 0.5 * noise(p); p = p * 2.03 + 11.7;
+  v += 0.25 * noise(p);     p = p * 2.01 + 5.3;
+  v += 0.125 * noise(p);    p = p * 2.02 + 3.1;
+  v += 0.0625 * noise(p);
+  return v / 0.9375;
+}
+float layered5(vec2 p){
+  float v = 0.5 * noise(p); p = p * 2.03 + 11.7;
+  v += 0.25 * noise(p);     p = p * 2.01 + 5.3;
+  v += 0.125 * noise(p);    p = p * 2.02 + 3.1;
+  v += 0.0625 * noise(p);   p = p * 2.04 + 7.9;
+  v += 0.03125 * noise(p);
+  return v / 0.96875;
+}
+
+/* ---- where each pixel is looking ---- */
+vec3 lookDirection(vec2 uv){
+  float up   = radians(mix(LOOK_BOTTOM, LOOK_TOP, uv.y));
+  float side = (uv.x - 0.5) * radians(LOOK_TOP - LOOK_BOTTOM) * uRes.x / uRes.y;
+  return vec3(sin(side) * cos(up), sin(up), cos(side) * cos(up));
+}
+
+/* ---- the empty sky: blue by day, orange at the edge of day, navy at night ---- */
+vec3 clearSky(vec3 dir, float towardSun){
+  float h = clamp(dir.y, 0.0, 1.0);
+  vec3 day   = mix(vec3(0.56, 0.77, 0.95), vec3(0.05, 0.24, 0.63), pow(h, 0.60));
+  vec3 night = mix(vec3(0.030, 0.050, 0.105), vec3(0.006, 0.010, 0.030), pow(h, 0.5));
+  vec3 col   = mix(night, day, uDay);
+  vec3 ember = mix(vec3(1.00, 0.40, 0.14), vec3(1.00, 0.66, 0.38), h * 2.0);
+  float low  = exp(-h * 4.5);
+  col = mix(col, ember, uTwilight * low * (0.30 + 0.70 * pow(towardSun, 2.0)));
+  col = mix(col, vec3(0.30, 0.22, 0.46), uTwilight * 0.38 * smoothstep(0.08, 0.75, h));
+  return col;
+}
+vec3 overcastSky(vec3 dir){
+  float h = clamp(dir.y, 0.0, 1.0);
+  vec3 grey = mix(vec3(0.020, 0.024, 0.034), mix(vec3(0.66, 0.69, 0.73), vec3(0.42, 0.46, 0.52), h), uDay);
+  return grey * (1.0 - 0.45 * uDark);
+}
+
+/* ---- stars and moon ---- */
+float stars(vec3 dir){
+  vec2 grid = vec2(atan(dir.x, dir.z), asin(dir.y)) * STAR_GRID;
+  vec2 cell = floor(grid), inCell = fract(grid) - 0.5;
+  float pick = hash(cell);
+  if (pick < 0.90) return 0.0;
+  vec2 offset = (vec2(hash(cell + 7.1), hash(cell + 3.7)) - 0.5) * 0.6;
+  float bright = (pick - 0.90) / 0.10;
+  float twinkle = 0.72 + 0.28 * sin(uTime * (0.8 + bright * 2.5) * (1.0 - uStill) + pick * 60.0);
+  return (1.0 - smoothstep(0.0, 0.20, length(inCell - offset))) * pow(bright, 1.5) * 1.7 * twinkle;
+}
+vec3 moon(vec3 dir){
+  vec3 m = normalize(uMoon);
+  float angle = acos(clamp(dot(dir, m), -1.0, 1.0));
+  const float SIZE = 0.027;
+  vec3 glow = vec3(0.55, 0.65, 0.90) * (exp(-angle * 30.0) * 0.20 + exp(-angle * 5.0) * 0.06);
+  if (angle > SIZE) return glow;
+  // treat the disc as a ball and light it from the side to get the phase
+  vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), m));
+  vec3 upv   = cross(m, right);
+  vec2 d2 = vec2(dot(dir - m, right), dot(dir - m, upv)) / SIZE;
+  float z = sqrt(max(0.0, 1.0 - dot(d2, d2)));
+  float turn = uMoonPhase * 6.2831853;
+  vec3 lightFrom = vec3(sin(turn), 0.0, -cos(turn));
+  float lit = smoothstep(-0.05, 0.12, dot(vec3(d2, z), lightFrom));
+  float seas = 0.58 + 0.42 * smoothstep(0.25, 0.75, layered3(d2 * 1.9 + 20.0));
+  float edge = 1.0 - smoothstep(SIZE * 0.92, SIZE, angle);
+  return glow + vec3(0.88, 0.89, 0.85) * seas * (0.04 + 0.96 * lit) * edge;
+}
+
+void main(){
+  vec2 uv  = gl_FragCoord.xy / uRes;
+  vec3 dir = lookDirection(uv);
+  vec3 sun = normalize(uSun);
+  float towardSun = max(dot(dir, sun), 0.0);
+  float sunAngle  = acos(clamp(dot(dir, sun), -1.0, 1.0));
+  float sunUp     = smoothstep(-0.10, 0.02, sun.y);
+  float moonUp    = smoothstep(-0.05, 0.10, uMoon.y) * (1.0 - uDay);
+  float h = clamp(dir.y, 0.0, 1.0);
+
+  /* 1. empty sky, blended toward flat grey as cloud cover grows */
+  vec3 col = mix(clearSky(dir, towardSun), overcastSky(dir), smoothstep(0.55, 1.0, uCover) * 0.9);
+
+  /* 2. stars and moon sit behind everything else */
+  float nightAmount = 1.0 - smoothstep(0.0, 0.06, uDay);                 // stars wait until the sun is about 4 degrees down
+  col += vec3(0.85, 0.90, 1.0) * stars(dir) * nightAmount * (1.0 - uFog);
+  col += moon(dir) * moonUp * (1.0 - uFog * 0.8);
+
+  /* 3. the sun and its glow */
+  vec3 sunColor = mix(vec3(1.00, 0.40, 0.13), vec3(1.00, 0.92, 0.76), smoothstep(0.0, 0.32, sun.y));
+  float disc = 1.0 - smoothstep(0.018, 0.022, sunAngle);
+  float glow = exp(-sunAngle * sunAngle * 300.0) * 0.85 + exp(-sunAngle * 11.0) * 0.22 + exp(-sunAngle * 2.6) * 0.07;
+  float deck = smoothstep(0.55, 1.0, uCover);                             // 1 when cloud covers everything
+  col += sunColor * (disc * 1.4 + glow) * sunUp * (1.0 - 0.9 * deck);
+
+  /* 4. high thin cloud, far above the main layer */
+  vec2 high = dir.xz / (dir.y + 0.14) * vec2(0.22, 0.85) + uWind * 0.25;
+  float wisp = layered3(high * vec2(1.2, 3.4) + 1.3 * layered3(high * 0.7 + 4.0));     // stretched one way so it reads as streaks
+  float cirrus = smoothstep(0.50, 0.82, wisp) * uCirrus * smoothstep(0.02, 0.30, dir.y);
+  vec3 cirrusColor = mix(mix(col + 0.05, vec3(1.0), uDay), vec3(1.00, 0.62, 0.46), uTwilight * 0.85 * uDay);   // never darker than the sky behind it
+  col = mix(col, cirrusColor, cirrus * 0.50);
+
+  /* 5. the main cloud layer: a flat sheet of noise seen from below, so it shrinks toward the horizon */
+  vec2 sheet = dir.xz / (dir.y + 0.085);
+  vec2 q = sheet * CLOUD_SCALE + uWind;
+  vec2 warp = vec2(layered3(q * 0.5 + vec2(0.0, uTime * 0.006)), layered3(q * 0.5 + vec2(5.2, 1.3))) - 0.5;
+  float cutoff = mix(0.70, 0.06, uCover);
+  float shape = layered5(q + warp * 0.6) + (layered3(q * 3.1 + 9.0) - 0.5) * 0.11;   // big form, then small bumps on its edges
+  shape += (layered3(q * 11.0 + 3.0) - 0.5) * 0.06 * h;                               // extra fine detail overhead, where clouds are closest
+  float density = smoothstep(cutoff, cutoff + mix(0.12, 0.07, h), shape);
+  float thickness = smoothstep(cutoff + 0.04, cutoff + 0.36, shape);                 // 0 at the bright rim, 1 in the grey belly
+
+  // second look a short step toward the light: if there is cloud that way, this spot is in shadow
+  vec3 lightDir = mix(normalize(uMoon), sun, step(0.001, sunUp));
+  vec2 towardLight = normalize(lightDir.xz + vec2(0.0001, 0.0002)) * 0.30;
+  float blocking = smoothstep(cutoff, cutoff + 0.20, layered4(q + towardLight + warp * 0.6));
+  float lightReach = exp(-blocking * 1.6);
+
+  vec3 litCloud = mix(vec3(0.15, 0.18, 0.26) * (0.4 + 0.6 * moonUp), mix(vec3(0.95), sunColor, 0.55), uDay);
+  litCloud = mix(litCloud, vec3(1.00, 0.56, 0.36), uTwilight * 0.80);
+  vec3 shadeCloud = mix(vec3(0.030, 0.036, 0.060) + vec3(0.100, 0.078, 0.060) * uCover, vec3(0.45, 0.52, 0.64), uDay);
+  shadeCloud = mix(shadeCloud, vec3(0.30, 0.23, 0.38), uTwilight * 0.60);
+  litCloud = mix(litCloud, shadeCloud * mix(1.65, 1.28, uDay), smoothstep(0.55, 1.0, uCover) * 0.85);   // a full deck has no sunlit tops to see from below
+  float stormDim = uDark * (0.40 + 0.60 * uDay);                                         // night is dark already, so dim it less
+  litCloud   *= 1.0 - 0.50 * stormDim;
+  shadeCloud *= 1.0 - 0.68 * stormDim;
+
+  float belly = layered4(q * 2.6 + 4.0 + warp * 1.2);                    // rolls and folds on the underside of a full deck
+  float inShade = clamp(0.66 * thickness + 0.42 * (1.0 - lightReach) + (belly - 0.5) * (0.55 + 1.15 * deck), 0.0, 1.0);
+  vec3 cloud = mix(litCloud, shadeCloud, inShade);
+  float thinEdge = density * (1.0 - thickness);                          // strongest where the cloud is thin
+  cloud += sunColor * thinEdge * pow(towardSun, 7.0) * 0.8 * sunUp * (1.0 - deck);      // the bright rim near the sun
+  cloud += vec3(0.75, 0.82, 1.0) * uFlash * exp(-length(sheet - uFlashPos) * 0.9) * 1.6;
+
+  float farHaze = exp(-h * 7.0);
+  vec3 hazeColor = mix(clearSky(vec3(dir.x, 0.02, dir.z), towardSun), overcastSky(dir), smoothstep(0.55, 1.0, uCover) * 0.9);
+  cloud = mix(cloud, hazeColor, farHaze * 0.65);
+  float cover = density * smoothstep(0.0, 0.07, dir.y);
+  col = mix(col, cloud, cover);
+  col += sunColor * exp(-sunAngle * 4.0) * 0.22 * cover * sunUp * (1.0 - uDark) * (1.0 - 0.6 * deck);   // cloud near the sun glows
+
+  /* 6. the air itself: city glow at night, rain haze, fog */
+  col += vec3(0.26, 0.15, 0.06) * exp(-h * 9.0) * (1.0 - uDay) * 0.30;
+  vec3 airColor = mix(vec3(0.045, 0.055, 0.075), vec3(0.74, 0.77, 0.80), uDay) * (1.0 - 0.35 * uDark);
+  col = mix(col, airColor, uWet * 0.32 * exp(-h * 3.0));
+  col = mix(col, airColor, uFog * (0.60 + 0.40 * exp(-h * 2.0)));
+  col += vec3(0.6, 0.66, 0.8) * uFlash * 0.10;
+
+  /* 7. finish: soft corners, and a grain too fine to see that stops the smooth sky from showing bands */
+  vec3 tooBright = max(col - 0.78, 0.0);                                 // ease the brightest parts down so they keep their shading
+  col = min(col, 0.78) + tooBright / (1.0 + tooBright * 2.6);
+  vec2 fromCenter = uv - 0.5;
+  col *= 1.0 - 0.22 * dot(fromCenter, fromCenter);
+  col += (hash(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5) / 160.0;
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}
+</script>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   SETTINGS: every number you might want to tune lives here
+   ===================================================================== */
+var BUILD = "v0.2 · Dec 24 2026";
+var BADGE_TEXT = "v0.2 · Dec 24";
+
+// Where the app opens before the visitor picks anywhere else.
+var DEFAULT_PLACE = { name: "Akron, Ohio", lat: 41.08, lon: -81.52, zone: "America/New_York", winterOffsetSeconds: -18000 };
+var FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+var SEARCH_URL = "https://geocoding-api.open-meteo.com/v1/search";
+var NWS_POINT_URL = "https://api.weather.gov/points/";
+var STORAGE_KEY = "weather.v1";      // the only thing saved on the device: the last place
+var COORD_DECIMALS = 2;              // two decimals is about half a mile; nothing more exact ever leaves the phone
+var TIMELINE_HOURS = 24;
+var NOW_WINDOW_HOURS = 0.05;         // closer to the present than this still reads as "Now"
+var MINUTE_MS = 60000;
+var HOUR_MS = 60 * MINUTE_MS;
+var DAY_MS = 24 * HOUR_MS;
+var JUST_INSIDE_THE_HOUR = 0.001;    // a tapped hour lands a hair past its start, so it never reads as the hour before
+var RETRY_CAP_MS = 10 * MINUTE_MS;   // the longest wait between automatic tries when the service is down
+var RELOAD_DELAY_MS = 700;           // long enough to read "Newer build found" before the page reloads
+var LOCATION_GIVE_UP_MS = 45000;     // how long to wait on a location prompt nobody answers
+var MAX_NAME_LENGTH = 80;
+var TEMPERATURE_UNIT = "F";
+var US_BOX = { south: 18, north: 72, west: -180, east: -65 };   // rough box around the 50 states, for the US-only town lookup
+var UNREADABLE = "not a forecast";   // error names, so a failed load can say what went wrong
+var REFUSED = "service refused";
+var FORECAST_STALE_MS = 20 * MINUTE_MS;
+var FETCH_TIMEOUT_MS = 12000;
+var LOCATION_TIMEOUT_MS = 12000;
+var LOCATION_MAX_AGE_MS = 10 * MINUTE_MS;
+var SEARCH_DELAY_MS = 350;           // wait for a pause in typing before searching
+var SEARCH_RESULTS = 6;
+var COVER_CURVE = 1.4;               // bends reported cloud percent so 50 percent looks like half a sky
+var LIGHT_RAIN = 0.35;               // how heavy the lightest rain is drawn, 0..1
+var RAIN_PER_MM = 0.22;              // extra heaviness for each millimetre an hour
+var LIGHT_SNOW = 0.4;
+var SNOW_PER_MM = 0.5;
+var MPH_PER_WIND_STEP = 10;          // wind speed that moves the clouds at their normal pace
+var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+var AZIMUTH_SQUEEZE = 0.30;        // the sun swings 120 degrees across the real sky; squeeze that so it stays in a tall phone frame
+var QUALITY_STEPS = [0.70, 0.55, 0.42, 0.32];   // share of full sharpness the sky is drawn at; drops a step if the phone struggles
+var SLOW_FRAME_MS = 40;            // average frame time that counts as struggling (a phone held at 30 frames a second is fine)
+var IGNORE_FRAME_MS = 250;         // a gap this long means the tab was away, not that the phone is slow
+var FRAMES_PER_SPEED_CHECK = 90;
+var MAX_PIXEL_RATIO = 2;
+var PLAY_HOURS_PER_SECOND = 1.6;
+var DRAG_HOURS_PER_SCREEN = 8;
+var TAP_MAX_MOVE_PX = 8;
+var BLEND_SPEED = 1.6;             // how fast one kind of weather melts into the next
+var CLOUD_DRIFT = 0.012;
+var SYNODIC_MONTH_DAYS = 29.530588853;
+var KNOWN_NEW_MOON_MS = Date.UTC(2000, 0, 6, 18, 14);
+var LIGHTNING_FADE_PER_SECOND = 0.0025;   // share of a flash left after one second
+var LIGHTNING_GAP_SECONDS = [2.5, 8.5];   // shortest and longest wait between strikes
+var LIGHTNING_FLICKERS_PER_SECOND = 9;
+var TOAST_MS = 2600;
+var RAIN_PER_DEPTH = [320, 180, 70];      // far, middle, near
+var SNOW_PER_DEPTH = [150, 70, 16];
+var NEAR_FLAKE_PX = 26;                   // the nearest snowflakes are big and out of focus
+var CALM_MOTION = 0.3;                    // how much movement is left when the visitor asks for reduced motion
+
+// What each kind of weather asks the sky for. Every value is 0..1.
+var WEATHER = {
+  clear:    { label: "Clear",         cover: 0.03, dark: 0.00, fog: 0.00, cirrus: 0.24, rain: 0.0, snow: 0.0, wind: 0.6, lightning: 0 },
+  partly:   { label: "Partly cloudy", cover: 0.30, dark: 0.00, fog: 0.00, cirrus: 0.35, rain: 0.0, snow: 0.0, wind: 1.0, lightning: 0 },
+  overcast: { label: "Overcast",      cover: 0.96, dark: 0.12, fog: 0.00, cirrus: 0.00, rain: 0.0, snow: 0.0, wind: 1.0, lightning: 0 },
+  rain:     { label: "Rain",          cover: 1.00, dark: 0.38, fog: 0.05, cirrus: 0.00, rain: 0.7, snow: 0.0, wind: 1.6, lightning: 0 },
+  storm:    { label: "Thunderstorm",  cover: 1.00, dark: 0.82, fog: 0.05, cirrus: 0.00, rain: 1.0, snow: 0.0, wind: 3.0, lightning: 1 },
+  snow:     { label: "Snow",          cover: 0.92, dark: 0.08, fog: 0.12, cirrus: 0.00, rain: 0.0, snow: 1.0, wind: 0.8, lightning: 0 },
+  fog:      { label: "Fog",           cover: 0.60, dark: 0.00, fog: 0.85, cirrus: 0.00, rain: 0.0, snow: 0.0, wind: 0.3, lightning: 0 }
+};
+var BLENDED_KEYS = ["cover", "dark", "fog", "cirrus", "rain", "snow", "wind"];
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+var place = { name: DEFAULT_PLACE.name, lat: DEFAULT_PLACE.lat, lon: DEFAULT_PLACE.lon, utcOffsetSeconds: DEFAULT_PLACE.winterOffsetSeconds };
+var forecast = null;                                         // filled in by loadForecast
+// Tickets: every request takes a number. If a newer request has started by the time an answer arrives, the old answer is dropped.
+var loading = { forecast: false, forecastTicket: 0, failures: 0, lastTryAt: 0,
+                searchTicket: 0, searchTimer: null, locationTicket: 0, locationTimer: null };
+var timeline = { offset: 0, playing: false, firstHourMs: 0, shownCell: -1 };   // offset = hours ahead of right now
+var ui = { clean: false, sheetOpen: false };
+var demo = null;                                             // set only by a demo link such as weather.html#storm,19.5
+var skyTarget = copyWeather("partly");                       // what the sky is easing toward
+var memoryStore = null;                                      // stands in for saved storage when the phone blocks it
+var blend = { cover: 0.30, dark: 0, fog: 0, cirrus: 0.35, rain: 0, snow: 0, wind: 1 };   // eased copies of the skyTarget values
+var wind = { x: Math.random() * 40, y: Math.random() * 40 };   // a random start, so no two visits open on the same clouds
+var lightning = { brightness: 0, x: 0, y: 2, nextAt: 3 };
+var clock = { last: 0, seconds: 0 };
+var speedCheck = { frames: 0, totalMs: 0, step: 0 };
+var sky = { gl: null, program: null, uniforms: {}, usable: false };
+var stage = document.getElementById("stage");
+var skyCanvas = document.getElementById("sky");
+var lightSkyCanvas = document.getElementById("lightSky");   // the painted sky; shows whenever the live one cannot run
+var shown = {};                                             // what each readout line says now, so it is only rewritten on change
+var precipCanvas = document.getElementById("precip");
+var precip = precipCanvas.getContext("2d");
+var view = { width: 0, height: 0, ratio: 1 };
+var rainDrops = [], snowFlakes = [], flakeSprite = null;
+var motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+function wantsCalm() { return !!(motionQuery && motionQuery.matches); }
+function isWeatherName(name) { return Object.prototype.hasOwnProperty.call(WEATHER, name); }
+function copyWeather(key) {
+  var source = WEATHER[key], copy = {};
+  for (var name in source) copy[name] = source[name];
+  return copy;
+}
+
+/* =====================================================================
+   SUN AND MOON MATH (plain astronomy, no outside service)
+   ===================================================================== */
+function toRadians(degrees) { return degrees * Math.PI / 180; }
+function toDegrees(radians) { return radians * 180 / Math.PI; }
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+function smoothStep(a, b, v) { var t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); }
+
+// Where the sun is for a moment in time and a spot on Earth. Returns degrees.
+function sunPosition(timeMs, lat, lon) {
+  var days = timeMs / DAY_MS - 10957.5;                       // days since noon, Jan 1 2000
+  var anomaly = toRadians(357.529 + 0.98560028 * days);
+  var meanLongitude = 280.459 + 0.98564736 * days;
+  var longitude = toRadians(meanLongitude + 1.915 * Math.sin(anomaly) + 0.020 * Math.sin(2 * anomaly));
+  var tilt = toRadians(23.439 - 0.00000036 * days);
+  var rightAscension = Math.atan2(Math.cos(tilt) * Math.sin(longitude), Math.cos(longitude));
+  var declination = Math.asin(Math.sin(tilt) * Math.sin(longitude));
+  var starTimeHours = (18.697374558 + 24.06570982441908 * days) % 24;
+  var hourAngle = toRadians(starTimeHours * 15 + lon) - rightAscension;
+  var latR = toRadians(lat);
+  var elevation = Math.asin(Math.sin(latR) * Math.sin(declination) + Math.cos(latR) * Math.cos(declination) * Math.cos(hourAngle));
+  var azimuth = Math.atan2(-Math.sin(hourAngle), Math.tan(declination) * Math.cos(latR) - Math.sin(latR) * Math.cos(hourAngle));
+  return { elevation: toDegrees(elevation), azimuth: (toDegrees(azimuth) + 360) % 360 };
+}
+// 0 = new moon, 0.5 = full, back to 1 = new.
+function moonPhase(timeMs) {
+  var cycles = (timeMs - KNOWN_NEW_MOON_MS) / DAY_MS / SYNODIC_MONTH_DAYS;
+  return cycles - Math.floor(cycles);
+}
+// Close enough for a picture: the moon trails the sun across the sky by its phase.
+function moonPosition(timeMs, lat, lon) {
+  var lagMs = moonPhase(timeMs) * 24.84 * HOUR_MS;
+  return sunPosition(timeMs - lagMs, lat, lon);
+}
+// Turns a compass position into the direction the picture uses (x right, y up, z into the screen, camera facing south).
+function skyDirection(position) {
+  var side = toRadians((position.azimuth - 180) * AZIMUTH_SQUEEZE);
+  var up = toRadians(position.elevation);
+  return [Math.sin(side) * Math.cos(up), Math.sin(up), Math.cos(side) * Math.cos(up)];
+}
+function daylightFrom(elevation) { return smoothStep(-6, 8, elevation); }
+function twilightFrom(elevation) { return Math.exp(-Math.pow((elevation - 1) / 6.5, 2)); }
+
+/* =====================================================================
+   SKY SETUP (WebGL)
+   ===================================================================== */
+function compileShader(gl, type, sourceId) {
+  var shader = gl.createShader(type);
+  gl.shaderSource(shader, document.getElementById(sourceId).textContent);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+  return shader;
+}
+function buildProgram(gl) {
+  var program = gl.createProgram();
+  gl.attachShader(program, compileShader(gl, gl.VERTEX_SHADER, "skyVertex"));
+  gl.attachShader(program, compileShader(gl, gl.FRAGMENT_SHADER, "skyFragment"));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  return program;
+}
+function findUniforms(gl, program) {
+  var names = ["uRes", "uTime", "uSun", "uMoon", "uMoonPhase", "uDay", "uTwilight", "uCover", "uDark", "uFog",
+               "uCirrus", "uWet", "uWind", "uFlash", "uFlashPos", "uStill"];
+  var found = {};
+  names.forEach(function (name) { found[name] = gl.getUniformLocation(program, name); });
+  return found;
+}
+// One big triangle that covers the whole screen; the fragment program paints it.
+function attachFullScreenTriangle(gl, program) {
+  var buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var where = gl.getAttribLocation(program, "aPos");
+  gl.enableVertexAttribArray(where);
+  gl.vertexAttribPointer(where, 2, gl.FLOAT, false, 0, 0);
+}
+function setLiveSky(usable) {
+  sky.usable = usable;
+  skyCanvas.classList.toggle("off", !usable);   // hiding it uncovers the painted sky behind
+}
+function startSky() {
+  try {
+    var gl = skyCanvas.getContext("webgl", { antialias: false, alpha: false });
+    if (!gl) throw new Error("no WebGL");
+    var program = buildProgram(gl);
+    gl.useProgram(program);
+    attachFullScreenTriangle(gl, program);
+    sky.gl = gl; sky.program = program; sky.uniforms = findUniforms(gl, program);
+    setLiveSky(true);
+  } catch (problem) {
+    setLiveSky(false);
+  }
+}
+function onContextLost(event) { event.preventDefault(); setLiveSky(false); }
+function onContextRestored() { startSky(); sizeCanvases(); }
+
+/* =====================================================================
+   SIZING
+   ===================================================================== */
+function sizeCanvases() {
+  view.width = stage.clientWidth; view.height = stage.clientHeight;
+  view.ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+  var sharpness = QUALITY_STEPS[speedCheck.step];
+  skyCanvas.width = Math.max(2, Math.round(view.width * view.ratio * sharpness));
+  skyCanvas.height = Math.max(2, Math.round(view.height * view.ratio * sharpness));
+  lightSkyCanvas.width = Math.max(2, Math.round(view.width / 2));     // a smooth gradient needs very few pixels
+  lightSkyCanvas.height = Math.max(2, Math.round(view.height / 2));
+  precipCanvas.width = Math.round(view.width * view.ratio);
+  precipCanvas.height = Math.round(view.height * view.ratio);
+  precip.setTransform(view.ratio, 0, 0, view.ratio, 0, 0);
+  if (sky.usable) sky.gl.viewport(0, 0, skyCanvas.width, skyCanvas.height);
+}
+// If frames are slow, draw the sky a little softer rather than let it stutter.
+function watchSpeed(frameMs) {
+  if (!sky.usable || document.hidden || frameMs > IGNORE_FRAME_MS) return;
+  speedCheck.frames++; speedCheck.totalMs += frameMs;
+  if (speedCheck.frames < FRAMES_PER_SPEED_CHECK) return;
+  var average = speedCheck.totalMs / speedCheck.frames;
+  speedCheck.frames = 0; speedCheck.totalMs = 0;
+  if (average > SLOW_FRAME_MS && speedCheck.step < QUALITY_STEPS.length - 1) { speedCheck.step++; sizeCanvases(); }
+}
+
+function restartSpeedCheck() { speedCheck.frames = 0; speedCheck.totalMs = 0; }
+
+/* =====================================================================
+   FORECAST: reading the weather service's answer
+   ===================================================================== */
+// The service describes weather with a number. Each row: the number, which sky to paint, the words to show.
+var CODE_TABLE = [
+  [0, "clear", "Clear"], [1, "clear", "Mostly clear"], [2, "partly", "Partly cloudy"], [3, "overcast", "Overcast"],
+  [45, "fog", "Fog"], [48, "fog", "Freezing fog"],
+  [51, "rain", "Light drizzle"], [53, "rain", "Drizzle"], [55, "rain", "Heavy drizzle"], [56, "rain", "Freezing drizzle"], [57, "rain", "Freezing drizzle"],
+  [61, "rain", "Light rain"], [63, "rain", "Rain"], [65, "rain", "Heavy rain"], [66, "rain", "Freezing rain"], [67, "rain", "Freezing rain"],
+  [71, "snow", "Light snow"], [73, "snow", "Snow"], [75, "snow", "Heavy snow"], [77, "snow", "Snow grains"],
+  [80, "rain", "Light showers"], [81, "rain", "Showers"], [82, "rain", "Heavy showers"],
+  [85, "snow", "Snow showers"], [86, "snow", "Heavy snow showers"],
+  [95, "storm", "Thunderstorm"], [96, "storm", "Thunderstorm with hail"], [99, "storm", "Thunderstorm with hail"]
+];
+var UNKNOWN_CODE_ROW = [-1, "partly", "Cloudy"];
+function codeRow(code) {
+  for (var i = 0; i < CODE_TABLE.length; i++) if (CODE_TABLE[i][0] === code) return CODE_TABLE[i];
+  return UNKNOWN_CODE_ROW;
+}
+function weatherFromCode(code) { return codeRow(code)[1]; }
+function labelFromCode(code) { return codeRow(code)[2]; }
+function numberOr(value, fallback) { return typeof value === "number" && isFinite(value) ? value : fallback; }
+function mixNumber(a, b, t) { return a + (b - a) * t; }
+function clampTo(value, low, high) { return Math.max(low, Math.min(high, value)); }
+// The service gives times as local clock text ("2026-12-24T19:00"). This turns one into a real moment.
+function localTimeToMs(text, utcOffsetSeconds) {
+  return Date.parse(text + ":00Z") - utcOffsetSeconds * 1000;
+}
+// A list the service left out becomes an empty list, so one missing reading never throws away a good forecast.
+function listOr(list) { return Array.isArray(list) ? list : []; }
+function readHours(hourly, utcOffsetSeconds) {
+  var hours = [], temps = listOr(hourly.temperature_2m), codes = listOr(hourly.weather_code), clouds = listOr(hourly.cloud_cover);
+  var rains = listOr(hourly.precipitation), winds = listOr(hourly.wind_speed_10m);
+  for (var i = 0; i < hourly.time.length; i++) {
+    hours.push({ ms: localTimeToMs(hourly.time[i], utcOffsetSeconds), temp: numberOr(temps[i], null), code: numberOr(codes[i], -1),
+                 cloud: numberOr(clouds[i], 50), precip: numberOr(rains[i], 0), wind: numberOr(winds[i], 5) });
+  }
+  return hours;
+}
+function readDays(daily, utcOffsetSeconds) {
+  var days = [];
+  if (!daily || !Array.isArray(daily.time)) return days;
+  var codes = listOr(daily.weather_code), highs = listOr(daily.temperature_2m_max), lows = listOr(daily.temperature_2m_min);
+  var rises = listOr(daily.sunrise), sets = listOr(daily.sunset), chances = listOr(daily.precipitation_probability_max);
+  for (var i = 0; i < daily.time.length; i++) {
+    days.push({ ms: localTimeToMs(daily.time[i] + "T00:00", utcOffsetSeconds), code: numberOr(codes[i], -1),
+                high: numberOr(highs[i], null), low: numberOr(lows[i], null),
+                sunriseMs: rises[i] ? localTimeToMs(rises[i], utcOffsetSeconds) : NaN,
+                sunsetMs: sets[i] ? localTimeToMs(sets[i], utcOffsetSeconds) : NaN,
+                rainChance: numberOr(chances[i], null) });
+  }
+  return days;
+}
+function readCurrent(current) {
+  if (!current) return { temp: null, code: -1, feelsLike: null };
+  return { temp: numberOr(current.temperature_2m, null), code: numberOr(current.weather_code, -1), feelsLike: numberOr(current.apparent_temperature, null) };
+}
+// Turns the service's raw answer into the shape the rest of the app uses. Throws if the answer is not a forecast.
+function readForecast(json, loadedAtMs) {
+  if (!json || !json.hourly || !Array.isArray(json.hourly.time) || json.hourly.time.length < 2) throw new Error(UNREADABLE);
+  var offset = numberOr(json.utc_offset_seconds, 0);
+  return { loadedAt: loadedAtMs, utcOffsetSeconds: offset, current: readCurrent(json.current),
+           hours: readHours(json.hourly, offset), days: readDays(json.daily, offset) };
+}
+// The hour a moment falls in: the last hour that has already started.
+function hourIndexAt(hours, ms) {
+  var index = 0;
+  for (var i = 0; i < hours.length; i++) if (hours[i].ms <= ms) index = i;
+  return Math.min(index, hours.length - 2);
+}
+function dayAt(days, ms) {
+  for (var i = 0; i < days.length; i++) if (ms >= days[i].ms && ms < days[i].ms + DAY_MS) return days[i];
+  return null;
+}
+// The weather at any moment, blended between the two hours either side of it.
+function conditionsAt(hours, ms) {
+  var index = hourIndexAt(hours, ms), a = hours[index], b = hours[index + 1];
+  var t = clamp01((ms - a.ms) / HOUR_MS), nearest = t < 0.5 ? a : b;
+  var temp = a.temp === null || b.temp === null ? nearest.temp : mixNumber(a.temp, b.temp, t);
+  return { temp: temp, cloud: mixNumber(a.cloud, b.cloud, t), wind: mixNumber(a.wind, b.wind, t),
+           code: nearest.code, precip: nearest.precip };
+}
+function applyCloudCover(target, cloudShare) {
+  target.cover = Math.pow(cloudShare, COVER_CURVE) * 0.97;
+  target.cirrus = 0.45 * (1 - cloudShare);
+  target.dark = cloudShare > 0.9 ? 0.12 : 0;
+}
+// From the weather at a moment to what the sky should paint.
+function skyTargetFrom(conditions) {
+  var key = weatherFromCode(conditions.code), target = copyWeather(key);
+  target.label = labelFromCode(conditions.code);
+  if (key === "clear" || key === "partly" || key === "overcast") applyCloudCover(target, clamp01(conditions.cloud / 100));
+  if (key === "rain") target.rain = clampTo(LIGHT_RAIN + conditions.precip * RAIN_PER_MM, LIGHT_RAIN, 1);
+  if (key === "snow") target.snow = clampTo(LIGHT_SNOW + conditions.precip * SNOW_PER_MM, LIGHT_SNOW, 1);
+  target.wind = clampTo(conditions.wind / MPH_PER_WIND_STEP, key === "storm" ? 2 : 0.3, 3);
+  return target;
+}
+
+/* ---- asking the service ---- */
+function forecastUrl(where) {
+  return FORECAST_URL + "?latitude=" + where.lat.toFixed(COORD_DECIMALS) + "&longitude=" + where.lon.toFixed(COORD_DECIMALS) +
+    "&current=temperature_2m,apparent_temperature,weather_code" +
+    "&hourly=temperature_2m,weather_code,cloud_cover,precipitation,wind_speed_10m" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max" +
+    "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=7";
+}
+// Fetches a web address and reads the answer as data. Gives up after FETCH_TIMEOUT_MS so nothing hangs forever.
+function fetchJson(url) {
+  var controller = window.AbortController ? new AbortController() : null;
+  var timer = setTimeout(function () { if (controller) controller.abort(); }, FETCH_TIMEOUT_MS);
+  function stopTimer() { clearTimeout(timer); }
+  return fetch(url, controller ? { signal: controller.signal } : {}).then(function (response) {
+    if (!response.ok) throw new Error(REFUSED);
+    return response.json();
+  }).then(function (json) { stopTimer(); return json; }, function (problem) { stopTimer(); throw problem; });
+}
+function useForecast(fresh) {
+  forecast = fresh;
+  loading.failures = 0;
+  place.utcOffsetSeconds = fresh.utcOffsetSeconds;
+  hideNotice(); buildStrip(); savePlace();
+}
+function forecastFailed(problem) {
+  loading.failures++;
+  var unreadable = problem && (problem.message === UNREADABLE || problem.message === REFUSED);
+  if (forecast) showNotice("Could not refresh. This is the last forecast I got.", true);
+  else showNotice(unreadable ? "The weather service sent something I could not read." : "Could not reach the weather service.", true);
+}
+// Asks for the forecast for the current place. "force" starts a fresh request even if one is still on its way (a new place, or Try again).
+function loadForecast(force) {
+  if (demo || (loading.forecast && !force)) return;
+  var ticket = ++loading.forecastTicket;
+  loading.forecast = true; loading.lastTryAt = Date.now();
+  if (!forecast) showNotice("Getting the forecast.", false);
+  fetchJson(forecastUrl(place)).then(function (json) {
+    if (ticket !== loading.forecastTicket) return;
+    var fresh = readForecast(json, Date.now());
+    loading.forecast = false;
+    useForecast(fresh);
+  }).catch(function (problem) {
+    if (ticket !== loading.forecastTicket) return;
+    loading.forecast = false;
+    forecastFailed(problem);
+  });
+}
+function retryForecast() { loading.failures = 0; loadForecast(true); }
+function forecastIsStale() { return !forecast || Date.now() - forecast.loadedAt > FORECAST_STALE_MS; }
+// After each failure the wait before the next automatic try doubles, up to RETRY_CAP_MS, so a service that is down is not pestered.
+function retryWaitMs() { return Math.min(RETRY_CAP_MS, MINUTE_MS * Math.pow(2, loading.failures)); }
+function refreshIfStale() {
+  if (document.hidden || !forecastIsStale()) return;
+  if (loading.failures && Date.now() - loading.lastTryAt < retryWaitMs()) return;
+  loadForecast(false);
+}
+// The weather for the moment being viewed. For "now" it trusts the service's live reading over the hourly rows.
+function viewedConditions() {
+  var conditions = conditionsAt(forecast.hours, viewedMoment());
+  if (timeline.offset >= NOW_WINDOW_HOURS || forecastIsStale()) return conditions;
+  if (forecast.current.temp !== null) conditions.temp = forecast.current.temp;
+  if (forecast.current.code >= 0) conditions.code = forecast.current.code;
+  return conditions;
+}
+
+/* =====================================================================
+   PLACE: Akron by default, a searched city, or the visitor's own spot if they ask
+   ===================================================================== */
+function roundCoord(value) {
+  var scale = Math.pow(10, COORD_DECIMALS);
+  return Math.round(value * scale) / scale;
+}
+function coordsText(lat, lon) {
+  return Math.abs(lat).toFixed(COORD_DECIMALS) + "\u00b0 " + (lat >= 0 ? "N" : "S") + " \u00b7 " +
+         Math.abs(lon).toFixed(COORD_DECIMALS) + "\u00b0 " + (lon >= 0 ? "E" : "W");
+}
+// "Akron, Ohio" for US places, "Lisbon, Portugal" elsewhere.
+function placeLabel(result) {
+  var second = result.country_code === "US" ? result.admin1 : result.country;
+  return second && second !== result.name ? result.name + ", " + second : result.name;
+}
+// The longer line shown in the search list, so two towns with the same name can be told apart.
+function resultLine(result) {
+  var parts = [result.name];
+  if (result.admin1 && result.admin1 !== result.name) parts.push(result.admin1);
+  if (result.country) parts.push(result.country);
+  return parts.join(", ");
+}
+function isUsablePlace(saved) {
+  return !!saved && typeof saved.name === "string" && typeof saved.lat === "number" && typeof saved.lon === "number" &&
+         Math.abs(saved.lat) <= 90 && Math.abs(saved.lon) <= 180;
+}
+function readSavedPlace() {
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    return saved && isUsablePlace(saved.place) ? saved.place : null;
+  } catch (blocked) { return memoryStore; }
+}
+function savePlace() {
+  var keep = { name: place.name, lat: place.lat, lon: place.lon, utcOffsetSeconds: place.utcOffsetSeconds };
+  memoryStore = keep;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ place: keep })); } catch (blocked) {}
+}
+function showPlace() {
+  showText("placeName", place.name);
+  showText("coords", coordsText(place.lat, place.lon));
+  document.title = "Weather: " + place.name;
+}
+// How far a named time zone ("Asia/Tokyo") is from UTC at a given moment, in seconds. Null if the browser does not know the zone.
+function utcOffsetForZone(zone, ms) {
+  try {
+    var parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric",
+                                                    hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(new Date(ms));
+    var clock = {};
+    parts.forEach(function (part) { clock[part.type] = parseInt(part.value, 10); });
+    var wallClockAsUtc = Date.UTC(clock.year, clock.month - 1, clock.day, clock.hour % 24, clock.minute, clock.second);
+    return Math.round((wallClockAsUtc - Math.floor(ms / 1000) * 1000) / 1000);
+  } catch (unknownZone) { return null; }
+}
+function deviceUtcOffsetSeconds() { return -new Date().getTimezoneOffset() * 60; }
+// The best guess at a place's clock before its forecast arrives: its zone name if known, else the device's own clock.
+function firstOffsetFor(next) {
+  var fromZone = next.zone ? utcOffsetForZone(next.zone, Date.now()) : null;
+  if (fromZone !== null) return fromZone;
+  return numberOr(next.utcOffsetSeconds, deviceUtcOffsetSeconds());
+}
+function makePlace(next) {
+  return { name: String(next.name).slice(0, MAX_NAME_LENGTH), lat: roundCoord(next.lat), lon: roundCoord(next.lon), utcOffsetSeconds: firstOffsetFor(next) };
+}
+// A demo link pins a fake sky. Picking a real place ends the demo and cleans the link.
+function leaveDemo() {
+  if (!demo) return;
+  demo = null;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (ignored) {}
+}
+function resetTimeline() { setPlaying(false); setOffset(0); }
+// Switches the whole app to a new place and fetches its forecast.
+function setPlace(next) {
+  cancelLocationRequest(); leaveDemo();
+  place = makePlace(next);
+  forecast = null;
+  resetTimeline(); buildStrip(); showPlace(); savePlace();
+  retryForecast();
+}
+
+/* ---- search ---- */
+function searchUrl(text) { return SEARCH_URL + "?name=" + encodeURIComponent(text) + "&count=" + SEARCH_RESULTS + "&language=en&format=json"; }
+function showResultsNote(message) {
+  var box = document.getElementById("results");
+  box.textContent = "";
+  if (!message) return;
+  var note = document.createElement("p");
+  note.textContent = message;
+  box.appendChild(note);
+}
+function resultButton(result) {
+  var button = document.createElement("button");
+  button.type = "button";
+  button.textContent = resultLine(result);
+  button.addEventListener("click", function () {
+    setPlace({ name: placeLabel(result), lat: result.latitude, lon: result.longitude, zone: result.timezone });
+    closeSheet();
+  });
+  return button;
+}
+function showResults(results) {
+  var usable = results.filter(function (r) { return r && r.name && typeof r.latitude === "number" && typeof r.longitude === "number"; });
+  if (!usable.length) { showResultsNote("No place found by that name."); return; }
+  var box = document.getElementById("results");
+  box.textContent = "";
+  usable.forEach(function (result) { box.appendChild(resultButton(result)); });
+}
+function runSearch() {
+  var text = document.getElementById("search").value.trim();
+  var ticket = ++loading.searchTicket;                    // an older, slower answer must not overwrite a newer one
+  if (text.length < 2) { showResultsNote(""); return; }
+  showResultsNote("Searching.");
+  fetchJson(searchUrl(text)).then(function (json) {
+    if (ticket === loading.searchTicket) showResults(json.results || []);
+  }).catch(function () {
+    if (ticket === loading.searchTicket) showResultsNote("Search is not reachable right now.");
+  });
+}
+function searchSoon() {
+  clearTimeout(loading.searchTimer);
+  loading.searchTimer = setTimeout(runSearch, SEARCH_DELAY_MS);
+}
+
+/* ---- the visitor's own location: only ever asked for when they tap the button ---- */
+function setLocationButton(busy) {
+  var button = document.getElementById("useLocation");
+  button.disabled = busy;
+  button.textContent = busy ? "Finding you." : "Use my location";
+}
+function showLocationNote(message) { document.getElementById("locationNote").textContent = message; }
+function couldBeInTheUS(lat, lon) {
+  return lat >= US_BOX.south && lat <= US_BOX.north && lon >= US_BOX.west && lon <= US_BOX.east;
+}
+// Asks the National Weather Service for the nearest town's name. Only called for spots that could be in the US; anywhere else stays "My location".
+function nameMyLocation(forPlace) {
+  if (!couldBeInTheUS(forPlace.lat, forPlace.lon)) return;
+  fetchJson(NWS_POINT_URL + forPlace.lat.toFixed(COORD_DECIMALS) + "," + forPlace.lon.toFixed(COORD_DECIMALS)).then(function (json) {
+    var near = json && json.properties && json.properties.relativeLocation && json.properties.relativeLocation.properties;
+    if (!near || !near.city || place !== forPlace) return;
+    place.name = String(near.state ? near.city + ", " + near.state : near.city).slice(0, MAX_NAME_LENGTH);
+    showPlace(); savePlace();
+  }).catch(function () {});
+}
+// Drops any location request still in flight: its answer, if one ever comes, will be ignored.
+function cancelLocationRequest() {
+  loading.locationTicket++;
+  clearTimeout(loading.locationTimer);
+  setLocationButton(false);
+}
+function onLocated(position) {
+  setPlace({ name: "My location", lat: position.coords.latitude, lon: position.coords.longitude, utcOffsetSeconds: deviceUtcOffsetSeconds() });
+  closeSheet();
+  nameMyLocation(place);
+}
+function onLocationRefused(problem) {
+  cancelLocationRequest();
+  var refused = problem && problem.code === 1;
+  showLocationNote(refused ? "Location is turned off for this site, so I cannot use it. Search for a city instead."
+                           : "Your device could not find its location just now. Search for a city instead.");
+}
+function askForLocation() {
+  if (!navigator.geolocation) { showLocationNote("This browser cannot share a location. Search for a city instead."); return; }
+  cancelLocationRequest();
+  var ticket = loading.locationTicket;
+  setLocationButton(true);
+  // Some browsers never answer if the visitor ignores the prompt, so this gives up on its own after a while.
+  loading.locationTimer = setTimeout(function () { if (ticket === loading.locationTicket) onLocationRefused(null); }, LOCATION_GIVE_UP_MS);
+  navigator.geolocation.getCurrentPosition(
+    function (position) { if (ticket === loading.locationTicket) onLocated(position); },
+    function (problem) { if (ticket === loading.locationTicket) onLocationRefused(problem); },
+    { enableHighAccuracy: false, timeout: LOCATION_TIMEOUT_MS, maximumAge: LOCATION_MAX_AGE_MS });
+}
+
+/* ---- the sheet itself ---- */
+function setBackgroundInert(on) {
+  ["readout", "dock", "mbVer"].forEach(function (id) {
+    var element = document.getElementById(id);
+    if (on) element.setAttribute("inert", ""); else element.removeAttribute("inert");
+  });
+}
+function openSheet() {
+  ui.sheetOpen = true;
+  setPlaying(false); setBackgroundInert(true);
+  document.body.classList.add("sheetOpen");
+  document.getElementById("scrim").classList.add("show");
+  document.getElementById("sheet").classList.add("show");
+  document.getElementById("closeSheet").focus();
+}
+function closeSheet() {
+  if (!ui.sheetOpen) return;
+  ui.sheetOpen = false;
+  cancelLocationRequest(); setBackgroundInert(false);
+  document.body.classList.remove("sheetOpen");
+  document.getElementById("sheet").classList.remove("typing");
+  document.getElementById("scrim").classList.remove("show");
+  document.getElementById("sheet").classList.remove("show");
+  document.getElementById("placeBtn").focus();
+}
+
+/* =====================================================================
+   TIMELINE: right now, plus the next 24 hours
+   ===================================================================== */
+// The moment the sky is showing: now, moved ahead by however far the visitor has dragged.
+function viewedMoment() {
+  return (demo ? demo.ms : Date.now()) + timeline.offset * HOUR_MS;
+}
+function setOffset(hoursAhead) {
+  timeline.offset = clampTo(hoursAhead, 0, TIMELINE_HOURS - 1);
+  document.getElementById("dock").classList.toggle("ahead", timeline.offset >= NOW_WINDOW_HOURS);   // shows the Back to now button
+  markStrip();
+}
+function setPlaying(on) {
+  if (on && timeline.offset > TIMELINE_HOURS - 1.5) setOffset(0);     // at the end already, so start over
+  timeline.playing = on;
+  var button = document.getElementById("play");
+  button.classList.toggle("playing", on);
+  button.setAttribute("aria-label", on ? "Pause" : "Play the next 24 hours");
+}
+function advancePlayback(dt) {
+  if (!timeline.playing) return;
+  setOffset(timeline.offset + dt * PLAY_HOURS_PER_SECOND);
+  if (timeline.offset >= TIMELINE_HOURS - 1) setPlaying(false);
+}
+function showStripNote(message) {
+  var note = document.createElement("div");
+  note.className = "stripNote";
+  note.textContent = message;
+  document.getElementById("strip").appendChild(note);
+}
+function precipClass(code) {
+  var key = weatherFromCode(code);
+  return key === "snow" ? "snowy" : (key === "rain" || key === "storm") ? "wet" : "";
+}
+function jumpToHour(hour, position) {
+  setPlaying(false);
+  setOffset(position === 0 ? 0 : (hour.ms - Date.now()) / HOUR_MS + JUST_INSIDE_THE_HOUR);
+}
+// What one cell of the hour row says. The first cell is "Now" and uses the service's live reading when it has one.
+function hourCellFacts(hour, position) {
+  var live = position === 0 && forecast.current.temp !== null;
+  var temp = live ? forecast.current.temp : hour.temp, code = live && forecast.current.code >= 0 ? forecast.current.code : hour.code;
+  return { time: position === 0 ? "Now" : hourText(hour.ms, place.utcOffsetSeconds), temp: temp, code: code };
+}
+function hourCellLabel(facts) {
+  return facts.time + ", " + (facts.temp === null ? "no reading" : Math.round(facts.temp) + " degrees") + ", " + labelFromCode(facts.code);
+}
+function hourCell(hour, position) {
+  var facts = hourCellFacts(hour, position), cell = document.createElement("button");
+  var time = document.createElement("span"), temp = document.createElement("b"), bar = document.createElement("i");
+  cell.type = "button"; cell.className = "hour";
+  cell.setAttribute("aria-pressed", "false");
+  cell.setAttribute("aria-label", hourCellLabel(facts));
+  time.textContent = facts.time; temp.textContent = degreesText(facts.temp); bar.className = precipClass(facts.code);
+  cell.appendChild(time); cell.appendChild(temp); cell.appendChild(bar);
+  cell.addEventListener("click", function () { jumpToHour(hour, position); });
+  return cell;
+}
+// Rebuilds the row of hours. Runs when a forecast arrives and each time the clock rolls into a new hour.
+function buildStrip() {
+  var strip = document.getElementById("strip");
+  strip.textContent = ""; timeline.shownCell = -1;
+  if (demo) { showStripNote("Demo sky. Drag it to move time."); return; }
+  if (!forecast) { showStripNote("The hours show up with the forecast."); return; }
+  var first = hourIndexAt(forecast.hours, Date.now());
+  timeline.firstHourMs = forecast.hours[first].ms;
+  for (var i = 0; i < TIMELINE_HOURS && first + i < forecast.hours.length; i++) strip.appendChild(hourCell(forecast.hours[first + i], i));
+  markStrip();
+}
+function centerInStrip(cell) {
+  var strip = document.getElementById("strip");
+  strip.scrollLeft = cell.offsetLeft - strip.offsetLeft - (strip.clientWidth - cell.offsetWidth) / 2;
+}
+// Highlights the hour being viewed. Cheap to call every frame: it only touches the page when the hour changes.
+function markStrip() {
+  var cells = document.getElementById("strip").getElementsByClassName("hour");
+  if (!forecast || !cells.length) return;
+  var wanted = clampTo(Math.floor((viewedMoment() - timeline.firstHourMs) / HOUR_MS), 0, cells.length - 1);
+  if (wanted === timeline.shownCell) return;
+  if (cells[timeline.shownCell]) cells[timeline.shownCell].setAttribute("aria-pressed", "false");
+  cells[wanted].setAttribute("aria-pressed", "true");
+  timeline.shownCell = wanted;
+  centerInStrip(cells[wanted]);
+}
+function stripIsBehindTheClock() {
+  return !!forecast && forecast.hours[hourIndexAt(forecast.hours, Date.now())].ms !== timeline.firstHourMs;
+}
+
+/* =====================================================================
+   WEATHER BLENDING AND LIGHTNING
+   ===================================================================== */
+// Picks what the sky should be painting for the moment being viewed. A demo link pins it instead.
+function chooseSkyTarget() {
+  if (demo || !forecast) return;
+  skyTarget = skyTargetFrom(viewedConditions());
+}
+function easeWeather(dt) {
+  var amount = Math.min(1, dt * BLEND_SPEED);
+  BLENDED_KEYS.forEach(function (key) { blend[key] += (skyTarget[key] - blend[key]) * amount; });
+}
+function snapWeather() {
+  BLENDED_KEYS.forEach(function (key) { blend[key] = skyTarget[key]; });
+}
+function driftClouds(dt) {
+  var motion = wantsCalm() ? CALM_MOTION : 1;
+  wind.x += dt * CLOUD_DRIFT * blend.wind * motion;
+  wind.y += dt * CLOUD_DRIFT * 0.35 * blend.wind * motion;
+}
+function strikeLightning() {
+  lightning.brightness = 1;
+  lightning.x = (Math.random() - 0.5) * 3;
+  lightning.y = 1 + Math.random() * 5;
+  lightning.nextAt = clock.seconds + LIGHTNING_GAP_SECONDS[0] + Math.random() * (LIGHTNING_GAP_SECONDS[1] - LIGHTNING_GAP_SECONDS[0]);
+}
+function updateLightning(dt) {
+  lightning.brightness *= Math.pow(LIGHTNING_FADE_PER_SECOND, dt);
+  if (wantsCalm() || !skyTarget.lightning) return;              // no flashing for visitors who asked for calm
+  if (clock.seconds > lightning.nextAt) strikeLightning();
+  if (lightning.brightness > 0.25 && Math.random() < dt * LIGHTNING_FLICKERS_PER_SECOND) lightning.brightness = 1;   // the flicker inside one strike
+}
+
+/* =====================================================================
+   DRAWING THE SKY
+   ===================================================================== */
+function readSkyLights() {
+  var moment = viewedMoment();
+  var sun = sunPosition(moment, place.lat, place.lon);
+  var moon = moonPosition(moment, place.lat, place.lon);
+  return { sun: sun, moon: moon, phase: moonPhase(moment),
+           day: daylightFrom(sun.elevation), twilight: twilightFrom(sun.elevation) };
+}
+function sendUniforms(lights) {
+  var gl = sky.gl, u = sky.uniforms;
+  var sunDir = skyDirection(lights.sun), moonDir = skyDirection(lights.moon);
+  gl.uniform2f(u.uRes, skyCanvas.width, skyCanvas.height);
+  gl.uniform1f(u.uTime, clock.seconds);
+  gl.uniform3f(u.uSun, sunDir[0], sunDir[1], sunDir[2]);
+  gl.uniform3f(u.uMoon, moonDir[0], moonDir[1], moonDir[2]);
+  gl.uniform1f(u.uMoonPhase, lights.phase);
+  gl.uniform1f(u.uDay, lights.day);
+  gl.uniform1f(u.uTwilight, lights.twilight);
+  gl.uniform1f(u.uCover, blend.cover);
+  gl.uniform1f(u.uDark, blend.dark);
+  gl.uniform1f(u.uFog, blend.fog);
+  gl.uniform1f(u.uCirrus, blend.cirrus);
+  gl.uniform1f(u.uWet, Math.max(blend.rain, blend.snow * 0.7));
+  gl.uniform2f(u.uWind, wind.x, wind.y);
+  gl.uniform1f(u.uFlash, lightning.brightness);
+  gl.uniform2f(u.uFlashPos, lightning.x, lightning.y);
+  gl.uniform1f(u.uStill, wantsCalm() ? 1 : 0);
+}
+function drawLiveSky(lights) {
+  sendUniforms(lights);
+  sky.gl.drawArrays(sky.gl.TRIANGLES, 0, 3);
+}
+// The lighter sky for phones that cannot run the live one: a painted gradient, no moving clouds.
+function drawLightSky(lights) {
+  var c = lightSkyCanvas.getContext("2d");
+  if (!c) return;
+  var grey = blend.cover * 0.8, day = lights.day;
+  var top = mixColor(mixColor([2, 3, 8], [23, 77, 178], day), mixColor([5, 6, 9], [107, 117, 133], day), grey);
+  var low = mixColor(mixColor([8, 13, 27], [153, 201, 242], day), mixColor([5, 6, 9], [168, 176, 186], day), grey);
+  low = mixColor(low, [255, 130, 60], lights.twilight * 0.6 * (1 - grey));
+  var gradient = c.createLinearGradient(0, 0, 0, lightSkyCanvas.height);
+  gradient.addColorStop(0, cssColor(top)); gradient.addColorStop(1, cssColor(low));
+  c.fillStyle = gradient; c.fillRect(0, 0, lightSkyCanvas.width, lightSkyCanvas.height);
+}
+function mixColor(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+function cssColor(c) { return "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")"; }
+
+/* =====================================================================
+   RAIN AND SNOW (drawn on a second layer over the sky, in three depths)
+   ===================================================================== */
+function makeRain() {
+  rainDrops = [];
+  RAIN_PER_DEPTH.forEach(function (count, depth) {
+    for (var i = 0; i < count; i++) rainDrops.push({ x: Math.random(), y: Math.random(), depth: depth, rank: i / count });
+  });
+}
+function makeSnow() {
+  snowFlakes = [];
+  SNOW_PER_DEPTH.forEach(function (count, depth) {
+    for (var i = 0; i < count; i++) {
+      snowFlakes.push({ x: Math.random(), y: Math.random(), depth: depth, rank: i / count,
+                        sway: Math.random() * 6.28, size: 0.5 + Math.random() * 1.0 });
+    }
+  });
+}
+// One soft white dot, drawn once and stamped for every flake.
+function makeFlakeSprite() {
+  flakeSprite = document.createElement("canvas");
+  flakeSprite.width = flakeSprite.height = 64;
+  var c = flakeSprite.getContext("2d");
+  var soft = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+  soft.addColorStop(0, "rgba(255,255,255,1)"); soft.addColorStop(0.22, "rgba(255,255,255,.62)"); soft.addColorStop(0.6, "rgba(255,255,255,.14)"); soft.addColorStop(1, "rgba(255,255,255,0)");
+  c.fillStyle = soft; c.fillRect(0, 0, 64, 64);
+}
+function drawRain(dt, light) {
+  if (blend.rain < 0.02) return;
+  var slant = 0.10 + 0.07 * blend.wind;
+  var streakLean = slant * view.width / view.height;      // matches the path the drop really travels on this screen shape
+  var pace = wantsCalm() ? CALM_MOTION : 1;
+  for (var depth = 0; depth < 3; depth++) {
+    var near = (depth + 1) / 3;
+    precip.strokeStyle = "rgba(" + light + "," + (0.07 + 0.17 * near) * (0.5 + 0.5 * blend.rain) + ")";
+    precip.lineWidth = 0.5 + near * 0.8;
+    precip.beginPath();
+    for (var i = 0; i < rainDrops.length; i++) {
+      var drop = rainDrops[i];
+      if (drop.depth !== depth || drop.rank > blend.rain) continue;
+      drop.y += dt * (0.9 + near * 1.5) * pace;
+      if (drop.y > 1.1) { drop.y = -0.1; drop.x = Math.random() * 1.3; }
+      var x = (drop.x - drop.y * slant) * view.width, y = drop.y * view.height, length = 6 + near * 22;
+      precip.moveTo(x, y); precip.lineTo(x - length * streakLean, y + length);
+    }
+    precip.stroke();
+  }
+}
+function drawSnow(dt) {
+  if (blend.snow < 0.02) return;
+  var pace = wantsCalm() ? CALM_MOTION : 1;
+  for (var i = 0; i < snowFlakes.length; i++) {
+    var flake = snowFlakes[i];
+    if (flake.rank > blend.snow) continue;
+    var near = (flake.depth + 1) / 3;
+    flake.y += dt * (0.035 + near * 0.085) * pace;
+    if (flake.y > 1.08) { flake.y = -0.08; flake.x = Math.random(); }
+    var drift = Math.sin(clock.seconds * (0.5 + near * 0.5) + flake.sway) * (8 + near * 22) + clock.seconds * 6 * near;
+    var x = ((flake.x * view.width + drift) % (view.width + 60) + view.width + 60) % (view.width + 60) - 30;
+    var size = (flake.depth === 2 ? NEAR_FLAKE_PX : 3 + flake.depth * 5) * flake.size;
+    precip.globalAlpha = (flake.depth === 2 ? 0.20 : 0.55 + 0.35 * near) * blend.snow;
+    precip.drawImage(flakeSprite, x - size / 2, flake.y * view.height - size / 2, size, size);
+  }
+  precip.globalAlpha = 1;
+}
+function drawPrecipitation(dt, lights) {
+  precip.clearRect(0, 0, view.width, view.height);
+  var rainLight = lights.day > 0.5 ? "225,235,245" : "120,140,175";
+  drawRain(dt, rainLight);
+  drawSnow(dt);
+}
+
+/* =====================================================================
+   READOUT: the words over the sky
+   ===================================================================== */
+function clockHour(ms, utcOffsetSeconds) {
+  var local = new Date(ms + utcOffsetSeconds * 1000), hour = local.getUTCHours();
+  return { hour12: hour % 12 === 0 ? 12 : hour % 12, minutes: local.getUTCMinutes(), suffix: hour < 12 ? "AM" : "PM", weekday: local.getUTCDay() };
+}
+function timeText(ms, utcOffsetSeconds) {
+  var c = clockHour(ms, utcOffsetSeconds);
+  return c.hour12 + ":" + (c.minutes < 10 ? "0" + c.minutes : c.minutes) + " " + c.suffix;
+}
+function hourText(ms, utcOffsetSeconds) {
+  var c = clockHour(ms, utcOffsetSeconds);
+  return c.hour12 + " " + c.suffix;
+}
+function dayNumber(ms, utcOffsetSeconds) { return Math.floor((ms + utcOffsetSeconds * 1000) / DAY_MS); }
+function dayWord(ms, nowMs, utcOffsetSeconds) {
+  var daysAhead = dayNumber(ms, utcOffsetSeconds) - dayNumber(nowMs, utcOffsetSeconds);
+  if (daysAhead === 0) return "Today";
+  if (daysAhead === 1) return "Tomorrow";
+  return WEEKDAYS[clockHour(ms, utcOffsetSeconds).weekday];
+}
+function degreesText(value) { return value === null ? "--" : Math.round(value) + "\u00b0"; }
+function whenText(ms, nowMs, hoursAhead, utcOffsetSeconds, feelsLike) {
+  if (hoursAhead >= NOW_WINDOW_HOURS) return dayWord(ms, nowMs, utcOffsetSeconds) + " \u00b7 " + timeText(ms, utcOffsetSeconds);
+  var text = "Now \u00b7 " + timeText(ms, utcOffsetSeconds);
+  return feelsLike === null ? text : text + " \u00b7 Feels like " + degreesText(feelsLike);
+}
+function highLowText(day) {
+  return day && day.high !== null && day.low !== null ? "High " + degreesText(day.high) + " \u00b7 Low " + degreesText(day.low) : "";
+}
+// Near the poles the sun may not rise or set at all; then the service sends no times, or the same time twice, and this line stays empty.
+function sunTimesText(day, utcOffsetSeconds) {
+  if (!day || !isFinite(day.sunriseMs) || !isFinite(day.sunsetMs) || day.sunriseMs === day.sunsetMs) return "";
+  return "Sunrise " + timeText(day.sunriseMs, utcOffsetSeconds) + " \u00b7 Sunset " + timeText(day.sunsetMs, utcOffsetSeconds);
+}
+// Writes to the page only when the words have changed, not sixty times a second.
+function showText(id, text) {
+  if (shown[id] === text) return;
+  shown[id] = text;
+  document.getElementById(id).textContent = text;
+}
+function showWaitingReadout(ms) {
+  showText("temp", "--"); showText("tempUnit", "");
+  showText("cond", demo ? skyTarget.label : "");
+  showText("whenline", (demo ? "Demo sky \u00b7 " : "") + timeText(ms, place.utcOffsetSeconds));
+  showText("dayline", ""); showText("sunline", "");
+}
+function showForecastReadout(ms) {
+  var offset = place.utcOffsetSeconds, conditions = viewedConditions(), day = dayAt(forecast.days, ms);
+  var feelsLike = forecastIsStale() ? null : forecast.current.feelsLike;       // an old "feels like" beside "Now" would be a lie
+  showText("temp", degreesText(conditions.temp));
+  showText("tempUnit", conditions.temp === null ? "" : TEMPERATURE_UNIT);
+  showText("cond", labelFromCode(conditions.code));
+  showText("whenline", whenText(ms, Date.now(), timeline.offset, offset, feelsLike));
+  showText("dayline", highLowText(day));
+  showText("sunline", sunTimesText(day, offset));
+}
+function updateReadout() {
+  var ms = viewedMoment();
+  if (demo || !forecast) showWaitingReadout(ms); else showForecastReadout(ms);
+}
+function showNotice(message, canRetry) {
+  document.getElementById("noticeText").textContent = message;
+  document.getElementById("retry").style.display = canRetry ? "" : "none";
+  document.getElementById("notice").classList.add("show");
+}
+function hideNotice() { document.getElementById("notice").classList.remove("show"); }
+
+/* =====================================================================
+   MAIN LOOP
+   ===================================================================== */
+function frame(now) {
+  var dt = Math.min(0.05, (now - clock.last) / 1000 || 0.016);
+  watchSpeed(now - clock.last);
+  clock.last = now; clock.seconds += dt;
+  advancePlayback(dt); chooseSkyTarget(); easeWeather(dt); driftClouds(dt); updateLightning(dt);
+  var lights = readSkyLights();
+  if (sky.usable) drawLiveSky(lights); else drawLightSky(lights);
+  drawPrecipitation(dt, lights);
+  markStrip(); updateReadout();
+  requestAnimationFrame(frame);
+}
+
+/* =====================================================================
+   CONTROLS
+   ===================================================================== */
+function setClean(on) {
+  ui.clean = on;
+  document.body.classList.toggle("clean", on);
+}
+function beginSkyTouch(event) {
+  if (stage.setPointerCapture) { try { stage.setPointerCapture(event.pointerId); } catch (ignored) {} }
+  return { x: event.clientX, y: event.clientY, offset: timeline.offset, moved: 0 };
+}
+function dragSky(touch, event) {
+  var dx = event.clientX - touch.x, dy = event.clientY - touch.y;
+  touch.moved = Math.max(touch.moved, Math.sqrt(dx * dx + dy * dy));     // any direction counts, so a swipe is never mistaken for a tap
+  if (touch.moved <= TAP_MAX_MOVE_PX) return;
+  setPlaying(false);
+  setOffset(touch.offset + dx / view.width * DRAG_HOURS_PER_SCREEN);
+}
+// Dragging sideways on the sky moves time. A touch that barely moves counts as a tap and hides or shows everything else.
+function wireSkyTouch() {
+  var touch = null;
+  stage.addEventListener("pointerdown", function (event) { touch = beginSkyTouch(event); });
+  stage.addEventListener("pointermove", function (event) { if (touch) dragSky(touch, event); });
+  stage.addEventListener("pointerup", function () {
+    if (touch && touch.moved <= TAP_MAX_MOVE_PX) setClean(!ui.clean);
+    touch = null;
+  });
+  stage.addEventListener("pointercancel", function () { touch = null; });
+}
+function backToNow() { setPlaying(false); setOffset(0); }
+function wirePlay() {
+  document.getElementById("play").addEventListener("click", function () { setPlaying(!timeline.playing); });
+  document.getElementById("backToNow").addEventListener("click", backToNow);
+}
+function wireSheet() {
+  document.getElementById("placeBtn").addEventListener("click", openSheet);
+  document.getElementById("closeSheet").addEventListener("click", closeSheet);
+  document.getElementById("scrim").addEventListener("click", closeSheet);
+  document.getElementById("useLocation").addEventListener("click", askForLocation);
+  document.getElementById("retry").addEventListener("click", retryForecast);
+}
+function searchNow(event) {
+  if (event.key !== "Enter") return;
+  clearTimeout(loading.searchTimer); runSearch();
+  event.target.blur();                                    // drops the phone keyboard so the results can be seen
+}
+function wireSearch() {
+  var box = document.getElementById("search");
+  box.addEventListener("input", searchSoon);
+  box.addEventListener("keydown", searchNow);
+  box.addEventListener("focus", function () { document.getElementById("sheet").classList.add("typing"); });
+}
+function wireKeyboard() {
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    if (ui.sheetOpen) closeSheet(); else if (ui.clean) setClean(false);
+  });
+}
+// Midnight today at the place being shown, then forward to the asked-for hour.
+function momentAtLocalHour(hour, utcOffsetSeconds, nowMs) {
+  var localMidnight = Math.floor((nowMs + utcOffsetSeconds * 1000) / DAY_MS) * DAY_MS;
+  return localMidnight - utcOffsetSeconds * 1000 + hour * HOUR_MS;
+}
+function startDemo(name, hour) {
+  demo = { ms: momentAtLocalHour(isNaN(hour) ? 15 : hour, place.utcOffsetSeconds, Date.now()) };
+  skyTarget = copyWeather(name);
+  snapWeather();
+}
+function linkParts() {
+  try { return decodeURIComponent(location.hash.replace("#", "")).split(","); } catch (mangled) { return []; }
+}
+// A link can pin one look with no real weather, for example weather.html#storm,19.5,clean
+function readLink() {
+  var parts = linkParts();
+  if (isWeatherName(parts[0])) startDemo(parts[0], parseFloat(parts[1]));
+  if (parts.indexOf("clean") >= 0) setClean(true);
+}
+
+/* =====================================================================
+   VERSION BADGE (tap it to check for a newer build)
+   ===================================================================== */
+var toastTimer = null;
+function showToast(message) {
+  var toast = document.getElementById("toast");
+  toast.textContent = message; toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toast.classList.remove("show"); }, TOAST_MS);
+}
+function buildInPage(html) {
+  var match = /<meta name="build" content="([^"]+)"/.exec(html);
+  return match ? match[1] : null;
+}
+function fetchDeployedBuild() {
+  return fetch(location.pathname, { cache: "no-store" }).then(function (response) { return response.text(); }).then(buildInPage);
+}
+function reloadOnto(build) {
+  location.replace(location.pathname + "?v=" + encodeURIComponent(build) + location.hash);
+}
+function checkForUpdate() {
+  showToast(BUILD + " loaded. Checking for a newer one.");
+  fetchDeployedBuild().then(function (deployed) {
+    if (deployed && deployed !== BUILD) { showToast("Newer build found. Loading it."); setTimeout(function () { reloadOnto(deployed); }, RELOAD_DELAY_MS); }
+    else showToast("You have the newest version.");
+  }).catch(function () { showToast("Could not check. No connection."); });
+}
+// On open: if the server has a different build than the one that just loaded from cache, jump to it once.
+function bustStaleCopy() {
+  var alreadyTried = false;
+  try { alreadyTried = sessionStorage.getItem("weather.bust") === "1"; } catch (ignored) {}
+  var alreadyJumped = /[?&]v=/.test(location.search);       // second guard, for phones where storage is blocked
+  if (alreadyTried || alreadyJumped || location.protocol.indexOf("http") !== 0) return;
+  fetchDeployedBuild().then(function (deployed) {
+    if (!deployed || deployed === BUILD) return;
+    try { sessionStorage.setItem("weather.bust", "1"); } catch (ignored) {}
+    reloadOnto(deployed);
+  }).catch(function () {});
+}
+function wireBadge() {
+  var badge = document.getElementById("mbVer");
+  badge.textContent = BADGE_TEXT;
+  badge.addEventListener("click", checkForUpdate);
+}
+
+/* =====================================================================
+   START
+   ===================================================================== */
+function catchUpTheHourRow() { if (stripIsBehindTheClock()) buildStrip(); }
+function onVisibilityChange() { restartSpeedCheck(); catchUpTheHourRow(); refreshIfStale(); }
+function watchSize() {
+  if (window.ResizeObserver) new ResizeObserver(sizeCanvases).observe(stage);
+  window.addEventListener("resize", sizeCanvases);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", sizeCanvases);
+  document.addEventListener("visibilitychange", onVisibilityChange);
+}
+// Once a minute: fetch a newer forecast if this one is old, and move the hour row along when the hour changes.
+function minuteTick() {
+  refreshIfStale(); catchUpTheHourRow();
+}
+// Akron's clock is an hour different in summer, so it is worked out from its zone name, not fixed.
+function useDefaultPlaceClock() {
+  var offset = utcOffsetForZone(DEFAULT_PLACE.zone, Date.now());
+  if (offset !== null) place.utcOffsetSeconds = offset;
+}
+function restoreSavedPlace() {
+  var saved = readSavedPlace();
+  if (!saved) return;
+  place = makePlace(saved);
+}
+function start() {
+  startSky(); makeRain(); makeSnow(); makeFlakeSprite();
+  skyCanvas.addEventListener("webglcontextlost", onContextLost);
+  skyCanvas.addEventListener("webglcontextrestored", onContextRestored);
+  useDefaultPlaceClock(); restoreSavedPlace(); readLink(); showPlace(); buildStrip();
+  wirePlay(); wireSheet(); wireSearch(); wireSkyTouch(); wireKeyboard(); wireBadge();
+  sizeCanvases(); watchSize(); bustStaleCopy(); loadForecast();
+  setInterval(minuteTick, MINUTE_MS);
+  requestAnimationFrame(frame);
+}
+start();
+</script>
+</body>
+</html>
