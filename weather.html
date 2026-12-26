@@ -3,10 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="build" content="v0.2 · Dec 24 2026">
-<meta name="robots" content="noindex">
-<title>Weather: a live sky</title>
-<meta name="description" content="A weather app where the whole screen is the sky over the place you pick.">
+<meta name="build" content="v0.6 · Dec 26 2026">
+<title>Weather: a free live sky and forecast</title>
+<meta name="description" content="A weather app where the whole screen is the sky over the place you pick, with the next 24 hours, a 7 day forecast, US alerts and up to six forecasts side by side.">
+<link rel="canonical" href="https://motbuchanan.com/weather.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Weather: a free live sky and forecast">
+<meta property="og:description" content="A weather app where the whole screen is the sky over the place you pick, with the next 24 hours, a 7 day forecast, US alerts and up to six forecasts side by side.">
+<meta property="og:url" content="https://motbuchanan.com/weather.html">
+<meta property="og:image" content="https://motbuchanan.com/app/weather.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/jpeg" href="weather-icon.jpg">
+<link rel="apple-touch-icon" href="weather-icon.jpg">
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
   :root{
@@ -35,8 +43,15 @@
   .placeBtn .change{font:600 10px var(--mb-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mb-teal);
     border:1px solid rgba(76,240,224,.4);border-radius:999px;padding:4px 9px;white-space:nowrap;text-shadow:none;background:var(--mb-glass)}
   .small{font:500 11px/1.6 var(--mb-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mb-ink);overflow-wrap:anywhere}
-  .temp{font:200 clamp(60px,20vw,96px)/1 var(--mb-ui);letter-spacing:-.03em;margin-top:6px}
-  .temp small{font:600 .24em var(--mb-mono);letter-spacing:.04em;margin-left:.2em;vertical-align:.9em}
+  .temp{display:block;pointer-events:auto;background:none;border:0;padding:0;color:var(--mb-ink);text-shadow:inherit;text-align:left;cursor:pointer;
+    font:200 clamp(60px,20vw,96px)/1 var(--mb-ui);letter-spacing:-.03em;margin-top:6px}
+  .alertPill{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;max-width:100%;margin:8px 0 0;padding:0 14px;border-radius:13px;
+    border:1px solid var(--mb-orange);background:rgba(245,152,71,.22);color:var(--mb-ink);font:700 14px/1.25 var(--mb-ui);text-align:left;text-shadow:none;cursor:pointer;overflow-wrap:anywhere}
+  .alertPill[hidden]{display:none}
+  /* the small F or C sits in an outlined chip, the same shape as Change, so it reads as something to tap */
+  .temp small{display:inline-block;font:600 .2em var(--mb-mono);letter-spacing:.04em;margin-left:.5em;vertical-align:1.6em;color:var(--mb-teal);
+    border:1px solid rgba(76,240,224,.4);border-radius:999px;padding:.35em .8em;text-shadow:none;background:var(--mb-glass)}
+  .temp small:empty{display:none}
   .cond{font:700 clamp(15px,4.4vw,18px)/1.3 var(--mb-ui);margin:2px 0 4px}
   .notice{pointer-events:auto;display:none;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px;max-width:440px;
     background:rgba(16,21,28,.92);border:1px solid var(--mb-line);border-radius:13px;padding:10px 12px;text-shadow:none;font:600 13px/1.35 var(--mb-ui)}
@@ -45,7 +60,10 @@
 
   /* the next 24 hours, along the bottom */
   .dock{position:fixed;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));
-    bottom:calc(48px + env(safe-area-inset-bottom));display:flex;align-items:stretch;gap:8px;transition:opacity .35s,transform .35s,visibility 0s}
+    bottom:calc(48px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;transition:opacity .35s,transform .35s,visibility 0s}
+  .dockRow{display:flex;flex-wrap:wrap;gap:8px}
+  .dockRow .ghost{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .dockMain{display:flex;align-items:stretch;gap:8px}
   .round{flex:0 0 auto;width:52px;border-radius:16px;border:1px solid var(--mb-line);background:var(--mb-glass);color:var(--mb-ink);
     display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .round svg{width:18px;height:18px;fill:currentColor;pointer-events:none}
@@ -62,7 +80,7 @@
   .hour i.wet{background:var(--mb-teal)}
   .hour i.snowy{background:#fff}
   .hour[aria-pressed="true"]{background:rgba(245,152,71,.2);border-color:var(--mb-orange)}
-  .nowBtn{position:absolute;right:0;bottom:calc(100% + 8px);display:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .nowBtn{margin-left:auto;display:none}
   .dock.ahead .nowBtn{display:block}
   .stripNote{align-self:center;padding:0 10px;font:600 12px var(--mb-ui);color:var(--mb-soft)}
 
@@ -81,7 +99,7 @@
   .sheetHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
   .sheet h2{margin:0;font:800 20px/1.2 var(--mb-ui);letter-spacing:-.02em}
   .primary{display:block;width:100%;min-height:48px;background:var(--mb-teal);color:#06110f;font:800 15px var(--mb-ui);border:0;border-radius:13px;padding:13px 18px;cursor:pointer}
-  .primary[disabled]{opacity:.6}
+  .primary[disabled],.ghost[disabled]{opacity:.6}
   .ghost{min-height:44px;padding:0 16px;border-radius:13px;border:1px solid var(--mb-line);background:var(--mb-glass);
     color:var(--mb-ink);font:700 14px var(--mb-ui);cursor:pointer;white-space:nowrap}
   .fine{font:500 13px/1.5 var(--mb-ui);color:var(--mb-soft);margin:10px 0 16px}
@@ -93,7 +111,49 @@
   .results button{display:block;width:100%;min-height:48px;text-align:left;background:none;border:0;border-bottom:1px solid var(--mb-line);
     color:var(--mb-ink);font:600 15px/1.3 var(--mb-ui);padding:10px 4px;cursor:pointer;overflow-wrap:anywhere}
   .results p{margin:10px 4px;font:500 13px var(--mb-ui);color:var(--mb-soft)}
-  button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--mb-teal);outline-offset:2px}
+  /* the week sheet */
+  .sheet h3{margin:0 0 2px;font:800 16px/1.25 var(--mb-ui)}
+  .alert{border:1px solid var(--mb-orange);background:rgba(245,152,71,.12);border-radius:13px;padding:12px;margin:0 0 8px}
+  .alert .small{color:var(--mb-soft)}
+  .alert summary{padding:14px 0;cursor:pointer;color:var(--mb-teal);font:700 13px var(--mb-ui)}
+  .alertText{margin:0;white-space:pre-line;font:500 13px/1.5 var(--mb-ui);color:var(--mb-soft);overflow-wrap:anywhere}
+  .dayHead,.dayRow{display:grid;grid-template-columns:minmax(0,1.5fr) 52px 40px minmax(40px,1fr) 40px;align-items:center;gap:8px}
+  .dayHead{font:600 10px var(--mb-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mb-dim);margin:16px 0 2px}
+  .dayHead span:nth-child(n+2),.dayRow .chance,.dayRow .lo,.dayRow .hi{text-align:right}
+  .dayRow{min-height:52px;border-bottom:1px solid var(--mb-line)}
+  .dayName b{display:block;font:700 15px/1.2 var(--mb-ui)}
+  .dayName span{display:block;font:500 12px/1.3 var(--mb-ui);color:var(--mb-soft);overflow-wrap:anywhere}
+  .dayRow .chance{font:600 12px var(--mb-mono);color:var(--mb-teal)}
+  .dayRow .lo{font:600 15px var(--mb-ui);color:var(--mb-soft)}
+  .dayRow .hi{font:700 15px var(--mb-ui)}
+  .range{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.1)}
+  .range i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--mb-teal),var(--mb-orange))}
+  /* the compare sheet */
+  .seg{display:flex;gap:8px;margin:0 0 12px}
+  .seg .ghost{flex:1}
+  .ghost[aria-pressed="true"]{background:rgba(245,152,71,.2);border-color:var(--mb-orange)}
+  .cmpSummary{margin:0;min-height:21px;font:700 15px/1.4 var(--mb-ui)}
+  .cmpHead,.cmpTop{display:grid;grid-template-columns:minmax(0,1fr) 62px 40px 40px;align-items:center;gap:8px}
+  .cmpHead{font:600 10px var(--mb-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mb-dim);margin:16px 0 2px}
+  .cmpHead span:nth-child(n+2),.cmpTop .chance,.cmpTop .lo,.cmpTop .hi{text-align:right}
+  .cmpRow{padding:10px 0 4px;border-bottom:1px solid var(--mb-line)}
+  .cmpName b{display:block;font:700 15px/1.2 var(--mb-ui);overflow-wrap:anywhere}
+  .cmpName span{display:block;font:500 12px/1.3 var(--mb-ui);color:var(--mb-soft);overflow-wrap:anywhere}
+  .cmpTop .chance{font:600 12px var(--mb-mono);color:var(--mb-teal)}
+  .cmpTop .lo{font:600 15px var(--mb-ui);color:var(--mb-soft)}
+  .cmpTop .hi{font:700 15px var(--mb-ui)}
+  .cmpBottom{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+  .cmpCond{min-width:0;font:600 14px/1.3 var(--mb-ui);overflow-wrap:anywhere}
+  .cmpUse{flex:0 0 auto;padding:0 12px;font-size:13px}
+  .cmpTag{flex:0 0 auto;font:600 10px var(--mb-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mb-orange);
+    border:1px solid var(--mb-orange);border-radius:999px;padding:5px 10px;white-space:nowrap}
+  .choose{margin:0 0 14px;border:1px solid var(--mb-line);border-radius:13px;padding:0 12px}
+  .choose summary{padding:15px 0;cursor:pointer;color:var(--mb-teal);font:700 14px var(--mb-ui)}
+  .choice{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--mb-line);cursor:pointer}
+  .choice input{flex:0 0 auto;width:22px;height:22px;margin:0;accent-color:var(--mb-teal)}
+  .choice b{display:block;font:700 14px/1.2 var(--mb-ui)}
+  .choice span span{display:block;font:500 12px/1.3 var(--mb-ui);color:var(--mb-soft);overflow-wrap:anywhere}
+  button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--mb-teal);outline-offset:2px}
 
   /* clean view: fade out, then drop out of the tab order once the fade is done */
   body.clean .readout,body.clean .dock,body.clean .mb-ver{opacity:0;pointer-events:none;visibility:hidden;
@@ -111,11 +171,17 @@
   .toast.show{opacity:1}
 
   @media (orientation:landscape) and (max-height:520px){
-    .readout{padding-bottom:30px}
+    .readout{padding-bottom:30px;padding-right:58vw}
     .temp{font-size:48px;margin-top:0}
-    #coords,#sunline{display:none}
-    .notice{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));margin:0;max-width:280px}
+    #coords,#sunline,#dayline,#sourceline{display:none}
+    .placeBtn{flex-wrap:nowrap;font-size:20px}
+    .placeBtn .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .alertPill{min-height:36px;margin-top:4px}
+    .dockRow{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));justify-content:flex-end;max-width:56vw}
+    .dockRow .ghost{padding:0 10px;font-size:13px}
+    .notice{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));margin:0;max-width:280px;top:calc(118px + env(safe-area-inset-top))}
   }
+  @media (max-width:340px){ .dockRow .ghost{padding:0 10px} }
   @media (prefers-reduced-motion:reduce){ .readout,.dock,.sheet,.mb-ver,.toast{transition:none} }
 </style>
 </head>
@@ -131,21 +197,29 @@
 <div class="readout" id="readout">
   <button class="placeBtn" id="placeBtn" type="button" aria-haspopup="dialog"><span class="name" id="placeName">Akron, Ohio</span><span class="change">Change</span></button>
   <div class="small" id="coords"></div>
-  <div class="temp"><span id="temp">--</span><small id="tempUnit"></small></div>
+  <button type="button" class="temp" id="tempBtn" aria-label="Temperature"><span id="temp">--</span><small id="tempUnit"></small></button>
   <div class="cond" id="cond"></div>
   <div class="small" id="whenline"></div>
   <div class="small" id="dayline"></div>
   <div class="small" id="sunline"></div>
+  <div class="small" id="sourceline"></div>
+  <button type="button" class="alertPill" id="alertPill" aria-haspopup="dialog" hidden></button>
   <div class="notice" id="notice" role="status"><span id="noticeText"></span><button type="button" class="ghost" id="retry">Try again</button></div>
 </div>
 
 <div class="dock" id="dock">
-  <button type="button" class="ghost nowBtn" id="backToNow">Back to now</button>
-  <button type="button" class="round" id="play" aria-label="Play the next 24 hours">
-    <svg class="playIcon" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.5z"/></svg>
-    <svg class="pauseIcon" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3h3.5v12H4zM10.5 3H14v12h-3.5z"/></svg>
-  </button>
-  <div class="strip" id="strip" role="group" aria-label="The next 24 hours"></div>
+  <div class="dockRow">
+    <button type="button" class="ghost" id="weekBtn" aria-haspopup="dialog">7 days</button>
+    <button type="button" class="ghost" id="compareBtn" aria-haspopup="dialog">Compare</button>
+    <button type="button" class="ghost nowBtn" id="backToNow">Back to now</button>
+  </div>
+  <div class="dockMain">
+    <button type="button" class="round" id="play" aria-label="Play the next 24 hours">
+      <svg class="playIcon" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.5z"/></svg>
+      <svg class="pauseIcon" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3h3.5v12H4zM10.5 3H14v12h-3.5z"/></svg>
+    </button>
+    <div class="strip" id="strip" role="group" aria-label="The next 24 hours"></div>
+  </div>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -155,14 +229,40 @@
     <button type="button" class="ghost" id="closeSheet">Close</button>
   </div>
   <button type="button" class="primary" id="useLocation">Use my location</button>
-  <p class="fine" id="locationNote" role="status">Your device will ask you first. Your location goes from this device straight to the weather services, rounded to about half a mile. I never see it. The last place you pick is saved on this device and nowhere else.</p>
+  <p class="fine" id="locationNote" role="status">Your device will ask you first. Your location goes from this device straight to the weather services, rounded to about half a mile. I never see it. The last place you pick, your F or C choice and your forecast choices are saved on this device and nowhere else.</p>
   <label class="fieldLabel" for="search">Or search for a city</label>
   <input id="search" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" placeholder="Cleveland, Lisbon, Osaka">
   <div class="results" id="results" aria-live="polite"></div>
-  <p class="fine">Forecast by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Place search from GeoNames. Town names for US locations by the National Weather Service.</p>
+  <p class="fine">Forecast by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Place search from GeoNames. Alerts and town names for US locations by the National Weather Service.</p>
 </div>
-
-<button class="mb-ver" id="mbVer" type="button">v0.2 &middot; Dec 24</button>
+<div class="sheet" id="weekSheet" role="dialog" aria-modal="true" aria-labelledby="weekTitle">
+  <div class="sheetHead">
+    <h2 id="weekTitle">The week</h2>
+    <button type="button" class="ghost" id="closeWeek">Close</button>
+  </div>
+  <div id="alertBox"></div>
+  <div class="dayHead" aria-hidden="true"><span>Day</span><span>Chance</span><span>Low</span><span></span><span>High</span></div>
+  <div id="dayRows" role="list"></div>
+</div>
+<div class="sheet" id="compareSheet" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+  <div class="sheetHead">
+    <h2 id="compareTitle">Compare forecasts</h2>
+    <button type="button" class="ghost" id="closeCompare">Close</button>
+  </div>
+  <div class="seg" role="group" aria-label="Which day">
+    <button type="button" class="ghost" id="cmpToday" aria-pressed="true">Today</button>
+    <button type="button" class="ghost" id="cmpTomorrow" aria-pressed="false">Tomorrow</button>
+  </div>
+  <details class="choose" id="cmpChoose">
+    <summary>Choose which forecasts to show</summary>
+    <div id="cmpChoices"></div>
+  </details>
+  <p class="cmpSummary" id="cmpSummary" role="status"></p>
+  <div class="cmpHead" aria-hidden="true"><span>Forecast</span><span>Rain/snow</span><span>Low</span><span>High</span></div>
+  <div id="cmpRows" role="list"></div>
+  <p class="fine">Each row is a forecast of the same day, which is why two weather apps rarely show the same numbers. Best Match is Open-Meteo's own pick from models like these, so it is left out of the count at the top. A percent is the chance of rain or snow. Inches or mm is how much water a model expects when it gives no chance. The models come through <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. The Weather Service row is the official US forecast and cannot paint the sky.</p>
+</div>
+<button class="mb-ver" id="mbVer" type="button">v0.6 &middot; Dec 26</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- The sky itself. This small program runs once for every pixel, every frame, on the graphics chip. -->
@@ -384,15 +484,15 @@ void main(){
 /* =====================================================================
    SETTINGS: every number you might want to tune lives here
    ===================================================================== */
-var BUILD = "v0.2 · Dec 24 2026";
-var BADGE_TEXT = "v0.2 · Dec 24";
+var BUILD = "v0.6 · Dec 26 2026";
+var BADGE_TEXT = "v0.6 · Dec 26";
 
 // Where the app opens before the visitor picks anywhere else.
 var DEFAULT_PLACE = { name: "Akron, Ohio", lat: 41.08, lon: -81.52, zone: "America/New_York", winterOffsetSeconds: -18000 };
 var FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 var SEARCH_URL = "https://geocoding-api.open-meteo.com/v1/search";
 var NWS_POINT_URL = "https://api.weather.gov/points/";
-var STORAGE_KEY = "weather.v1";      // the only thing saved on the device: the last place
+var STORAGE_KEY = "weather.v1";      // the only thing saved on the device: the last place, the F or C choice and the forecast choices
 var COORD_DECIMALS = 2;              // two decimals is about half a mile; nothing more exact ever leaves the phone
 var TIMELINE_HOURS = 24;
 var NOW_WINDOW_HOURS = 0.05;         // closer to the present than this still reads as "Now"
@@ -404,8 +504,16 @@ var RETRY_CAP_MS = 10 * MINUTE_MS;   // the longest wait between automatic tries
 var RELOAD_DELAY_MS = 700;           // long enough to read "Newer build found" before the page reloads
 var LOCATION_GIVE_UP_MS = 45000;     // how long to wait on a location prompt nobody answers
 var MAX_NAME_LENGTH = 80;
-var TEMPERATURE_UNIT = "F";
-var US_BOX = { south: 18, north: 72, west: -180, east: -65 };   // rough box around the 50 states, for the US-only town lookup
+var NWS_ALERTS_URL = "https://api.weather.gov/alerts/active";
+var SEVERITY_ORDER = ["Extreme", "Severe", "Moderate", "Minor"];   // how the weather service ranks alerts, worst first
+var MIN_BAR_PERCENT = 6;             // a day whose high and low are nearly equal still gets a visible bar
+// Rough boxes around the places the US National Weather Service covers. Anything outside them is never sent to that service.
+var US_BOXES = [
+  { south: 17, north: 72, west: -180, east: -64 },     // the 50 states, Puerto Rico, the US Virgin Islands
+  { south: 13, north: 21, west: 144, east: 147 },      // Guam and the Northern Marianas
+  { south: -15, north: -10, west: -172, east: -168 }   // American Samoa
+];
+var MY_LOCATION = "My location";     // the name a located spot carries until the weather service names its town
 var UNREADABLE = "not a forecast";   // error names, so a failed load can say what went wrong
 var REFUSED = "service refused";
 var FORECAST_STALE_MS = 20 * MINUTE_MS;
@@ -465,7 +573,12 @@ var forecast = null;                                         // filled in by loa
 var loading = { forecast: false, forecastTicket: 0, failures: 0, lastTryAt: 0,
                 searchTicket: 0, searchTimer: null, locationTicket: 0, locationTimer: null };
 var timeline = { offset: 0, playing: false, firstHourMs: 0, shownCell: -1 };   // offset = hours ahead of right now
-var ui = { clean: false, sheetOpen: false };
+var ui = { clean: false, sheetOpen: "", sheetOpener: null };   // sheetOpen holds the id of the open sheet, or nothing
+// Each sheet: the button that closes it, and the button focus goes back to afterwards.
+var SHEETS = { sheet: { close: "closeSheet", opener: "placeBtn" }, weekSheet: { close: "closeWeek", opener: "weekBtn" },
+               compareSheet: { close: "closeCompare", opener: "compareBtn" } };
+var settings = { unit: "F", source: "best", shown: [] };     // unit: F or C (the service answers in F, the app converts). source: which forecast paints the sky. shown: the ones ticked for comparing
+var alerts = { status: "idle", list: [] };                   // official warnings for the current place
 var demo = null;                                             // set only by a demo link such as weather.html#storm,19.5
 var skyTarget = copyWeather("partly");                       // what the sky is easing toward
 var memoryStore = null;                                      // stands in for saved storage when the phone blocks it
@@ -716,12 +829,12 @@ function skyTargetFrom(conditions) {
 }
 
 /* ---- asking the service ---- */
-function forecastUrl(where) {
+function forecastUrl(where, source) {
   return FORECAST_URL + "?latitude=" + where.lat.toFixed(COORD_DECIMALS) + "&longitude=" + where.lon.toFixed(COORD_DECIMALS) +
     "&current=temperature_2m,apparent_temperature,weather_code" +
     "&hourly=temperature_2m,weather_code,cloud_cover,precipitation,wind_speed_10m" +
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max" +
-    "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=7";
+    "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=7" + modelPart(source);
 }
 // Fetches a web address and reads the answer as data. Gives up after FETCH_TIMEOUT_MS so nothing hangs forever.
 function fetchJson(url) {
@@ -729,7 +842,11 @@ function fetchJson(url) {
   var timer = setTimeout(function () { if (controller) controller.abort(); }, FETCH_TIMEOUT_MS);
   function stopTimer() { clearTimeout(timer); }
   return fetch(url, controller ? { signal: controller.signal } : {}).then(function (response) {
-    if (!response.ok) throw new Error(REFUSED);
+    if (!response.ok) {
+      var refused = new Error(REFUSED);
+      refused.status = response.status;                     // kept so a caller can tell "no such place" from "service down"
+      throw refused;
+    }
     return response.json();
   }).then(function (json) { stopTimer(); return json; }, function (problem) { stopTimer(); throw problem; });
 }
@@ -737,11 +854,18 @@ function useForecast(fresh) {
   forecast = fresh;
   loading.failures = 0;
   place.utcOffsetSeconds = fresh.utcOffsetSeconds;
-  hideNotice(); buildStrip(); savePlace();
+  hideNotice(); buildStrip(); saveSettings(); loadAlerts();
+  if (ui.sheetOpen === "weekSheet") renderWeek();
+  if (ui.sheetOpen === "compareSheet") renderCompareRows();     // the forecast may have corrected this place's clock, and so its date
+}
+// True when at least one of the coming hours has a temperature. Some models answer politely with nothing inside.
+function hasReadings(fresh) {
+  return fresh.hours.some(function (hour) { return hour.temp !== null; });
 }
 function forecastFailed(problem) {
+  if (sourceHasNothing(problem)) { fallBackToBest(); return; }
   loading.failures++;
-  var unreadable = problem && (problem.message === UNREADABLE || problem.message === REFUSED);
+  var unreadable = problem && (problem.message === UNREADABLE || problem.message === REFUSED || problem.message === EMPTY);
   if (forecast) showNotice("Could not refresh. This is the last forecast I got.", true);
   else showNotice(unreadable ? "The weather service sent something I could not read." : "Could not reach the weather service.", true);
 }
@@ -751,9 +875,10 @@ function loadForecast(force) {
   var ticket = ++loading.forecastTicket;
   loading.forecast = true; loading.lastTryAt = Date.now();
   if (!forecast) showNotice("Getting the forecast.", false);
-  fetchJson(forecastUrl(place)).then(function (json) {
+  fetchJson(forecastUrl(place, skySource())).then(function (json) {
     if (ticket !== loading.forecastTicket) return;
     var fresh = readForecast(json, Date.now());
+    if (!hasReadings(fresh)) throw new Error(EMPTY);
     loading.forecast = false;
     useForecast(fresh);
   }).catch(function (problem) {
@@ -807,16 +932,22 @@ function isUsablePlace(saved) {
   return !!saved && typeof saved.name === "string" && typeof saved.lat === "number" && typeof saved.lon === "number" &&
          Math.abs(saved.lat) <= 90 && Math.abs(saved.lon) <= 180;
 }
-function readSavedPlace() {
+// Everything saved on the device lives under one key: the last place, the temperature unit and the forecast choices.
+function readSaved() {
   try {
     var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    return saved && isUsablePlace(saved.place) ? saved.place : null;
-  } catch (blocked) { return memoryStore; }
+    return saved && typeof saved === "object" ? saved : {};
+  } catch (blocked) { return memoryStore || {}; }
 }
-function savePlace() {
+function readSavedPlace() {
+  var saved = readSaved();
+  return isUsablePlace(saved.place) ? saved.place : null;
+}
+function readSavedUnit() { return readSaved().unit === "C" ? "C" : "F"; }
+function saveSettings() {
   var keep = { name: place.name, lat: place.lat, lon: place.lon, utcOffsetSeconds: place.utcOffsetSeconds };
-  memoryStore = keep;
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ place: keep })); } catch (blocked) {}
+  memoryStore = { place: keep, unit: settings.unit, source: settings.source, shown: settings.shown };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryStore)); } catch (blocked) {}
 }
 function showPlace() {
   showText("placeName", place.name);
@@ -856,7 +987,8 @@ function setPlace(next) {
   cancelLocationRequest(); leaveDemo();
   place = makePlace(next);
   forecast = null;
-  resetTimeline(); buildStrip(); showPlace(); savePlace();
+  useAlerts("idle", []); clearCompare();
+  resetTimeline(); buildStrip(); showPlace(); saveSettings();
   retryForecast();
 }
 
@@ -910,17 +1042,18 @@ function setLocationButton(busy) {
   button.textContent = busy ? "Finding you." : "Use my location";
 }
 function showLocationNote(message) { document.getElementById("locationNote").textContent = message; }
+function insideBox(box, lat, lon) { return lat >= box.south && lat <= box.north && lon >= box.west && lon <= box.east; }
 function couldBeInTheUS(lat, lon) {
-  return lat >= US_BOX.south && lat <= US_BOX.north && lon >= US_BOX.west && lon <= US_BOX.east;
+  return US_BOXES.some(function (box) { return insideBox(box, lat, lon); });
 }
 // Asks the National Weather Service for the nearest town's name. Only called for spots that could be in the US; anywhere else stays "My location".
 function nameMyLocation(forPlace) {
   if (!couldBeInTheUS(forPlace.lat, forPlace.lon)) return;
-  fetchJson(NWS_POINT_URL + forPlace.lat.toFixed(COORD_DECIMALS) + "," + forPlace.lon.toFixed(COORD_DECIMALS)).then(function (json) {
+  fetchJson(nwsPointUrl(forPlace)).then(function (json) {
     var near = json && json.properties && json.properties.relativeLocation && json.properties.relativeLocation.properties;
     if (!near || !near.city || place !== forPlace) return;
     place.name = String(near.state ? near.city + ", " + near.state : near.city).slice(0, MAX_NAME_LENGTH);
-    showPlace(); savePlace();
+    showPlace(); saveSettings();
   }).catch(function () {});
 }
 // Drops any location request still in flight: its answer, if one ever comes, will be ignored.
@@ -930,7 +1063,7 @@ function cancelLocationRequest() {
   setLocationButton(false);
 }
 function onLocated(position) {
-  setPlace({ name: "My location", lat: position.coords.latitude, lon: position.coords.longitude, utcOffsetSeconds: deviceUtcOffsetSeconds() });
+  setPlace({ name: MY_LOCATION, lat: position.coords.latitude, lon: position.coords.longitude, utcOffsetSeconds: deviceUtcOffsetSeconds() });
   closeSheet();
   nameMyLocation(place);
 }
@@ -960,24 +1093,30 @@ function setBackgroundInert(on) {
     if (on) element.setAttribute("inert", ""); else element.removeAttribute("inert");
   });
 }
-function openSheet() {
-  ui.sheetOpen = true;
+function sheetCloseButton(sheetId) { return document.getElementById(SHEETS[sheetId].close); }
+// Opens one of the sheets (place, week or compare). Only one is ever open.
+function openSheet(sheetId) {
+  if (ui.sheetOpen) return;
+  ui.sheetOpen = sheetId; ui.sheetOpener = document.activeElement;
   setPlaying(false); setBackgroundInert(true);
   document.body.classList.add("sheetOpen");
   document.getElementById("scrim").classList.add("show");
-  document.getElementById("sheet").classList.add("show");
-  document.getElementById("closeSheet").focus();
+  document.getElementById(sheetId).classList.add("show");
+  sheetCloseButton(sheetId).focus();
 }
 function closeSheet() {
   if (!ui.sheetOpen) return;
-  ui.sheetOpen = false;
+  var sheet = document.getElementById(ui.sheetOpen), opener = ui.sheetOpener;
+  ui.sheetOpen = ""; ui.sheetOpener = null;
   cancelLocationRequest(); setBackgroundInert(false);
   document.body.classList.remove("sheetOpen");
-  document.getElementById("sheet").classList.remove("typing");
   document.getElementById("scrim").classList.remove("show");
-  document.getElementById("sheet").classList.remove("show");
-  document.getElementById("placeBtn").focus();
+  sheet.classList.remove("typing"); sheet.classList.remove("show");
+  var fallback = document.getElementById(SHEETS[sheet.id].opener);
+  var openerStillThere = opener && opener.focus && !opener.hidden && document.contains(opener);
+  (openerStillThere ? opener : fallback).focus();
 }
+function openPlaceSheet() { openSheet("sheet"); }
 
 /* =====================================================================
    TIMELINE: right now, plus the next 24 hours
@@ -1024,7 +1163,7 @@ function hourCellFacts(hour, position) {
   return { time: position === 0 ? "Now" : hourText(hour.ms, place.utcOffsetSeconds), temp: temp, code: code };
 }
 function hourCellLabel(facts) {
-  return facts.time + ", " + (facts.temp === null ? "no reading" : Math.round(facts.temp) + " degrees") + ", " + labelFromCode(facts.code);
+  return facts.time + ", " + (facts.temp === null ? "no reading" : Math.round(inUnit(facts.temp)) + " degrees") + ", " + labelFromCode(facts.code);
 }
 function hourCell(hour, position) {
   var facts = hourCellFacts(hour, position), cell = document.createElement("button");
@@ -1067,6 +1206,554 @@ function stripIsBehindTheClock() {
   return !!forecast && forecast.hours[hourIndexAt(forecast.hours, Date.now())].ms !== timeline.firstHourMs;
 }
 
+/* =====================================================================
+   WEEK AND ALERTS: the sheet that pulls up from the bottom
+   ===================================================================== */
+// Official warnings come from the US National Weather Service, so they only exist for US places.
+function alertsUrl(where) {
+  return NWS_ALERTS_URL + "?point=" + where.lat.toFixed(COORD_DECIMALS) + "," + where.lon.toFixed(COORD_DECIMALS);
+}
+function severityRank(severity) {
+  var rank = SEVERITY_ORDER.indexOf(severity);
+  return rank < 0 ? SEVERITY_ORDER.length : rank;
+}
+// The service wraps alert text at about 70 letters. This joins those short lines back into paragraphs; blank lines stay.
+function tidyAlertText(text) { return text.replace(/([^\n])\n(?!\n)/g, "$1 "); }
+function readOneAlert(feature) {
+  var facts = feature && feature.properties ? feature.properties : {};
+  var parts = [facts.description, facts.instruction].filter(function (part) { return typeof part === "string" && part; });
+  return { event: String(facts.event || "").slice(0, MAX_NAME_LENGTH), severity: String(facts.severity || ""),
+           endsMs: Date.parse(facts.ends || facts.expires || ""), endIsFirm: !!facts.ends,
+           sender: String(facts.senderName || "").slice(0, MAX_NAME_LENGTH), text: tidyAlertText(parts.join("\n\n")),
+           isReal: (!facts.status || facts.status === "Actual") && facts.messageType !== "Cancel" };
+}
+function hasEnded(alert, nowMs) { return alert.endsMs < nowMs; }
+function sameAlert(a, b) { return a.event === b.event && (a.endsMs === b.endsMs || (isNaN(a.endsMs) && isNaN(b.endsMs))); }
+function withoutRepeats(list) {
+  return list.filter(function (alert, index) {
+    return !list.slice(0, index).some(function (earlier) { return sameAlert(earlier, alert); });
+  });
+}
+// Turns the service's answer into a short list, most serious first. Tests, cancellations, repeats and ended alerts are dropped.
+function readAlerts(json, nowMs) {
+  var real = listOr(json && json.features).map(readOneAlert)
+    .filter(function (alert) { return alert.event && alert.isReal && !hasEnded(alert, nowMs); });
+  return withoutRepeats(real).sort(function (a, b) { return severityRank(a.severity) - severityRank(b.severity); });
+}
+// An alert can run out while the page sits open, so the list is checked against the clock each time it is shown.
+function activeAlerts() {
+  var now = Date.now();
+  return alerts.list.filter(function (alert) { return !hasEnded(alert, now); });
+}
+function alertPillText(list) {
+  if (!list.length) return "";
+  return list.length === 1 ? list[0].event : list[0].event + " +" + (list.length - 1) + " more";
+}
+function showAlertPill() {
+  var pill = document.getElementById("alertPill"), list = activeAlerts(), text = alertPillText(list);
+  if (pill.textContent !== text) pill.textContent = text;
+  pill.hidden = !text;
+  if (text) pill.setAttribute("aria-label", "Weather alert: " + text + ". Open details.");
+}
+function useAlerts(status, list) {
+  alerts = { status: status, list: list };
+  showAlertPill();
+  if (ui.sheetOpen === "weekSheet") renderWeek();
+}
+function loadAlerts() {
+  var forPlace = place;
+  if (demo) return;
+  if (!couldBeInTheUS(place.lat, place.lon)) { useAlerts("outside", []); return; }
+  fetchJson(alertsUrl(place)).then(function (json) {
+    if (place === forPlace) useAlerts("ok", readAlerts(json, Date.now()));
+  }).catch(function (problem) {
+    if (place !== forPlace) return;
+    var notCovered = problem && (problem.status === 400 || problem.status === 404);     // the service's way of saying "not a US spot"
+    if (notCovered) useAlerts("outside", []);
+    else useAlerts("failed", alerts.list);                  // keep showing what was there: a failed check must not hide a live warning
+  });
+}
+function alertsNote() {
+  if (demo) return "A demo sky has no alerts.";
+  if (!forecast) return "Alerts show up with the forecast.";
+  if (alerts.status === "outside") return "I only have alerts for US places.";
+  if (alerts.status === "failed") return "I could not get alerts for this spot just now.";
+  if (alerts.status === "ok") return "No active weather alerts for this spot.";
+  return "Checking for weather alerts.";
+}
+function alertEndsText(alert) {
+  if (!isFinite(alert.endsMs)) return alert.sender;
+  // "ends" is when the weather is due to stop. Without it the service only says when its message lapses, which may be renewed.
+  var until = (alert.endIsFirm ? "Until " : "Through at least ") + dayWord(alert.endsMs, Date.now(), place.utcOffsetSeconds) + " " + timeText(alert.endsMs, place.utcOffsetSeconds);
+  return alert.sender ? until + " \u00b7 " + alert.sender : until;
+}
+function textElement(tag, className, text) {
+  var element = document.createElement(tag);
+  if (className) element.className = className;
+  element.textContent = text;
+  return element;
+}
+function alertCard(alert) {
+  var card = document.createElement("article");
+  card.className = "alert";
+  card.appendChild(textElement("h3", "", alert.event));
+  card.appendChild(textElement("p", "small", alertEndsText(alert)));
+  if (!alert.text) return card;
+  var more = document.createElement("details");
+  more.appendChild(textElement("summary", "", "Read the full alert"));
+  more.appendChild(textElement("p", "alertText", alert.text));
+  card.appendChild(more);
+  return card;
+}
+function renderAlerts() {
+  var box = document.getElementById("alertBox"), list = activeAlerts();
+  box.textContent = "";
+  if (!list.length) { box.appendChild(textElement("p", "fine", alertsNote())); return; }
+  list.forEach(function (alert) { box.appendChild(alertCard(alert)); });
+  if (alerts.status === "failed") box.appendChild(textElement("p", "fine", "I could not recheck these just now."));
+}
+// The coldest low and warmest high of the week, so each day's bar can be placed on the same scale.
+function weekRange(days) {
+  var low = Infinity, high = -Infinity;
+  days.forEach(function (day) {
+    if (day.low !== null) low = Math.min(low, day.low);
+    if (day.high !== null) high = Math.max(high, day.high);
+  });
+  return isFinite(low) && isFinite(high) && high > low ? { low: low, high: high } : null;
+}
+function dayName(day, nowMs, utcOffsetSeconds) { return dayWord(day.ms + DAY_MS / 2, nowMs, utcOffsetSeconds); }
+function rangeBar(day, range) {
+  var track = document.createElement("div"), fill = document.createElement("i");
+  track.className = "range";
+  if (range && day.low !== null && day.high !== null) {
+    var span = range.high - range.low;
+    var width = Math.max(MIN_BAR_PERCENT, (day.high - day.low) / span * 100);
+    fill.style.left = Math.min((day.low - range.low) / span * 100, 100 - width) + "%";     // never past the end of the track
+    fill.style.width = width + "%";
+    track.appendChild(fill);
+  }
+  return track;
+}
+// One spoken sentence for a row, since the column headings are not read out with each number.
+function dayRowLabel(day, nowMs, utcOffsetSeconds) {
+  var parts = [dayName(day, nowMs, utcOffsetSeconds), labelFromCode(day.code)];
+  if (day.rainChance !== null) parts.push(Math.round(day.rainChance) + " percent chance of rain or snow");
+  if (day.low !== null) parts.push("low " + Math.round(inUnit(day.low)));
+  if (day.high !== null) parts.push("high " + Math.round(inUnit(day.high)));
+  return parts.join(", ");
+}
+function dayRow(day, range, nowMs) {
+  var row = document.createElement("div"), name = document.createElement("div");
+  row.className = "dayRow"; name.className = "dayName";
+  row.setAttribute("role", "listitem");
+  row.setAttribute("aria-label", dayRowLabel(day, nowMs, place.utcOffsetSeconds));
+  name.appendChild(textElement("b", "", dayName(day, nowMs, place.utcOffsetSeconds)));
+  name.appendChild(textElement("span", "", labelFromCode(day.code)));
+  row.appendChild(name);
+  row.appendChild(textElement("div", "chance", day.rainChance === null ? "" : Math.round(day.rainChance) + "%"));
+  row.appendChild(textElement("div", "lo", degreesText(day.low)));
+  row.appendChild(rangeBar(day, range));
+  row.appendChild(textElement("div", "hi", degreesText(day.high)));
+  return row;
+}
+// Only today and later: a forecast fetched just before midnight still lists yesterday first.
+function daysFromToday(days, nowMs) {
+  return days.filter(function (day) { return day.ms + DAY_MS > nowMs; });
+}
+function renderDays() {
+  var box = document.getElementById("dayRows"), now = Date.now();
+  box.textContent = "";
+  var days = forecast ? daysFromToday(forecast.days, now) : [];
+  if (!days.length) { box.appendChild(textElement("p", "fine", "The week shows up with the forecast.")); return; }
+  var range = weekRange(days);
+  days.forEach(function (day) { box.appendChild(dayRow(day, range, now)); });
+}
+function renderWeek() {
+  showText("weekTitle", place.name === MY_LOCATION ? "The week here" : "The week in " + place.name);
+  renderAlerts(); renderDays();
+}
+function openWeek() { renderWeek(); openSheet("weekSheet"); }
+
+/* =====================================================================
+   COMPARE: what several forecasts say about the same day
+   ===================================================================== */
+// Every forecast the app can show. "model" is the name Open-Meteo knows it by; an empty model means Open-Meteo's own pick,
+// and no model at all (null) means the forecast comes from somewhere else and can be compared but cannot paint the sky.
+var BEST = "best";
+var SOURCES = [
+  { id: BEST, model: "", name: "Best Match", maker: "Open-Meteo's pick for this spot" },
+  { id: "gfs", model: "gfs_seamless", name: "US model", maker: "NOAA GFS and HRRR" },
+  { id: "ecmwf", model: "ecmwf_ifs025", name: "European model", maker: "ECMWF IFS" },
+  { id: "icon", model: "icon_seamless", name: "German model", maker: "DWD ICON" },
+  { id: "gem", model: "gem_seamless", name: "Canadian model", maker: "Environment Canada GEM" },
+  { id: "nws", model: null, name: "Weather Service", maker: "Official US forecast, low is that night's" }
+];
+var COMPARE_DAYS = 3;                // today, tomorrow and a spare, so an answer that arrives near midnight still holds both
+var MM_PER_INCH = 25.4;
+var NWS_HOST = "https://api.weather.gov/";
+var HTTP_BAD_REQUEST = 400, HTTP_NOT_FOUND = 404;   // what a service answers for a spot or a model it does not cover
+var SMALLEST_MM_SHOWN = 0.05, SMALLEST_INCHES_SHOWN = 0.005;   // less water than this is written as 0
+var WETNESS = ["dry", "rain", "snow", "storm"];   // kinds of day, mildest first
+var EMPTY = "no readings";           // error name for a forecast that arrives with nothing in it
+var compare = { ticket: 0, dayAhead: 0, loadedAt: 0, rows: {} };   // rows holds one answer per source id
+
+function sourceById(id) {
+  for (var i = 0; i < SOURCES.length; i++) if (SOURCES[i].id === id) return SOURCES[i];
+  return null;
+}
+function allSourceIds() { return SOURCES.map(function (source) { return source.id; }); }
+function canPaintSky(id) { var source = sourceById(id); return !!source && source.model !== null; }
+function skySource() { return sourceById(settings.source) || SOURCES[0]; }
+// The forecast on the sky is always shown in the comparison, whatever else is ticked.
+function isShown(id) { return id === settings.source || settings.shown.indexOf(id) >= 0; }
+function shownSources() { return SOURCES.filter(function (source) { return isShown(source.id); }); }
+function modelPart(source) { return source && source.model ? "&models=" + source.model : ""; }
+function compareUrl(where, source) {
+  return FORECAST_URL + "?latitude=" + where.lat.toFixed(COORD_DECIMALS) + "&longitude=" + where.lon.toFixed(COORD_DECIMALS) +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum" +
+    "&temperature_unit=fahrenheit&timezone=auto&forecast_days=" + COMPARE_DAYS + modelPart(source);
+}
+function nwsPointUrl(where) { return NWS_POINT_URL + where.lat.toFixed(COORD_DECIMALS) + "," + where.lon.toFixed(COORD_DECIMALS); }
+// The weather service answers with the address of its forecast. Only an address on its own site is ever followed.
+function isNwsAddress(address) { return typeof address === "string" && address.indexOf(NWS_HOST) === 0; }
+
+/* ---- reading the answers into one shape: date, high, low, label, kind, chance, amountMm ---- */
+// For comparing, every kind of dry day counts as the same answer.
+function kindFromCode(code) {
+  var key = weatherFromCode(code);
+  return key === "rain" || key === "snow" || key === "storm" ? key : "dry";
+}
+function readModelDays(json) {
+  var daily = json && json.daily, days = [];
+  if (!daily || !Array.isArray(daily.time)) throw new Error(UNREADABLE);
+  var codes = listOr(daily.weather_code), highs = listOr(daily.temperature_2m_max), lows = listOr(daily.temperature_2m_min);
+  var chances = listOr(daily.precipitation_probability_max), amounts = listOr(daily.precipitation_sum);
+  for (var i = 0; i < daily.time.length; i++) {
+    var code = numberOr(codes[i], -1);
+    days.push({ date: String(daily.time[i]), high: numberOr(highs[i], null), low: numberOr(lows[i], null),
+                label: code < 0 ? "" : labelFromCode(code), kind: code < 0 ? "" : kindFromCode(code),
+                chance: numberOr(chances[i], null), amountMm: numberOr(amounts[i], null) });
+  }
+  return days;
+}
+// One stretch of the weather service's wording. A "slight chance" of something is counted as dry.
+function kindOfPart(part) {
+  var text = part.trim().toLowerCase();
+  if (text.indexOf("slight chance") === 0) return "dry";
+  if (/thunder|t-storm/.test(text)) return "storm";
+  if (/snow|flurr|sleet|blizzard|wintry|ice pellets/.test(text)) return "snow";
+  if (/rain|shower|drizzle/.test(text)) return "rain";
+  return "dry";
+}
+// The service joins a changing day with "then" ("Rain then Snow Likely"). The wettest stretch names the day.
+function kindFromWords(words) {
+  var kinds = words.split(" then ").map(kindOfPart);
+  return kinds.sort(function (a, b) { return WETNESS.indexOf(b) - WETNESS.indexOf(a); })[0];
+}
+function celsiusToFahrenheit(celsius) { return celsius * 9 / 5 + 32; }
+function periodTempF(period) {
+  var temp = numberOr(period.temperature, null);
+  if (temp === null) return null;
+  return period.temperatureUnit === "C" ? celsiusToFahrenheit(temp) : temp;
+}
+function periodChance(period) {
+  var chance = period.probabilityOfPrecipitation;
+  return chance ? numberOr(chance.value, null) : null;
+}
+// The date a period starts on, as the service writes it ("2026-12-25"). Empty if the start time is missing or not a date.
+function periodDate(period) {
+  var date = String(period.startTime || "").slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "";
+}
+function higherOf(a, b) {
+  if (a === null) return b;
+  return b === null ? a : Math.max(a, b);
+}
+// The weather service speaks in half days ("Today", "Tonight"). This finds the two halves that start on one date.
+function pickHalves(periods, date) {
+  var halves = { day: null, night: null };
+  periods.forEach(function (period) {
+    if (!period || periodDate(period) !== date) return;
+    if (period.isDaytime) halves.day = halves.day || period; else halves.night = period;      // the last night period is the evening one
+  });
+  return halves;
+}
+function periodWords(period) { return period ? String(period.shortForecast || "").slice(0, MAX_NAME_LENGTH) : ""; }
+// True when the night half is the wetter one, so its words belong on the row beside the day's.
+function nightIsWetter(day, night) {
+  var dayChance = periodChance(day), nightChance = periodChance(night);
+  return nightChance !== null && (dayChance === null || nightChance > dayChance) && periodWords(night) !== periodWords(day);
+}
+// The service's own wording for the date, in its "this then that" form: "Sunny then Snow".
+function wordsForDate(day, night) {
+  if (!day) return periodWords(night);
+  if (!night || !periodWords(night) || !nightIsWetter(day, night)) return periodWords(day);
+  return periodWords(day) + " then " + periodWords(night);
+}
+function labelForDate(day, night) {
+  if (!day) return periodWords(night) ? "Tonight: " + periodWords(night) : "";
+  if (wordsForDate(day, night) === periodWords(day)) return periodWords(day);
+  return periodWords(day) + ", then " + periodWords(night) + " at night";
+}
+// Folds the two halves of one date into a single row, in the same shape as a model's day.
+function nwsDayFrom(periods, date) {
+  var halves = pickHalves(periods, date), day = halves.day, night = halves.night;
+  if (!day && !night) return null;
+  var words = wordsForDate(day, night);
+  return { date: date, high: day ? periodTempF(day) : null, low: night ? periodTempF(night) : null,
+           label: labelForDate(day, night), kind: words ? kindFromWords(words) : "",
+           chance: higherOf(day ? periodChance(day) : null, night ? periodChance(night) : null), amountMm: null };
+}
+function periodDates(periods) {
+  var dates = [];
+  periods.forEach(function (period) {
+    var date = period ? periodDate(period) : "";
+    if (date && dates.indexOf(date) < 0) dates.push(date);
+  });
+  return dates;
+}
+function readNwsDays(json) {
+  var periods = json && json.properties && json.properties.periods;
+  if (!Array.isArray(periods) || !periods.length) throw new Error(UNREADABLE);
+  return periodDates(periods).map(function (date) { return nwsDayFrom(periods, date); });
+}
+
+/* ---- asking each source ---- */
+// Files one source's answer, unless the place or the list has changed since the question was asked.
+function setRow(ticket, id, row) {
+  if (ticket !== compare.ticket) return;
+  compare.rows[id] = row;
+  if (ui.sheetOpen === "compareSheet") renderCompareRows();
+}
+function loadModelRow(ticket, source) {
+  fetchJson(compareUrl(place, source)).then(function (json) {
+    setRow(ticket, source.id, { status: "ok", days: readModelDays(json) });
+  }).catch(function () { setRow(ticket, source.id, { status: "failed", days: [] }); });
+}
+function loadNwsRow(ticket, source) {
+  if (!couldBeInTheUS(place.lat, place.lon)) { setRow(ticket, source.id, { status: "outside", days: [] }); return; }
+  fetchJson(nwsPointUrl(place)).then(function (json) {
+    var address = json && json.properties && json.properties.forecast;
+    if (!isNwsAddress(address)) throw new Error(UNREADABLE);
+    return fetchJson(address);
+  }).then(function (json) {
+    setRow(ticket, source.id, { status: "ok", days: readNwsDays(json) });
+  }).catch(function (problem) {
+    var notCovered = problem && (problem.status === HTTP_BAD_REQUEST || problem.status === HTTP_NOT_FOUND);     // the service's way of saying "not a US spot"
+    setRow(ticket, source.id, { status: notCovered ? "outside" : "failed", days: [] });
+  });
+}
+function loadRow(ticket, source) {
+  compare.rows[source.id] = { status: "loading", days: [] };
+  if (source.model === null) loadNwsRow(ticket, source); else loadModelRow(ticket, source);
+}
+// A row needs asking for when nothing is on file for it, or the last try failed.
+function needsAsking(id) { return !compare.rows[id] || compare.rows[id].status === "failed"; }
+function askMissingRows() {
+  shownSources().forEach(function (source) { if (needsAsking(source.id)) loadRow(compare.ticket, source); });
+}
+function loadCompare() {
+  var ticket = ++compare.ticket;
+  compare.rows = {}; compare.loadedAt = Date.now();
+  shownSources().forEach(function (source) { loadRow(ticket, source); });
+}
+// Called when the place changes: the old answers are for somewhere else.
+function clearCompare() { compare.ticket++; compare.rows = {}; compare.loadedAt = 0; }
+function compareIsStale() { return Date.now() - compare.loadedAt > FORECAST_STALE_MS; }
+
+/* ---- the words ---- */
+function localDateText(ms, utcOffsetSeconds) { return new Date(ms + utcOffsetSeconds * 1000).toISOString().slice(0, 10); }
+function comparedDate() { return localDateText(Date.now() + compare.dayAhead * DAY_MS, place.utcOffsetSeconds); }
+function dayOn(row, date) {
+  var days = row ? row.days : [];
+  for (var i = 0; i < days.length; i++) if (days[i] && days[i].date === date) return days[i];
+  return null;
+}
+function kindWord(kind) { return kind === "storm" ? "storms" : kind; }
+// How many forecasts gave each answer, most common first: [["snow", 3], ["dry", 2]].
+function countKinds(days) {
+  var counts = [];
+  days.forEach(function (day) {
+    var found = counts.filter(function (pair) { return pair[0] === day.kind; })[0];
+    if (found) found[1]++; else counts.push([day.kind, 1]);
+  });
+  return counts.sort(function (a, b) { return b[1] - a[1]; });
+}
+function skySummary(days) {
+  var known = days.filter(function (day) { return day.kind; });
+  if (known.length < 2) return "";
+  var counts = countKinds(known);
+  if (counts.length === 1) return "All " + known.length + " call for " + (counts[0][0] === "dry" ? "a dry day" : kindWord(counts[0][0])) + ".";
+  return counts.map(function (pair) { return pair[1] + (pair[1] === 1 ? " says " : " say ") + kindWord(pair[0]); }).join(", ") + ".";
+}
+// How far apart the highest and lowest forecast highs are, in Fahrenheit. Null with fewer than two highs.
+function highSpread(days) {
+  var highs = days.map(function (day) { return day.high; }).filter(function (high) { return high !== null; });
+  return highs.length < 2 ? null : Math.max.apply(null, highs) - Math.min.apply(null, highs);
+}
+function spreadSummary(days) {
+  var spread = highSpread(days);
+  if (spread === null) return "";
+  var apart = Math.round(settings.unit === "C" ? spread * 5 / 9 : spread);
+  if (apart < 1) return "Their highs match.";
+  return "Their highs are " + apart + (apart === 1 ? " degree apart." : " degrees apart.");
+}
+function compareSummary(days) { return [skySummary(days), spreadSummary(days)].filter(Boolean).join(" "); }
+// Chance of rain or snow when the source gives one, else how much it expects to fall.
+function wetText(day) {
+  if (day.chance !== null) return Math.round(day.chance) + "%";
+  if (day.amountMm === null) return "";
+  if (settings.unit === "C") return (day.amountMm < SMALLEST_MM_SHOWN ? "0" : day.amountMm.toFixed(1)) + " mm";
+  var inches = day.amountMm / MM_PER_INCH;
+  return (inches < SMALLEST_INCHES_SHOWN ? "0" : inches.toFixed(2)) + " in";
+}
+function rowNote(row, day) {
+  if (!row || row.status === "loading") return "Asking.";
+  if (row.status === "outside") return "US places only.";
+  if (row.status === "failed") return "No answer just now.";
+  return day ? day.label : "Nothing for this day.";
+}
+// One spoken sentence for a row, since the column headings are not read out with each number.
+function compareRowLabel(source, row, day) {
+  var parts = [source.name, rowNote(row, day) || "no description"];
+  if (day && wetText(day)) parts.push(day.chance !== null ? wetText(day) + " chance of rain or snow" : wetText(day) + " of rain or snow");
+  if (day && day.low !== null) parts.push("low " + Math.round(inUnit(day.low)));
+  if (day && day.high !== null) parts.push("high " + Math.round(inUnit(day.high)));
+  if (source.id === settings.source) parts.push("on the sky now");
+  return parts.join(", ");
+}
+
+/* ---- drawing the sheet ---- */
+function nameBlock(source) {
+  var block = document.createElement("div");
+  block.className = "cmpName";
+  block.appendChild(textElement("b", "", source.name));
+  block.appendChild(textElement("span", "", source.maker));
+  return block;
+}
+function useButton(source) {
+  var button = textElement("button", "ghost cmpUse", "Put on the sky");
+  button.type = "button";
+  button.setAttribute("aria-label", "Put the " + source.name + " forecast on the sky");
+  button.setAttribute("data-source", source.id);
+  button.addEventListener("click", function () { useSource(source.id); });
+  return button;
+}
+function rowAction(source) {
+  if (source.id === settings.source) return textElement("span", "cmpTag", "On the sky");
+  return canPaintSky(source.id) ? useButton(source) : null;
+}
+// Text that is seen but not read aloud, because the row's spoken sentence already says it.
+function quietText(className, text) {
+  var element = textElement("div", className, text);
+  element.setAttribute("aria-hidden", "true");
+  return element;
+}
+function compareRow(source, row, day) {
+  var item = document.createElement("div"), top = document.createElement("div"), bottom = document.createElement("div");
+  item.className = "cmpRow"; top.className = "cmpTop"; bottom.className = "cmpBottom";
+  item.setAttribute("role", "listitem");
+  top.setAttribute("aria-label", compareRowLabel(source, row, day)); top.setAttribute("role", "group");
+  top.appendChild(nameBlock(source));
+  top.appendChild(quietText("chance", day ? wetText(day) : ""));
+  top.appendChild(quietText("lo", day ? degreesText(day.low) : ""));
+  top.appendChild(quietText("hi", day ? degreesText(day.high) : ""));
+  bottom.appendChild(quietText("cmpCond", rowNote(row, day)));
+  var action = rowAction(source);
+  if (action) bottom.appendChild(action);
+  item.appendChild(top); item.appendChild(bottom);
+  return item;
+}
+function showDayButtons() {
+  document.getElementById("cmpToday").setAttribute("aria-pressed", compare.dayAhead === 0 ? "true" : "false");
+  document.getElementById("cmpTomorrow").setAttribute("aria-pressed", compare.dayAhead === 1 ? "true" : "false");
+}
+// Which source's "Put on the sky" button has the keyboard focus, if any. Redrawing the rows would otherwise drop it.
+function focusedSourceId() {
+  var active = document.activeElement;
+  return active && active.getAttribute ? active.getAttribute("data-source") : null;
+}
+function refocusSource(id) {
+  var button = id ? document.querySelector('#cmpRows [data-source="' + id + '"]') : null;
+  if (button) button.focus();
+}
+function renderCompareRows() {
+  var box = document.getElementById("cmpRows"), date = comparedDate(), counted = [], hadFocus = focusedSourceId();
+  box.textContent = "";
+  if (demo) { showText("cmpSummary", "A demo sky has no forecasts to compare. Pick a place first."); return; }
+  shownSources().forEach(function (source) {
+    var row = compare.rows[source.id], day = row && row.status === "ok" ? dayOn(row, date) : null;
+    if (day && source.id !== BEST) counted.push(day);       // Best Match is a pick from the other models, so it gets no vote of its own
+    box.appendChild(compareRow(source, row, day));
+  });
+  showText("cmpSummary", compareSummary(counted));
+  refocusSource(hadFocus);
+}
+function choiceRow(source) {
+  var label = document.createElement("label"), box = document.createElement("input"), words = document.createElement("span");
+  label.className = "choice";
+  box.type = "checkbox"; box.checked = isShown(source.id); box.disabled = source.id === settings.source;
+  box.addEventListener("change", function () { setShown(source.id, box.checked); });
+  words.appendChild(textElement("b", "", source.name));
+  words.appendChild(textElement("span", "", source.id === settings.source ? "On the sky, so always shown" : source.maker));
+  label.appendChild(box); label.appendChild(words);
+  return label;
+}
+function renderChoices() {
+  var box = document.getElementById("cmpChoices");
+  box.textContent = "";
+  SOURCES.forEach(function (source) { box.appendChild(choiceRow(source)); });
+}
+function renderCompare() {
+  showText("compareTitle", place.name === MY_LOCATION ? "Forecasts for here" : "Forecasts for " + place.name);
+  showDayButtons(); renderCompareRows(); renderChoices();
+}
+
+/* ---- what the visitor can change ---- */
+function setCompareDay(dayAhead) { compare.dayAhead = dayAhead; showDayButtons(); renderCompareRows(); }
+// Ticks or unticks one forecast in the comparison, and asks it for its answer the first time it is ticked.
+function setShown(id, on) {
+  var without = settings.shown.filter(function (other) { return other !== id; });
+  settings.shown = on ? without.concat(id) : without;
+  saveSettings();
+  if (on && !demo && needsAsking(id)) loadRow(compare.ticket, sourceById(id));
+  renderCompareRows();
+}
+// Puts a different forecast on the sky: the big temperature, the hour row and the week all follow it from then on.
+function useSource(id) {
+  if (!canPaintSky(id) || id === settings.source) return;
+  settings.source = id; saveSettings();
+  forecast = null;
+  resetTimeline(); buildStrip(); closeSheet(); retryForecast();
+  showToast("Sky forecast: " + skySource().name + ".");
+}
+// A model with nothing for this spot answers with a refusal or an empty forecast.
+function sourceHasNothing(problem) {
+  return settings.source !== BEST && !!problem && (problem.status === HTTP_BAD_REQUEST || problem.message === EMPTY);
+}
+function fallBackToBest() {
+  var name = skySource().name;
+  settings.source = BEST; saveSettings();
+  showToast("No " + name + " forecast for this spot. Back to Best Match.");
+  if (ui.sheetOpen === "compareSheet") renderCompare();
+  retryForecast();
+}
+function openCompare() {
+  var startOver = !Object.keys(compare.rows).length || compareIsStale();
+  if (!demo && startOver) loadCompare();
+  if (!demo && !startOver) askMissingRows();
+  renderCompare(); openSheet("compareSheet");
+}
+function readSavedSource() {
+  var saved = readSaved().source;
+  return canPaintSky(saved) ? saved : BEST;
+}
+function readSavedShown() {
+  var saved = readSaved().shown;
+  if (!Array.isArray(saved)) return allSourceIds();
+  return saved.filter(function (id, index) { return !!sourceById(id) && saved.indexOf(id) === index; });
+}
+function sourceLineText() { return settings.source === BEST ? "" : skySource().name + " forecast"; }
 /* =====================================================================
    WEATHER BLENDING AND LIGHTNING
    ===================================================================== */
@@ -1214,10 +1901,11 @@ function drawSnow(dt) {
   }
   precip.globalAlpha = 1;
 }
+// Rain is drawn pale by day and dim blue at night.
+function rainLightFor(lights) { return lights.day > 0.5 ? "225,235,245" : "120,140,175"; }
 function drawPrecipitation(dt, lights) {
   precip.clearRect(0, 0, view.width, view.height);
-  var rainLight = lights.day > 0.5 ? "225,235,245" : "120,140,175";
-  drawRain(dt, rainLight);
+  drawRain(dt, rainLightFor(lights));
   drawSnow(dt);
 }
 
@@ -1243,7 +1931,13 @@ function dayWord(ms, nowMs, utcOffsetSeconds) {
   if (daysAhead === 1) return "Tomorrow";
   return WEEKDAYS[clockHour(ms, utcOffsetSeconds).weekday];
 }
-function degreesText(value) { return value === null ? "--" : Math.round(value) + "\u00b0"; }
+// The service answers in Fahrenheit. This turns a reading into whichever unit the visitor picked.
+function inUnit(fahrenheit) { return settings.unit === "C" ? (fahrenheit - 32) * 5 / 9 : fahrenheit; }
+function degreesText(value) {
+  if (value === null) return "--";
+  var rounded = Math.round(inUnit(value));
+  return (rounded === 0 ? 0 : rounded) + "\u00b0";         // stops "-0" from showing just below zero
+}
 function whenText(ms, nowMs, hoursAhead, utcOffsetSeconds, feelsLike) {
   if (hoursAhead >= NOW_WINDOW_HOURS) return dayWord(ms, nowMs, utcOffsetSeconds) + " \u00b7 " + timeText(ms, utcOffsetSeconds);
   var text = "Now \u00b7 " + timeText(ms, utcOffsetSeconds);
@@ -1264,20 +1958,20 @@ function showText(id, text) {
   document.getElementById(id).textContent = text;
 }
 function showWaitingReadout(ms) {
-  showText("temp", "--"); showText("tempUnit", "");
+  showText("temp", "--"); showText("tempUnit", settings.unit); showTempButtonLabel(null);
   showText("cond", demo ? skyTarget.label : "");
   showText("whenline", (demo ? "Demo sky \u00b7 " : "") + timeText(ms, place.utcOffsetSeconds));
-  showText("dayline", ""); showText("sunline", "");
+  showText("dayline", ""); showText("sunline", ""); showText("sourceline", sourceLineText());
 }
 function showForecastReadout(ms) {
   var offset = place.utcOffsetSeconds, conditions = viewedConditions(), day = dayAt(forecast.days, ms);
   var feelsLike = forecastIsStale() ? null : forecast.current.feelsLike;       // an old "feels like" beside "Now" would be a lie
   showText("temp", degreesText(conditions.temp));
-  showText("tempUnit", conditions.temp === null ? "" : TEMPERATURE_UNIT);
+  showText("tempUnit", settings.unit); showTempButtonLabel(conditions.temp);
   showText("cond", labelFromCode(conditions.code));
   showText("whenline", whenText(ms, Date.now(), timeline.offset, offset, feelsLike));
   showText("dayline", highLowText(day));
-  showText("sunline", sunTimesText(day, offset));
+  showText("sunline", sunTimesText(day, offset)); showText("sourceline", sourceLineText());
 }
 function updateReadout() {
   var ms = viewedMoment();
@@ -1335,12 +2029,45 @@ function wireSkyTouch() {
   stage.addEventListener("pointercancel", function () { touch = null; });
 }
 function backToNow() { setPlaying(false); setOffset(0); }
+function unitName(unit) { return unit === "C" ? "Celsius" : "Fahrenheit"; }
+// What a screen reader says for the big temperature: the reading first, then what a tap does.
+function tempButtonLabel(tempF) {
+  var other = unitName(settings.unit === "C" ? "F" : "C");
+  if (tempF === null) return "No temperature yet. Tap for " + other + ".";
+  return Math.round(inUnit(tempF)) + " degrees " + unitName(settings.unit) + ". Tap for " + other + ".";
+}
+function showTempButtonLabel(tempF) {
+  var label = tempButtonLabel(tempF);
+  if (shown.tempLabel === label) return;
+  shown.tempLabel = label;
+  document.getElementById("tempBtn").setAttribute("aria-label", label);
+}
+// Tapping the big temperature flips between Fahrenheit and Celsius everywhere, and remembers the choice.
+function toggleUnit() {
+  settings.unit = settings.unit === "C" ? "F" : "C";
+  buildStrip(); saveSettings();
+  if (ui.sheetOpen === "weekSheet") renderWeek();
+  if (ui.sheetOpen === "compareSheet") renderCompareRows();
+  showToast("Showing " + unitName(settings.unit) + ".");
+}
+function wireExtras() {
+  document.getElementById("tempBtn").addEventListener("click", toggleUnit);
+  document.getElementById("weekBtn").addEventListener("click", openWeek);
+  document.getElementById("alertPill").addEventListener("click", openWeek);
+  document.getElementById("closeWeek").addEventListener("click", closeSheet);
+}
+function wireCompare() {
+  document.getElementById("compareBtn").addEventListener("click", openCompare);
+  document.getElementById("closeCompare").addEventListener("click", closeSheet);
+  document.getElementById("cmpToday").addEventListener("click", function () { setCompareDay(0); });
+  document.getElementById("cmpTomorrow").addEventListener("click", function () { setCompareDay(1); });
+}
 function wirePlay() {
   document.getElementById("play").addEventListener("click", function () { setPlaying(!timeline.playing); });
   document.getElementById("backToNow").addEventListener("click", backToNow);
 }
 function wireSheet() {
-  document.getElementById("placeBtn").addEventListener("click", openSheet);
+  document.getElementById("placeBtn").addEventListener("click", openPlaceSheet);
   document.getElementById("closeSheet").addEventListener("click", closeSheet);
   document.getElementById("scrim").addEventListener("click", closeSheet);
   document.getElementById("useLocation").addEventListener("click", askForLocation);
@@ -1441,7 +2168,8 @@ function watchSize() {
 }
 // Once a minute: fetch a newer forecast if this one is old, and move the hour row along when the hour changes.
 function minuteTick() {
-  refreshIfStale(); catchUpTheHourRow();
+  refreshIfStale(); catchUpTheHourRow(); showAlertPill();
+  if (ui.sheetOpen === "compareSheet") renderCompareRows();     // so "Today" moves on at midnight
 }
 // Akron's clock is an hour different in summer, so it is worked out from its zone name, not fixed.
 function useDefaultPlaceClock() {
@@ -1457,8 +2185,9 @@ function start() {
   startSky(); makeRain(); makeSnow(); makeFlakeSprite();
   skyCanvas.addEventListener("webglcontextlost", onContextLost);
   skyCanvas.addEventListener("webglcontextrestored", onContextRestored);
-  useDefaultPlaceClock(); restoreSavedPlace(); readLink(); showPlace(); buildStrip();
-  wirePlay(); wireSheet(); wireSearch(); wireSkyTouch(); wireKeyboard(); wireBadge();
+  useDefaultPlaceClock(); restoreSavedPlace(); settings.unit = readSavedUnit(); settings.source = readSavedSource(); settings.shown = readSavedShown();
+  readLink(); showPlace(); buildStrip();
+  wirePlay(); wireSheet(); wireSearch(); wireExtras(); wireCompare(); wireSkyTouch(); wireKeyboard(); wireBadge();
   sizeCanvases(); watchSize(); bustStaleCopy(); loadForecast();
   setInterval(minuteTick, MINUTE_MS);
   requestAnimationFrame(frame);
