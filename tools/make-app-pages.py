@@ -21,6 +21,7 @@ CAT = {'play': ('Play', '#4cf0e0'), 'learn': ('Learn', '#f59847'),
        'tool': ('Tool', '#ff6fae'), 'make': ('Make', '#b57cff')}
 # what each app is, in a few plain words, for search result titles ("Pocket Shark: a free 3D pool game with a coach")
 SHORT = {
+    'weather': 'a free live sky with the forecast',
     'light-scout': 'a free golden hour planner for photos',
     'rookery': 'a free Hallmark Beauty of Birds checklist',
     'field-journal': 'a free offline bird life list with photo cards',
