@@ -1,6 +1,6 @@
 # fonts/
 
-The site's shared font folder. Started Oct 24 2026. Game Shelf families added Oct 25 2026.
+The site's shared font folder. Started Oct 24 2026. Game Shelf families added Oct 25 2026. First Sting families added Dec 23 2026.
 
 ## The rule
 Every app on motbuchanan.com loads its fonts from this folder. Nothing loads fonts from Google Fonts or any other outside server, so the site's promise holds: nothing leaves your device.
@@ -28,6 +28,9 @@ Every app on motbuchanan.com loads its fonts from this folder. Nothing loads fon
 | Spline Sans Mono | spline-sans-mono.woff2 | 300-700 (variable) | Game Shelf The Orb |
 | Press Start 2P | press-start-2p.woff2 | 400 | Game Shelf Hex Empire |
 | Silkscreen | silkscreen-400.woff2, silkscreen-700.woff2 | 400, 700 | Game Shelf Hex Empire |
+| Anton | anton.woff2 | 400 | First Sting |
+| Rye | rye.woff2 | 400 | First Sting |
+| Barlow | barlow-400.woff2, barlow-600.woff2 | 400, 600 | First Sting |
 
 Latin character set only (English and Western European). Characters outside it fall back to the phone's own fonts.
 
