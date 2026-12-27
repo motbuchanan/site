@@ -1,6 +1,6 @@
 # First Sting image prompts (Dec 26 2026)
 
-21 images, all made and placed. The prompts are kept here in case one needs a redo. Each block below is complete; copy one block, generate, and save the result under the file name above it. Send them to Claude in any order and they get sized and placed. Use Ben's portrait as the reference image only where a block says so.
+23 images are made and placed; their prompts are kept here in case one needs a redo. The 7 at the bottom (v1.1) are still to make. Their frames stay hidden on the page until the photo is in the folder. Each block below is complete; copy one block, generate, and save the result under the file name above it. Send them to Claude in any order and they get sized and placed. Use Ben's portrait as the reference image only where a block says so.
 
 ## The story (2)
 
@@ -119,4 +119,42 @@ A single piece of New School tattoo flash, hand-painted in ink and bright marker
 ### firststing-flash-9.jpg (square, 1:1)
 ```
 A single piece of black and grey tattoo flash, drawn in black ink and grey wash on aged tan paper: one antique hourglass standing upright, front view and symmetrical, with turned wooden posts, sand running through the middle and two small roses resting against the base. Fine black linework, soft grey wash shading, small dot work in the sand, no color. The design sits in the center with wide empty margins. The paper is photographed flat from directly above in soft even light, showing paper grain and a few small stains. No text, no signature, no numbers, no watermark, no frame. Square, 1:1.
+```
+
+## Still to make (7, added for v1.1)
+
+### firststing-practice.jpg (landscape, 3:2)
+```
+A photorealistic photograph, shot from directly above, of one old tattoo apprentice's practice sheet lying on a scarred wooden workbench. The sheet is yellowed paper covered in rows of roses drawn in black ink, some clumsy, some better, showing a year of repetition. In the lower right margin, small and off to the side, is a doodle of a single crooked capital letter "B" with two little insect wings and two antennae growing out of it. The paper has ink smudges, a coffee ring, soft folded corners and a strip of old masking tape. A worn ink pen and one plastic ink cap sit at the edge of the frame. Warm tungsten lamp light from the left, deep shadows, slight film grain, everyday and unposed. The letter "B" appears once (EXACT, no other letters or words). No people, no hands, no brand names, no watermark, no logo. Landscape orientation, 3:2.
+```
+
+### firststing-door.jpg (landscape, 3:2)
+```
+A photorealistic photograph of the front of a small one-room tattoo shop on a brick city street at dusk, in 2012. The camera faces a black-painted wooden door with one large glass pane. Painted on the glass by a sign painter is a single plain bumblebee: heavy cream outline, a rounded gold body with three simple black stripes, two rounded wings, two antennae and a short straight stinger, nothing extra. Warm lamp light glows through the glass from inside and catches the brush strokes of the paint. The brick is dark and slightly wet from rain, and the brass door handle is worn. The door sits in the middle of the frame with brick on both sides. Honest and unpolished, slight film grain, shallow depth of field, 35mm lens. No people, no words, no letters, no numbers, no street signs, no watermark, no logo other than the painted bee. Landscape orientation, 3:2.
+```
+
+### firststing-big-back.jpg (portrait, 4:5)
+```
+A photorealistic photograph of a fully healed, large American Traditional tattoo across a man's whole upper back: a three-masted sailing ship under full sail on curling waves, with two swallows above it and a rope border below. Heavy black outlines, a short classic palette of brick red, mustard gold and teal green, solid saturated fills, strong black shading. The design runs from shoulder blade to shoulder blade and follows the shape of the back. The ink is settled into the skin with a matte finish, natural skin texture with a few freckles, no redness and no shine. He is an adult man seen from behind, standing, shirtless from the waist up, head turned away and cropped at the hairline. A tattoo studio with black walls is blurred behind him. Warm tungsten lamp light from the left, deep shadows, shallow depth of field, 85mm lens. No words on the ship, no text, no watermark, no logo, no plastic wrap. Portrait orientation, 4:5.
+```
+
+### firststing-big-chest.jpg (portrait, 4:5)
+```
+A photorealistic photograph of a fully healed black and grey tattoo across an adult man's upper chest: two swallows facing each other, one below each collarbone, with a pair of open roses and leaves meeting at the breastbone between them. Smooth grey-wash shading built in soft layers, fine stippling, crisp black linework, no color at all. The ink is settled into the skin with a matte finish, natural skin texture and a little chest hair, no redness and no shine. The frame runs from his chin to the bottom of his ribs, his face out of the picture, an open dark work shirt pulled to the sides. A tattoo studio with black walls is blurred behind him. Warm tungsten lamp light from the left, deep shadows, shallow depth of field, 85mm lens. Monochrome tattoo on natural skin. No text, no watermark, no logo, no plastic wrap. Portrait orientation, 4:5.
+```
+
+### firststing-big-arm.jpg (portrait, 4:5)
+```
+A photorealistic photograph of one adult's outer forearm that has been collected slowly over six years: exactly eight small, separate, healed American Traditional tattoos with bare skin showing between them. The eight are a horseshoe, a swallow, a lit candle, a pair of dice, a small dagger, a rose, an anchor and a spider. Each is about two inches tall with heavy black outlines and flat red, gold and green fills. The older ones are slightly softer and more faded; the horseshoe near the wrist is the newest and darkest. The ink is settled into the skin with a matte finish, natural skin texture and arm hair, no redness. The forearm fills the frame, resting on a black padded armrest, a tattoo studio with black walls blurred behind. Warm tungsten lamp light, deep shadows, shallow depth of field, 85mm lens. No text, no numbers, no watermark, no logo, no plastic wrap. Portrait orientation, 4:5.
+```
+
+### firststing-cover-before.jpg (portrait, 4:5)
+```
+A photorealistic photograph of an old, badly aged tattoo on an adult man's outer upper arm: a tribal armband about two inches tall that wraps around the arm, made of plain curved spikes. The black has faded to a blurry blue-grey, the edges are blown out and uneven, and one section is lighter than the rest. The arm is otherwise bare. Natural skin texture, arm hair and a few freckles. He stands side-on in a dark sleeveless shirt, the upper arm and shoulder filling the frame, his face out of the picture, a tattoo studio with black walls and one hanging lamp blurred behind. Warm tungsten lamp light from the left, deep shadows, shallow depth of field, 85mm lens. Honest and unretouched. No text, no watermark, no logo. Portrait orientation, 4:5.
+```
+
+### firststing-cover-after.jpg (portrait, 4:5)
+Make this one after the "before" photo, and attach the "before" photo as the reference image.
+```
+Using the attached photo as the reference, make a photorealistic photograph of the same adult man's upper arm in the same pose, the same dark sleeveless shirt, the same framing, lamp and studio, one year after his old armband was covered with a new tattoo. The new piece is a large, fully healed American Traditional black panther climbing down the arm with two red roses and green leaves around it. The panther's solid black body sits exactly where the old armband was, so none of the old tattoo can be seen. Heavy black outlines, solid black fill with skin-tone highlights, brick red roses, muted green leaves. The new design is about three times the height of the old armband and wraps the outer arm. The ink is settled into the skin with a matte finish, natural skin texture and arm hair, no redness and no shine. Warm tungsten lamp light from the left, deep shadows, shallow depth of field, 85mm lens. His face is out of the picture. No text, no watermark, no logo, no plastic wrap. Portrait orientation, 4:5.
 ```
