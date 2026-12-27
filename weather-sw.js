@@ -1,5 +1,5 @@
 /* Weather's background helper. The cache name MUST match the app's version badge, and changes with every new version. */
-const CACHE = 'weather-v0.7';
+const CACHE = 'weather-v0.8';
 const PAGE = 'weather.html';
 const PATIENCE_MS = 5000;   /* how long to wait for the server before opening the saved copy */
 const FILES = [PAGE, 'weather-manifest.json', 'weather-icon.jpg', 'weather-icon-180.png', 'weather-icon-192.png', 'weather-icon-512.png',

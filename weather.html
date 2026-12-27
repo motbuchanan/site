@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="build" content="v0.7 · Dec 26 2026">
+<meta name="build" content="v0.8 · Dec 27 2026">
 <title>Weather: a free live sky and forecast</title>
 <meta name="description" content="A weather app where the whole screen is the sky over the place you pick, with the next 24 hours, a 7 day forecast, US alerts and up to six forecasts side by side.">
 <link rel="canonical" href="https://motbuchanan.com/weather.html">
@@ -75,17 +75,15 @@
   .round svg{width:18px;height:18px;fill:currentColor;pointer-events:none}
   .round .pauseIcon,.round.playing .playIcon{display:none}
   .round.playing .pauseIcon{display:block}
-  .strip{flex:1;min-width:0;min-height:68px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--mb-glass);
+  .strip{flex:1;min-width:0;min-height:84px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:rgba(8,13,18,.76);
     border:1px solid var(--mb-line);border-radius:16px;padding:6px;box-sizing:border-box;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .strip::-webkit-scrollbar{display:none}
-  .hour{flex:0 0 auto;width:54px;min-height:54px;border-radius:11px;border:1px solid transparent;background:none;color:var(--mb-ink);padding:0;
+  .hour{flex:0 0 auto;width:54px;min-height:70px;border-radius:11px;border:1px solid transparent;background:none;color:var(--mb-ink);padding:0;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;
     font:600 10px var(--mb-mono);letter-spacing:.04em;text-transform:uppercase}
   .hour b{font:700 15px var(--mb-ui);letter-spacing:0}
-  .hour i{display:block;width:22px;height:3px;border-radius:2px;background:rgba(255,255,255,.14)}
-  .hour i.wet{background:var(--mb-teal)}
-  .hour i.snowy{background:#fff}
-  .hour[aria-pressed="true"]{background:rgba(245,152,71,.2);border-color:var(--mb-orange)}
+  .hourIcon{display:block;width:26px;height:26px;pointer-events:none}
+  .hour[aria-pressed="true"]{background:rgba(245,152,71,.14);border-color:var(--mb-orange)}
   .nowBtn{margin-left:auto;display:none}
   .dock.ahead .nowBtn{display:block}
   .dock.ahead .installBtn{display:none}   /* its spot goes to Back to now, so the row never grows a second line */
@@ -170,6 +168,14 @@
   .guide{margin:0 0 8px}
   .guide ol{margin:0;padding:0 0 14px 20px;font:500 14px/1.5 var(--mb-ui);color:var(--mb-ink)}
   .guide li+li{margin-top:6px}
+  /* a phone held sideways has little height, so the hour row goes back to its shorter size */
+  @media (orientation:landscape) and (max-height:430px){
+    .strip{min-height:68px}
+    .hour{min-height:54px;gap:1px}
+    .hourIcon{width:20px;height:20px}
+    .alertPill,#whenline{white-space:nowrap}
+    .alertPill{max-width:none;width:max-content}
+  }
   button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--mb-teal);outline-offset:2px}
 
   /* clean view: fade out, then drop out of the tab order once the fade is done */
@@ -296,7 +302,7 @@
   <div id="installGuides"></div>
   <p class="fine">With no connection it still opens, but it needs one for the forecast. To take it off, remove it like any other app.</p>
 </div>
-<button class="mb-ver" id="mbVer" type="button">v0.7 &middot; Dec 26</button>
+<button class="mb-ver" id="mbVer" type="button">v0.8 &middot; Dec 27</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- The sky itself. This small program runs once for every pixel, every frame, on the graphics chip. -->
@@ -518,8 +524,8 @@ void main(){
 /* =====================================================================
    SETTINGS: every number you might want to tune lives here
    ===================================================================== */
-var BUILD = "v0.7 · Dec 26 2026";
-var BADGE_TEXT = "v0.7 · Dec 26";
+var BUILD = "v0.8 · Dec 27 2026";
+var BADGE_TEXT = "v0.8 · Dec 27";
 
 // Where the app opens before the visitor picks anywhere else.
 var DEFAULT_PLACE = { name: "Akron, Ohio", lat: 41.08, lon: -81.52, zone: "America/New_York", winterOffsetSeconds: -18000 };
@@ -606,7 +612,7 @@ var forecast = null;                                         // filled in by loa
 // Tickets: every request takes a number. If a newer request has started by the time an answer arrives, the old answer is dropped.
 var loading = { forecast: false, forecastTicket: 0, failures: 0, lastTryAt: 0,
                 searchTicket: 0, searchTimer: null, locationTicket: 0, locationTimer: null };
-var timeline = { offset: 0, playing: false, firstHourMs: 0, shownCell: -1 };   // offset = hours ahead of right now
+var timeline = { offset: 0, playing: false, firstHourMs: 0, nowKey: "", shownCell: -1 };   // offset = hours ahead of right now
 var ui = { clean: false, sheetOpen: "", sheetOpener: null };   // sheetOpen holds the id of the open sheet, or nothing
 // Each sheet: the button that closes it, and the button focus goes back to afterwards.
 var SHEETS = { sheet: { close: "closeSheet", opener: "placeBtn" }, weekSheet: { close: "closeWeek", opener: "weekBtn" },
@@ -771,11 +777,11 @@ function restartSpeedCheck() { speedCheck.frames = 0; speedCheck.totalMs = 0; }
 var CODE_TABLE = [
   [0, "clear", "Clear"], [1, "clear", "Mostly clear"], [2, "partly", "Partly cloudy"], [3, "overcast", "Overcast"],
   [45, "fog", "Fog"], [48, "fog", "Freezing fog"],
-  [51, "rain", "Light drizzle"], [53, "rain", "Drizzle"], [55, "rain", "Heavy drizzle"], [56, "rain", "Freezing drizzle"], [57, "rain", "Freezing drizzle"],
-  [61, "rain", "Light rain"], [63, "rain", "Rain"], [65, "rain", "Heavy rain"], [66, "rain", "Freezing rain"], [67, "rain", "Freezing rain"],
+  [51, "rain", "Light drizzle"], [53, "rain", "Drizzle"], [55, "rain", "Heavy drizzle"], [56, "rain", "Light freezing drizzle"], [57, "rain", "Freezing drizzle"],
+  [61, "rain", "Light rain"], [63, "rain", "Rain"], [65, "rain", "Heavy rain"], [66, "rain", "Light freezing rain"], [67, "rain", "Freezing rain"],
   [71, "snow", "Light snow"], [73, "snow", "Snow"], [75, "snow", "Heavy snow"], [77, "snow", "Snow grains"],
   [80, "rain", "Light showers"], [81, "rain", "Showers"], [82, "rain", "Heavy showers"],
-  [85, "snow", "Snow showers"], [86, "snow", "Heavy snow showers"],
+  [85, "snow", "Light snow showers"], [86, "snow", "Heavy snow showers"],
   [95, "storm", "Thunderstorm"], [96, "storm", "Thunderstorm with hail"], [99, "storm", "Thunderstorm with hail"]
 ];
 var UNKNOWN_CODE_ROW = [-1, "partly", "Cloudy"];
@@ -1153,6 +1159,61 @@ function closeSheet() {
 function openPlaceSheet() { openSheet("sheet"); }
 
 /* =====================================================================
+   SMALL WEATHER PICTURES for the hour row
+   ===================================================================== */
+var ICON_SUN = "#f59847", ICON_MOON = "#4cf0e0", ICON_CLOUD = "#e6eef3", ICON_DARK_CLOUD = "#9fb2bf", ICON_RAIN = "#4cf0e0", ICON_SNOW = "#ffffff";
+var CLOUD_PATH = "M7.5 17.5a4 4 0 0 1-.5-8 5.6 5.6 0 0 1 10.7 1 3.6 3.6 0 0 1-.7 7z";
+var MOON_PATH = "M15.5 4.2a8 8 0 1 0 5 12.3A6.8 6.8 0 0 1 15.5 4.2z";
+var BOLT_PATH = "M12.8 13l-3.6 5.2h2.7l-1.2 4.3 4.3-6h-2.8z";
+var SUN_RAYS_PATH = "M12 1.8v2.7M12 19.5v2.7M1.8 12h2.7M19.5 12h2.7M4.8 4.8l1.9 1.9M17.3 17.3l1.9 1.9M4.8 19.2l1.9-1.9M17.3 6.7l1.9-1.9";
+var FOG_PATH = "M4 8h13M7 12h13M4 16h11";
+var SMALL_CORNER = "translate(9.5 0.5) scale(0.56)";   // tucks the sun or moon behind the top right of the cloud
+var RAISED = "translate(0 -3.5)";                         // lifts the cloud to leave room for what falls from it
+var LIGHT_CODES = [51, 56, 61, 66, 71, 77, 80, 85];         // the light versions of rain and snow: two marks, not three
+var SUN_UP_DEGREES = -0.8;                                  // the sun counts as up while its top edge still shows
+
+function svgShape(name, attributes) {
+  var shape = document.createElementNS("http://www.w3.org/2000/svg", name);
+  Object.keys(attributes).forEach(function (key) { shape.setAttribute(key, attributes[key]); });
+  return shape;
+}
+function svgGroup(shapes, transform) {
+  var group = svgShape("g", transform ? { transform: transform } : {});
+  shapes.forEach(function (shape) { group.appendChild(shape); });
+  return group;
+}
+function sunShapes() {
+  return [svgShape("circle", { cx: 12, cy: 12, r: 4.8, fill: ICON_SUN }),
+          svgShape("path", { d: SUN_RAYS_PATH, stroke: ICON_SUN, "stroke-width": 2, "stroke-linecap": "round", fill: "none" })];
+}
+function moonShapes() { return [svgShape("path", { d: MOON_PATH, fill: ICON_MOON })]; }
+function skyLightShapes(isDay) { return isDay ? sunShapes() : moonShapes(); }
+function cloudShape(color) { return svgShape("path", { d: CLOUD_PATH, fill: color }); }
+function fogShape() { return svgShape("path", { d: FOG_PATH, stroke: ICON_CLOUD, "stroke-width": 2.2, "stroke-linecap": "round", fill: "none" }); }
+function dropShape(x) { return svgShape("path", { d: "M" + x + " 17.5l-1.3 3.8", stroke: ICON_RAIN, "stroke-width": 2, "stroke-linecap": "round" }); }
+function flakeShape(x, index) { return svgShape("circle", { cx: x, cy: index % 2 ? 21.5 : 18.5, r: 1.5, fill: ICON_SNOW }); }
+// Where the drops or flakes hang under the cloud: two for light weather, three for the rest.
+function fallingSpots(code) { return LIGHT_CODES.indexOf(code) >= 0 ? [9.5, 14.5] : [7.5, 12.3, 17]; }
+function shapesFor(code, isDay) {
+  var key = weatherFromCode(code);
+  if (codeRow(code) === UNKNOWN_CODE_ROW) return [cloudShape(ICON_CLOUD)];
+  if (key === "clear") return skyLightShapes(isDay);
+  if (key === "partly") return [svgGroup(skyLightShapes(isDay), SMALL_CORNER), cloudShape(ICON_CLOUD)];
+  if (key === "fog") return [fogShape()];
+  if (key === "rain") return [svgGroup([cloudShape(ICON_CLOUD)], RAISED)].concat(fallingSpots(code).map(dropShape));
+  if (key === "snow") return [svgGroup([cloudShape(ICON_CLOUD)], RAISED)].concat(fallingSpots(code).map(flakeShape));
+  if (key === "storm") return [svgGroup([cloudShape(ICON_DARK_CLOUD)], RAISED), svgShape("path", { d: BOLT_PATH, fill: ICON_SUN })];
+  return [cloudShape(ICON_CLOUD)];
+}
+// The picture is hidden from screen readers because the hour's spoken label already names the weather.
+function weatherIcon(code, isDay) {
+  var icon = svgShape("svg", { viewBox: "0 0 24 24", "class": "hourIcon", "aria-hidden": "true", "data-sky": weatherFromCode(code) + (isDay ? "-day" : "-night") });
+  if (code >= 0) shapesFor(code, isDay).forEach(function (shape) { icon.appendChild(shape); });
+  return icon;
+}
+function sunIsUp(ms) { return sunPosition(ms, place.lat, place.lon).elevation > SUN_UP_DEGREES; }
+
+/* =====================================================================
    TIMELINE: right now, plus the next 24 hours
    ===================================================================== */
 // The moment the sky is showing: now, moved ahead by however far the visitor has dragged.
@@ -1182,42 +1243,43 @@ function showStripNote(message) {
   note.textContent = message;
   document.getElementById("strip").appendChild(note);
 }
-function precipClass(code) {
-  var key = weatherFromCode(code);
-  return key === "snow" ? "snowy" : (key === "rain" || key === "storm") ? "wet" : "";
-}
 function jumpToHour(hour, position) {
   setPlaying(false);
   setOffset(position === 0 ? 0 : (hour.ms - Date.now()) / HOUR_MS + JUST_INSIDE_THE_HOUR);
 }
 // What one cell of the hour row says. The first cell is "Now" and uses the service's live reading when it has one.
 function hourCellFacts(hour, position) {
-  var live = position === 0 && forecast.current.temp !== null;
+  var live = position === 0 && forecast.current.temp !== null && !forecastIsStale();
   var temp = live ? forecast.current.temp : hour.temp, code = live && forecast.current.code >= 0 ? forecast.current.code : hour.code;
-  return { time: position === 0 ? "Now" : hourText(hour.ms, place.utcOffsetSeconds), temp: temp, code: code };
+  return { time: position === 0 ? "Now" : hourText(hour.ms, place.utcOffsetSeconds), temp: temp, code: code,
+           isDay: sunIsUp(position === 0 ? Date.now() : hour.ms) };
 }
 function hourCellLabel(facts) {
-  return facts.time + ", " + (facts.temp === null ? "no reading" : Math.round(inUnit(facts.temp)) + " degrees") + ", " + labelFromCode(facts.code);
+  return facts.time + ", " + (facts.temp === null ? "no reading" : Math.round(inUnit(facts.temp)) + " degrees") + ", " + (facts.code < 0 ? "no weather reading" : labelFromCode(facts.code));
 }
 function hourCell(hour, position) {
   var facts = hourCellFacts(hour, position), cell = document.createElement("button");
-  var time = document.createElement("span"), temp = document.createElement("b"), bar = document.createElement("i");
+  var time = document.createElement("span"), temp = document.createElement("b");
   cell.type = "button"; cell.className = "hour";
   cell.setAttribute("aria-pressed", "false");
   cell.setAttribute("aria-label", hourCellLabel(facts));
-  time.textContent = facts.time; temp.textContent = degreesText(facts.temp); bar.className = precipClass(facts.code);
-  cell.appendChild(time); cell.appendChild(temp); cell.appendChild(bar);
+  time.textContent = facts.time; temp.textContent = degreesText(facts.temp);
+  cell.appendChild(time); cell.appendChild(weatherIcon(facts.code, facts.isDay)); cell.appendChild(temp);
   cell.addEventListener("click", function () { jumpToHour(hour, position); });
   return cell;
 }
-// Rebuilds the row of hours. Runs when a forecast arrives and each time the clock rolls into a new hour.
+// What the "Now" cell depends on: the hour, whether the sun is up, and whether the live reading is still fresh.
+function nowCellKey() {
+  return [forecast.hours[hourIndexAt(forecast.hours, Date.now())].ms, sunIsUp(Date.now()), forecastIsStale()].join();
+}
+// Rebuilds the row of hours. Runs when a forecast arrives and each time the "Now" cell would come out different.
 function buildStrip() {
   var strip = document.getElementById("strip");
   strip.textContent = ""; timeline.shownCell = -1;
   if (demo) { showStripNote("Demo sky. Drag it to move time."); return; }
   if (!forecast) { showStripNote("The hours show up with the forecast."); return; }
   var first = hourIndexAt(forecast.hours, Date.now());
-  timeline.firstHourMs = forecast.hours[first].ms;
+  timeline.firstHourMs = forecast.hours[first].ms; timeline.nowKey = nowCellKey();
   for (var i = 0; i < TIMELINE_HOURS && first + i < forecast.hours.length; i++) strip.appendChild(hourCell(forecast.hours[first + i], i));
   markStrip();
 }
@@ -1237,7 +1299,7 @@ function markStrip() {
   centerInStrip(cells[wanted]);
 }
 function stripIsBehindTheClock() {
-  return !!forecast && forecast.hours[hourIndexAt(forecast.hours, Date.now())].ms !== timeline.firstHourMs;
+  return !!forecast && nowCellKey() !== timeline.nowKey;
 }
 
 /* =====================================================================
