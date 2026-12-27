@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="build" content="v0.8 · Dec 27 2026">
+<meta name="build" content="v0.9 · Dec 27 2026">
 <title>Weather: a free live sky and forecast</title>
 <meta name="description" content="A weather app where the whole screen is the sky over the place you pick, with the next 24 hours, a 7 day forecast, US alerts and up to six forecasts side by side.">
 <link rel="canonical" href="https://motbuchanan.com/weather.html">
@@ -32,7 +32,7 @@
   }
   html,body{margin:0;height:100%;background:#05070d;color:var(--mb-ink);font-family:var(--mb-ui);
     overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
-  #stage{position:fixed;inset:0;touch-action:pan-y pinch-zoom;cursor:grab}
+  #stage{position:fixed;inset:0;touch-action:pinch-zoom;cursor:grab}
   #lightSky,#sky,#precip{position:absolute;inset:0;width:100%;height:100%;display:block}
   #sky.off{display:none}   /* when the live sky cannot run, the painted one behind it shows */
   #precip{pointer-events:none}
@@ -84,6 +84,7 @@
   .hour b{font:700 15px var(--mb-ui);letter-spacing:0}
   .hourIcon{display:block;width:26px;height:26px;pointer-events:none}
   .hour[aria-pressed="true"]{background:rgba(245,152,71,.14);border-color:var(--mb-orange)}
+  .recenter{position:absolute;right:10px;bottom:100%;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .nowBtn{margin-left:auto;display:none}
   .dock.ahead .nowBtn{display:block}
   .dock.ahead .installBtn{display:none}   /* its spot goes to Back to now, so the row never grows a second line */
@@ -188,13 +189,14 @@
     border:1px solid rgba(76,240,224,.25);border-radius:999px;padding:4px 11px;min-height:32px;display:inline-flex;align-items:center;backdrop-filter:blur(8px);
     cursor:pointer;user-select:none;opacity:.85;transition:opacity .35s,visibility 0s}
   .mb-ver::after{content:"";position:absolute;inset:-8px -6px}   /* invisible, makes the tap area 44px tall */
-  .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:950;
+  .toast{position:fixed;left:50%;bottom:calc(238px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:950;
     background:rgba(16,21,28,.94);border:1px solid var(--mb-line);border-radius:13px;padding:10px 14px;
     font:600 13px var(--mb-ui);max-width:86vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
   .toast.show{opacity:1}
 
   @media (orientation:landscape) and (max-height:520px){
     .readout{padding-bottom:30px;padding-right:58vw}
+    .toast{bottom:calc(126px + env(safe-area-inset-bottom));left:auto;right:calc(14px + env(safe-area-inset-right));transform:none}
     .temp{font-size:48px;margin-top:0}
     #coords,#sunline,#dayline,#sourceline{display:none}
     .placeBtn{flex-wrap:nowrap;font-size:20px}
@@ -211,7 +213,7 @@
 <body>
 <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Weather: a live sky</h1>
 
-<div id="stage" role="img" aria-label="Live sky. Drag sideways to move through the next 24 hours. Tap to hide or show everything else.">
+<div id="stage" role="img" aria-label="Live sky. Drag to look around. Tap to hide or show everything else.">
   <canvas id="lightSky"></canvas>
   <canvas id="sky"></canvas>
   <canvas id="precip"></canvas>
@@ -231,6 +233,7 @@
 </div>
 
 <div class="dock" id="dock">
+  <button type="button" class="ghost recenter" id="recenter" hidden>Re-center</button>
   <div class="dockRow">
     <button type="button" class="ghost" id="weekBtn" aria-haspopup="dialog">7 days</button>
     <button type="button" class="ghost" id="compareBtn" aria-haspopup="dialog">Compare</button>
@@ -253,7 +256,7 @@
     <button type="button" class="ghost" id="closeSheet">Close</button>
   </div>
   <button type="button" class="primary" id="useLocation">Use my location</button>
-  <p class="fine" id="locationNote" role="status">Your device will ask you first. Your location goes from this device straight to the weather services, rounded to about half a mile. I never see it. The last place you pick, your F or C choice and your forecast choices are saved on this device and nowhere else.</p>
+  <p class="fine" id="locationNote" role="status">Your device will ask you first. Your location goes from this device straight to the weather services, rounded to about half a mile. I never see it. The last place you pick, your F or C choice, your forecast choices and whether you have tried looking around are saved on this device and nowhere else.</p>
   <label class="fieldLabel" for="search">Or search for a city</label>
   <input id="search" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" placeholder="Cleveland, Lisbon, Osaka">
   <div class="results" id="results" aria-live="polite"></div>
@@ -302,7 +305,7 @@
   <div id="installGuides"></div>
   <p class="fine">With no connection it still opens, but it needs one for the forecast. To take it off, remove it like any other app.</p>
 </div>
-<button class="mb-ver" id="mbVer" type="button">v0.8 &middot; Dec 27</button>
+<button class="mb-ver" id="mbVer" type="button">v0.9 &middot; Dec 27</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- The sky itself. This small program runs once for every pixel, every frame, on the graphics chip. -->
@@ -319,6 +322,7 @@ precision mediump float;
 #endif
 
 uniform vec2  uRes;        // drawing size in pixels
+uniform vec2  uLook;       // how far the visitor has turned right (x) and tilted up (y), in degrees
 uniform float uTime;       // seconds since the page opened
 uniform vec3  uSun;        // direction to the sun (x right, y up, z into the screen)
 uniform vec3  uMoon;       // direction to the moon
@@ -330,6 +334,7 @@ uniform float uDark;       // storm darkness, 0..1
 uniform float uFog;        // 0..1
 uniform float uCirrus;     // high thin cloud, 0..1
 uniform float uWet;        // rain or snow in the air, 0..1 (hazes the low sky)
+uniform float uSnow;       // snowfall, 0..1 (whitens the hills)
 uniform vec2  uWind;       // how far the clouds have drifted so far
 uniform float uFlash;      // lightning brightness right now, 0..1
 uniform vec2  uFlashPos;   // where in the cloud layer the lightning is
@@ -377,9 +382,14 @@ float layered5(vec2 p){
 
 /* ---- where each pixel is looking ---- */
 vec3 lookDirection(vec2 uv){
-  float up   = radians(mix(LOOK_BOTTOM, LOOK_TOP, uv.y));
-  float side = (uv.x - 0.5) * radians(LOOK_TOP - LOOK_BOTTOM) * uRes.x / uRes.y;
+  float up   = radians(mix(LOOK_BOTTOM, LOOK_TOP, uv.y) + uLook.y);
+  float side = (uv.x - 0.5) * radians(LOOK_TOP - LOOK_BOTTOM) * uRes.x / uRes.y + radians(uLook.x);
   return vec3(sin(side) * cos(up), sin(up), cos(side) * cos(up));
+}
+
+/* ---- 0 facing the sun or side-on to it, 1 with the sun behind you ---- */
+float awayFromSun(vec3 dir){
+  return smoothstep(0.15, 0.95, -dot(normalize(dir.xz + 0.0001), normalize(uSun.xz + 0.0001)));
 }
 
 /* ---- the empty sky: blue by day, orange at the edge of day, navy at night ---- */
@@ -392,6 +402,11 @@ vec3 clearSky(vec3 dir, float towardSun){
   float low  = exp(-h * 4.5);
   col = mix(col, ember, uTwilight * low * (0.30 + 0.70 * pow(towardSun, 2.0)));
   col = mix(col, vec3(0.30, 0.22, 0.46), uTwilight * 0.38 * smoothstep(0.08, 0.75, h));
+  // opposite a low sun: the blue-grey shadow of the earth along the horizon, with a pink band resting on it
+  float away = awayFromSun(dir);
+  float pink = smoothstep(0.05, 0.17, h) * (1.0 - smoothstep(0.20, 0.48, h));
+  col = mix(col, vec3(0.80, 0.48, 0.56), uTwilight * away * pink * 0.50);
+  col = mix(col, vec3(0.27, 0.33, 0.50) * (0.35 + 0.65 * uDay), uTwilight * away * (1.0 - smoothstep(0.03, 0.14, h)) * 0.92);
   return col;
 }
 vec3 overcastSky(vec3 dir){
@@ -430,9 +445,45 @@ vec3 moon(vec3 dir){
   return glow + vec3(0.88, 0.89, 0.85) * seas * (0.04 + 0.96 * lit) * edge;
 }
 
+/* ---- the land at the horizon: three rows of low hills, seen only when the visitor looks down ---- */
+const float LAND_TOP = 0.95;       // degrees above the horizon the furthest hills reach; the opening view stops just above this
+const float EDGE_SOFTNESS = 1.3;   // pixels of blur along the top of each row, so it has no jagged steps
+// lowest point and height range of each row, in degrees: x is the lowest top, y is how much the hills add
+const vec2 FAR_ROW  = vec2(0.05, 0.85);
+const vec2 MID_ROW  = vec2(-4.2, 3.6);
+const vec2 NEAR_ROW = vec2(-12.5, 7.5);
+// Hill height by compass direction. Reading the noise around a circle means the hills meet up behind you with no seam.
+float hills(vec2 compass, float detail, float seed){ return layered3(compass * detail + seed); }
+float treeline(vec2 compass, float detail){ return noise(compass * detail) * 0.6 + noise(compass * detail * 2.3 + 4.0) * 0.4; }
+// One row of hills over whatever is behind it. Mist gathers low in each row, so the next row stands out in front.
+vec3 hillRow(vec3 behind, float degreesUp, float top, vec3 land, vec3 haze, float hazy, float depth){
+  float edge = (LOOK_TOP - LOOK_BOTTOM) / uRes.y * EDGE_SOFTNESS;
+  float mist = hazy + (1.0 - hazy) * 0.45 * clamp((top - degreesUp) / depth, 0.0, 1.0);
+  return mix(behind, mix(land, haze, mist), smoothstep(-edge, edge, top - degreesUp));
+}
+vec3 landOver(vec3 sky, vec3 facing, float degreesUp, vec3 haze, float moonUp){
+  vec2 compass = normalize(facing.xz + 0.00001);
+  vec3 land = mix(vec3(0.010, 0.014, 0.022) * (1.0 + 1.2 * moonUp), vec3(0.130, 0.185, 0.145), uDay);
+  land = mix(land, mix(vec3(0.060, 0.070, 0.095), vec3(0.66, 0.70, 0.76), uDay), uSnow * 0.60);          // snow settles on the hills
+  land *= 1.0 - 0.45 * uDark;
+  land = mix(land, land * vec3(1.35, 0.95, 0.90), uTwilight);
+  land += vec3(0.20, 0.23, 0.30) * uFlash * 0.35;
+  float farTop  = FAR_ROW.x + FAR_ROW.y * hills(compass, 9.0, 3.0);
+  float midTop  = MID_ROW.x + MID_ROW.y * hills(compass, 6.0, 21.0) + 0.22 * treeline(compass, 190.0);
+  float nearTop = NEAR_ROW.x + NEAR_ROW.y * hills(compass, 3.2, 47.0) + 0.75 * treeline(compass, 75.0);
+  vec3 col = hillRow(sky, degreesUp, farTop, land, haze, 0.62, 4.0);
+  col = hillRow(col, degreesUp, midTop, land, haze, 0.30, 7.0);
+  float patches = 0.72 + 0.50 * noise(compass * 34.0 + degreesUp * vec2(0.55, 0.9));          // woods and clearings, so the near hill is not one flat slab
+  col = hillRow(col, degreesUp, nearTop, land * patches * 0.85, haze, 0.05, 90.0);
+  return col;
+}
+
 void main(){
   vec2 uv  = gl_FragCoord.xy / uRes;
   vec3 dir = lookDirection(uv);
+  float degreesUp = degrees(asin(clamp(dir.y, -1.0, 1.0)));
+  vec3 facing = dir;                                                      // keeps the true direction for the land
+  dir = normalize(vec3(dir.x, max(dir.y, 0.0), dir.z));                  // the sky itself stops at the horizon
   vec3 sun = normalize(uSun);
   float towardSun = max(dot(dir, sun), 0.0);
   float sunAngle  = acos(clamp(dot(dir, sun), -1.0, 1.0));
@@ -459,6 +510,7 @@ void main(){
   vec2 high = dir.xz / (dir.y + 0.14) * vec2(0.22, 0.85) + uWind * 0.25;
   float wisp = layered3(high * vec2(1.2, 3.4) + 1.3 * layered3(high * 0.7 + 4.0));     // stretched one way so it reads as streaks
   float cirrus = smoothstep(0.50, 0.82, wisp) * uCirrus * smoothstep(0.02, 0.30, dir.y);
+  cirrus *= mix(0.15, 1.0, smoothstep(0.25, 0.75, abs(normalize(dir.xz + 0.00001).y)));      // seen side-on the streaks would fan out like false sunbeams
   vec3 cirrusColor = mix(mix(col + 0.05, vec3(1.0), uDay), vec3(1.00, 0.62, 0.46), uTwilight * 0.85 * uDay);   // never darker than the sky behind it
   col = mix(col, cirrusColor, cirrus * 0.50);
 
@@ -501,8 +553,10 @@ void main(){
   col = mix(col, cloud, cover);
   col += sunColor * exp(-sunAngle * 4.0) * 0.22 * cover * sunUp * (1.0 - uDark) * (1.0 - 0.6 * deck);   // cloud near the sun glows
 
+  if (degreesUp < LAND_TOP) col = landOver(col, facing, degreesUp, hazeColor, moonUp);
+
   /* 6. the air itself: city glow at night, rain haze, fog */
-  col += vec3(0.26, 0.15, 0.06) * exp(-h * 9.0) * (1.0 - uDay) * 0.30;
+  col += vec3(0.26, 0.15, 0.06) * exp(-h * 9.0) * (1.0 - uDay) * 0.30 * (0.12 + 0.88 * smoothstep(-1.0, 1.0, degreesUp)) * (1.0 - 0.85 * uTwilight * awayFromSun(dir));   // the glow is in the air, not on the hills
   vec3 airColor = mix(vec3(0.045, 0.055, 0.075), vec3(0.74, 0.77, 0.80), uDay) * (1.0 - 0.35 * uDark);
   col = mix(col, airColor, uWet * 0.32 * exp(-h * 3.0));
   col = mix(col, airColor, uFog * (0.60 + 0.40 * exp(-h * 2.0)));
@@ -524,8 +578,8 @@ void main(){
 /* =====================================================================
    SETTINGS: every number you might want to tune lives here
    ===================================================================== */
-var BUILD = "v0.8 · Dec 27 2026";
-var BADGE_TEXT = "v0.8 · Dec 27";
+var BUILD = "v0.9 · Dec 27 2026";
+var BADGE_TEXT = "v0.9 · Dec 27";
 
 // Where the app opens before the visitor picks anywhere else.
 var DEFAULT_PLACE = { name: "Akron, Ohio", lat: 41.08, lon: -81.52, zone: "America/New_York", winterOffsetSeconds: -18000 };
@@ -577,7 +631,6 @@ var IGNORE_FRAME_MS = 250;         // a gap this long means the tab was away, no
 var FRAMES_PER_SPEED_CHECK = 90;
 var MAX_PIXEL_RATIO = 2;
 var PLAY_HOURS_PER_SECOND = 1.6;
-var DRAG_HOURS_PER_SCREEN = 8;
 var TAP_MAX_MOVE_PX = 8;
 var BLEND_SPEED = 1.6;             // how fast one kind of weather melts into the next
 var CLOUD_DRIFT = 0.012;
@@ -617,7 +670,7 @@ var ui = { clean: false, sheetOpen: "", sheetOpener: null };   // sheetOpen hold
 // Each sheet: the button that closes it, and the button focus goes back to afterwards.
 var SHEETS = { sheet: { close: "closeSheet", opener: "placeBtn" }, weekSheet: { close: "closeWeek", opener: "weekBtn" },
                compareSheet: { close: "closeCompare", opener: "compareBtn" }, installSheet: { close: "closeInstall", opener: "installBtn" } };
-var settings = { unit: "F", source: "best", shown: [] };     // unit: F or C (the service answers in F, the app converts). source: which forecast paints the sky. shown: the ones ticked for comparing
+var settings = { unit: "F", source: "best", shown: [], looked: false };     // unit: F or C (the service answers in F, the app converts). source: which forecast paints the sky. shown: the ones ticked for comparing. looked: true once the visitor has turned the sky
 var alerts = { status: "idle", list: [] };                   // official warnings for the current place
 var demo = null;                                             // set only by a demo link such as weather.html#storm,19.5
 var skyTarget = copyWeather("partly");                       // what the sky is easing toward
@@ -707,7 +760,7 @@ function buildProgram(gl) {
   return program;
 }
 function findUniforms(gl, program) {
-  var names = ["uRes", "uTime", "uSun", "uMoon", "uMoonPhase", "uDay", "uTwilight", "uCover", "uDark", "uFog",
+  var names = ["uRes", "uLook", "uSnow", "uTime", "uSun", "uMoon", "uMoonPhase", "uDay", "uTwilight", "uCover", "uDark", "uFog",
                "uCirrus", "uWet", "uWind", "uFlash", "uFlashPos", "uStill"];
   var found = {};
   names.forEach(function (name) { found[name] = gl.getUniformLocation(program, name); });
@@ -986,7 +1039,7 @@ function readSavedPlace() {
 function readSavedUnit() { return readSaved().unit === "C" ? "C" : "F"; }
 function saveSettings() {
   var keep = { name: place.name, lat: place.lat, lon: place.lon, utcOffsetSeconds: place.utcOffsetSeconds };
-  memoryStore = { place: keep, unit: settings.unit, source: settings.source, shown: settings.shown };
+  memoryStore = { place: keep, unit: settings.unit, source: settings.source, shown: settings.shown, looked: settings.looked };
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryStore)); } catch (blocked) {}
 }
 function showPlace() {
@@ -1276,7 +1329,7 @@ function nowCellKey() {
 function buildStrip() {
   var strip = document.getElementById("strip");
   strip.textContent = ""; timeline.shownCell = -1;
-  if (demo) { showStripNote("Demo sky. Drag it to move time."); return; }
+  if (demo) { showStripNote("Demo sky. Press play to move time."); return; }
   if (!forecast) { showStripNote("The hours show up with the forecast."); return; }
   var first = hourIndexAt(forecast.hours, Date.now());
   timeline.firstHourMs = forecast.hours[first].ms; timeline.nowKey = nowCellKey();
@@ -1970,10 +2023,15 @@ function driftClouds(dt) {
   wind.x += dt * CLOUD_DRIFT * blend.wind * motion;
   wind.y += dt * CLOUD_DRIFT * 0.35 * blend.wind * motion;
 }
+// Strikes land in the part of the cloud layer the visitor is facing. aside: left or right of the view. ahead: how far off.
+function aimLightning(aside, ahead) {
+  var turn = toRadians(look.turn);
+  lightning.x = aside * Math.cos(turn) + ahead * Math.sin(turn);
+  lightning.y = ahead * Math.cos(turn) - aside * Math.sin(turn);
+}
 function strikeLightning() {
   lightning.brightness = 1;
-  lightning.x = (Math.random() - 0.5) * 3;
-  lightning.y = 1 + Math.random() * 5;
+  aimLightning((Math.random() - 0.5) * 3, 1 + Math.random() * 5);
   lightning.nextAt = clock.seconds + LIGHTNING_GAP_SECONDS[0] + Math.random() * (LIGHTNING_GAP_SECONDS[1] - LIGHTNING_GAP_SECONDS[0]);
 }
 function updateLightning(dt) {
@@ -1981,6 +2039,152 @@ function updateLightning(dt) {
   if (wantsCalm() || !skyTarget.lightning) return;              // no flashing for visitors who asked for calm
   if (clock.seconds > lightning.nextAt) strikeLightning();
   if (lightning.brightness > 0.25 && Math.random() < dt * LIGHTNING_FLICKERS_PER_SECOND) lightning.brightness = 1;   // the flicker inside one strike
+}
+
+/* =====================================================================
+   LOOKING AROUND: a thumb on the sky turns the view
+   ===================================================================== */
+var SKY_DEGREES_TALL = 73;            // how much sky fits between the bottom and top of the screen (LOOK_TOP minus LOOK_BOTTOM in the sky program)
+var HORIZON_BELOW_DEGREES = 1;        // the horizon sits this far under the bottom edge until you look down (LOOK_BOTTOM in the sky program)
+var LOOK_DOWN_LIMIT = -24;            // degrees: brings the horizon about a third of the way up the screen
+var LOOK_UP_LIMIT = 12;               // degrees: almost straight overhead
+var LOOK_STRETCH = 0.25;              // past a limit the view follows the thumb at this share, so it feels soft and not stuck
+var LOOK_SETTLE_PER_SECOND = 7;       // how quickly it eases back inside the limits
+var LOOK_GLIDE_PER_SECOND = 3.2;      // how quickly a flick runs out
+var LOOK_MAX_SPEED = 160;             // degrees a second, so a hard flick never spins the sky
+var LOOK_STILL_SPEED = 0.3;           // below this a glide has ended
+var LOOK_PAUSE_MS = 90;               // a thumb that rests this long before letting go was not a flick
+var LOOK_AWAY_TURN = 12, LOOK_AWAY_TILT = 6;   // turned or tilted further than this, the Re-center button shows
+var LOOK_HOME_PER_SECOND = 4.2;       // how quickly Re-center brings the view back
+var LOOK_ARRIVED_DEGREES = 0.05;      // this close counts as there
+var LOOK_KEY_DEGREES = 6;             // how far one press of an arrow key turns the view
+var SWIPE_SMOOTHING = 0.5;            // how much the newest movement counts when measuring a flick
+var MAIN_BUTTON = 0;                  // the left mouse button, or a finger
+var LOOK_HINT_DELAY_MS = 2500;
+var PRECIP_FOLLOW = 0.8;              // how much the nearest rain and snow move with the view
+var RAIN_SPAN = 1.3;                  // rain is scattered over this many screen widths, because it falls at a slant
+// turn: degrees to the right. tilt: degrees up. Both are 0 when the app opens.
+var look = { turn: 0, tilt: 0, turnSpeed: 0, tiltSpeed: 0, held: false, goingHome: false, drawnTurn: 0, drawnTilt: 0 };
+
+function degreesPerPixel() { return SKY_DEGREES_TALL / Math.max(1, view.height); }
+function halfTurn(degrees) { return ((degrees + 180) % 360 + 360) % 360 - 180; }      // the same direction, written as -180 to 180
+function insideTiltLimits(tilt) { return clampTo(tilt, LOOK_DOWN_LIMIT, LOOK_UP_LIMIT); }
+function softTilt(tilt) { var inside = insideTiltLimits(tilt); return inside + (tilt - inside) * LOOK_STRETCH; }
+function limitSpeed(speed) { return clampTo(speed, -LOOK_MAX_SPEED, LOOK_MAX_SPEED); }
+function isLookingAway() { return Math.abs(halfTurn(look.turn)) > LOOK_AWAY_TURN || Math.abs(look.tilt) > LOOK_AWAY_TILT; }
+
+function stopLook() { look.turnSpeed = look.tiltSpeed = 0; look.goingHome = false; }
+function beginSkyTouch(event) {
+  if (stage.setPointerCapture) { try { stage.setPointerCapture(event.pointerId); } catch (ignored) {} }
+  var wasGliding = look.turnSpeed !== 0 || look.tiltSpeed !== 0 || look.goingHome;
+  stopLook(); look.held = true;
+  return { caughtGlide: wasGliding, id: event.pointerId, x: event.clientX, y: event.clientY, tilt: look.tilt, moved: 0,
+           lastX: event.clientX, lastY: event.clientY, lastAt: event.timeStamp };
+}
+// Remembers how fast the thumb is going, so letting go mid-swipe carries on as a glide.
+function measureSwipe(turned, tilted, seconds) {
+  if (seconds <= 0) return;
+  look.turnSpeed = limitSpeed(mixNumber(look.turnSpeed, turned / seconds, SWIPE_SMOOTHING));
+  look.tiltSpeed = limitSpeed(mixNumber(look.tiltSpeed, tilted / seconds, SWIPE_SMOOTHING));
+}
+function noteDistance(touch, event) {
+  var dx = event.clientX - touch.x, dy = event.clientY - touch.y;
+  touch.moved = Math.max(touch.moved, Math.sqrt(dx * dx + dy * dy));     // any direction counts, so a swipe is never mistaken for a tap
+}
+// The sky sticks to the thumb: drag it right and you turn left, drag it up and the horizon rises into view.
+// Each step starts from the last one, so turning the phone halfway through a drag does not make the view jump.
+function dragSky(touch, event) {
+  var turned = -(event.clientX - touch.lastX) * degreesPerPixel(), tilted = (event.clientY - touch.lastY) * degreesPerPixel();
+  var seconds = (event.timeStamp - touch.lastAt) / 1000;
+  noteDistance(touch, event);
+  touch.lastX = event.clientX; touch.lastY = event.clientY; touch.lastAt = event.timeStamp;
+  if (touch.moved <= TAP_MAX_MOVE_PX) return;
+  look.turn += turned; touch.tilt += tilted; look.tilt = softTilt(touch.tilt);
+  measureSwipe(turned, tilted, seconds);
+}
+function endSkyTouch(touch, event) {
+  look.held = false;
+  var rested = event.timeStamp - touch.lastAt > LOOK_PAUSE_MS;
+  if (touch.moved <= TAP_MAX_MOVE_PX || rested || wantsCalm()) stopLook();
+  if (touch.moved > TAP_MAX_MOVE_PX) rememberLooking();
+}
+function glideLook(dt) {
+  var kept = Math.exp(-LOOK_GLIDE_PER_SECOND * dt);
+  look.turn += look.turnSpeed * dt; look.tilt += look.tiltSpeed * dt;
+  look.turnSpeed *= kept; look.tiltSpeed *= kept;
+  if (Math.abs(look.turnSpeed) + Math.abs(look.tiltSpeed) < LOOK_STILL_SPEED) look.turnSpeed = look.tiltSpeed = 0;
+}
+function settleTilt(dt) {
+  var inside = insideTiltLimits(look.tilt);
+  if (look.tilt === inside) return;
+  look.tiltSpeed = 0;
+  look.tilt = Math.abs(look.tilt - inside) < LOOK_ARRIVED_DEGREES ? inside : mixNumber(look.tilt, inside, Math.min(1, LOOK_SETTLE_PER_SECOND * dt));
+}
+function easeHome(dt) {
+  var amount = wantsCalm() ? 1 : Math.min(1, LOOK_HOME_PER_SECOND * dt);
+  look.turn = mixNumber(halfTurn(look.turn), 0, amount); look.tilt = mixNumber(look.tilt, 0, amount);
+  if (Math.abs(look.turn) + Math.abs(look.tilt) < LOOK_ARRIVED_DEGREES) { look.turn = look.tilt = 0; look.goingHome = false; }
+}
+function recenter() { stopLook(); look.goingHome = true; }
+// Rain and snow slide with the view, the nearest ones most, which is what makes the air feel deep.
+function slidePrecipitation() {
+  var dx = -(look.turn - look.drawnTurn) / degreesPerPixel() / Math.max(1, view.width), dy = (look.tilt - look.drawnTilt) / SKY_DEGREES_TALL;
+  look.drawnTurn = look.turn; look.drawnTilt = look.tilt;
+  if (Math.abs(dx) + Math.abs(dy) < 0.00001 || Math.abs(dx) > 1) return;      // a jump that big is a new direction, not a movement
+  slideDrops(rainDrops, dx, dy, RAIN_SPAN); slideDrops(snowFlakes, dx, dy, 1);
+}
+function wrapInto(value, low, span) { return ((value - low) % span + span) % span + low; }
+function slideDrops(drops, dx, dy, spanX) {
+  drops.forEach(function (drop) {
+    var follow = PRECIP_FOLLOW * (drop.depth + 1) / 3;
+    drop.x = wrapInto(drop.x + dx * follow, 0, spanX); drop.y = wrapInto(drop.y + dy * follow, -0.1, 1.2);
+  });
+}
+function showRecenterButton() {
+  var away = isLookingAway() && !look.goingHome, button = document.getElementById("recenter");
+  if (button.hidden === away) button.hidden = !away;
+}
+function updateLook(dt) {
+  if (look.goingHome) easeHome(dt);
+  else if (!look.held) { glideLook(dt); settleTilt(dt); }
+  slidePrecipitation(); showRecenterButton();
+}
+function rememberLooking() {
+  if (settings.looked) return;
+  settings.looked = true; saveSettings();
+}
+// Shown on each visit until the visitor has turned the sky once. Never over a demo or a sky used as a background.
+function hintAtLooking() {
+  setTimeout(function () {
+    if (!settings.looked && !look.held && !demo && !ui.clean && !ui.sheetOpen) showToast("Drag the sky to look around.");
+  }, LOOK_HINT_DELAY_MS);
+}
+// Dragging looks around. A touch that barely moves counts as a tap and hides or shows everything else.
+function wireSkyTouch() {
+  var touch = null;
+  function isMine(event) { return touch !== null && event.pointerId === touch.id; }      // a second finger is ignored
+  stage.addEventListener("pointerdown", function (event) { if (!touch && event.button === MAIN_BUTTON) touch = beginSkyTouch(event); });
+  stage.addEventListener("pointermove", function (event) { if (isMine(event)) dragSky(touch, event); });
+  stage.addEventListener("pointerup", function (event) {
+    if (!isMine(event)) return;
+    endSkyTouch(touch, event);
+    if (touch.moved <= TAP_MAX_MOVE_PX && !touch.caughtGlide) setClean(!ui.clean);      // a tap that stops a glide does only that
+    touch = null;
+  });
+  function letGo(event) { if (isMine(event)) { look.held = false; stopLook(); touch = null; } }
+  stage.addEventListener("pointercancel", letGo);
+  stage.addEventListener("lostpointercapture", letGo);      // in case the phone never says the finger came up
+}
+// The arrow keys look around too, when nothing else on the page is using them.
+function turnByKey(event) {
+  var steps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key];
+  if (!steps || ui.sheetOpen || document.activeElement !== document.body) return;
+  event.preventDefault(); stopLook();
+  look.turn += steps[0] * LOOK_KEY_DEGREES; look.tilt = insideTiltLimits(look.tilt + steps[1] * LOOK_KEY_DEGREES);
+}
+function wireLooking() {
+  document.getElementById("recenter").addEventListener("click", recenter);
+  document.addEventListener("keydown", turnByKey);
 }
 
 /* =====================================================================
@@ -1998,6 +2202,8 @@ function sendUniforms(lights) {
   var sunDir = skyDirection(lights.sun), moonDir = skyDirection(lights.moon);
   gl.uniform2f(u.uRes, skyCanvas.width, skyCanvas.height);
   gl.uniform1f(u.uTime, clock.seconds);
+  gl.uniform2f(u.uLook, look.turn, look.tilt);
+  gl.uniform1f(u.uSnow, blend.snow);
   gl.uniform3f(u.uSun, sunDir[0], sunDir[1], sunDir[2]);
   gl.uniform3f(u.uMoon, moonDir[0], moonDir[1], moonDir[2]);
   gl.uniform1f(u.uMoonPhase, lights.phase);
@@ -2025,10 +2231,14 @@ function drawLightSky(lights) {
   var top = mixColor(mixColor([2, 3, 8], [23, 77, 178], day), mixColor([5, 6, 9], [107, 117, 133], day), grey);
   var low = mixColor(mixColor([8, 13, 27], [153, 201, 242], day), mixColor([5, 6, 9], [168, 176, 186], day), grey);
   low = mixColor(low, [255, 130, 60], lights.twilight * 0.6 * (1 - grey));
-  var gradient = c.createLinearGradient(0, 0, 0, lightSkyCanvas.height);
+  var gradient = c.createLinearGradient(0, 0, 0, Math.max(1, lightHorizonY()));
   gradient.addColorStop(0, cssColor(top)); gradient.addColorStop(1, cssColor(low));
   c.fillStyle = gradient; c.fillRect(0, 0, lightSkyCanvas.width, lightSkyCanvas.height);
+  c.fillStyle = cssColor(mixColor([3, 5, 9], [38, 54, 52], day));
+  c.fillRect(0, lightHorizonY(), lightSkyCanvas.width, lightSkyCanvas.height);
 }
+// Where the horizon sits on the painted sky: just under the bottom edge until the visitor tilts down.
+function lightHorizonY() { return lightSkyCanvas.height * (1 + (HORIZON_BELOW_DEGREES + look.tilt) / SKY_DEGREES_TALL); }
 function mixColor(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
 function cssColor(c) { return "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")"; }
 
@@ -2187,7 +2397,7 @@ function frame(now) {
   var dt = Math.min(0.05, (now - clock.last) / 1000 || 0.016);
   watchSpeed(now - clock.last);
   clock.last = now; clock.seconds += dt;
-  advancePlayback(dt); chooseSkyTarget(); easeWeather(dt); driftClouds(dt); updateLightning(dt);
+  advancePlayback(dt); chooseSkyTarget(); easeWeather(dt); driftClouds(dt); updateLightning(dt); updateLook(dt);
   var lights = readSkyLights();
   if (sky.usable) drawLiveSky(lights); else drawLightSky(lights);
   drawPrecipitation(dt, lights);
@@ -2201,28 +2411,6 @@ function frame(now) {
 function setClean(on) {
   ui.clean = on;
   document.body.classList.toggle("clean", on);
-}
-function beginSkyTouch(event) {
-  if (stage.setPointerCapture) { try { stage.setPointerCapture(event.pointerId); } catch (ignored) {} }
-  return { x: event.clientX, y: event.clientY, offset: timeline.offset, moved: 0 };
-}
-function dragSky(touch, event) {
-  var dx = event.clientX - touch.x, dy = event.clientY - touch.y;
-  touch.moved = Math.max(touch.moved, Math.sqrt(dx * dx + dy * dy));     // any direction counts, so a swipe is never mistaken for a tap
-  if (touch.moved <= TAP_MAX_MOVE_PX) return;
-  setPlaying(false);
-  setOffset(touch.offset + dx / view.width * DRAG_HOURS_PER_SCREEN);
-}
-// Dragging sideways on the sky moves time. A touch that barely moves counts as a tap and hides or shows everything else.
-function wireSkyTouch() {
-  var touch = null;
-  stage.addEventListener("pointerdown", function (event) { touch = beginSkyTouch(event); });
-  stage.addEventListener("pointermove", function (event) { if (touch) dragSky(touch, event); });
-  stage.addEventListener("pointerup", function () {
-    if (touch && touch.moved <= TAP_MAX_MOVE_PX) setClean(!ui.clean);
-    touch = null;
-  });
-  stage.addEventListener("pointercancel", function () { touch = null; });
 }
 function backToNow() { setPlaying(false); setOffset(0); }
 function unitName(unit) { return unit === "C" ? "Celsius" : "Fahrenheit"; }
@@ -2384,10 +2572,10 @@ function start() {
   startSky(); makeRain(); makeSnow(); makeFlakeSprite();
   skyCanvas.addEventListener("webglcontextlost", onContextLost);
   skyCanvas.addEventListener("webglcontextrestored", onContextRestored);
-  useDefaultPlaceClock(); restoreSavedPlace(); settings.unit = readSavedUnit(); settings.source = readSavedSource(); settings.shown = readSavedShown();
+  useDefaultPlaceClock(); restoreSavedPlace(); settings.unit = readSavedUnit(); settings.source = readSavedSource(); settings.shown = readSavedShown(); settings.looked = readSaved().looked === true;
   readLink(); showPlace(); buildStrip();
-  wirePlay(); wireSheet(); wireSearch(); wireExtras(); wireCompare(); wireInstall(); wireSkyTouch(); wireKeyboard(); wireBadge();
-  sizeCanvases(); watchSize(); bustStaleCopy(); startHelper(); loadForecast(); openInstallFromLink();
+  wirePlay(); wireSheet(); wireSearch(); wireExtras(); wireCompare(); wireInstall(); wireSkyTouch(); wireLooking(); wireKeyboard(); wireBadge();
+  sizeCanvases(); watchSize(); bustStaleCopy(); startHelper(); loadForecast(); openInstallFromLink(); hintAtLooking();
   setInterval(minuteTick, MINUTE_MS);
   requestAnimationFrame(frame);
 }
