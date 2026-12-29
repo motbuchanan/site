@@ -34,6 +34,14 @@ The "This Phone" portfolio at motbuchanan.com: a phone-shaped home screen of sin
 - RESUME: separate project (motbuchanan/resume). Never linked from this site. Never logged here.
 
 ## What shipped (newest first)
+### camera.html v2.0 · Dec 29 · The camera gets effects
+- Mot asked to go deeper on what people have on their phones, starting with the Camera app. Effect wheel: Photo, Dither (from lab/dither.html), Time smear, Only what moves, Glitch. All run on the live camera or an opened photo. Drawn fresh for this page; no outside code or libraries.
+- After a shot: save with the aperture mark, or make a foil card (smooth or holo stripes, name, date) and save that. The look comes from lab/foil-maker.html.
+- An opened photo has no motion, so Time smear and Only what moves rock it.
+- Asks for 1280 x 720 from the camera (it used to take the browser's 640 x 480 default). Lets go of the camera when the page is hidden.
+- First version badge, tap to check. Home button added.
+- NOT DONE: no video saving, no hand tracking, no build log entry or index.html change yet (waiting on Mot's try on his phone).
+
 ### v8.28 · Dec 28 · The Brief replaces the pitch form (brief.html v1.0)
 - Mot asked for the pitch form to narrow an idea one question at a time and end in a one-page brief. Nine questions; only the problem is required. Answers print onto a yellow ticket; the pink copy is the visitor's to save as a picture.
 - Decided: free, no payments, no "I'd pay for this" box. The yellow and pink slips stay; everything around them is site teal and orange.

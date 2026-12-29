@@ -3,150 +3,1186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Camera</title>
+<meta name="build" content="v2.0 · Dec 29 2026">
+<title>MOT-1 Cam: a phone camera that smears time and breaks on purpose</title>
+<meta name="description" content="A camera that runs in your browser. Dither a photo, smear the last second and a half across the frame, see only what moves, or glitch it with three knobs. Pictures stay on your device.">
+<link rel="canonical" href="https://motbuchanan.com/camera.html">
+<meta property="og:title" content="MOT-1 Cam">
+<meta property="og:description" content="Dither it, smear it through time, see only what moves, or glitch it with three knobs.">
+<meta property="og:image" content="https://motbuchanan.com/og.png">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
-  :root{--ink:#ebedef;--dim:#8b93a0;--teal:#4cf0e0;--sys:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sys);overflow:hidden}
-  #stage{position:fixed;inset:0;display:flex;flex-direction:column}
-  video,#shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-  #shot{display:none}
-  .grid3{position:absolute;inset:0;pointer-events:none;opacity:.25}
-  .grid3::before,.grid3::after{content:"";position:absolute;background:#fff}
-  .grid3::before{left:33.33%;right:33.33%;top:0;bottom:0;border-left:1px solid #fff;border-right:1px solid #fff}
-  .grid3::after{top:33.33%;bottom:33.33%;left:0;right:0;border-top:1px solid #fff;border-bottom:1px solid #fff}
-  .topbar{position:absolute;top:0;left:0;right:0;padding:16px;display:flex;justify-content:space-between;align-items:center;z-index:5;
-    background:linear-gradient(#000a,transparent)}
-  .topbar .mode{font:600 13px var(--sys);color:var(--teal);letter-spacing:.08em}
-  .chip{background:#0008;border:1px solid #ffffff30;color:#fff;border-radius:20px;padding:7px 12px;font:600 12px var(--sys);cursor:pointer}
-  .controls{position:absolute;left:0;right:0;bottom:0;padding:22px 0 34px;display:flex;align-items:center;justify-content:space-around;z-index:5;
-    background:linear-gradient(transparent,#000a)}
-  .shutter{width:74px;height:74px;border-radius:50%;background:#fff;border:5px solid #ffffff70;cursor:pointer;transition:transform .1s}
-  .shutter:active{transform:scale(.9)}
-  .side{width:50px;height:50px;border-radius:14px;background:#ffffff18;border:1px solid #ffffff25;display:flex;align-items:center;justify-content:center;cursor:pointer}
-  .side svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2}
-  .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
-  .flash.go{animation:fl .4s ease}
-  @keyframes fl{0%{opacity:.9}100%{opacity:0}}
-  /* fallback */
-  #fallback{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px;z-index:8;background:#0b0e12}
-  #fallback svg{width:72px;height:72px;margin-bottom:20px}
-  #fallback h2{font:800 20px var(--sys);margin-bottom:10px}
-  #fallback p{color:var(--dim);font-size:14px;line-height:1.6;max-width:280px;margin-bottom:20px}
-  #fallback .retry{background:var(--teal);color:#06251f;border:0;border-radius:12px;padding:12px 22px;font:700 14px var(--sys);cursor:pointer}
-  .hint{position:absolute;bottom:120px;left:0;right:0;text-align:center;color:#fff9;font-size:12px;z-index:5;pointer-events:none}
+:root{
+  --mb-ink:#ebedef;--mb-soft:#c2c9d1;--mb-dim:#8f99a6;--mb-teal:#4cf0e0;--mb-orange:#f59847;
+  --mb-line:rgba(255,255,255,.14);
+  --mb-ui:'Archivo',system-ui,-apple-system,sans-serif;
+  --mb-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:var(--mb-ink);font-family:var(--mb-ui);overflow:hidden}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,.knob:focus-visible{outline:2px solid var(--mb-teal);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ---- camera body: top bar, viewfinder, panel ---- */
+#camera{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "view" "panel";
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.topbar{grid-area:top;display:flex;align-items:center;gap:8px;padding:4px 10px}
+.mb-home{display:inline-flex;align-items:center;min-height:44px;color:var(--mb-teal);font:700 12px var(--mb-mono);text-decoration:none;padding:0 4px;white-space:nowrap}
+.topbar h1{font:800 15px var(--mb-ui);letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
+.mb-ver{min-height:44px;padding:0 6px;font:600 10px var(--mb-mono);letter-spacing:.04em;color:var(--mb-teal);white-space:nowrap}
+.icon{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.icon svg,.side svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon[aria-pressed="true"] svg{stroke:var(--mb-teal)}
+
+#finder{grid-area:view;position:relative;overflow:hidden;background:#000;touch-action:none}
+#video,#view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#view{background:#000}
+#view.whole{object-fit:contain}
+#view.blocks{image-rendering:pixelated}
+.mirror{transform:scaleX(-1)}
+.thirds{position:absolute;inset:0;pointer-events:none;opacity:.3}
+.thirds i{position:absolute;background:#fff}
+.thirds i:nth-child(1){left:33.33%;top:0;bottom:0;width:1px}
+.thirds i:nth-child(2){left:66.66%;top:0;bottom:0;width:1px}
+.thirds i:nth-child(3){top:33.33%;left:0;right:0;height:1px}
+.thirds i:nth-child(4){top:66.66%;left:0;right:0;height:1px}
+#caption{position:absolute;left:12px;right:12px;bottom:12px;width:fit-content;max-width:360px;margin:0 auto;padding:7px 12px;border-radius:8px;pointer-events:none;
+  background:rgba(0,0,0,.72);text-align:center;font:600 14px/1.4 var(--mb-ui);transition:opacity .4s}
+#caption.gone{opacity:0}
+#flash{position:fixed;z-index:15;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:flash .4s ease}
+@keyframes flash{from{opacity:.9}to{opacity:0}}
+
+#nocam{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:20px;background:#0b0e12;overflow:auto}
+#nocam svg{width:60px;height:60px;flex:none}
+#nocam h2{font:800 20px var(--mb-ui)}
+#nocam p{color:var(--mb-soft);font-size:14px;line-height:1.5;max-width:300px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.primary{background:var(--mb-teal);color:#06110f;font:800 15px var(--mb-ui);border-radius:13px;padding:13px 18px;min-height:46px}
+.ghost{color:var(--mb-ink);border:1px solid var(--mb-line);border-radius:13px;font:700 14px var(--mb-ui);padding:11px 16px;min-height:46px}
+
+#panel{grid-area:panel;min-width:0;background:#000;display:flex;flex-direction:column}
+#tools{height:104px;padding:8px 14px 0;display:flex;flex-direction:column;justify-content:center;gap:6px}
+#tools p{color:var(--mb-dim);font-size:13px;line-height:1.45;text-align:center}
+.looks{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex:none}
+.looks::-webkit-scrollbar,#effects::-webkit-scrollbar{display:none}
+.looks button{flex:none;min-height:44px;padding:0 12px;font:700 13px var(--mb-ui);color:var(--mb-soft);border-radius:22px;white-space:nowrap}
+.looks button[aria-pressed="true"]{background:#20262d;color:#fff}
+.sliders{display:flex;gap:16px}
+.sliders label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font:600 12px var(--mb-ui);color:var(--mb-soft);min-height:44px}
+.sliders input{flex:1;min-width:0;width:40px;height:44px;accent-color:var(--mb-teal)}
+.knobs{display:flex;align-items:center;justify-content:space-around;gap:6px}
+.knobwrap{display:grid;justify-items:center;gap:4px;font:600 12px var(--mb-ui);color:var(--mb-soft)}
+.knob{position:relative;width:60px;height:60px;border-radius:50%;touch-action:none;cursor:grab;border:6px solid #000;
+  background:conic-gradient(from 225deg,var(--mb-orange) calc(var(--v)*270deg),#2b3139 0 270deg,#000 0)}
+.knob::before{content:"";position:absolute;inset:1px;border-radius:50%;background:#1b2027}
+.knob::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:17px;margin:-20px 0 0 -1.5px;background:#fff;border-radius:2px;
+  transform-origin:50% 20px;transform:rotate(calc(var(--v)*270deg - 135deg))}
+.rewire{border:1px solid var(--mb-orange);color:var(--mb-orange);border-radius:4px;min-height:48px;padding:0 12px;font:800 13px var(--mb-ui)}
+.rewire:active{background:var(--mb-orange);color:#1b0f03}
+
+/* the mode wheel, like the one on a real phone camera */
+#effects{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-behavior:smooth}
+#effects::before,#effects::after{content:"";flex:0 0 40%}
+#effects button{flex:none;min-height:46px;padding:0 13px;font:700 14px var(--mb-ui);color:var(--mb-dim);white-space:nowrap}
+#effects button[aria-pressed="true"]{color:var(--mb-orange)}
+.shoot{display:flex;align-items:center;justify-content:space-around;padding:4px 14px 18px}
+#shutter{width:74px;height:74px;border-radius:50%;background:#fff;border:5px solid #000;box-shadow:0 0 0 3px #fff;transition:transform .1s}
+#shutter:active{transform:scale(.88)}
+.side{width:52px;height:52px;border-radius:14px;background:#1b2027;display:grid;place-items:center}
+
+/* ---- after the shot, and the foil card ---- */
+.sheet{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;z-index:5;
+  padding:calc(10px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+.sheet .picture{flex:1;min-height:0;display:grid;place-items:center;margin-bottom:12px}
+#shot{max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain}
+.picture.card{perspective:1000px;touch-action:none;overflow:visible}
+#card{height:auto;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform}
+.cardname{display:flex;gap:10px;align-items:center;margin-bottom:10px;width:100%;max-width:460px;align-self:center;color:var(--mb-soft);font:600 13px var(--mb-ui)}
+.cardname input{flex:1;min-width:0;min-height:46px;padding:0 12px;background:#14181d;color:var(--mb-ink);border:1px solid var(--mb-line);border-radius:6px;font:600 16px var(--mb-ui)}
+
+#toast{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);z-index:20;max-width:90vw;pointer-events:none;
+  background:#20262d;color:#fff;font:600 13px/1.4 var(--mb-ui);padding:10px 14px;border-radius:10px;opacity:0;transition:opacity .2s}
+#toast.show{opacity:1}
+
+/* on its side: controls move to the right, like a phone camera */
+@media (orientation:landscape) and (max-height:600px){
+  #camera{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) 296px;grid-template-areas:"view top" "view panel"}
+  #panel{justify-content:space-between}
+  .shoot{padding-bottom:10px}
+  #shutter{width:62px;height:62px}
+  .topbar{gap:4px;padding:4px 6px}
+  .sheet{flex-direction:row}
+  .sheet .picture{flex:1 1 0;min-width:0;height:100%;margin:0}
+  .sheet .actions{flex:0 0 200px;flex-direction:column;flex-wrap:nowrap;justify-content:safe center;max-height:100%;overflow-y:auto;margin-left:12px}
+  .sheet .actions button{flex:none}
+  .sheet .actions .cardname{margin:0}
+}
+@media (min-height:601px) and (min-width:700px){
+  #tools,.shoot{width:100%;max-width:560px;align-self:center}
+}
+@media (prefers-reduced-motion:reduce){#flash.go{animation:none}#effects{scroll-behavior:auto}}
 </style>
-
-
-
-
-
-
-<style id="a11y-dec9">/* Dec 9 2026 accessibility pass 7b: every control at least 44px to tap */#flip{min-height:44px}#retry{min-height:44px}</style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="apmark" viewBox="940 -200 720 880"><g transform="translate(844.9,-213.7) scale(9.2129)"><path d="M27.6,5.0 L26.5,6.7 L24.6,9.4 L23.0,11.8 L20.7,15.0 L20.4,15.6 L19.4,15.7 L13.5,15.8 L12.3,16.0 L12.3,19.9 L12.7,20.1 L18.6,20.2 L22.7,20.2 L23.8,18.8 L25.5,16.4 L26.6,14.7 L28.5,12.0 L29.9,9.9 L31.0,8.2 L32.3,6.3 L32.5,6.1 L63.5,6.1 L63.8,6.8 L65.4,9.1 L66.8,11.1 L68.6,13.7 L69.6,15.1 L71.1,17.4 L72.8,19.6 L73.5,20.4 L86.2,20.4 L86.3,20.2 L86.3,15.8 L86.2,15.7 L75.9,15.6 L73.9,13.0 L73.0,11.5 L71.8,9.9 L70.1,7.5 L68.6,5.3 L68.5,5.0 Z  M48.5,33.3 L45.9,33.6 L42.7,34.2 L39.4,35.1 L38.0,35.7 L38.0,36.3 L40.8,38.0 L44.4,40.1 L46.6,41.3 L50.3,43.6 L52.5,45.0 L54.5,46.1 L58.5,48.5 L61.4,50.4 L62.1,50.9 L62.5,50.8 L62.3,49.5 L60.8,43.9 L59.0,36.7 L58.6,34.7 L58.0,34.3 L55.4,33.7 L53.7,33.5 L52.0,33.3 Z  M61.4,35.6 L61.3,36.3 L61.5,37.1 L62.1,39.9 L63.8,46.7 L65.4,52.6 L66.1,55.1 L67.2,59.1 L68.0,62.2 L68.2,63.3 L68.7,63.5 L70.4,60.4 L71.7,58.2 L73.7,54.7 L75.1,52.3 L75.9,50.8 L76.8,49.4 L76.6,48.7 L75.6,47.3 L75.1,46.3 L73.4,44.0 L73.1,44.0 L72.8,43.5 L70.1,40.8 L67.3,38.7 L64.8,37.1 L62.5,36.0 L61.7,35.6 Z  M34.6,37.3 L33.1,38.2 L31.4,39.5 L29.9,40.8 L28.2,42.3 L26.5,44.2 L26.5,44.4 L26.2,44.4 L24.8,46.4 L23.8,48.0 L22.5,49.9 L21.7,51.8 L21.3,53.2 L23.0,52.9 L26.2,52.0 L28.0,51.5 L33.5,49.9 L35.2,49.4 L36.3,49.1 L40.3,48.0 L43.5,47.0 L47.0,46.0 L48.3,45.6 L48.3,45.1 L46.8,44.3 L44.1,42.7 L43.1,42.2 L39.2,39.8 L36.9,38.5 L34.8,37.3 Z  M35.2,51.8 L33.7,52.3 L31.3,53.0 L28.5,54.0 L24.9,55.0 L22.1,55.8 L20.3,56.5 L20.1,57.1 L20.4,57.1 L20.4,57.5 L19.9,57.4 L19.4,60.6 L19.4,61.9 L19.7,61.8 L19.9,60.5 L19.9,62.3 L20.0,63.5 L19.7,63.5 L19.7,62.3 L19.6,62.3 L19.4,65.0 L19.4,68.1 L19.7,70.4 L20.3,72.5 L20.8,74.6 L21.4,76.3 L21.8,76.3 L23.2,73.9 L24.6,71.6 L26.6,68.2 L27.3,67.0 L29.2,63.9 L31.5,59.8 L33.5,56.4 L34.8,54.2 L35.9,52.0 L35.9,51.8 Z  M77.9,51.9 L77.0,53.2 L76.2,54.7 L74.5,57.7 L72.5,61.1 L71.7,62.6 L69.6,66.3 L68.2,68.7 L66.3,71.9 L65.2,73.9 L64.1,75.7 L63.5,76.7 L63.7,77.3 L64.2,77.1 L68.2,76.0 L69.7,75.4 L71.7,74.9 L74.9,73.9 L78.9,72.7 L79.7,72.3 L80.1,70.5 L80.6,67.4 L80.7,66.0 L80.7,61.9 L80.3,58.5 L79.9,56.4 L79.2,54.2 L78.5,52.2 Z  M31.0,65.6 L29.3,68.4 L28.3,70.4 L26.9,72.7 L26.1,74.2 L25.2,75.7 L23.7,78.4 L23.0,79.8 L23.9,81.3 L25.2,83.0 L26.5,84.6 L28.0,86.3 L30.1,88.2 L31.8,89.5 L33.7,90.8 L35.5,91.9 L37.7,92.9 L38.2,92.7 L37.9,91.3 L36.9,87.5 L35.6,82.2 L34.5,77.8 L33.9,75.8 L33.2,72.9 L31.5,66.7 L31.3,65.6 Z  M78.2,75.1 L73.8,76.5 L70.4,77.5 L67.3,78.4 L63.7,79.5 L60.7,80.4 L56.5,81.6 L53.0,82.6 L51.3,83.0 L51.1,83.6 L53.9,85.3 L56.9,87.1 L60.8,89.5 L63.5,91.2 L64.4,91.6 L65.2,91.5 L66.6,90.5 L67.5,89.9 L69.4,88.4 L70.1,87.8 L70.1,87.5 L70.7,87.3 L73.0,85.0 L74.5,83.0 L76.1,80.9 L77.0,79.4 L78.3,76.7 L78.7,75.8 L78.7,75.1 Z  M37.2,78.1 L37.0,78.5 L37.6,80.5 L38.5,83.9 L39.2,87.0 L40.3,91.6 L41.0,93.9 L41.1,94.2 L43.4,94.7 L44.8,95.0 L45.1,95.1 L54.5,95.1 L55.6,94.9 L58.0,94.3 L60.6,93.5 L61.7,93.0 L61.5,92.6 L59.9,91.6 L57.3,90.1 L54.6,88.4 L51.5,86.5 L49.6,85.3 L46.9,83.7 L44.9,82.5 L42.0,80.8 L41.0,80.1 L39.4,79.2 L38.5,78.5 L37.6,78.1 Z" fill="#4cf0e0" fill-rule="evenodd"/></g></symbol></svg>
-<div id="stage">
-  <video id="video" autoplay playsinline muted></video>
-  <canvas id="shot"></canvas>
-  <div class="grid3" id="grid3"></div>
-  <div class="flash" id="flash"></div>
+<div id="camera">
+  <header class="topbar">
+    <a class="mb-home" id="home" href="./">&larr; home</a>
+    <h1>MOT-1 Cam</h1>
+    <button class="mb-ver" id="mbVer" type="button" aria-label="Version, tap to check for an update"></button>
+    <button class="icon" id="gridBtn" type="button" aria-label="Grid lines" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button>
+  </header>
 
-  <div class="topbar">
-    <span class="mode">MOT-1 CAM</span>
-    <button class="chip" id="flip">flip</button>
-  </div>
+  <main id="finder">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="view" hidden></canvas>
+    <div class="thirds" id="thirds" hidden><i></i><i></i><i></i><i></i></div>
+    <div id="nocam" hidden>
+      <svg id="aperture" xmlns="http://www.w3.org/2000/svg" width="880" height="880" viewBox="860 -200 880 880" aria-hidden="true"><g transform="translate(844.9,-213.7) scale(9.2129)"><path d="M27.6,5.0 L26.5,6.7 L24.6,9.4 L23.0,11.8 L20.7,15.0 L20.4,15.6 L19.4,15.7 L13.5,15.8 L12.3,16.0 L12.3,19.9 L12.7,20.1 L18.6,20.2 L22.7,20.2 L23.8,18.8 L25.5,16.4 L26.6,14.7 L28.5,12.0 L29.9,9.9 L31.0,8.2 L32.3,6.3 L32.5,6.1 L63.5,6.1 L63.8,6.8 L65.4,9.1 L66.8,11.1 L68.6,13.7 L69.6,15.1 L71.1,17.4 L72.8,19.6 L73.5,20.4 L86.2,20.4 L86.3,20.2 L86.3,15.8 L86.2,15.7 L75.9,15.6 L73.9,13.0 L73.0,11.5 L71.8,9.9 L70.1,7.5 L68.6,5.3 L68.5,5.0 Z  M48.5,33.3 L45.9,33.6 L42.7,34.2 L39.4,35.1 L38.0,35.7 L38.0,36.3 L40.8,38.0 L44.4,40.1 L46.6,41.3 L50.3,43.6 L52.5,45.0 L54.5,46.1 L58.5,48.5 L61.4,50.4 L62.1,50.9 L62.5,50.8 L62.3,49.5 L60.8,43.9 L59.0,36.7 L58.6,34.7 L58.0,34.3 L55.4,33.7 L53.7,33.5 L52.0,33.3 Z  M61.4,35.6 L61.3,36.3 L61.5,37.1 L62.1,39.9 L63.8,46.7 L65.4,52.6 L66.1,55.1 L67.2,59.1 L68.0,62.2 L68.2,63.3 L68.7,63.5 L70.4,60.4 L71.7,58.2 L73.7,54.7 L75.1,52.3 L75.9,50.8 L76.8,49.4 L76.6,48.7 L75.6,47.3 L75.1,46.3 L73.4,44.0 L73.1,44.0 L72.8,43.5 L70.1,40.8 L67.3,38.7 L64.8,37.1 L62.5,36.0 L61.7,35.6 Z  M34.6,37.3 L33.1,38.2 L31.4,39.5 L29.9,40.8 L28.2,42.3 L26.5,44.2 L26.5,44.4 L26.2,44.4 L24.8,46.4 L23.8,48.0 L22.5,49.9 L21.7,51.8 L21.3,53.2 L23.0,52.9 L26.2,52.0 L28.0,51.5 L33.5,49.9 L35.2,49.4 L36.3,49.1 L40.3,48.0 L43.5,47.0 L47.0,46.0 L48.3,45.6 L48.3,45.1 L46.8,44.3 L44.1,42.7 L43.1,42.2 L39.2,39.8 L36.9,38.5 L34.8,37.3 Z  M35.2,51.8 L33.7,52.3 L31.3,53.0 L28.5,54.0 L24.9,55.0 L22.1,55.8 L20.3,56.5 L20.1,57.1 L20.4,57.1 L20.4,57.5 L19.9,57.4 L19.4,60.6 L19.4,61.9 L19.7,61.8 L19.9,60.5 L19.9,62.3 L20.0,63.5 L19.7,63.5 L19.7,62.3 L19.6,62.3 L19.4,65.0 L19.4,68.1 L19.7,70.4 L20.3,72.5 L20.8,74.6 L21.4,76.3 L21.8,76.3 L23.2,73.9 L24.6,71.6 L26.6,68.2 L27.3,67.0 L29.2,63.9 L31.5,59.8 L33.5,56.4 L34.8,54.2 L35.9,52.0 L35.9,51.8 Z  M77.9,51.9 L77.0,53.2 L76.2,54.7 L74.5,57.7 L72.5,61.1 L71.7,62.6 L69.6,66.3 L68.2,68.7 L66.3,71.9 L65.2,73.9 L64.1,75.7 L63.5,76.7 L63.7,77.3 L64.2,77.1 L68.2,76.0 L69.7,75.4 L71.7,74.9 L74.9,73.9 L78.9,72.7 L79.7,72.3 L80.1,70.5 L80.6,67.4 L80.7,66.0 L80.7,61.9 L80.3,58.5 L79.9,56.4 L79.2,54.2 L78.5,52.2 Z  M31.0,65.6 L29.3,68.4 L28.3,70.4 L26.9,72.7 L26.1,74.2 L25.2,75.7 L23.7,78.4 L23.0,79.8 L23.9,81.3 L25.2,83.0 L26.5,84.6 L28.0,86.3 L30.1,88.2 L31.8,89.5 L33.7,90.8 L35.5,91.9 L37.7,92.9 L38.2,92.7 L37.9,91.3 L36.9,87.5 L35.6,82.2 L34.5,77.8 L33.9,75.8 L33.2,72.9 L31.5,66.7 L31.3,65.6 Z  M78.2,75.1 L73.8,76.5 L70.4,77.5 L67.3,78.4 L63.7,79.5 L60.7,80.4 L56.5,81.6 L53.0,82.6 L51.3,83.0 L51.1,83.6 L53.9,85.3 L56.9,87.1 L60.8,89.5 L63.5,91.2 L64.4,91.6 L65.2,91.5 L66.6,90.5 L67.5,89.9 L69.4,88.4 L70.1,87.8 L70.1,87.5 L70.7,87.3 L73.0,85.0 L74.5,83.0 L76.1,80.9 L77.0,79.4 L78.3,76.7 L78.7,75.8 L78.7,75.1 Z  M37.2,78.1 L37.0,78.5 L37.6,80.5 L38.5,83.9 L39.2,87.0 L40.3,91.6 L41.0,93.9 L41.1,94.2 L43.4,94.7 L44.8,95.0 L45.1,95.1 L54.5,95.1 L55.6,94.9 L58.0,94.3 L60.6,93.5 L61.7,93.0 L61.5,92.6 L59.9,91.6 L57.3,90.1 L54.6,88.4 L51.5,86.5 L49.6,85.3 L46.9,83.7 L44.9,82.5 L42.0,80.8 L41.0,80.1 L39.4,79.2 L38.5,78.5 L37.6,78.1 Z" fill="#4cf0e0" fill-rule="evenodd"/></g></svg>
+      <h2>No camera? No problem.</h2>
+      <p id="nocamWhy"></p>
+      <div class="row">
+        <button class="primary" id="retry" type="button">Try the camera</button>
+        <button class="ghost" id="openInstead" type="button">Open a photo</button>
+      </div>
+    </div>
+    <div id="caption" role="status"></div>
+  </main>
 
-  <div class="hint" id="hint">every photo gets the aperture mark</div>
-
-  <div class="controls" id="controls">
-    <div class="side" id="gridBtn" title="grid"><svg viewBox="0 0 24 24"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
-    <div class="shutter" id="shutter" title="capture"></div>
-    <div class="side" id="saveBtn" title="save" style="opacity:.4;pointer-events:none"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></div>
-  </div>
-
-  <div id="fallback">
-    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><use href="#apmark" xlink:href="#apmark" x="6" y="6" width="88" height="88"/></svg>
-    <h2>No camera? No problem.</h2>
-    <p id="fbmsg">This app borrows your device camera to prove the phone is real. If you'd rather not, that's completely fine. Nothing is recorded, sent, or saved anywhere.</p>
-    <button class="retry" id="retry">Try the camera</button>
-  </div>
+  <section id="panel" aria-label="Camera controls">
+    <div id="tools"></div>
+    <div id="effects" role="group" aria-label="Effect"></div>
+    <div class="shoot">
+      <button class="side" id="openPhoto" type="button" aria-label="Open a photo"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/><circle cx="15.5" cy="8.5" r="1.3"/></svg></button>
+      <button id="shutter" type="button" aria-label="Take the picture"></button>
+      <button class="side" id="flip" type="button" aria-label="Switch camera"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-4.5L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.5L4 15M4 20v-5h5"/></svg></button>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>
+  </section>
 </div>
 
+<section class="sheet" id="review" hidden aria-label="Your picture">
+  <div class="picture"><canvas id="shot"></canvas></div>
+  <div class="row actions">
+    <button class="ghost" id="again" type="button">Shoot again</button>
+    <button class="ghost" id="toFoil" type="button">Make a foil card</button>
+    <button class="primary" id="saveShot" type="button">Save</button>
+  </div>
+</section>
+
+<section class="sheet" id="foil" hidden aria-label="Foil card">
+  <div class="picture card" id="cardArea"><canvas id="card"></canvas></div>
+  <div class="row actions">
+    <label class="cardname">Name <input id="cardName" type="text" maxlength="24" autocomplete="off"></label>
+    <button class="ghost" id="foilBack" type="button">Back</button>
+    <button class="ghost" id="finish" type="button" aria-pressed="false">Holo stripes</button>
+    <button class="primary" id="saveCard" type="button">Save card</button>
+  </div>
+</section>
+<div id="flash"></div>
+<div id="toast" role="status"></div>
+
 <script>
-(function(){
-  var video=document.getElementById('video'),shot=document.getElementById('shot'),
-      fb=document.getElementById('fallback'),fbmsg=document.getElementById('fbmsg'),
-      flash=document.getElementById('flash'),saveBtn=document.getElementById('saveBtn'),
-      controls=document.getElementById('controls'),hint=document.getElementById('hint'),
-      grid=document.getElementById('grid3');
-  var stream=null,facing='environment',lastShot=null,gridOn=true;
+"use strict";
+/* =====================================================================
+   SETTINGS YOU CAN TUNE
+   ===================================================================== */
+var BUILD = document.querySelector('meta[name="build"]').content;
+var BADGE_TEXT = BUILD.replace(/ \d{4}$/, "");
+var FRAME_MS = 1000 / 30;          // effects draw at most 30 times a second
+var EARLY_MS = 2;                  // screens tick a hair early; without this slack every other frame is lost
+var LONGEST_SIDE = 2.4;            // a picture longer than this many times its short side is worked on smaller
+var SMEAR_SHORT_SIDE = 432;        // working sizes in pixels: bigger is sharper and slower
+var MOVES_SHORT_SIDE = 300;
+var GLITCH_SHORT_SIDE = 360;
+var SMEAR_STRIP = 4;               // height of one smear strip, in working pixels
+var SAVE_SHORT_SIDE = 1080, SAVE_LONG_SIDE = 3000;
+var BIGGEST_PHOTO = 2400;          // opened photos are shrunk to this
+var CAPTION_MS = 4200;
+var TOAST_MS = 2600;
+var RELOAD_DELAY_MS = 700;
+var SHEET_GUARD_MS = 450;
+var SWIPE_PX = 50;
+var KNOB_TRAVEL_PX = 170;          // finger travel that takes a knob from 0 to full
+var SWAY = { zoom: 1.22, amount: 0.1, speed: 4.2 };   // how an opened photo is rocked so there is motion to work with
+var TEAL = "#4cf0e0";
 
-  function showFallback(msg){ if(msg)fbmsg.textContent=msg; fb.style.display='flex'; }
-  function hideFallback(){ fb.style.display='none'; }
+/* =====================================================================
+   THE EFFECTS (order here is the order on the wheel)
+   ===================================================================== */
+var EFFECTS = [
+  { id: "photo", name: "Photo", caption: "Every photo gets the aperture mark.", draw: drawPlain, size: plainSize,
+    note: "Swipe the picture, or tap a name below, to change the effect." },
+  { id: "dither", name: "Dither", caption: "Bands of color crawl along the light.", draw: drawDither, size: ditherSize,
+    looks: [["sweep", "Color sweep"], ["dots", "Color dots"], ["mono", "Black and white"], ["site", "Teal and orange"], ["ink", "Printer ink"]],
+    sliders: [["blocks", "Blocks", 2, 12, 1], ["light", "Light", 0, 100, 1]],
+    values: { look: "sweep", blocks: 3, light: 50 } },
+  { id: "smear", name: "Time smear", caption: "Turn your head slowly, or wave. Each strip shows a different moment.", draw: drawSmear, size: smearSize,
+    photoCaption: "A photo holds still, so the camera rocks it to give time something to bend.",
+    looks: [["down", "Top to bottom"], ["across", "Side to side"], ["ripple", "Ripple"]],
+    sliders: [["stretch", "Stretch", 6, 44, 1]],
+    values: { look: "down", stretch: 30 } },
+  { id: "moves", name: "Only what moves", caption: "Prop the phone up and hold it still. Anything that moves lights up.", draw: drawMoves, size: movesSize,
+    photoCaption: "The camera rocks your photo, so every edge in it lights up.",
+    looks: [["two", "Teal and orange"], ["own", "Its own color"], ["trails", "Color trails"]],
+    sliders: [["delay", "Delay", 1, 44, 1], ["sense", "Boost", 1, 10, 0.5]],
+    values: { look: "two", delay: 6, sense: 5 } },
+  { id: "glitch", name: "Glitch", caption: "Turn the knobs. Rewire crosses the wires a new way.", draw: drawGlitch, size: glitchSize,
+    knobs: [["tear", "Tear"], ["split", "Split"], ["melt", "Melt"]],
+    values: { tear: 0.35, split: 0.45, melt: 0.3 } }
+];
+var effect = EFFECTS[0];
 
-  function stop(){ if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null;} }
+/* =====================================================================
+   PAGE PARTS AND STATE
+   ===================================================================== */
+function el(id) { return document.getElementById(id); }
+var finder = el("finder"), video = el("video"), view = el("view"), viewCtx = view.getContext("2d");
+var work = document.createElement("canvas");                                   // small hidden canvas the pixel effects read from
+var workCtx = work.getContext("2d", { willReadFrequently: true });
+var stream = null, facing = "environment", cameraRequest = 0;
+var cameraId = "", mirrored = false, flipping = false, cameraRefused = false;
+var photo = null;                  // an opened photo (canvas), or null when the camera is the source
+var paused = false;                // true while the review or foil sheet is up
+var drawnEffect = null;            // the effect now showing on the canvas, or null right after a change
+var lastFrameTime = 0, frameSeconds = 0;
+var cleanShot = null;              // the last picture without the watermark, for the foil card
+var shotIsBlocky = false;
 
-  function start(){
-    hideFallback();
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-      showFallback("This browser won't share a camera here. On the live site over https it works; some in-app browsers block it."); return;
+/* =====================================================================
+   CAMERA
+   ===================================================================== */
+var BLOCKED = "Camera access was blocked. Allow it in your browser and tap Try the camera, or open a photo and use the effects on that.";
+var NO_HTTPS = "The camera only opens over https. On motbuchanan.com it works; opened as a file it can't. Opening a photo may still work here.";
+var NO_API = "This browser won't share a camera here. Some in-app browsers block it. You can still open a photo.";
+var NO_DEVICE = "No camera answered on this device. Open a photo and use the effects on that.";
+var CAMERA_LOST = "The camera stopped. Another app may have taken it. Tap Try the camera to start it again.";
+var WAITING = "Waiting for the camera. Your browser may be asking for permission.";
+var CAMERA_BUSY = "Another app or tab is using the camera. Close it, then try again.";
+
+function stopCamera() {
+  cameraRequest++;                                   // a permission answer that arrives later is now out of date
+  if (stream) stream.getTracks().forEach(function (track) { track.stop(); });
+  stream = null;
+}
+function startCamera() {
+  stopCamera();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showNoCamera(location.protocol === "https:" ? NO_API : NO_HTTPS);
+    return;
+  }
+  var request = cameraRequest;
+  if (!photo) say(WAITING);
+  var wants = { video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false };
+  navigator.mediaDevices.getUserMedia(wants)
+    .then(function (granted) { useStream(granted, request); })
+    .catch(function (error) { if (request === cameraRequest) showNoCamera(reasonFor(error)); });
+}
+function useStream(granted, request) {
+  if (request !== cameraRequest) { granted.getTracks().forEach(function (track) { track.stop(); }); return; }
+  var before = cameraId;
+  stream = granted;
+  readTrack(granted.getVideoTracks()[0]);
+  if (flipping && before && before === cameraId) showToast("Only one camera here.");
+  flipping = false; cameraRefused = false;
+  video.srcObject = granted;
+  video.play().catch(function () {});
+  el("nocam").hidden = true;
+  forgetHistory();
+  showSource();
+  showCaption();
+}
+// Mirror only a camera that faces you. A laptop webcam does not say which way it faces, and it faces you.
+function readTrack(track) {
+  var settings = track.getSettings ? track.getSettings() : {};
+  cameraId = settings.deviceId || "";
+  mirrored = settings.facingMode ? settings.facingMode === "user" : true;
+  track.addEventListener("ended", onCameraLost);
+}
+function onCameraLost() {
+  if (!stream || photo) return;
+  stopCamera();
+  showNoCamera(CAMERA_LOST);
+}
+function reasonFor(error) {
+  if (error.name === "NotFoundError" || error.name === "OverconstrainedError") return NO_DEVICE;
+  if (error.name === "NotReadableError") return CAMERA_BUSY;
+  return BLOCKED;
+}
+function showNoCamera(why) {
+  cameraRefused = true; flipping = false;
+  el("caption").classList.add("gone");
+  el("nocamWhy").textContent = why;
+  el("nocam").hidden = false;
+  showSource();
+}
+function flipCamera() {
+  flipping = true;
+  facing = facing === "environment" ? "user" : "environment";
+  startCamera();
+}
+function cameraIsLive() { return stream !== null && video.readyState >= 2 && video.videoWidth > 0; }
+
+/* =====================================================================
+   OPENED PHOTOS
+   ===================================================================== */
+function readPhotoFile(file) {
+  if (!file) return;
+  var address = URL.createObjectURL(file), image = new Image();
+  image.onload = function () { URL.revokeObjectURL(address); usePhoto(shrinkPhoto(image)); };
+  image.onerror = function () { URL.revokeObjectURL(address); showToast("That file would not open. Try a JPG or PNG."); };
+  image.src = address;
+}
+function shrinkPhoto(image) {
+  var scale = Math.min(1, BIGGEST_PHOTO / Math.max(image.naturalWidth, image.naturalHeight));
+  var canvas = makeCanvas(Math.round(image.naturalWidth * scale), Math.round(image.naturalHeight * scale));
+  canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+function usePhoto(canvas) {
+  stopCamera();
+  photo = canvas;
+  el("nocam").hidden = true;
+  forgetHistory();
+  showSource();
+  showCaption();
+}
+function closePhoto() {
+  photo = null;
+  forgetHistory();
+  showSource();
+  startCamera();
+}
+// The right-hand button switches cameras, or goes back to the camera when a photo is open.
+function onFlipButton() { if (photo) closePhoto(); else flipCamera(); }
+
+/* =====================================================================
+   DRAWING THE SOURCE
+   ===================================================================== */
+function makeCanvas(width, height) {
+  var canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, width); canvas.height = Math.max(1, height);
+  return canvas;
+}
+function isMirrored() { return !photo && mirrored; }
+function sourceSize() {
+  return photo ? { w: photo.width, h: photo.height } : { w: video.videoWidth, h: video.videoHeight };
+}
+// Fills the whole canvas with the source, cropping what does not fit. Selfies are flipped like a mirror.
+function drawSource(ctx, width, height, sway) {
+  var size = sourceSize();
+  var scale = Math.max(width / size.w, height / size.h) * (sway ? SWAY.zoom : 1);
+  var w = size.w * scale, h = size.h * scale;
+  var x = (width - w) / 2 + (sway ? Math.sin(frameSeconds * SWAY.speed) * SWAY.amount * width : 0);
+  var y = (height - h) / 2 + (sway ? Math.sin(frameSeconds * SWAY.speed * 0.6) * SWAY.amount * 0.4 * height : 0);
+  ctx.save();
+  if (isMirrored()) { ctx.translate(width, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(photo || video, x, y, w, h);
+  ctx.restore();
+}
+// The box the picture fills on screen: the photo's own shape, or the whole viewfinder for the camera.
+function pictureBox() {
+  var width = Math.max(1, finder.clientWidth), height = Math.max(1, finder.clientHeight);
+  if (!photo) return { w: width, h: height };
+  var scale = Math.min(width / photo.width, height / photo.height);
+  return { w: photo.width * scale, h: photo.height * scale };
+}
+function sizeWithShortSide(shortSide) {
+  var box = pictureBox(), ratio = Math.max(box.w, box.h) / Math.min(box.w, box.h);
+  if (ratio > LONGEST_SIDE) shortSide = Math.max(8, Math.round(shortSide * LONGEST_SIDE / ratio));    // a panorama keeps its shape and gets thinner
+  var longSide = Math.round(shortSide * ratio);
+  return box.w > box.h ? { w: longSide, h: shortSide } : { w: shortSide, h: longSide };
+}
+function plainSize() { return photo ? { w: photo.width, h: photo.height } : sizeWithShortSide(SAVE_SHORT_SIDE); }
+function smearSize() { return sizeWithShortSide(SMEAR_SHORT_SIDE); }
+function movesSize() { return sizeWithShortSide(MOVES_SHORT_SIDE); }
+function glitchSize() { return sizeWithShortSide(GLITCH_SHORT_SIDE); }
+function ditherSize() {
+  var box = pictureBox(), block = effect.values.blocks;
+  return { w: Math.max(8, Math.round(box.w / block)), h: Math.max(8, Math.round(box.h / block)) };
+}
+function resizeTo(canvas, size) {
+  if (canvas.width === size.w && canvas.height === size.h) return false;
+  canvas.width = size.w; canvas.height = size.h;
+  return true;
+}
+// Reads the source as raw pixels at the effect's working size.
+function readPixels(size, sway) {
+  resizeTo(work, size);
+  drawSource(workCtx, size.w, size.h, sway);
+  return workCtx.getImageData(0, 0, size.w, size.h);
+}
+function clampByte(value) { return value < 0 ? 0 : value > 255 ? 255 : value; }
+
+/* =====================================================================
+   PAST FRAMES (Time smear and Only what moves look back in time)
+   ===================================================================== */
+var past = { frames: [], newest: -1, filled: 0, kind: "" };
+function freeFrames() { past.frames.forEach(function (kept) { if (kept.getContext) kept.width = kept.height = 0; }); }   // Safari holds on to canvas memory unless told
+function forgetHistory() {
+  freeFrames();
+  past.frames = [];
+  past.newest = -1; past.filled = 0; past.kind = "";
+  meltBuffer = null; levels = null; drawnEffect = null;
+}
+function prepareHistory(kind) {
+  if (past.kind === kind) return;
+  forgetHistory();
+  past.kind = kind;
+}
+function nextSlot(length) {
+  past.newest = (past.newest + 1) % length;
+  past.filled = Math.min(length, past.filled + 1);
+  return past.newest;
+}
+// The frame from `age` frames ago, or the oldest one there is while the memory is still filling.
+function pastFrame(age, length) {
+  var usable = Math.min(age, past.filled - 1);
+  return past.frames[(past.newest - usable + length) % length];
+}
+
+/* =====================================================================
+   PHOTO (no effect; only drawn here when a photo is open)
+   ===================================================================== */
+function drawPlain(size) { drawSource(viewCtx, size.w, size.h, false); }
+
+/* =====================================================================
+   DITHER (from the motion lab: shrink it, then force every dot on or off)
+   ===================================================================== */
+// The order dots switch on inside each 8 by 8 tile, so mid-tones become an even pattern.
+var TILE = [0,32,8,40,2,34,10,42, 48,16,56,24,50,18,58,26, 12,44,4,36,14,46,6,38, 60,28,52,20,62,30,54,22,
+            3,35,11,43,1,33,9,41, 51,19,59,27,49,17,57,25, 15,47,7,39,13,45,5,37, 63,31,55,23,61,29,53,21];
+var DITHER = { ghost: 62, grain: 76, bandWidth: 14, sweepPerSecond: 77, sweepLow: 34, sweepHigh: 250,
+  brightShare: 0.98, leastSpread: 40, sampleEvery: 5, settle: 0.12 };
+var levels = null;                 // which brightness counts as black and as white right now
+var ditherPaint = {
+  sweep: function (px, i, r, g, b, grain) {
+    var light = luma(r, g, b), level = sweepLevel, half = DITHER.bandWidth, reach = half + grain * 0.15;
+    var rest = light + grain > 128 ? DITHER.ghost : 0;                   // a faint copy of the picture, so it never goes black between sweeps
+    px[i] = Math.abs(light - level - half * 0.6) < reach ? 255 : rest;   // red leads, blue trails: the rainbow edge
+    px[i + 1] = Math.abs(light - level) < reach ? 255 : rest;
+    px[i + 2] = Math.abs(light - level + half * 0.6) < reach ? 255 : rest;
+  },
+  dots: function (px, i, r, g, b, grain) { px[i] = onOff(r + grain); px[i + 1] = onOff(g + grain); px[i + 2] = onOff(b + grain); },
+  ink: function (px, i, r, g, b, grain) { px[i] = 255 - onOff(r + grain); px[i + 1] = 255 - onOff(g + grain); px[i + 2] = 255 - onOff(b + grain); },
+  mono: function (px, i, r, g, b, grain) { px[i] = px[i + 1] = px[i + 2] = onOff(luma(r, g, b) + grain); },
+  site: function (px, i, r, g, b, grain) {
+    var lit = luma(r, g, b) + grain > 128;
+    px[i] = lit ? 245 : 15; px[i + 1] = lit ? 152 : 62; px[i + 2] = lit ? 71 : 66;
+  }
+};
+var sweepLevel = 0;
+function luma(r, g, b) { return 0.299 * r + 0.587 * g + 0.114 * b; }
+function onOff(value) { return value > 128 ? 255 : 0; }
+// The lit band climbs from dark to bright, then back down.
+function moveSweep() {
+  var span = DITHER.sweepHigh - DITHER.sweepLow, travel = (frameSeconds * DITHER.sweepPerSecond) % (span * 2);
+  sweepLevel = DITHER.sweepLow + (travel > span ? span * 2 - travel : travel);
+}
+// How bright is the pixel that has this share of the picture darker than it? 0.5 is the middle.
+function brightnessAt(counts, total, share) {
+  var seen = 0;
+  for (var value = 0; value < 255; value++) { seen += counts[value]; if (seen >= total * share) return value; }
+  return 255;
+}
+function countBrightness(px) {
+  var counts = new Uint32Array(256);
+  for (var i = 0; i < px.length; i += 4 * DITHER.sampleEvery) counts[Math.round(luma(px[i], px[i + 1], px[i + 2]))]++;
+  return counts;
+}
+// Black and white follow the scene, so a dim room still fills the picture. The Light slider sets how much of it goes black.
+function measureLevels(px, light) {
+  var counts = countBrightness(px), total = px.length / 4 / DITHER.sampleEvery;
+  var black = brightnessAt(counts, total, 0.9 - light * 0.009);
+  var white = Math.max(black + DITHER.leastSpread, brightnessAt(counts, total, DITHER.brightShare));
+  if (!levels) levels = { black: black, white: white };
+  levels.black += (black - levels.black) * DITHER.settle;       // ease toward the new level so it doesn't flicker
+  levels.white += (white - levels.white) * DITHER.settle;
+}
+function curveTable() {
+  var table = new Float32Array(256), stretch = 255 / (levels.white - levels.black);
+  for (var value = 0; value < 256; value++) table[value] = clampByte((value - levels.black) * stretch);
+  return table;
+}
+function drawDither(size) {
+  var picture = readPixels(size, false), px = picture.data;
+  measureLevels(px, effect.values.light);
+  var paint = ditherPaint[effect.values.look], curve = curveTable();
+  moveSweep();
+  for (var y = 0, i = 0; y < size.h; y++) {
+    for (var x = 0; x < size.w; x++, i += 4) {
+      var grain = (TILE[(y & 7) * 8 + (x & 7)] / 64 - 0.5) * DITHER.grain;
+      paint(px, i, curve[px[i]], curve[px[i + 1]], curve[px[i + 2]], grain);
     }
-    stop();
-    navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false})
-      .then(function(s){ stream=s; video.srcObject=s; video.style.display='block'; shot.style.display='none'; })
-      .catch(function(err){
-        var m="Camera access was blocked. No worries. You can allow it in your browser and tap Try again, or just head back.";
-        if(location.protocol!=='https:') m="The camera only opens over https. On the live motbuchanan.com it works; opened as a file it can't.";
-        showFallback(m);
-      });
   }
+  viewCtx.putImageData(picture, 0, 0);
+}
 
-  document.getElementById('retry').addEventListener('click',start);
-  document.getElementById('flip').addEventListener('click',function(){ facing=(facing==='environment')?'user':'environment'; start(); });
-  document.getElementById('gridBtn').addEventListener('click',function(){ gridOn=!gridOn; grid.style.display=gridOn?'block':'none'; });
-
-  document.getElementById('shutter').addEventListener('click',function(){
-    if(!stream){ start(); return; }
-    var vw=video.videoWidth,vh=video.videoHeight;
-    if(!vw){ return; }
-    shot.width=vw; shot.height=vh;
-    var ctx=shot.getContext('2d');
-    if(facing==='user'){ ctx.translate(vw,0); ctx.scale(-1,1); }
-    ctx.drawImage(video,0,0,vw,vh);
-    ctx.setTransform(1,0,0,1,0,0);
-    // aperture watermark bottom-right
-    drawMark(ctx,vw,vh);
-    lastShot=shot.toDataURL('image/png');
-    flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
-    video.style.display='none'; shot.style.display='block';
-    saveBtn.style.opacity='1'; saveBtn.style.pointerEvents='auto';
-    hint.textContent='tap the shutter for another';
-  });
-
-  // real aperture mark, stamped from SVG
-  var MARK_SVG='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="940 -200 720 880"><g transform="translate(844.9,-213.7) scale(9.2129)"><path d="M27.6,5.0 L26.5,6.7 L24.6,9.4 L23.0,11.8 L20.7,15.0 L20.4,15.6 L19.4,15.7 L13.5,15.8 L12.3,16.0 L12.3,19.9 L12.7,20.1 L18.6,20.2 L22.7,20.2 L23.8,18.8 L25.5,16.4 L26.6,14.7 L28.5,12.0 L29.9,9.9 L31.0,8.2 L32.3,6.3 L32.5,6.1 L63.5,6.1 L63.8,6.8 L65.4,9.1 L66.8,11.1 L68.6,13.7 L69.6,15.1 L71.1,17.4 L72.8,19.6 L73.5,20.4 L86.2,20.4 L86.3,20.2 L86.3,15.8 L86.2,15.7 L75.9,15.6 L73.9,13.0 L73.0,11.5 L71.8,9.9 L70.1,7.5 L68.6,5.3 L68.5,5.0 Z M48.5,33.3 L45.9,33.6 L42.7,34.2 L39.4,35.1 L38.0,35.7 L38.0,36.3 L40.8,38.0 L44.4,40.1 L46.6,41.3 L50.3,43.6 L52.5,45.0 L54.5,46.1 L58.5,48.5 L61.4,50.4 L62.1,50.9 L62.5,50.8 L62.3,49.5 L60.8,43.9 L59.0,36.7 L58.6,34.7 L58.0,34.3 L55.4,33.7 L53.7,33.5 L52.0,33.3 Z M61.4,35.6 L61.3,36.3 L61.5,37.1 L62.1,39.9 L63.8,46.7 L65.4,52.6 L66.1,55.1 L67.2,59.1 L68.0,62.2 L68.2,63.3 L68.7,63.5 L70.4,60.4 L71.7,58.2 L73.7,54.7 L75.1,52.3 L75.9,50.8 L76.8,49.4 L76.6,48.7 L75.6,47.3 L75.1,46.3 L73.4,44.0 L73.1,44.0 L72.8,43.5 L70.1,40.8 L67.3,38.7 L64.8,37.1 L62.5,36.0 L61.7,35.6 Z M34.6,37.3 L33.1,38.2 L31.4,39.5 L29.9,40.8 L28.2,42.3 L26.5,44.2 L26.5,44.4 L26.2,44.4 L24.8,46.4 L23.8,48.0 L22.5,49.9 L21.7,51.8 L21.3,53.2 L23.0,52.9 L26.2,52.0 L28.0,51.5 L33.5,49.9 L35.2,49.4 L36.3,49.1 L40.3,48.0 L43.5,47.0 L47.0,46.0 L48.3,45.6 L48.3,45.1 L46.8,44.3 L44.1,42.7 L43.1,42.2 L39.2,39.8 L36.9,38.5 L34.8,37.3 Z M35.2,51.8 L33.7,52.3 L31.3,53.0 L28.5,54.0 L24.9,55.0 L22.1,55.8 L20.3,56.5 L20.1,57.1 L20.4,57.1 L20.4,57.5 L19.9,57.4 L19.4,60.6 L19.4,61.9 L19.7,61.8 L19.9,60.5 L19.9,62.3 L20.0,63.5 L19.7,63.5 L19.7,62.3 L19.6,62.3 L19.4,65.0 L19.4,68.1 L19.7,70.4 L20.3,72.5 L20.8,74.6 L21.4,76.3 L21.8,76.3 L23.2,73.9 L24.6,71.6 L26.6,68.2 L27.3,67.0 L29.2,63.9 L31.5,59.8 L33.5,56.4 L34.8,54.2 L35.9,52.0 L35.9,51.8 Z M77.9,51.9 L77.0,53.2 L76.2,54.7 L74.5,57.7 L72.5,61.1 L71.7,62.6 L69.6,66.3 L68.2,68.7 L66.3,71.9 L65.2,73.9 L64.1,75.7 L63.5,76.7 L63.7,77.3 L64.2,77.1 L68.2,76.0 L69.7,75.4 L71.7,74.9 L74.9,73.9 L78.9,72.7 L79.7,72.3 L80.1,70.5 L80.6,67.4 L80.7,66.0 L80.7,61.9 L80.3,58.5 L79.9,56.4 L79.2,54.2 L78.5,52.2 Z M31.0,65.6 L29.3,68.4 L28.3,70.4 L26.9,72.7 L26.1,74.2 L25.2,75.7 L23.7,78.4 L23.0,79.8 L23.9,81.3 L25.2,83.0 L26.5,84.6 L28.0,86.3 L30.1,88.2 L31.8,89.5 L33.7,90.8 L35.5,91.9 L37.7,92.9 L38.2,92.7 L37.9,91.3 L36.9,87.5 L35.6,82.2 L34.5,77.8 L33.9,75.8 L33.2,72.9 L31.5,66.7 L31.3,65.6 Z M78.2,75.1 L73.8,76.5 L70.4,77.5 L67.3,78.4 L63.7,79.5 L60.7,80.4 L56.5,81.6 L53.0,82.6 L51.3,83.0 L51.1,83.6 L53.9,85.3 L56.9,87.1 L60.8,89.5 L63.5,91.2 L64.4,91.6 L65.2,91.5 L66.6,90.5 L67.5,89.9 L69.4,88.4 L70.1,87.8 L70.1,87.5 L70.7,87.3 L73.0,85.0 L74.5,83.0 L76.1,80.9 L77.0,79.4 L78.3,76.7 L78.7,75.8 L78.7,75.1 Z M37.2,78.1 L37.0,78.5 L37.6,80.5 L38.5,83.9 L39.2,87.0 L40.3,91.6 L41.0,93.9 L41.1,94.2 L43.4,94.7 L44.8,95.0 L45.1,95.1 L54.5,95.1 L55.6,94.9 L58.0,94.3 L60.6,93.5 L61.7,93.0 L61.5,92.6 L59.9,91.6 L57.3,90.1 L54.6,88.4 L51.5,86.5 L49.6,85.3 L46.9,83.7 L44.9,82.5 L42.0,80.8 L41.0,80.1 L39.4,79.2 L38.5,78.5 L37.6,78.1 Z" fill="#4cf0e0" fill-rule="evenodd"/></g></svg>');
-  var markImg=new Image(); var markReady=false;
-  markImg.onload=function(){markReady=true;}; markImg.src=MARK_SVG;
-
-  function drawMark(ctx,w,h){
-    var s=Math.max(70,Math.round(w*0.16)), pad=Math.round(w*0.045);
-    if(markReady){ ctx.save(); ctx.globalAlpha=0.95; ctx.drawImage(markImg, w-pad-s, h-pad-s, s, s); ctx.restore(); }
-    ctx.save();
-    ctx.font='700 '+Math.round(s*0.22)+"px -apple-system,sans-serif"; ctx.fillStyle='#4cf0e0'; ctx.globalAlpha=0.85;
-    ctx.textAlign='right'; ctx.fillText('motbuchanan.com', w-pad-s-pad, h-pad-s*0.4);
-    ctx.restore();
+/* =====================================================================
+   TIME SMEAR (keep the last second and a half, show a different moment in each strip)
+   ===================================================================== */
+var SMEAR_MEMORY = 46;
+function rememberPicture(size) {
+  var slot = nextSlot(SMEAR_MEMORY);
+  if (!past.frames[slot]) past.frames[slot] = makeCanvas(size.w, size.h);
+  drawSource(past.frames[slot].getContext("2d"), size.w, size.h, photo !== null);
+}
+function drawSmear(size) {
+  prepareHistory("smear" + size.w + "x" + size.h);
+  rememberPicture(size);
+  if (effect.values.look === "ripple") drawRipple(size); else drawStrips(size, effect.values.look === "across");
+}
+function drawStrips(size, sideways) {
+  var length = sideways ? size.w : size.h;
+  for (var at = 0; at < length; at += SMEAR_STRIP) {
+    var age = at / length * effect.values.stretch, whole = Math.floor(age);
+    drawStrip(size, sideways, at, pastFrame(whole, SMEAR_MEMORY), 1);
+    drawStrip(size, sideways, at, pastFrame(whole + 1, SMEAR_MEMORY), age - whole);   // blend toward the next moment so the steps don't show
   }
+}
+function drawStrip(size, sideways, at, frame, opacity) {
+  viewCtx.globalAlpha = opacity;
+  if (sideways) viewCtx.drawImage(frame, at, 0, SMEAR_STRIP, size.h, at, 0, SMEAR_STRIP, size.h);
+  else viewCtx.drawImage(frame, 0, at, size.w, SMEAR_STRIP, 0, at, size.w, SMEAR_STRIP);
+  viewCtx.globalAlpha = 1;
+}
+// Now is in the middle; each ring outward is a little older.
+function drawRipple(size) {
+  var rings = effect.values.stretch, farthest = Math.hypot(size.w, size.h) / 2;
+  for (var age = rings; age >= 0; age--) {
+    viewCtx.save();
+    viewCtx.beginPath();
+    viewCtx.arc(size.w / 2, size.h / 2, farthest * (age + 1) / (rings + 1), 0, Math.PI * 2);
+    viewCtx.clip();
+    viewCtx.drawImage(pastFrame(age, SMEAR_MEMORY), 0, 0);
+    viewCtx.restore();
+  }
+}
 
-  saveBtn.addEventListener('click',function(){
-    if(!lastShot) return;
-    var a=document.createElement('a'); a.href=lastShot; a.download='mot-cam-'+Date.now()+'.png'; a.click();
+/* =====================================================================
+   ONLY WHAT MOVES (compare now with a moment ago; what cancels out is black)
+   ===================================================================== */
+var MOVES_MEMORY = 46;
+var NOISE_FLOOR = 9;               // camera grain smaller than this is ignored
+var TRAILS_NORMAL_BOOST = 4;       // Boost at 4 shows the true delayed colors; higher exaggerates them
+var EXPOSURE_SAMPLE = 197;         // check every 197th pixel when measuring overall brightness
+function drawMoves(size) {
+  prepareHistory("moves" + size.w + "x" + size.h);
+  var now = readPixels(size, photo !== null);
+  past.frames[nextSlot(MOVES_MEMORY)] = now;
+  var before = pastFrame(effect.values.delay, MOVES_MEMORY);
+  var out = viewCtx.createImageData(size.w, size.h);
+  if (effect.values.look === "trails") paintTrails(out.data, now.data, before.data);
+  else paintMovement(out.data, now.data, before.data);
+  viewCtx.putImageData(out, 0, 0);
+}
+// The camera brightens and darkens itself; without this the whole frame would flash.
+function exposureShift(now, before) {
+  var total = 0, count = 0;
+  for (var i = 0; i < now.length; i += 4 * EXPOSURE_SAMPLE) { total += now[i + 1] - before[i + 1]; count++; }
+  return total / count;
+}
+function paintMovement(out, now, before) {
+  var boost = effect.values.sense, shift = exposureShift(now, before), ownColor = effect.values.look === "own";
+  for (var i = 0; i < now.length; i += 4) {
+    var change = (now[i] - before[i] + 2 * (now[i + 1] - before[i + 1]) + now[i + 2] - before[i + 2]) / 4 - shift;
+    var strength = Math.max(0, Math.abs(change) - NOISE_FLOOR) * boost / 255;
+    if (ownColor) paintOwnColor(out, i, now, strength); else paintTwoColor(out, i, change, strength);
+    out[i + 3] = 255;
+  }
+}
+// Got brighter: teal. Got darker: orange. Very strong movement burns toward white.
+function paintTwoColor(out, i, change, strength) {
+  var glow = Math.max(0, strength - 1) * 60;
+  if (change > 0) { out[i] = 76 * strength + glow; out[i + 1] = 240 * strength + glow; out[i + 2] = 224 * strength + glow; }
+  else { out[i] = 245 * strength + glow; out[i + 1] = 152 * strength + glow; out[i + 2] = 71 * strength + glow; }
+}
+function paintOwnColor(out, i, now, strength) {
+  var keep = Math.min(1, strength) * 1.3;
+  out[i] = now[i] * keep; out[i + 1] = now[i + 1] * keep; out[i + 2] = now[i + 2] * keep;
+}
+// Red is now, green is halfway back, blue is further back. Still things line up and look normal.
+function paintTrails(out, now, before) {
+  var between = pastFrame(Math.round(effect.values.delay / 2), MOVES_MEMORY).data, push = effect.values.sense / TRAILS_NORMAL_BOOST;
+  for (var i = 0; i < now.length; i += 4) {
+    out[i] = now[i];
+    out[i + 1] = now[i + 1] + (between[i + 1] - now[i + 1]) * push;
+    out[i + 2] = now[i + 2] + (before[i + 2] - now[i + 2]) * push;
+    out[i + 3] = 255;
+  }
+}
+
+/* =====================================================================
+   GLITCH (three knobs and a set of crossed wires)
+   ===================================================================== */
+var CHANNEL_ORDERS = [[1, 2, 0], [2, 0, 1], [0, 2, 1], [2, 1, 0], [1, 0, 2]];
+var DRIPS = [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1]];
+var BAND_HEIGHTS = [7, 12, 22, 40];
+var GLITCH = { jumpsPerSecond: 7, farthestTear: 0.45, farthestSplit: 26, meltStep: 3, shortDrip: 0.72, longDrip: 0.985 };
+var meltBuffer = null;
+var wiring = { order: CHANNEL_ORDERS[0], drip: DRIPS[0], band: 22, seed: 1 };
+function pickOne(list) { return list[Math.floor(Math.random() * list.length)]; }
+function rewire() {
+  wiring = { order: pickOne(CHANNEL_ORDERS), drip: pickOne(DRIPS), band: pickOne(BAND_HEIGHTS), seed: Math.random() * 1000 };
+  meltBuffer = null;
+}
+// The same inputs always give the same number from 0 to 1, so a torn band holds still for a moment instead of fizzing.
+function steadyRandom(a, b) {
+  var mixed = Math.sin(a * 127.1 + b * 311.7 + wiring.seed) * 43758.5453;
+  return mixed - Math.floor(mixed);
+}
+function bandTear(band, moment, width) {
+  var tear = effect.values.tear;
+  if (steadyRandom(band, moment) > tear * 0.9) return 0;
+  return Math.round((steadyRandom(band + 50, moment) - 0.5) * 2 * GLITCH.farthestTear * tear * width);
+}
+function drawGlitch(size) {
+  var source = readPixels(size, false), out = viewCtx.createImageData(size.w, size.h);
+  tearAndSplit(out.data, source.data, size);
+  if (effect.values.melt > 0) melt(out.data, size); else meltBuffer = null;
+  viewCtx.putImageData(out, 0, 0);
+}
+function tearAndSplit(out, px, size) {
+  var moment = Math.floor(frameSeconds * GLITCH.jumpsPerSecond), split = Math.round(effect.values.split * GLITCH.farthestSplit);
+  for (var y = 0; y < size.h; y++) {
+    var band = Math.floor(y / wiring.band);
+    var crossed = steadyRandom(band + 99, moment) < effect.values.split * 0.35;
+    copyRow(out, px, size.w, y, bandTear(band, moment, size.w), split, crossed ? wiring.order : [0, 1, 2]);
+  }
+}
+function wrap(x, width) { return ((x % width) + width) % width; }
+function copyRow(out, px, width, y, tear, split, order) {
+  var rowStart = y * width;
+  for (var x = 0; x < width; x++) {
+    var to = (rowStart + x) * 4;
+    out[to] = px[(rowStart + wrap(x + tear + split, width)) * 4 + order[0]];
+    out[to + 1] = px[(rowStart + wrap(x + tear, width)) * 4 + order[1]];
+    out[to + 2] = px[(rowStart + wrap(x + tear - split, width)) * 4 + order[2]];
+    out[to + 3] = 255;
+  }
+}
+// Bright spots drip: each pixel keeps the brighter of itself and a faded copy of its neighbor from the last frame.
+function melt(out, size) {
+  if (meltBuffer && meltBuffer.length === out.length) dripInto(out, size);
+  else meltBuffer = new Uint8ClampedArray(out.length);
+  meltBuffer.set(out);
+}
+function dripInto(out, size) {
+  var fade = GLITCH.shortDrip + effect.values.melt * (GLITCH.longDrip - GLITCH.shortDrip), dx = wiring.drip[0] * GLITCH.meltStep, dy = wiring.drip[1] * GLITCH.meltStep;
+  for (var y = 0; y < size.h; y++) {
+    var fromY = y - dy;
+    if (fromY < 0 || fromY >= size.h) continue;
+    for (var x = 0; x < size.w; x++) {
+      var fromX = x - dx;
+      if (fromX >= 0 && fromX < size.w) keepBrighter(out, (y * size.w + x) * 4, (fromY * size.w + fromX) * 4, fade);
+    }
+  }
+}
+function keepBrighter(out, to, from, fade) {
+  out[to] = Math.max(out[to], meltBuffer[from] * fade);
+  out[to + 1] = Math.max(out[to + 1], meltBuffer[from + 1] * fade);
+  out[to + 2] = Math.max(out[to + 2], meltBuffer[from + 2] * fade);
+}
+
+/* =====================================================================
+   THE LOOP
+   ===================================================================== */
+// Plain Photo on the live camera shows the video itself, which is sharper than anything redrawn.
+function usesVideoDirectly() { return effect.id === "photo" && !photo; }
+function hasSource() { return photo !== null || cameraIsLive(); }
+function drawEffect() {
+  var size = effect.size();
+  resizeTo(view, size);
+  effect.draw(size);
+  drawnEffect = effect;
+}
+// An opened photo with no effect never changes, so one drawing is enough.
+function isStillPicture() { return photo !== null && effect.id === "photo" && drawnEffect === effect; }
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (now - lastFrameTime < FRAME_MS - EARLY_MS) return;
+  lastFrameTime = now;
+  frameSeconds = now / 1000;
+  if (!el("foil").hidden) drawLiveCard(now);
+  else if (!paused && hasSource() && !usesVideoDirectly() && !isStillPicture()) drawEffect();
+}
+
+/* =====================================================================
+   EFFECT WHEEL AND TOOLS
+   ===================================================================== */
+function make(tag, className, text) {
+  var node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+function buildWheel() {
+  EFFECTS.forEach(function (item) {
+    var button = make("button", "", item.name);
+    button.type = "button"; button.dataset.effect = item.id;
+    button.addEventListener("click", function () { chooseEffect(item); });
+    el("effects").appendChild(button);
   });
+}
+function chooseEffect(item) {
+  effect = item;
+  forgetHistory();
+  markWheel();
+  buildTools();
+  showSource();
+  if (hasSource()) showCaption();
+}
+function markWheel() {
+  var wheel = el("effects");
+  Array.prototype.forEach.call(wheel.children, function (button) {
+    var chosen = button.dataset.effect === effect.id;
+    button.setAttribute("aria-pressed", chosen);
+    if (chosen) wheel.scrollLeft = button.offsetLeft - wheel.offsetLeft - (wheel.clientWidth - button.offsetWidth) / 2;
+  });
+}
+function stepEffect(step) {
+  var next = EFFECTS[EFFECTS.indexOf(effect) + step];
+  if (next) chooseEffect(next);
+}
+function buildTools() {
+  var tools = el("tools");
+  tools.textContent = "";
+  if (effect.note) tools.appendChild(make("p", "", effect.note));
+  if (effect.looks) tools.appendChild(buildLooks());
+  if (effect.sliders) tools.appendChild(buildSliders());
+  if (effect.knobs) tools.appendChild(buildKnobs());
+}
+function buildLooks() {
+  var row = make("div", "looks"), values = effect.values;
+  effect.looks.forEach(function (look) {
+    var button = make("button", "", look[1]);
+    button.type = "button";
+    button.setAttribute("aria-pressed", values.look === look[0]);
+    button.addEventListener("click", function () { values.look = look[0]; pressOnly(row, button); });
+    row.appendChild(button);
+  });
+  return row;
+}
+function pressOnly(row, chosen) {
+  Array.prototype.forEach.call(row.children, function (button) { button.setAttribute("aria-pressed", button === chosen); });
+  chosen.scrollIntoView({ inline: "nearest", block: "nearest" });
+}
+function buildSliders() {
+  var row = make("div", "sliders");
+  effect.sliders.forEach(function (slider) { row.appendChild(buildSlider(slider, effect.values)); });
+  return row;
+}
+function buildSlider(slider, values) {
+  var label = make("label", "", slider[1]), input = make("input");
+  input.type = "range"; input.min = slider[2]; input.max = slider[3]; input.step = slider[4]; input.value = values[slider[0]];
+  input.addEventListener("input", function () { values[slider[0]] = Number(input.value); });
+  label.appendChild(input);
+  return label;
+}
+function buildKnobs() {
+  var row = make("div", "knobs");
+  effect.knobs.forEach(function (knob) { row.appendChild(buildKnob(knob[0], knob[1], effect.values)); });
+  var button = make("button", "rewire", "Rewire");
+  button.type = "button";
+  button.addEventListener("click", rewire);
+  row.appendChild(button);
+  return row;
+}
+function buildKnob(key, name, values) {
+  var wrapNode = make("div", "knobwrap"), knob = make("div", "knob");
+  knob.tabIndex = 0;
+  knob.setAttribute("role", "slider"); knob.setAttribute("aria-label", name);
+  knob.setAttribute("aria-valuemin", 0); knob.setAttribute("aria-valuemax", 100);
+  function turnTo(value) {
+    values[key] = Math.min(1, Math.max(0, value));
+    knob.style.setProperty("--v", values[key]);
+    knob.setAttribute("aria-valuenow", Math.round(values[key] * 100));
+  }
+  turnTo(values[key]);
+  wireKnobDrag(knob, function () { return values[key]; }, turnTo);
+  wireKnobKeys(knob, function () { return values[key]; }, turnTo);
+  wrapNode.appendChild(knob); wrapNode.appendChild(make("span", "", name));
+  return wrapNode;
+}
+// Drag up or right to turn it up, down or left to turn it down.
+function wireKnobDrag(knob, current, turnTo) {
+  var start = null;
+  knob.addEventListener("pointerdown", function (event) {
+    knob.setPointerCapture(event.pointerId);
+    start = { x: event.clientX, y: event.clientY, value: current() };
+  });
+  knob.addEventListener("pointermove", function (event) {
+    if (start) turnTo(start.value + (event.clientX - start.x + start.y - event.clientY) / KNOB_TRAVEL_PX);
+  });
+  function letGo() { start = null; }
+  knob.addEventListener("pointerup", letGo);
+  knob.addEventListener("pointercancel", letGo);
+}
+function wireKnobKeys(knob, current, turnTo) {
+  var steps = { ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05 };
+  knob.addEventListener("keydown", function (event) {
+    if (!steps[event.key]) return;
+    event.preventDefault();
+    turnTo(current() + steps[event.key]);
+  });
+}
 
-  window.addEventListener('pagehide',stop);
-  window.addEventListener('beforeunload',stop);
-  start();
-})();
+/* =====================================================================
+   VIEWFINDER
+   ===================================================================== */
+function showSource() {
+  var direct = usesVideoDirectly();
+  view.hidden = direct;
+  video.classList.toggle("mirror", isMirrored());
+  view.classList.toggle("whole", photo !== null);
+  view.classList.toggle("blocks", effect.id === "dither");
+  el("flip").setAttribute("aria-label", photo ? "Back to the camera" : "Switch camera");
+}
+var captionTimer = null;
+function showCaption() {
+  say(photo && effect.photoCaption ? effect.photoCaption : effect.caption);
+  captionTimer = setTimeout(function () { el("caption").classList.add("gone"); }, CAPTION_MS);
+}
+function say(words) {
+  var caption = el("caption");
+  caption.textContent = words;
+  caption.classList.remove("gone");
+  clearTimeout(captionTimer);
+}
+function toggleGrid() {
+  var thirds = el("thirds");
+  thirds.hidden = !thirds.hidden;
+  el("gridBtn").setAttribute("aria-pressed", !thirds.hidden);
+}
+function wireSwipe() {
+  var start = null;
+  finder.addEventListener("pointerdown", function (event) {
+    start = event.isPrimary ? { x: event.clientX, y: event.clientY } : null;      // a second finger means a pinch
+  });
+  finder.addEventListener("pointercancel", function () { start = null; });
+  finder.addEventListener("pointerup", function (event) {
+    if (!start) return;
+    var across = event.clientX - start.x, down = event.clientY - start.y;
+    start = null;
+    if (Math.abs(across) > SWIPE_PX && Math.abs(across) > Math.abs(down) * 2) stepEffect(across < 0 ? 1 : -1);
+  });
+}
+
+/* =====================================================================
+   TAKING THE PICTURE
+   ===================================================================== */
+function pressShutter() {
+  if (!hasSource()) { showToast("Nothing to shoot yet. Start the camera or open a photo."); return; }
+  el("cardName").value = "";
+  shotIsBlocky = effect.id === "dither";
+  cleanShot = usesVideoDirectly() ? grabFullFrame() : grabEffect();
+  paintReview();
+  flashOnce();
+  openReview();
+}
+// Full camera sharpness, cropped to what the viewfinder showed.
+function grabFullFrame() {
+  var size = sourceSize(), box = pictureBox(), scale = Math.min(size.w / box.w, size.h / box.h);
+  var canvas = makeCanvas(Math.round(box.w * scale), Math.round(box.h * scale));
+  drawSource(canvas.getContext("2d"), canvas.width, canvas.height, false);
+  return canvas;
+}
+// Effects run small, so the saved picture is scaled up. Dither blocks scale by whole numbers to stay square and crisp.
+function grabEffect() {
+  if (drawnEffect !== effect) drawEffect();
+  var scale = Math.max(1, Math.min(SAVE_SHORT_SIDE / Math.min(view.width, view.height), SAVE_LONG_SIDE / Math.max(view.width, view.height)));
+  if (shotIsBlocky) scale = Math.round(scale);
+  var canvas = makeCanvas(Math.round(view.width * scale), Math.round(view.height * scale)), ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = !shotIsBlocky;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(view, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+function paintReview() {
+  var shot = el("shot"), ctx = shot.getContext("2d");
+  shot.width = cleanShot.width; shot.height = cleanShot.height;
+  ctx.drawImage(cleanShot, 0, 0);
+  stampWatermark(ctx, shot.width, shot.height);
+}
+function flashOnce() {
+  var flash = el("flash");
+  flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
+}
+
+/* The review and the foil card each add a step to the phone's Back button, so Back closes them instead of the app. */
+var sheetOpenedAt = 0;
+function openSheet(name) { window.history.pushState({ sheet: name }, ""); showSheet(name); }
+function goBack() { window.history.back(); }
+function showSheet(name) {
+  if (!cleanShot) name = "";
+  el("review").hidden = name !== "review";
+  el("foil").hidden = name !== "foil";
+  el("camera").inert = name !== "";
+  if (name === "foil") prepareCard();
+  if (name === "") forgetHistory();
+  paused = name !== "";
+  sheetOpenedAt = performance.now();
+}
+function openReview() { openSheet("review"); }
+function openFoil() { openSheet("foil"); }
+function onBack(event) { showSheet((event.state && event.state.sheet) || ""); }
+function onKey(event) { if (event.key === "Escape" && paused) goBack(); }
+// A quick double tap on the shutter must not press the button that just appeared under the finger.
+function tapInSheet(id, action) {
+  tap(id, function () { if (performance.now() - sheetOpenedAt > SHEET_GUARD_MS) action(); });
+}
+
+// The real aperture mark, taken from the drawing already on the page.
+var markImage = new Image(), markReady = false;
+function loadMark() {
+  markImage.onload = function () { markReady = true; };
+  markImage.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(el("aperture")));
+}
+function stampWatermark(ctx, width, height) {
+  var size = Math.max(60, Math.round(Math.min(width, height) * 0.13)), edge = Math.round(size * 0.3);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.75)"; ctx.shadowBlur = size * 0.12;       // keeps it readable on a bright picture
+  if (markReady) ctx.drawImage(markImage, width - edge - size, height - edge - size, size, size);
+  ctx.font = "700 " + Math.round(size * 0.24) + "px Archivo, sans-serif";
+  ctx.fillStyle = TEAL; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  ctx.fillText("motbuchanan.com", width - edge * 1.4 - size, height - edge - size / 2);
+  ctx.restore();
+}
+function saveCanvas(canvas, label, asPng) {
+  canvas.toBlob(function (blob) {
+    if (!blob) { showToast("The picture would not save. Try again."); return; }
+    download(blob, "mot-cam-" + label + "-" + Date.now() + (asPng ? ".png" : ".jpg"));
+    showToast("Sent to your downloads.");
+  }, asPng ? "image/png" : "image/jpeg", 0.93);
+}
+function download(blob, name) {
+  var link = document.createElement("a"), address = URL.createObjectURL(blob);
+  link.href = address; link.download = name;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(function () { URL.revokeObjectURL(address); }, 10000);
+}
+
+/* =====================================================================
+   FOIL CARD (one drawing function for the screen and the saved file, so they match)
+   ===================================================================== */
+var CARD_LIVE = { w: 600, h: 840 }, CARD_SAVE = { w: 1200, h: 1680 };
+var TILT_DEGREES = 15, IDLE_AFTER_MS = 2000;
+var FOIL_COLORS = [[0, "255,120,170,0"], [0.12, "255,120,170,.75"], [0.24, "255,220,120,.75"], [0.36, "120,255,210,.75"],
+                   [0.48, "140,170,255,.75"], [0.6, "255,150,220,.75"], [0.72, "120,255,210,0"], [1, "120,255,210,0"]];
+var tilt = { x: 0, y: 0, toX: 0, toY: 0, touchedAt: -IDLE_AFTER_MS };
+var CARD_ROOM = 0.94;              // leaves space for the corners that swing out when it tilts
+var holo = false, foilSheet = null, cardPicture = null;
+var prefersStill = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+function prepareCard() {
+  el("card").width = CARD_LIVE.w; el("card").height = CARD_LIVE.h;
+  foilSheet = null; cardPicture = null;
+  fitCard();
+}
+// The biggest card that fits the space above the buttons.
+function fitCard() {
+  var area = el("cardArea"), width = Math.min(area.clientWidth, area.clientHeight * CARD_LIVE.w / CARD_LIVE.h) * CARD_ROOM;
+  el("card").style.width = Math.floor(width) + "px";
+}
+function toggleHolo() { holo = !holo; el("finish").setAttribute("aria-pressed", holo); el("finish").textContent = holo ? "Smooth foil" : "Holo stripes"; }
+function drawLiveCard(now) {
+  moveTilt(now);
+  var card = el("card");
+  card.style.setProperty("--ry", tilt.x * TILT_DEGREES + "deg");
+  card.style.setProperty("--rx", -tilt.y * TILT_DEGREES + "deg");
+  paintCard(card.getContext("2d"), CARD_LIVE.w, CARD_LIVE.h);
+}
+// Left alone, the card drifts by itself so the foil keeps catching light.
+function moveTilt(now) {
+  var idle = now - tilt.touchedAt > IDLE_AFTER_MS, ease = idle ? 0.03 : 0.16;
+  if (idle && !prefersStill) { tilt.toX = Math.sin(now / 1800) * 0.6; tilt.toY = Math.cos(now / 2700) * 0.45; }
+  tilt.x += (tilt.toX - tilt.x) * ease;
+  tilt.y += (tilt.toY - tilt.y) * ease;
+}
+function tiltToward(event) {
+  var box = el("cardArea").getBoundingClientRect();
+  tilt.toX = Math.max(-1, Math.min(1, (event.clientX - box.left) / box.width * 2 - 1));
+  tilt.toY = Math.max(-1, Math.min(1, (event.clientY - box.top) / box.height * 2 - 1));
+  tilt.touchedAt = performance.now();
+}
+function paintCard(ctx, w, h) {
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  roundedBox(ctx, 0, 0, w, h, w * 0.055); ctx.clip();
+  paintCardPicture(ctx, w, h);
+  paintFoil(ctx, w, h);
+  paintGlare(ctx, w, h);
+  paintNameplate(ctx, w, h);
+  paintCardFrame(ctx, w, h);
+  ctx.restore();
+}
+function roundedBox(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+// The picture is cropped to the card once and kept, so each frame only repaints the foil.
+function paintCardPicture(ctx, w, h) {
+  if (!cardPicture || cardPicture.width !== w) cardPicture = cropToCard(w, h);
+  ctx.drawImage(cardPicture, 0, 0);
+}
+function cropToCard(w, h) {
+  var canvas = makeCanvas(w, h), ctx = canvas.getContext("2d");
+  var scale = Math.max(w / cleanShot.width, h / cleanShot.height), pw = cleanShot.width * scale, ph = cleanShot.height * scale;
+  ctx.imageSmoothingEnabled = !shotIsBlocky || scale < 1;
+  ctx.drawImage(cleanShot, (w - pw) / 2, (h - ph) / 2, pw, ph);
+  return canvas;
+}
+// The rainbow is painted on its own sheet first so the holo finish can cut stripes out of it.
+function paintFoil(ctx, w, h) {
+  if (!foilSheet || foilSheet.width !== w) foilSheet = makeCanvas(w, h);
+  var sheet = foilSheet.getContext("2d");
+  sheet.clearRect(0, 0, w, h);
+  sheet.fillStyle = rainbow(sheet, w, h);
+  sheet.fillRect(0, 0, w, h);
+  if (holo) cutStripes(sheet, w, h);
+  ctx.save();
+  ctx.globalCompositeOperation = "overlay";
+  ctx.globalAlpha = 0.6 + Math.min(1, Math.hypot(tilt.x, tilt.y)) * 0.4;
+  ctx.drawImage(foilSheet, 0, 0);
+  ctx.restore();
+}
+function rainbow(ctx, w, h) {
+  var slide = (tilt.x * 0.55 + tilt.y * 0.35) * w;
+  var gradient = ctx.createLinearGradient(-w * 0.25 + slide, 0, w * 1.15 + slide, h * 0.75);
+  FOIL_COLORS.forEach(function (stop) { gradient.addColorStop(stop[0], "rgba(" + stop[1] + ")"); });
+  return gradient;
+}
+function cutStripes(sheet, w, h) {
+  var gap = w / 60;
+  sheet.save();
+  sheet.globalCompositeOperation = "destination-out";
+  sheet.strokeStyle = "rgba(0,0,0,.8)"; sheet.lineWidth = gap * 0.55;
+  sheet.beginPath();
+  for (var x = -h; x < w; x += gap) { sheet.moveTo(x, h); sheet.lineTo(x + h * 0.45, 0); }
+  sheet.stroke();
+  sheet.restore();
+}
+function paintGlare(ctx, w, h) {
+  var x = w * (0.5 + tilt.x * 0.42), y = h * (0.5 + tilt.y * 0.42), light = ctx.createRadialGradient(x, y, 0, x, y, w * 0.75);
+  light.addColorStop(0, "rgba(255,255,255,.55)"); light.addColorStop(0.35, "rgba(255,255,255,.14)"); light.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.save();
+  ctx.globalCompositeOperation = "soft-light";
+  ctx.fillStyle = light; ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+}
+function paintNameplate(ctx, w, h) {
+  var shade = ctx.createLinearGradient(0, h * 0.7, 0, h);
+  shade.addColorStop(0, "rgba(6,8,10,0)"); shade.addColorStop(0.45, "rgba(6,8,10,.6)"); shade.addColorStop(1, "rgba(6,8,10,.94)");
+  ctx.fillStyle = shade; ctx.fillRect(0, h * 0.7, w, h * 0.3);
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#fff"; ctx.font = "800 " + w * 0.07 + "px Archivo, sans-serif";
+  ctx.fillText(el("cardName").value.trim() || "Untitled", w * 0.075, h * 0.905, w * 0.7);
+  ctx.fillStyle = "#c2c9d1"; ctx.font = "600 " + w * 0.034 + "px Archivo, sans-serif";
+  ctx.fillText(effect.name + ", " + todayInWords(), w * 0.075, h * 0.945, w * 0.7);
+  if (markReady) ctx.drawImage(markImage, w * 0.81, h * 0.862, w * 0.12, w * 0.12);
+}
+function todayInWords() { return new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
+function paintCardFrame(ctx, w, h) {
+  ctx.save();
+  ctx.globalCompositeOperation = "overlay";
+  ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = w * 0.006;
+  roundedBox(ctx, w * 0.03, w * 0.03, w * 0.94, h - w * 0.06, w * 0.036); ctx.stroke();
+  ctx.restore();
+}
+function saveCard() {
+  var canvas = makeCanvas(CARD_SAVE.w, CARD_SAVE.h);
+  paintCard(canvas.getContext("2d"), CARD_SAVE.w, CARD_SAVE.h);
+  foilSheet = null; cardPicture = null;              // the live card needs its smaller copies back
+  saveCanvas(canvas, "foil", true);
+}
+
+/* =====================================================================
+   VERSION BADGE (tap it to check for a newer build)
+   ===================================================================== */
+var toastTimer = null;
+function showToast(message) {
+  var toast = el("toast");
+  toast.textContent = message; toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toast.classList.remove("show"); }, TOAST_MS);
+}
+function fetchDeployedBuild() {
+  return fetch(location.pathname, { cache: "no-store" }).then(function (response) {
+    if (!response.ok) throw new Error("refused");
+    return response.text();
+  }).then(function (html) {
+    var match = /<meta name="build" content="([^"]+)"/.exec(html);
+    return match ? match[1] : null;
+  });
+}
+function reloadOnto(build) { location.replace(location.pathname + "?v=" + encodeURIComponent(build)); }
+function checkForUpdate() {
+  showToast(BADGE_TEXT + " loaded. Checking for a newer one.");
+  fetchDeployedBuild().then(function (deployed) {
+    if (!deployed || deployed === BUILD) { showToast("You have the newest version."); return; }
+    showToast("Newer build found. Loading it.");
+    setTimeout(function () { reloadOnto(deployed); }, RELOAD_DELAY_MS);
+  }).catch(function () { showToast("Could not check. No connection."); });
+}
+// On open: if the server has a different build than the cached one that just loaded, jump to it once.
+function bustStaleCopy() {
+  if (/[?&]v=/.test(location.search) || location.protocol.indexOf("http") !== 0) return;
+  fetchDeployedBuild().then(function (deployed) {
+    if (deployed && deployed !== BUILD) reloadOnto(deployed);
+  }).catch(function () {});
+}
+
+/* =====================================================================
+   START
+   ===================================================================== */
+// Inside the phone home screen this page sits in a frame, and going back closes the app.
+function goHome(event) {
+  if (window.parent === window) return;              // opened on its own: the link itself goes to the site
+  event.preventDefault();
+  window.parent.history.back();
+}
+function tap(id, action) { el(id).addEventListener("click", action); }
+function openPicker() { el("file").click(); }
+function wireButtons() {
+  tap("home", goHome); tap("mbVer", checkForUpdate); tap("gridBtn", toggleGrid);
+  tap("retry", startCamera); tap("openInstead", openPicker); tap("openPhoto", openPicker);
+  tap("flip", onFlipButton); tap("shutter", pressShutter);
+  tapInSheet("again", goBack); tapInSheet("toFoil", openFoil);
+  tapInSheet("saveShot", function () { saveCanvas(el("shot"), effect.id, shotIsBlocky); });
+  tapInSheet("foilBack", goBack); tapInSheet("saveCard", saveCard); tap("finish", toggleHolo);
+}
+function wirePhotoPicker() {
+  el("file").addEventListener("change", function () { readPhotoFile(this.files[0]); this.value = ""; });
+}
+function wireCardTilt() {
+  el("cardArea").addEventListener("pointerdown", tiltToward);
+  el("cardArea").addEventListener("pointermove", tiltToward);
+}
+// Let go of the camera when the page is out of sight, and take it back on return.
+function onVisibilityChange() {
+  if (document.hidden) stopCamera();
+  else if (!photo && !cameraRefused) startCamera();
+}
+function watchPage() {
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  window.addEventListener("pagehide", stopCamera);
+  window.addEventListener("popstate", onBack);
+  document.addEventListener("keydown", onKey);
+  if (!window.ResizeObserver) return;
+  new ResizeObserver(markWheel).observe(el("effects"));
+  new ResizeObserver(fitCard).observe(el("cardArea"));
+}
+function start() {
+  el("mbVer").textContent = BADGE_TEXT;
+  loadMark(); buildWheel(); wireButtons(); wirePhotoPicker(); wireSwipe(); wireCardTilt(); watchPage();
+  chooseEffect(EFFECTS[0]);
+  startCamera(); bustStaleCopy();
+  requestAnimationFrame(frame);
+}
+start();
 </script>
 </body>
 </html>
