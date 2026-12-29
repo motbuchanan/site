@@ -403,7 +403,7 @@ def main():
     if not os.path.exists(f) or open(f, encoding='utf8').read() != new:
         open(f, 'w', encoding='utf8').write(new)
         changed.append('index.html')
-    urls = [SITE, SITE + 'about.html', SITE + 'app/'] + [SITE + 'app/' + x['slug'] for x in apps]
+    urls = [SITE, SITE + 'about.html', SITE + 'brief.html', SITE + 'app/'] + [SITE + 'app/' + x['slug'] for x in apps]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sm += ''.join('  <url><loc>%s</loc></url>\n' % u for u in urls) + '</urlset>\n'
     open(os.path.join(site, 'sitemap.xml'), 'w', encoding='utf8').write(sm)
