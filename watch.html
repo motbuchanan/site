@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="build" content="v0.3 · Dec 29 2026">
+<meta name="build" content="v0.4 · Dec 29 2026">
 <meta name="robots" content="noindex">
 <title>The Watch: take apart a running pocket watch</title>
 <meta name="description" content="An antique pocket watch that keeps your real time. Turn it in the light, pull it apart while it runs, and see every gear that moves the hands.">
@@ -33,22 +33,35 @@
   .bottom{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;
     padding:0 calc(14px + env(safe-area-inset-right)) calc(46px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
   .hint{box-sizing:border-box;margin:0;font:500 14px/1.4 var(--mb-ui);color:var(--mb-ink);text-align:center;background:rgba(10,24,19,.78);border-radius:10px;padding:5px 11px}
-  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,360px)}
-  .actions button{pointer-events:auto;min-height:46px;border-radius:13px;cursor:pointer;white-space:nowrap}
+  .actions{display:grid;gap:8px;width:min(100%,380px)}
+  .big,.little{display:grid;gap:8px}
+  .big{grid-template-columns:1fr 1fr}
+  .little{grid-template-columns:repeat(4,1fr)}
+  .actions button{pointer-events:auto;min-height:46px;border-radius:13px;cursor:pointer}
+  .little button{padding:5px 4px;font-size:12px;line-height:1.2}
   .actions button:disabled{opacity:.42;cursor:default}
+  /* zoomed in: one slim row, so the metal gets the screen */
+  body.closeUp .little,body.picking .bottom,body.picking .notes{display:none}
+  body.closeUp .hint{transition:opacity .6s 2.4s}
+  body.closeUp .hint.said{opacity:0}
+  body.closeUp .big{grid-template-columns:1fr 1fr 1fr}
+  body.closeUp .big button{min-height:44px;padding:6px 4px;font-size:13px}
+  #zoomOutBtn{display:none}
+  body.closeUp #zoomOutBtn{display:block}
   .notes{position:fixed;left:0;right:0;top:calc(64px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 14px}
   .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-  .chips button,.about button{pointer-events:auto;min-height:44px;cursor:pointer}
+  .chips button,.about button,.sheet button{pointer-events:auto;min-height:44px;cursor:pointer}
   .about{box-sizing:border-box;width:min(100%,360px);background:rgba(16,21,28,.92);border:1px solid var(--mb-line);border-radius:16px;padding:12px 14px}
   .about{pointer-events:auto;max-height:calc(100vh - 150px);overflow:auto}
   .about.small p,.about.small #closerBtn{display:none}
   .about.small{display:flex;align-items:center;justify-content:space-between;gap:12px;width:auto;padding:6px 8px 6px 14px}
   .about.small h2,.about.small .row{margin:0}
   button{touch-action:manipulation}
-  .about[hidden],.chips button[hidden]{display:none}
+  .about[hidden],.chips button[hidden],.sheet[hidden]{display:none}
+  .actions,.chips,.choices,.about{touch-action:manipulation}
   .about h2{margin:0 0 4px;font:800 16px/1.2 var(--mb-ui)}
   .about p{margin:0;font:500 14px/1.4 var(--mb-ui);color:var(--mb-soft)}
-  .about .row{display:flex;gap:8px;margin-top:10px}
+  .about .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .primary{background:var(--mb-teal);color:#06110f;font:800 14px var(--mb-ui);border:0;border-radius:13px;padding:11px 12px}
   .ghost{background:var(--mb-glass);color:var(--mb-ink);border:1px solid var(--mb-line);font:700 14px var(--mb-ui);border-radius:13px;padding:11px 12px}
   .actions button:active{transform:translateY(1px)}
@@ -63,12 +76,25 @@
   .toast.show{opacity:1;visibility:visible;transition:opacity .25s}
   .noGl{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;font:500 16px/1.5 var(--mb-ui);pointer-events:none}
   .noGl.show{display:flex}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:950;margin:0 auto;box-sizing:border-box;width:min(100%,560px);max-height:46vh;overflow:auto;
+    background:rgba(16,21,28,.96);border:1px solid var(--mb-line);border-bottom:0;border-radius:16px 16px 0 0;padding:0 14px calc(14px + env(safe-area-inset-bottom))}
+  .sheetTop{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgb(16,21,28);padding:10px 0 8px}
+  .sheet h2{margin:0;font:800 17px/1.2 var(--mb-ui)}
+  .sheet h3{margin:14px 0 6px;font:700 13px/1.2 var(--mb-ui);color:var(--mb-soft)}
+  .choices{display:flex;flex-wrap:wrap;gap:8px}
+  .choice{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--mb-ink);border:1px solid var(--mb-line);border-radius:12px;padding:6px 12px;font:600 13px var(--mb-ui)}
+  .choice[aria-pressed=true]{border-color:var(--mb-teal);color:var(--mb-teal)}
+  .choice i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.28)}
   /* a wide screen: buttons go to the corner so the watch keeps the middle */
   @media (min-aspect-ratio:6/5){
     .bottom{align-items:flex-start;left:0;right:auto;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-    .actions{grid-template-columns:1fr;width:auto;gap:6px}
-    .actions button{min-height:44px;padding:8px 12px}
-    .hint{position:fixed;left:170px;right:110px;bottom:calc(14px + env(safe-area-inset-bottom))}
+    .actions,body.closeUp .big{width:178px}
+    .actions{gap:6px}
+    .big,body.closeUp .big{grid-template-columns:1fr;gap:6px}
+    .little{grid-template-columns:1fr 1fr;gap:6px}
+    .actions button,body.closeUp .big button{min-height:44px;padding:5px 8px}
+    .hint{position:fixed;left:204px;right:110px;bottom:calc(14px + env(safe-area-inset-bottom))}
+    .sheet{left:auto;right:0;width:min(44vw,420px);max-height:none;top:0;border-radius:16px 0 0 0}
     .notes{left:auto;width:min(38vw,320px);top:calc(52px + env(safe-area-inset-top));align-items:flex-end}
   }
   @media (prefers-reduced-motion:reduce){ .toast{transition:none} }
@@ -81,19 +107,21 @@
 <div class="bottom">
   <p class="hint" id="hint" aria-live="polite">Drag to turn. Pinch to zoom. Tap a part to see what it does.</p>
   <div class="actions">
-    <button class="primary" id="offBtn" type="button">Take off a layer</button>
-    <button class="ghost" id="backBtn" type="button" disabled>Put one back</button>
-    <button class="ghost" id="openBtn" type="button">Float it apart</button>
-    <button class="ghost" id="flipBtn" type="button">See the dial</button>
+    <div class="big"><button class="primary" id="offBtn" type="button">Take off a layer</button><button class="ghost" id="backBtn" type="button" disabled>Put one back</button><button class="ghost" id="zoomOutBtn" type="button">Zoom out</button></div>
+    <div class="little"><button class="ghost" id="openBtn" type="button">Float it apart</button><button class="ghost" id="flipBtn" type="button">See the dial</button><button class="ghost" id="lookBtn" type="button">Change the watch</button><button class="ghost" id="soundBtn" type="button" aria-pressed="false">Ticking is off</button></div>
   </div>
 </div>
 <div class="notes">
-  <div class="chips"><button class="ghost" id="zoomOutBtn" type="button" hidden>Zoom out</button><button class="ghost" id="allBackBtn" type="button" hidden>Put it all back</button></div>
+  <div class="chips"><button class="primary" id="fixBtn" type="button" hidden></button><button class="primary" id="windBtn" type="button" hidden>Wind it</button><button class="ghost" id="allBackBtn" type="button" hidden>Put it all back</button></div>
   <div class="about" id="about" role="status" hidden><h2 id="aboutName"></h2><p id="aboutText"></p>
-    <div class="row"><button class="primary" id="closerBtn" type="button">Look closer</button><button class="ghost" id="doneBtn" type="button">Close</button></div></div>
+    <div class="row"><button class="primary" id="closerBtn" type="button">Look closer</button><button class="ghost" id="actBtn" type="button"></button><button class="ghost" id="doneBtn" type="button">Close</button></div></div>
 </div>
+<section class="sheet" id="sheet" aria-label="Change the watch" hidden>
+  <div class="sheetTop"><h2>Change the watch</h2><button class="primary" id="sheetDone" type="button">Done</button></div>
+  <div id="sheetBody"></div>
+</section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<button class="mb-ver" id="mbVer" type="button">v0.3 &middot; Dec 29</button>
+<button class="mb-ver" id="mbVer" type="button">v0.4 &middot; Dec 29</button>
 <script>
 "use strict";
 /* =====================================================================
@@ -114,6 +142,7 @@ const METALS = {
   silver:     [0.93, 0.90, 0.84],
   nickel:     [0.66, 0.61, 0.53],
   steel:      [0.50, 0.50, 0.50],
+  blackSteel: [0.075, 0.078, 0.088],
   bluedSteel: [0.045, 0.13, 0.62],
   copper:     [0.80, 0.30, 0.16],
   ruby:       [0.75, 0.015, 0.06],
@@ -133,7 +162,7 @@ const LOOK = {
   bridge:   { metal: "gilt",       finish: "stripes",  rough: 0.20, patina: 0.40, engraved: 1 },
   cock:     { metal: "gilt",       finish: "frosted",  rough: 0.26, patina: 0.35, engraved: 1 },
   wheel:    { metal: "roseGold",    finish: "turned",   rough: 0.13, patina: 0.25 },
-  barrel:   { metal: "brass",      finish: "sunray",   rough: 0.17, patina: 0.40 },
+  barrel:   { metal: "roseGold",     finish: "sunray",   rough: 0.17, patina: 0.40 },
   balance:  { metal: "brass",      finish: "polished", rough: 0.10, patina: 0.15 },
   pinion:   { metal: "steel",      finish: "polished", rough: 0.12, patina: 0.10 },
   levers:   { metal: "steel",      finish: "polished", rough: 0.12, patina: 0.10 },
@@ -172,7 +201,7 @@ const MAKER = { name: "Buchanan", town: "Akron, Ohio", number: "No. 1" };
 // Layers come off in this order, from whichever side faces you. "exit" is the direction each one slides away, in degrees.
 const LAYERS = {
   gears: [
-    { name: "winding wheels", exit: 150, parts: ["winding wheels"] },
+    { name: "winding wheels", exit: 150, parts: ["ratchet wheel", "crown wheel", "click"] },
     { name: "balance cock", exit: 0, parts: ["balance cock"] },
     { name: "hairspring", exit: 0, parts: ["hairspring"] },
     { name: "balance wheel", exit: 0, parts: ["balance"] },
@@ -187,7 +216,7 @@ const LAYERS = {
     { name: "mainspring", exit: 170, parts: ["mainspring"] },
     { name: "barrel", exit: 170, parts: ["barrel"] },
     { name: "escape wheel", exit: 0, parts: ["escapeWheel"] },
-    { name: "case", exit: 180, parts: ["case", "bezel"] }
+    { name: "case", exit: 180, parts: ["case", "crown", "bezel"] }
   ],
   dial: [
     { name: "crystal", exit: 0, parts: ["bezel"] },
@@ -196,7 +225,7 @@ const LAYERS = {
     { name: "hour wheel", exit: 180, parts: ["hour wheel"] },
     { name: "minute wheel", exit: 0, parts: ["minute wheel"] },
     { name: "cannon pinion", exit: 180, parts: ["cannon pinion"] },
-    { name: "case", exit: 0, parts: ["case", "bezel"] }
+    { name: "case", exit: 0, parts: ["case", "crown", "bezel"] }
   ]
 };
 
@@ -212,21 +241,52 @@ const ABOUT = {
   "escapeWheel": ["Escape wheel", "Always trying to spin, always being caught. It gets half a tooth farther with every tick."],
   "fork": ["Pallet fork", "Two ruby fingers that catch the escape wheel, let it slip, and catch it again. Each catch is a tick."],
   "escape bridge": ["Escape bridge", "Holds the top end of the escape wheel's axle."],
-  "balance": ["Balance wheel", "The timekeeper. Five swings a second, and each one lets a single tick through."],
+  "balance": ["Balance wheel", "The timekeeper. {Ticks} swings a second, and each one lets a single tick through."],
   "hairspring": ["Hairspring", "Pulls the balance wheel back to the middle after every swing. Its stiffness and the wheel's weight set how fast the watch runs."],
   "barrel bridge": ["Barrel bridge", "Holds the top of the barrel and carries the maker's name."],
   "train bridges": ["Finger bridges", "One finger for each of the center, third and seconds wheels, holding the top end of its axle."],
   "balance cock": ["Balance cock", "Holds the balance wheel from above. Makers saved their best engraving for this piece."],
-  "winding wheels": ["Winding wheels", "The crown turns the small wheel, the small one turns the big one, and that coils the mainspring. The little catch stops it running back."],
+  "ratchet wheel": ["Ratchet wheel", "Sits on the middle of the barrel. Winding turns it, and that coils the mainspring."],
+  "crown wheel": ["Crown wheel", "Passes the turn from the crown to the ratchet wheel."],
+  "click": ["Click", "The catch that lets the ratchet wheel turn one way only. It makes the sound you hear when you wind a watch."],
+  "crown": ["Crown", "Drag it to the right to wind the watch. The other way it slips."],
   "cannon pinion": ["Cannon pinion", "Sits on the center wheel's axle, turns once an hour and carries the minute hand."],
   "minute wheel": ["Minute wheel", "Slows the once-an-hour turn on its way to the hour hand."],
   "hour wheel": ["Hour wheel", "Turns once in 12 hours. The hour hand is pressed onto it."],
-  "dial": ["Dial", "White enamel, which is glass baked onto a copper disk."],
-  "hour hand": ["Hour hand", "Steel, heated until it turned blue. The color also slows rust."],
+  "dial": ["Dial", "{Dial} enamel, which is glass baked onto a copper disk."],
+  "hour hand": ["Hour hand", "{Hands} Turns once in 12 hours."],
   "minute hand": ["Minute hand", "Driven straight from the center wheel, once around every hour."],
-  "second hand": ["Seconds hand", "Look closely: it moves in five small steps each second."],
+  "second hand": ["Seconds hand", "Look closely: it moves in {ticks} small steps each second."],
   "case": ["Case", "Keeps out dust. The ridged edge is decoration, and easy to grip."],
   "bezel": ["Bezel and crystal", "The ring that holds the glass over the dial."]
+};
+
+// What a visitor can change. Each choice writes into LOOK, the dial or CALIBER, and nothing else.
+const NAMES = { gilt: "Yellow gold", roseGold: "Rose gold", silver: "Silver", nickel: "Nickel", steel: "Steel", blackSteel: "Black steel", bluedSteel: "Blued steel",
+  stripes: "Stripes", perlage: "Spots", frosted: "Frosted", polished: "Mirror" };
+const DIALS = {
+  white: { name: "White", face: "#f7f7f4", ink: "#121316", dip: "#cfcfcb" },
+  black: { name: "Black", face: "#0c0d10", ink: "#eceae2", dip: "#1d1f24" },
+  blue:  { name: "Blue",  face: "#0d2350", ink: "#eef0f4", dip: "#1a366e" }
+};
+// A faster beat needs different gears: more teeth on the seconds wheel, turning the escape wheel faster.
+const BEATS = { 5: { teeth: 80, pinion: 8 }, 6: { teeth: 84, pinion: 7 }, 8: { teeth: 112, pinion: 7 } };
+const SECONDS_WHEEL_WIDTH = 4.4;
+const NUMBER_WORDS = { 5: "five", 6: "six", 8: "eight" };
+const CHOICES = [
+  { id: "case",   title: "Case",                    looks: ["case", "crown", "bezel"],   field: "metal",  options: ["gilt", "roseGold", "silver", "blackSteel"] },
+  { id: "plates", title: "Bridges and main plate",  looks: ["bridge", "cock", "plate"],  field: "metal",  options: ["gilt", "roseGold", "nickel", "silver", "blackSteel"] },
+  { id: "finish", title: "Pattern on the bridges",  looks: ["bridge"],                   field: "finish", options: ["stripes", "perlage", "frosted", "polished"] },
+  { id: "wheels", title: "Wheels",                  looks: ["wheel", "barrel"],          field: "metal",  options: ["roseGold", "gilt", "silver", "blackSteel"] },
+  { id: "screws", title: "Screws and hands",        looks: ["screw", "hands"],           field: "metal",  options: ["bluedSteel", "steel", "gilt", "blackSteel"] },
+  { id: "dial",   title: "Dial",                    options: ["white", "black", "blue"] },
+  { id: "beat",   title: "Ticks a second",          options: [5, 6, 8] }
+];
+const WHOLE_WATCHES = {
+  Antique:  { case: "gilt",       plates: "gilt",       finish: "stripes", wheels: "roseGold", screws: "bluedSteel", dial: "white", beat: 5 },
+  Railroad: { case: "silver",     plates: "nickel",     finish: "stripes", wheels: "gilt",     screws: "bluedSteel", dial: "white", beat: 5 },
+  Rose:     { case: "roseGold",   plates: "silver",     finish: "perlage", wheels: "roseGold", screws: "bluedSteel", dial: "white", beat: 6 },
+  Midnight: { case: "blackSteel", plates: "blackSteel", finish: "frosted", wheels: "gilt",     screws: "gilt",       dial: "black", beat: 8 }
 };
 
 /* =====================================================================
@@ -273,6 +333,10 @@ function matFromQuat([x, y, z, w]) {
     2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0, 0, 0, 0, 1]);
 }
 function matMove(x, y, z) { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]); }
+function matSpinUpright(angle, lift) {              // for the crown, which turns around the up-and-down line through the watch
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, lift, 1]);
+}
 function matSpinAt(pivot, angle, lift) {
   const c = Math.cos(angle), s = Math.sin(angle);
   return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, pivot[0], pivot[1], lift, 1]);
@@ -330,8 +394,7 @@ function trainSeconds(seconds, ticksPerSecond) {
   return (whole + smooth((ticks - whole) / TICK_JUMP)) / ticksPerSecond;
 }
 
-function trainAngles(c, place, seconds) {
-  const t = trainSeconds(seconds, c.ticksPerSecond);
+function trainAngles(c, place, t) {
   const center = TAU * t / 3600;
   const third = meshed(c.center.teeth, center, c.third.pinion, angleTo(place.center, place.third));
   const fourth = meshed(c.third.teeth, third, c.fourth.pinion, angleTo(place.third, place.fourth));
@@ -351,7 +414,12 @@ function escapementAngles(c, place, seconds) {
   const swing = -side * rad(c.balance.swingDegrees) * Math.sin(Math.PI * part);
   return { escapeWheel, fork, swing, balance: place.lever + Math.PI + swing };
 }
-function mechanismAt(c, place, seconds) { return Object.assign(trainAngles(c, place, seconds), escapementAngles(c, place, seconds)); }
+const HOW_WOUND_AT_START = 0.85;
+// Every angle in a watch that is running and on time. "tight" is how wound the mainspring is, from 0 to 1.
+function mechanismAt(c, place, seconds) {
+  const wound = { ratchet: 0, crownWheel: 0, crown: 0, tight: HOW_WOUND_AT_START };
+  return Object.assign(wound, trainAngles(c, place, trainSeconds(seconds, c.ticksPerSecond)), escapementAngles(c, place, seconds));
+}
 
 // Changing CALIBER can make a watch that cannot work. This says what is wrong with one, or nothing if it is sound.
 function checkCaliber(c) {
@@ -473,10 +541,19 @@ function fillOutline(points) {
 
 /* ---- solid shapes ---- */
 const lift2 = (p, z) => [p[0], p[1], z];
-function pushWall(shape, lower, upper, zLow, zHigh) {
+// Which way a wall faces at each end of each of its pieces. Gentle bends share one direction, so they shade as a curve; real corners stay sharp.
+const GENTLE_BEND = 0.8;
+function wallDirections(outline) {
+  const faces = outline.map((p, i) => edgeNormal(p, outline[(i + 1) % outline.length])), n = faces.length;
+  const shared = (a, b) => { if (a[0] * b[0] + a[1] * b[1] < GENTLE_BEND) return a; const s = add2(a, b), d = Math.hypot(s[0], s[1]); return [s[0] / d, s[1] / d]; };
+  return faces.map((face, i) => [shared(face, faces[(i + n - 1) % n]), shared(face, faces[(i + 1) % n])]);
+}
+// "lean" is how far the top edge sits inside the bottom one, for bevels.
+function pushWall(shape, lower, upper, zLow, zHigh, lean) {
+  const directions = wallDirections(lower), rise = zHigh - zLow, facing = d => normalize3([d[0] * rise, d[1] * rise, lean || 0]);
   for (let i = 0; i < lower.length; i++) {
-    const j = (i + 1) % lower.length;
-    if (distance2(lower[i], lower[j]) > 1e-7) flatQuad(shape, lift2(lower[i], zLow), lift2(lower[j], zLow), lift2(upper[j], zHigh), lift2(upper[i], zHigh));
+    const j = (i + 1) % lower.length, start = facing(directions[i][0]), end = facing(directions[i][1]);
+    if (distance2(lower[i], lower[j]) > 1e-7) pushQuad(shape, lift2(lower[i], zLow), lift2(lower[j], zLow), lift2(upper[j], zHigh), lift2(upper[i], zHigh), start, end, end, start);
   }
 }
 function pushFace(shape, points, z, up) {
@@ -490,7 +567,7 @@ function pushFace(shape, points, z, up) {
 function plateShape(shape, outline, zLow, zHigh, bevel) {
   const edge = counterclockwise(outline), top = shrinkOutline(edge, bevel);
   pushFace(shape, top, zHigh, true);
-  pushWall(shape, edge, top, zHigh - bevel, zHigh);
+  pushWall(shape, edge, top, zHigh - bevel, zHigh, bevel);
   pushWall(shape, edge, edge, zLow, zHigh - bevel);
   pushFace(shape, edge, zLow, false);
 }
@@ -530,9 +607,10 @@ function bentBar(shape, path, thickness, sides) {
   }
 }
 // A coiled ribbon standing on edge. "along" runs 0 at the middle to 1 at the outside, so the shader can wind it.
-function coilShape(shape, inner, outer, turns, thickness, zLow, zHigh, startAngle) {
-  const steps = Math.round(turns * 44);
-  const at = (i, offset, z) => { const k = i / steps; return lift2(polar(startAngle + TAU * turns * k, mix(inner, outer, k) + offset), z); };
+const HOOK_FROM = 0.985;                            // the last bit of a hooked coil bends out to meet the wall
+function coilShape(shape, inner, outer, turns, thickness, zLow, zHigh, startAngle, hook) {
+  const steps = Math.round(turns * 72);
+  const at = (i, offset, z) => { const k = i / steps; return lift2(polar(startAngle + TAU * turns * k, mix(inner, outer, k) + offset + (hook || 0) * clamp((k - HOOK_FROM) / (1 - HOOK_FROM), 0, 1)), z); };
   const h = thickness / 2;
   for (let i = 0; i < steps; i++) {
     const n0 = lift2(polar(startAngle + TAU * turns * i / steps, 1), 0), n1 = lift2(polar(startAngle + TAU * turns * (i + 1) / steps, 1), 0);
@@ -571,7 +649,7 @@ function toothedRing(shape, outline, inner, zLow, zHigh, bevel) {
     pushQuad(shape, lift2(hole[i], zHigh), lift2(top[i], zHigh), lift2(top[j], zHigh), lift2(hole[j], zHigh), up, up, up, up);
     pushQuad(shape, lift2(hole[i], zLow), lift2(hole[j], zLow), lift2(outline[j], zLow), lift2(outline[i], zLow), down, down, down, down);
   }
-  pushWall(shape, outline, top, zHigh - bevel, zHigh);
+  pushWall(shape, outline, top, zHigh - bevel, zHigh, bevel);
   pushWall(shape, outline, outline, zLow, zHigh - bevel);
   pushWall(shape, hole.slice().reverse(), hole.slice().reverse(), zLow, zHigh);
 }
@@ -649,7 +727,8 @@ function buildBarrel(c, place) {
   const drum = newPart("barrel", 3.0, at), spring = newPart("mainspring", 5.2, at), lid = newPart("barrel lid", 7.0, at);
   toothedRing(shapeIn(drum, "barrel"), gearOutline(c.barrel.teeth, c.barrel.module, WHEEL_TOOTH), wall - 0.12, Z.barrelTeeth[0], Z.barrelTeeth[1], 0.015);
   latheShape(shapeIn(drum, "barrel"), [[0, low], [wall, low], [wall, high - 0.1], [wall - 0.1, high - 0.1], [wall - 0.1, low + 0.1], [0, low + 0.1]], 110);
-  coilShape(shapeIn(spring, "spring"), 1.1, wall - 0.22, 8.5, 0.085, low + 0.14, high - 0.18, 0);
+  spring.coil = [1.1, wall - 0.22];                               // inner and outer edge, so winding can pack it toward the middle
+  coilShape(shapeIn(spring, "spring"), 1.1, wall - 0.22, 8.5, 0.085, low + 0.14, high - 0.18, 0, 0.12);
   diskShape(shapeIn(spring, "levers"), 1.05, low + 0.1, high - 0.16, 0.05, 48);
   latheShape(shapeIn(lid, "barrel"), [[0, high - 0.09], [wall, high - 0.09], [wall, high - 0.03], [wall - 0.04, high], [0.9, high], [0.82, high + 0.05], [0, high + 0.05]], 110);
   return [drum, spring, lid];
@@ -794,16 +873,18 @@ function addClick(part, ratchet, ratchetRadius) {
   plateShape(shapeIn(part, "winding"), fingerOutline([[pivot[0] + 0.1, pivot[1] - 0.04, 0.27], [pivot[0], pivot[1], 0.27], [mix(pivot[0], tip[0], 0.6), mix(pivot[1], tip[1], 0.6), 0.16], [tip[0], tip[1], 0.05]]), low, high - 0.02, 0.03);
   screwShape(shapeIn(part, "screw"), pivot[0], pivot[1], 0.2, high - 0.02, 0.5);
 }
-function buildWindingWheels(c, place) {
-  const part = newPart("winding wheels", 12.9), steel = shapeIn(part, "winding"), [low, high] = Z.winding;
-  [[c.winding.ratchet, place.barrel, 0, 0.62], [c.winding.crown, place.crownWheel, 1, 0.46]].forEach(([teeth, at, isDriven, screw]) => {
-    const wheel = [], heading = angleTo(place.barrel, place.crownWheel);
-    toothedRing(wheel, gearOutline(teeth, c.winding.module, RATCHET_TOOTH), screw * 0.8, low, high, 0.03);
-    placeFlat(steel, wheel, at[0], at[1], isDriven ? meshed(c.winding.ratchet, 0, teeth, heading) : 0);
-    screwShape(shapeIn(part, "screw"), at[0], at[1], screw, high, 0.8 + isDriven);
-  });
-  addClick(part, place.barrel, pitchRadius(c.winding.ratchet, c.winding.module));
+function buildWindingWheel(name, teeth, module, pivot, screw, startAngle) {
+  const part = newPart(name, 12.9, { pivot, turns: name === "ratchet wheel" ? "ratchet" : "crownWheel" }), wheel = [], [low, high] = Z.winding;
+  toothedRing(wheel, gearOutline(teeth, module, RATCHET_TOOTH), screw * 0.8, low, high, 0.03);
+  placeFlat(shapeIn(part, "winding"), wheel, 0, 0, startAngle);
+  screwShape(shapeIn(part, "screw"), 0, 0, screw, high, 0.8);
   return part;
+}
+function buildWindingWheels(c, place) {
+  const w = c.winding, click = newPart("click", 12.9), heading = angleTo(place.barrel, place.crownWheel);
+  addClick(click, place.barrel, pitchRadius(w.ratchet, w.module));
+  return [buildWindingWheel("ratchet wheel", w.ratchet, w.module, place.barrel, 0.62, 0),
+    buildWindingWheel("crown wheel", w.crown, w.module, place.crownWheel, 0.46, meshed(w.ratchet, 0, w.crown, heading)), click];
 }
 
 /* ---- dial side ---- */
@@ -849,15 +930,20 @@ function buildHands(place) {
 /* ---- case ---- */
 function crownOutline(z0, z1) { return [[0, z0], [0.95, z0], [1.28, z0 + 0.22], [1.36, z0 + 0.6], [1.30, z1 - 0.35], [0.95, z1 - 0.06], [0, z1]]; }
 function buildCase() {
-  const part = newPart("case", -13.8), band = shapeIn(part, "case"), neck = [], crown = [], flutes = [];
+  const part = newPart("case", -13.8), band = shapeIn(part, "case"), neck = [];
   latheShape(band, [[10.0, -2.72], [11.15, -2.78], [11.6, -2.4], [11.86, -1.7], [11.95, -0.8], [11.95, 0.8], [11.86, 1.7], [11.6, 2.4], [11.15, 2.82], [10.7, 2.95], [10.3, 2.86], [10.05, 2.6], [10.0, 2.3], [10.0, -2.72]], 180);
   latheShape(neck, [[1.5, 11.5], [1.35, 11.9], [0.95, 12.3], [0.86, 12.8], [1.0, 13.0], [1.0, 13.2], [0, 13.2]], 48);
-  latheShape(crown, crownOutline(13.25, 15.05), 64);
-  for (let i = 0; i < 28; i++) { const rib = []; latheShape(rib, [[0, 13.55], [0.09, 13.62], [0.10, 14.5], [0, 14.62]], 8); placeFlat(flutes, rib, 1.31 * Math.cos(TAU * i / 28), 1.31 * Math.sin(TAU * i / 28)); }
-  [neck, crown, flutes].forEach(shape => placeUpright(shapeIn(part, "crown"), shape));
+  placeUpright(shapeIn(part, "crown"), neck);
   bentBar(shapeIn(part, "crown"), arcPoints(0, 14.6, 2.75, rad(-42), rad(222), 60).map(p => [p[0], 14.6 + (p[1] - 14.6) * 0.92]), 0.32, 16);
   [[-42, 1], [222, -1]].forEach(([angle, side]) => { const end = arcPoints(0, 14.6, 2.75, rad(angle), rad(angle), 1)[0];
     bentBar(shapeIn(part, "crown"), [[end[0], 14.6 + (end[1] - 14.6) * 0.92], [side * 1.4, 12.42], [side * 0.7, 12.42]], 0.32, 16); });
+  return part;
+}
+function buildCrown() {
+  const part = newPart("crown", -13.8, { turns: "crown", upright: true }), crown = [], flutes = [];
+  latheShape(crown, crownOutline(13.25, 15.05), 64);
+  for (let i = 0; i < 28; i++) { const rib = []; latheShape(rib, [[0, 13.55], [0.09, 13.62], [0.10, 14.5], [0, 14.62]], 8); placeFlat(flutes, rib, 1.31 * Math.cos(TAU * i / 28), 1.31 * Math.sin(TAU * i / 28)); }
+  [crown, flutes].forEach(shape => placeUpright(shapeIn(part, "crown"), shape));
   return part;
 }
 function buildBezel() {
@@ -871,7 +957,7 @@ function buildWatch(c) {
   const place = layOut(c), start = mechanismAt(c, place, 0);
   return [buildMainPlate(place), ...buildBarrel(c, place), ...buildTrain(c, place), buildEscapeWheel(c, place, start), buildFork(c, place),
     buildEscapeBridge(place), buildBalance(c, place), buildHairspring(c, place), buildBarrelBridge(), buildTrainBridges(place), buildBalanceCock(place),
-    buildWindingWheels(c, place), ...buildMotionWorks(c, place, start), buildDial(), ...buildHands(place), buildCase(), buildBezel()];
+    ...buildWindingWheels(c, place), ...buildMotionWorks(c, place, start), buildDial(), ...buildHands(place), buildCase(), buildCrown(), buildBezel()];
 }
 
 /* =====================================================================
@@ -882,6 +968,7 @@ const DRAWN_SIZE = 2048, DRAWN_SPAN = 20;     // the canvas covers 20 watch unit
 const pixels = units => units * DRAWN_SIZE / DRAWN_SPAN;
 const NUMERALS = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
 
+let dialColors = DIALS.white;
 function blankCanvas(color) {
   const canvas = document.createElement("canvas"); canvas.width = canvas.height = DRAWN_SIZE;
   const ink = canvas.getContext("2d");
@@ -908,16 +995,16 @@ function drawNumerals(ink, radius, height) {
 function drawSecondsDial(ink, y) {
   ink.save(); ink.translate(0, pixels(y));
   const recess = ink.createRadialGradient(0, 0, pixels(2.3), 0, 0, pixels(2.62));
-  recess.addColorStop(0, "#efefec"); recess.addColorStop(0.75, "#cfcfcb"); recess.addColorStop(1, "#f7f7f4");
+  recess.addColorStop(0, dialColors.face); recess.addColorStop(0.75, dialColors.dip); recess.addColorStop(1, dialColors.face);
   ink.fillStyle = recess; ink.beginPath(); ink.arc(0, 0, pixels(2.62), 0, TAU); ink.fill();
-  ink.fillStyle = "#121316"; drawTrack(ink, 60, 1.95, 2.2, 0.055);
+  ink.fillStyle = dialColors.ink; drawTrack(ink, 60, 1.95, 2.2, 0.055);
   ink.font = "600 " + pixels(0.42) + "px 'Playfair Display', serif";
   [60, 10, 20, 30, 40, 50].forEach((n, i) => { const [x, up] = polar(Math.PI / 2 - TAU * i / 6, 1.6); ink.fillText(n, pixels(x), -pixels(up)); });
   ink.restore();
 }
 function paintDial() {
-  const { canvas, ink } = blankCanvas("#f7f7f4");
-  ink.strokeStyle = ink.fillStyle = "#121316";
+  const { canvas, ink } = blankCanvas(dialColors.face);
+  ink.strokeStyle = ink.fillStyle = dialColors.ink;
   drawTrack(ink, 60, 8.75, 9.2, 0.13);
   drawNumerals(ink, 7.45, 1.75);
   ink.font = "italic 600 " + pixels(0.95) + "px 'Playfair Display', serif"; ink.fillText(MAKER.name, 0, -pixels(3.7));
@@ -978,10 +1065,15 @@ const PART_VERTEX = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in float aAlong;
 uniform mat4 uSeen, uTurn, uPart; uniform float uWind;
 out vec3 vWorld, vNormal, vWatch, vOwn, vFlat;
+uniform vec2 uCoil; uniform float uTight;
+vec3 wound(vec3 p){                                  // a wound mainspring packs its coils toward the middle, a slack one toward the wall
+  if (uCoil.y == 0.0 || aAlong <= 0.0) return p;
+  float span = uCoil.y - uCoil.x, r = length(p.xy); return vec3(p.xy * (r + span * (pow(aAlong, mix(0.42, 2.3, uTight)) - aAlong)) / r, p.z);
+}
 void main(){
   float a = uWind * (1.0 - aAlong), c = cos(a), s = sin(a);      // a hairspring winds most at its middle
   mat3 wind = mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0);
-  vec4 inWatch = uPart * vec4(wind * aPos, 1.0), world = uTurn * inWatch;
+  vec4 inWatch = uPart * vec4(wind * wound(aPos), 1.0), world = uTurn * inWatch;
   vFlat = mat3(uPart) * wind * aNormal; vNormal = mat3(uTurn) * vFlat;
   vWorld = world.xyz; vWatch = inWatch.xyz; vOwn = aPos;
   gl_Position = uSeen * world;
@@ -990,8 +1082,13 @@ void main(){
 const DEPTH_VERTEX = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=2) in float aAlong;
 uniform mat4 uSeen, uPart; uniform float uWind;
+uniform vec2 uCoil; uniform float uTight;
+vec3 wound(vec3 p){                                  // a wound mainspring packs its coils toward the middle, a slack one toward the wall
+  if (uCoil.y == 0.0 || aAlong <= 0.0) return p;
+  float span = uCoil.y - uCoil.x, r = length(p.xy); return vec3(p.xy * (r + span * (pow(aAlong, mix(0.42, 2.3, uTight)) - aAlong)) / r, p.z);
+}
 void main(){ float a = uWind * (1.0 - aAlong), c = cos(a), s = sin(a);
-  gl_Position = uSeen * uPart * vec4(mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0) * aPos, 1.0); }`;
+  gl_Position = uSeen * uPart * vec4(mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0) * wound(aPos), 1.0); }`;
 const DEPTH_FRAGMENT = `#version 300 es
 precision mediump float; void main(){}`;
 
@@ -1037,6 +1134,7 @@ uniform float uRough, uPatina, uEngraved, uTopRange, uLampTexel; uniform int uFi
 uniform samplerCube uStudio; uniform sampler2D uLampDepth, uTopDepth, uDial, uEngraving, uNoise;
 const float PI = 3.14159265;
 
+float evenNoise(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }    // spreads grain evenly, so soft shadows look smooth
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); return textureLod(uNoise, (i + f + 0.5) / ${NOISE_SIZE}.0, 0.0).r; }
 
@@ -1054,15 +1152,16 @@ vec3 softLight(vec3 n, float lampSeen){            // light on something that do
 const mat2 NEXT_TURN = mat2(-0.7374, 0.6755, -0.6755, -0.7374);      // a fixed 2.4 radian turn: spreads the samples evenly
 float lampReach(){
   vec3 at = (uLampSeen * vec4(vWatch + normalize(vFlat) * uLampNudge, 1.0)).xyz * 0.5 + 0.5; float seen = 0.0;
-  float turn = hash(gl_FragCoord.xy) * 6.283; vec2 toward = vec2(cos(turn), sin(turn));
+  float turn = evenNoise(gl_FragCoord.xy) * 6.283; vec2 toward = vec2(cos(turn), sin(turn));
   for (int i = 0; i < 5; i++){ toward = NEXT_TURN * toward; float r = sqrt((float(i) + 0.5) / 5.0) * 2.6 * uLampTexel;
     seen += step(at.z - 0.0006, texture(uLampDepth, at.xy + toward * r).r); }
-  return seen / 5.0;
+  vec2 fromMiddle = abs(at.xy - 0.5) * 2.0;
+  return mix(1.0, seen / 5.0, 1.0 - smoothstep(0.82, 0.98, max(fromMiddle.x, fromMiddle.y)));     // shadows fade out before the map ends, so no seam shows
 }
 /* How boxed-in a spot is: looks at an overhead height map and counts taller neighbors. */
 float openSky(){
   if (vFlat.z < -0.3) return 1.0;
-  vec3 at = (uTopSeen * vec4(vWatch, 1.0)).xyz * 0.5 + 0.5; float shut = 0.0, turn = hash(gl_FragCoord.yx) * 6.283; vec2 toward = vec2(cos(turn), sin(turn));
+  vec3 at = (uTopSeen * vec4(vWatch, 1.0)).xyz * 0.5 + 0.5; float shut = 0.0, turn = evenNoise(gl_FragCoord.yx + 31.0) * 6.283; vec2 toward = vec2(cos(turn), sin(turn));
   for (int i = 0; i < 6; i++){ toward = NEXT_TURN * toward; float k = (float(i) + 0.5) / 6.0;
     float above = (at.z - texture(uTopDepth, at.xy + toward * (0.004 + 0.052 * k)).r) * uTopRange;
     shut += smoothstep(0.03, 0.30, above) / (1.0 + above * above * 0.35); }
@@ -1231,6 +1330,7 @@ function uploadShape(numbers) {
 }
 // A rebuilt watch keeps the layers you had already taken off.
 function whereItWas(name) {
+  if (look.pulled.includes(name)) return { away: 1, exit: PULL_EXIT, leavesFrom: "gears" };
   const entry = look.taken.find(taken => taken.layer.parts.includes(name));
   return entry ? { away: 1, exit: entry.layer.exit, leavesFrom: entry.side } : { away: 0 };
 }
@@ -1238,7 +1338,7 @@ function whereItWas(name) {
 function sizeOfPart(part) {
   const low = [1e9, 1e9, 1e9], high = [-1e9, -1e9, -1e9];
   Object.values(part.shapes).forEach(shape => { for (let i = 0; i < shape.length; i += NUMBERS_PER_CORNER) for (let k = 0; k < 3; k++) { low[k] = Math.min(low[k], shape[i + k]); high[k] = Math.max(high[k], shape[i + k]); } });
-  const middle = part.turns || part.winds ? [part.pivot[0], part.pivot[1], (low[2] + high[2]) / 2] : low.map((v, k) => (v + high[k]) / 2);
+  const middle = (part.turns && !part.upright) || part.winds ? [part.pivot[0], part.pivot[1], (low[2] + high[2]) / 2] : low.map((v, k) => (v + high[k]) / 2);
   return { middle, halfWidth: Math.max(high[0] - low[0], high[1] - low[1]) / 2 };
 }
 function releaseWatch() {
@@ -1357,26 +1457,40 @@ function awayOffset(part) {
   const slide = polar(rad(part.exit || 0), smooth((part.away - 0.25) / 0.75) * SLIDE);
   return [slide[0], slide[1], rise];
 }
+const MOST_EXTRA_TURNS = 4;                         // how many more coils a full mainspring shows than an empty one
 function isGone(part) { return part.away > 0.995; }
 function placeParts(angles, openness, stretch) {
   watchParts.forEach(part => {
     const off = awayOffset(part);
-    part.matrix = matSpinAt(add2(part.pivot, off), part.turns ? angles[part.turns] : 0, liftOf(part, openness, stretch) + off[2]);
+    const angle = part.turns ? angles[part.turns] : 0, lift = liftOf(part, openness, stretch) + off[2];
+    part.matrix = part.upright ? matSpinUpright(angle, lift) : matSpinAt(add2(part.pivot, off), angle, lift);
+    if (part.upright) { part.matrix[12] = off[0]; part.matrix[13] = off[1]; }
     const size = awaySize(part); for (let i = 0; i < 12; i++) part.matrix[i] *= size;
-    part.wind = part.winds ? angles.swing : 0;
+    part.wind = part.winds ? angles.swing : part.coil ? -angles.tight * MOST_EXTRA_TURNS * TAU : 0; part.tight = angles.tight;
   });
 }
 const STACK_MIDDLE = 2.8;                           // and the parted watch reaches farther on the dial side
 const CASE_MIDDLE = 2.2;                             // the bow makes the closed watch taller above center than below
 const WIDE_SCREEN = 1.2;                            // past this shape the parted watch lies on its side
-let room = { left: 0, right: 1, top: 0, bottom: 1 };   // the part of the screen no button covers, as shares of the screen
-function measureRoom() {
-  const width = stage.clientWidth, height = stage.clientHeight, gap = 8;
-  const buttons = document.querySelector(".actions").getBoundingClientRect(), hint = document.getElementById("hint").getBoundingClientRect();
-  const header = document.querySelector(".top").getBoundingClientRect();
-  if (width / height > WIDE_SCREEN) room = { left: (buttons.right + gap) / width, right: 1 - gap / width, top: gap / height, bottom: 1 - gap / height };
-  else room = { left: 0, right: 1, top: header.bottom / height, bottom: (hint.top - gap) / height };
+let room = null, roomGoal = null;                   // the part of the screen no button covers, as shares of the screen
+function roomBesideButtons(width, height, gap) {
+  const buttons = document.querySelector(".actions").getBoundingClientRect(), sheet = document.getElementById("sheet");
+  const right = sheet.hidden ? width - gap : sheet.getBoundingClientRect().left - gap;
+  return { left: sheet.hidden ? (buttons.right + gap) / width : gap / width, right: right / width, top: gap / height, bottom: 1 - gap / height };
 }
+function roomAboveButtons(height, gap) {
+  const sheet = document.getElementById("sheet"), below = sheet.hidden ? document.getElementById("hint") : sheet;
+  return { left: 0, right: 1, top: document.querySelector(".top").getBoundingClientRect().bottom / height, bottom: (below.getBoundingClientRect().top - gap) / height };
+}
+function measureRoom() {                            // always measured with the full set of buttons, so zooming does not make the watch jump
+  const width = stage.clientWidth, height = stage.clientHeight, gap = 8, isClose = document.body.classList.contains("closeUp");
+  document.body.classList.remove("closeUp");
+  roomGoal = width / height > WIDE_SCREEN ? roomBesideButtons(width, height, gap) : roomAboveButtons(height, gap);
+  document.body.classList.toggle("closeUp", isClose);
+  if (!room) snapRoom();
+}
+function snapRoom() { room = Object.assign({}, roomGoal); }
+function easeRoom(dt) { const k = calm.matches ? 1 : 1 - Math.exp(-dt * 7); Object.keys(room).forEach(edge => { room[edge] = mix(room[edge], roomGoal[edge], k); }); }
 function halfSizeOfWatch(open, isWide, stretch) {
   const stackLength = 12.5 + 17 * stretch;
   return { across: mix(12.7, isWide ? stackLength + 4 : 15.2, open), up: mix(16.2, isWide ? 19 : stackLength - 1.5, open) };
@@ -1395,13 +1509,15 @@ function watchTurn(facing, openness, offset) {
   const spot = restingSpot(openness).map((v, i) => v + offset[i]);
   return matMultiply(matFromQuat(facing), matMove(-spot[0], -spot[1], -spot[2]));
 }
-function lampView(openness, zoom) {                  // up close, the shadow map covers less ground in finer detail
-  const reach = mix(18, 30, clamp(openness, 0, 1)) * Math.min(1, 1.7 / zoom), eye = LAMP_FROM.map(v => v * 60);
+function lampView(openness, zoom, unitsAcross) {     // up close, the shadow map covers less ground in finer detail
+  const open = clamp(openness, 0, 1), onScreen = unitsAcross / 2 * Math.hypot(1, Math.min(1, frame.width / frame.height)), reach = Math.min(mix(18, 30, open), onScreen * 1.3 + mix(3.5, 9, open)), eye = LAMP_FROM.map(v => v * 60);
   return matMultiply(matOrtho(reach, 24, 96), matLookFrom(eye, [0, 1, 0]));
 }
 const TOP_VIEW = matMultiply(matOrtho(TOP_HALF, 0, TOP_RANGE), matMove(0, 0, -TOP_RANGE / 2));
 
 /* ---- the passes, in order ---- */
+const NO_COIL = [0, 0];
+function setCoil(at, part) { gl.uniform1f(at.uWind, part.wind); gl.uniform1f(at.uTight, part.tight); gl.uniform2fv(at.uCoil, part.coil || NO_COIL); }
 function drawPiece(piece) { gl.bindVertexArray(piece.array); gl.drawArrays(gl.TRIANGLES, 0, piece.corners); }
 function drawDepth(map, seen, skip) {
   map.seen = seen;                                   // remembered, because a map can be a frame old when it is used
@@ -1410,7 +1526,7 @@ function drawDepth(map, seen, skip) {
   gl.useProgram(programs.depth.program); gl.uniformMatrix4fv(at.uSeen, false, seen);
   watchParts.forEach(part => {
     if (isGone(part) || skip(part)) return;
-    gl.uniformMatrix4fv(at.uPart, false, part.matrix); gl.uniform1f(at.uWind, part.wind);
+    gl.uniformMatrix4fv(at.uPart, false, part.matrix); setCoil(at, part);
     part.pieces.forEach(piece => { if (piece.look !== "crystal") drawPiece(piece); });
   });
 }
@@ -1438,7 +1554,7 @@ function nearestFirst(view) { const side = view.turn[10] >= 0 ? 1 : -1; return w
 function drawParts(parts, which) {
   const at = programs.part.at;
   parts.forEach(part => part.pieces.filter(which).forEach(piece => {
-    gl.uniformMatrix4fv(at.uPart, false, part.matrix); gl.uniform1f(at.uWind, part.wind); gl.uniform2fv(at.uPivot, add2(part.pivot, awayOffset(part))); gl.uniform1f(at.uShade, part.shade);
+    gl.uniformMatrix4fv(at.uPart, false, part.matrix); setCoil(at, part); gl.uniform2fv(at.uPivot, add2(part.pivot, awayOffset(part))); gl.uniform1f(at.uShade, part.shade);
     setLook(at, piece.look); drawPiece(piece);
   }));
 }
@@ -1487,11 +1603,11 @@ function refreshShadows(view) {
   if (topDue) drawDepth(maps.top, TOP_VIEW, part => part.name === "case" || part.name === "bezel");
 }
 let lastView = null;                                // what was on screen, so a tap can find the part under it
-function drawFrame(seconds, facing, openness, zoom = 1, offset = [0, 0, 0]) {
+function drawFrame(angles, facing, openness, zoom = 1, offset = [0, 0, 0]) {
   sizeFrame(); const aspect = frame.width / frame.height, stretch = roomToLift(aspect);
-  placeParts(mechanismAt(CALIBER, layout, seconds), openness, stretch);
+  placeParts(angles, openness, stretch);
   const turn = watchTurn(facing, openness, offset), camera = cameraFor(openness, aspect, stretch, zoom);
-  const view = { whole: matMultiply(camera.seen, turn), eye: camera.eye, seen: camera.seen, turn, zoom, unitsAcross: camera.unitsAcross, lamp: lampView(openness, zoom) };
+  const view = { whole: matMultiply(camera.seen, turn), eye: camera.eye, seen: camera.seen, turn, zoom, unitsAcross: camera.unitsAcross, lamp: lampView(openness, zoom, camera.unitsAcross) };
   lastView = view;
   gl.enable(gl.DEPTH_TEST);
   refreshShadows(view);
@@ -1510,7 +1626,7 @@ function readNumbersAround(x, y) {                  // draws every part in its o
   gl.useProgram(programs.pick.program); gl.uniformMatrix4fv(at.uSeen, false, matMultiply(lastView.seen, lastView.turn));
   watchParts.forEach((part, number) => {
     if (part.away > 0.05) return;
-    gl.uniformMatrix4fv(at.uPart, false, part.matrix); gl.uniform1f(at.uWind, part.wind); gl.uniform1f(at.uNumber, number);
+    gl.uniformMatrix4fv(at.uPart, false, part.matrix); setCoil(at, part); gl.uniform1f(at.uNumber, number);
     part.pieces.forEach(piece => { if (piece.look !== "crystal") drawPiece(piece); });
   });
   gl.readPixels(Math.floor(x) - PICK_REACH, Math.floor(height - y) - PICK_REACH, size, size, gl.RGBA, gl.UNSIGNED_BYTE, numbers);
@@ -1572,6 +1688,174 @@ function repaintWithFonts() {                       // the first painting may us
 }
 
 /* =====================================================================
+   THE WATCH'S LIFE: running, stopping, running wild, winding
+   While all is well every angle comes from the clock. Pull a gear out and
+   each wheel is on its own: still, or spinning free until the spring is empty.
+   ===================================================================== */
+const TRAIN = ["barrel", "center", "third", "fourth", "escapeWheel"];           // in the order the power flows
+const TURNED_BY = { barrel: ["barrel"], center: ["center", "minuteHand", "minute", "hourWheel", "hourHand"], third: ["third"], fourth: ["fourth", "secondHand"], escapeWheel: ["escapeWheel", "escapePinion"] };
+const PULLABLE = ["mainspring", ...TRAIN, "fork", "balance", "hairspring"];
+const HOURS_OF_POWER = 36, RUNAWAY_SECONDS = 9, FASTEST_FREE_SPIN = 11, CALM_FREE_SPIN = 3, CATCH_UP_SPEED = 4, SWING_FADE = 1.3;
+const life = { shown: null, lag: {}, rates: null, power: HOW_WOUND_AT_START, swing: 1, spinUp: 0, ratchet: 0, crown: 0, toWind: 0 };
+
+function isPulled(name) { return look.pulled.includes(name); }
+function hasPower() { return life.power > 0 && !isPulled("mainspring") && !isPulled("barrel"); }
+function isRunning() { return hasPower() && !PULLABLE.some(isPulled); }
+// Wheels between the spring and the first gap. With no gap they still run free if the fork is out, since nothing holds them back.
+function freeWheels() {
+  if (!hasPower()) return [];
+  const gap = TRAIN.findIndex(isPulled); if (gap >= 0) return TRAIN.slice(0, gap);
+  return isPulled("fork") ? TRAIN : [];
+}
+function measureRates() {                           // how fast each wheel turns when all is well, in radians a second
+  const now = trainAngles(CALIBER, layout, 0), later = trainAngles(CALIBER, layout, 3600); life.rates = {};
+  Object.keys(now).forEach(key => { life.rates[key] = (later[key] - now[key]) / 3600; });
+  life.rates.escapeWheel = life.rates.escapePinion;
+}
+const shortWay = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
+// How far each wheel is from where it should be. It is noted while the watch is stopped or wild, then shrinks away once it runs.
+function noteLag(keys, right) { keys.forEach(key => { life.lag[key] = shortWay(life.shown[key] - right[key]); }); }
+function catchUp(keys, right, dt) { keys.forEach(key => { life.lag[key] = (life.lag[key] || 0) * Math.exp(-dt * CATCH_UP_SPEED); life.shown[key] = right[key] + life.lag[key]; }); }
+function spinFree(wheels, dt) {
+  if (!wheels.length) return;
+  const last = wheels[wheels.length - 1], fastest = calm.matches ? CALM_FREE_SPIN : FASTEST_FREE_SPIN, times = fastest / Math.abs(life.rates[last]) * life.spinUp * Math.min(1, life.power * 5);
+  wheels.flatMap(name => TURNED_BY[name]).forEach(key => { life.shown[key] += life.rates[key] * times * dt; });
+}
+function useUpPower(wheels, dt) { life.power = Math.max(0, life.power - (wheels.length ? dt / RUNAWAY_SECONDS : isRunning() ? dt / (HOURS_OF_POWER * 3600) : 0)); }
+function moveEscapement(right, dt) {
+  const running = isRunning(); life.swing = clamp(life.swing + (running ? dt : -dt) * SWING_FADE, 0, 1);
+  if (running) life.shown.fork = right.fork;
+  life.shown.swing = right.swing * smooth(life.swing); life.shown.balance = layout.lever + Math.PI + life.shown.swing;
+}
+function stepWinding(dt) {                          // turns asked for by the "Wind it" button, played out over a moment
+  const step = Math.min(life.toWind, dt * 1.6); if (step > 0) { life.toWind -= step; windBy(step); }
+}
+function showWinding() { Object.assign(life.shown, { ratchet: life.ratchet, crownWheel: -life.ratchet * CALIBER.winding.ratchet / CALIBER.winding.crown, crown: life.crown, tight: life.power }); }
+function liveOn(seconds, dt) {
+  const right = mechanismAt(CALIBER, layout, seconds); if (!life.shown) life.shown = Object.assign({}, right);
+  const wheels = freeWheels(); life.spinUp = wheels.length ? Math.min(1, life.spinUp + dt * 1.5) : 0;
+  const keys = TRAIN.flatMap(name => TURNED_BY[name]);
+  if (isRunning()) catchUp(keys, right, dt); else { spinFree(wheels, dt); noteLag(keys, right); }
+  useUpPower(wheels, dt); moveEscapement(right, dt); stepWinding(dt); showWinding();
+  return life.shown;
+}
+
+/* ---- winding ---- */
+const POWER_PER_TURN = 0.13, RATCHET_PER_TURN = 3.6, TURN_PER_DRAG = 0.021;
+function windBy(turns) {                            // turns of the crown; backward turns slip
+  if (turns > 0 && life.power > 0.999) { life.toWind = 0; sayWound(); return; }
+  life.crown += turns * TAU; if (turns <= 0) return;
+  sayWound(); if (missingSpring()) return;            // the crown turns, but there is nothing to wind
+  const before = Math.floor(life.ratchet * CALIBER.winding.ratchet / TAU);
+  life.ratchet -= turns * RATCHET_PER_TURN; life.power = Math.min(1, life.power + turns * POWER_PER_TURN);
+  if (Math.floor(life.ratchet * CALIBER.winding.ratchet / TAU) !== before) clickOnce();
+}
+function missingSpring() { return ["mainspring", "barrel"].find(isPulled); }
+let woundWordsUntil = 0;
+function sayWound() { woundWordsUntil = performance.now() + 1800; }
+
+/* ---- what a stopped or runaway watch says about itself ---- */
+const WHEEL_WORDS = { center: "center wheel", third: "third wheel", fourth: "seconds wheel", escapeWheel: "escape wheel", fork: "pallet fork", balance: "balance wheel", hairspring: "hairspring", barrel: "barrel", mainspring: "mainspring" };
+function gapWords(name) {
+  if (name === "barrel" || name === "mainspring") return "No " + WHEEL_WORDS[name] + ", no power. Everything stops.";
+  if (name === "fork") return "Nothing catches the escape wheel now, so the mainspring lets go all at once.";
+  if (name === "balance" || name === "hairspring") return "Without the " + WHEEL_WORDS[name] + ", the pallet fork never lets go. Everything stops.";
+  if (name === "escapeWheel") return "Nothing to hold the train back, so the wheels spin until the mainspring is empty.";
+  if (name === "center") return "The barrel spins free. Every wheel after it has stopped.";
+  return "Wheels before the " + WHEEL_WORDS[name] + " spin free. Wheels after it have stopped.";
+}
+function firstGap() { return ["mainspring", ...TRAIN, "fork", "balance", "hairspring"].find(isPulled); }
+function troubleLine() {
+  const gap = firstGap();
+  if (performance.now() < woundWordsUntil && missingSpring()) return "Nothing to wind. The " + missingSpring() + " is out.";
+  if (performance.now() < woundWordsUntil) return life.power > 0.995 ? "Fully wound. The crown won't go any farther." : "Mainspring " + Math.round(life.power * 20) * 5 + "% wound.";
+  if (gap && life.power <= 0) return "The mainspring has run down. Put " + (look.pulled.length > 1 ? "the parts" : "the " + WHEEL_WORDS[gap]) + " back, then wind it.";
+  if (gap) return gapWords(gap);
+  return life.power <= 0 && !goneNames().includes("crown") ? "Run down. Drag the crown to the right, or tap Wind it." : "";
+}
+
+/* ---- sound: off until somebody asks for it ---- */
+const sound = { box: null, isOn: false, hiss: null, lastTick: -1, lastPlayed: 0 };
+function startSoundBox() {
+  sound.box = new (window.AudioContext || window.webkitAudioContext)();
+  sound.hiss = sound.box.createBuffer(1, sound.box.sampleRate * 0.05, sound.box.sampleRate);
+  const samples = sound.hiss.getChannelData(0); for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * Math.exp(-i / samples.length * 9);
+}
+function playClick(pitch, loudness) {
+  if (!sound.isOn || !sound.box) return;
+  const from = sound.box.createBufferSource(), ring = sound.box.createBiquadFilter(), volume = sound.box.createGain();
+  from.buffer = sound.hiss; ring.type = "bandpass"; ring.frequency.value = pitch; ring.Q.value = 5; volume.gain.value = loudness;
+  from.connect(ring).connect(volume).connect(sound.box.destination); from.start();
+}
+function clickOnce() { playClick(1900, 0.7); if (sound.isOn && navigator.vibrate) navigator.vibrate(4); }
+const QUICKEST_WHIR_MS = 45;
+function soundTheTicks(seconds, now) {
+  const tick = Math.floor(seconds * CALIBER.ticksPerSecond);
+  if (isRunning() && tick !== sound.lastTick) playClick(tick % 2 ? 4300 : 3500, 0.55);
+  if (isPulled("fork") && freeWheels().length && now - sound.lastPlayed > QUICKEST_WHIR_MS) { sound.lastPlayed = now; playClick(5200, 0.16); }
+  sound.lastTick = tick;
+}
+function setSound(isOn) {
+  try { if (isOn && !sound.box) startSoundBox(); if (sound.box) sound.box[isOn ? "resume" : "suspend"](); } catch (noAudio) { showToast("This browser can't play the ticking."); return; }
+  if (isOn && /iPhone|iPad/.test(navigator.userAgent)) showToast("Hear nothing? Check the silent switch.");
+  sound.isOn = isOn; const button = document.getElementById("soundBtn");
+  button.textContent = isOn ? "Ticking is on" : "Ticking is off"; button.setAttribute("aria-pressed", isOn);
+}
+function wakeSound() { if (sound.isOn && sound.box.state !== "running") sound.box.resume(); }      // a phone call can pause it
+function hushWhenHidden() { if (sound.box && sound.isOn) sound.box[document.hidden ? "suspend" : "resume"](); }
+
+/* =====================================================================
+   CHANGING THE WATCH
+   ===================================================================== */
+const SAVED_AS = "watch.choices.v1";
+let picks = Object.assign({}, WHOLE_WATCHES.Antique);
+function isAllowed(id, value) { return CHOICES.find(choice => choice.id === id).options.includes(value); }
+function loadPicks() {
+  try { const saved = JSON.parse(localStorage.getItem(SAVED_AS)) || {}; CHOICES.forEach(({ id }) => { if (isAllowed(id, saved[id])) picks[id] = saved[id]; }); } catch (blocked) {}
+}
+function savePicks() { try { localStorage.setItem(SAVED_AS, JSON.stringify(picks)); } catch (blocked) {} }
+function applyMetals() { CHOICES.filter(choice => choice.looks).forEach(choice => choice.looks.forEach(name => { LOOK[name][choice.field] = picks[choice.id]; })); keepHandsReadable(); }
+const HARD_TO_SEE_ON_DARK = ["blackSteel", "bluedSteel"];
+function keepHandsReadable() { if (picks.dial !== "white" && HARD_TO_SEE_ON_DARK.includes(picks.screws)) LOOK.hands.metal = "silver"; }
+function applyDial() { dialColors = DIALS[picks.dial]; }
+function applyBeat() {
+  const { teeth, pinion } = BEATS[picks.beat];
+  CALIBER.ticksPerSecond = picks.beat; Object.assign(CALIBER.fourth, { teeth, module: SECONDS_WHEEL_WIDTH / teeth }); CALIBER.escape.pinion = pinion;
+}
+function applyPicks() { applyMetals(); applyDial(); applyBeat(); }
+function changePicks(changes) {
+  const before = picks; picks = Object.assign({}, before, changes); applyPicks(); savePicks();
+  if (picks.beat !== before.beat) { rebuildWatch(); measureRates(); life.shown = null; life.lag = {}; } else if (picks.dial !== before.dial) drawn.dial = uploadDrawing(paintDial(), gl.SRGB8_ALPHA8, drawn.dial);
+  markPicks(); showAbout();
+}
+
+/* ---- the sheet of choices ---- */
+function metalOnScreen(name) { return "rgb(" + METALS[name].map(v => Math.round(255 * Math.pow(Math.min(1, v * 0.86), 1 / 2.2))).join() + ")"; }
+function swatchColor(id, value) { return id === "dial" ? DIALS[value].face : METALS[value] ? metalOnScreen(value) : ""; }
+function choiceName(id, value) { return id === "dial" ? DIALS[value].name : id === "beat" ? String(value) : NAMES[value]; }
+function choiceButton(label, color, isPicked, onPick) {
+  const button = document.createElement("button"); button.type = "button"; button.className = "choice"; button.isPicked = isPicked;
+  if (color) { const dot = document.createElement("i"); dot.style.background = color; button.append(dot); }
+  button.append(label); button.addEventListener("click", onPick); return button;
+}
+function choiceRow(title, buttons) {
+  const heading = document.createElement("h3"), row = document.createElement("div"); heading.textContent = title; row.className = "choices"; row.append(...buttons);
+  document.getElementById("sheetBody").append(heading, row);
+}
+function sameWatch(whole) { return CHOICES.every(({ id }) => picks[id] === whole[id]); }
+function fillSheet() {
+  choiceRow("Whole watches", Object.entries(WHOLE_WATCHES).map(([name, whole]) => choiceButton(name, metalOnScreen(whole.case), () => sameWatch(whole), () => changePicks(whole))));
+  CHOICES.forEach(({ id, title, options }) => choiceRow(title, options.map(value => choiceButton(choiceName(id, value), swatchColor(id, value), () => picks[id] === value, () => changePicks({ [id]: value })))));
+  markPicks();
+}
+function markPicks() { document.querySelectorAll(".choice").forEach(button => button.setAttribute("aria-pressed", button.isPicked())); }
+function showSheet(isOpen) {
+  const sheet = document.getElementById("sheet"); if (isOpen) { choosePart(null); zoomOut(); }
+  sheet.hidden = !isOpen; document.body.classList.toggle("picking", isOpen); measureRoom();
+  document.getElementById(isOpen ? "sheetDone" : "lookBtn").focus({ preventScroll: true });
+}
+
+/* =====================================================================
    HANDLING THE WATCH: turning, zooming, taking layers off, the buttons
    ===================================================================== */
 const X_AXIS = [1, 0, 0], Y_AXIS = [0, 1, 0], Z_AXIS = [0, 0, 1];
@@ -1587,7 +1871,7 @@ const SPRING_PULL = 34, SPRING_DRAG = 8.2;          // a little under-damped, so
 const MOST_ZOOM = 7;
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 const look = { facing: POSES.dial.slice(), pose: null, spin: [0, 0], openness: 0, speed: 0, isOpen: false, side: "dial",
-  zoom: 1, zoomGoal: 1, offset: [0, 0, 0], offsetGoal: [0, 0, 0], taken: [], chosen: null };
+  zoom: 1, zoomGoal: 1, offset: [0, 0, 0], offsetGoal: [0, 0, 0], taken: [], pulled: [], chosen: null };
 
 function turnBy(dx, dy) {
   const amount = TURN_PER_POINT / Math.sqrt(look.zoom), step = turnBoth(quatAbout(Y_AXIS, dx * amount), quatAbout(X_AXIS, dy * amount));
@@ -1611,11 +1895,12 @@ function dialFacesYou() { return matFromQuat(look.facing)[10] < 0; }
 /* ---- layers ---- */
 function partsNamed(names) { return watchParts.filter(part => names.includes(part.name)); }
 function takenNames() { return look.taken.flatMap(entry => entry.layer.parts); }
-function layersLeft() { const gone = takenNames(); return LAYERS[look.side].filter(layer => layer.parts.some(name => !gone.includes(name))); }
+function goneNames() { return takenNames().concat(look.pulled); }
+function layersLeft() { const gone = goneNames(); return LAYERS[look.side].filter(layer => layer.parts.some(name => !gone.includes(name))); }
 function takeOffLayer() {
   noteWhichSide();
   const layer = layersLeft()[0]; if (!layer) return;
-  partsNamed(layer.parts).filter(part => !takenNames().includes(part.name)).forEach(part => { part.exit = layer.exit; part.leavesFrom = look.side; });
+  partsNamed(layer.parts).filter(part => !goneNames().includes(part.name)).forEach(part => { part.exit = layer.exit; part.leavesFrom = look.side; });
   look.taken.push({ layer, side: look.side }); dropChosenIfGone(); refresh();
 }
 function putBackLayer() {
@@ -1623,19 +1908,39 @@ function putBackLayer() {
   if (last.side !== look.side) { look.side = last.side; choosePart(null); zoomOut(); goToPose(); }          // turn over so you see it land
   refresh();
 }
-function putBackEverything() { look.taken = []; refresh(); }
+function putBackEverything() { look.taken = []; look.pulled = []; refresh(); keepFocus(); }
+// Pulling one part is different from taking off a layer: the watch reacts to it.
+const PULL_EXIT = 25;
+function pullPart(name) {
+  partsNamed([name]).forEach(part => { part.exit = PULL_EXIT; part.leavesFrom = "gears"; });
+  look.pulled.push(name); choosePart(null); refresh(); keepFocus();
+}
+function putPulledBack() { look.pulled.pop(); refresh(); keepFocus(); }
+function keepFocus() { stage.focus({ preventScroll: true }); }      // the button just pressed is gone, so keys go back to the watch
+function askForWinding() { life.toWind += 1; sayWound(); }
 function slideLayers(dt) {
-  const gone = takenNames(), speed = calm.matches ? 1 : dt * 1.5;
+  const gone = goneNames(), speed = calm.matches ? 1 : dt * 1.5;
   watchParts.forEach(part => { part.away = clamp(part.away + (gone.includes(part.name) ? speed : -speed), 0, 1); });
 }
 
 /* ---- the part you tapped ---- */
 function choosePart(part) { look.chosen = part ? part.name : null; if (part) hasTapped = true; showAbout(); sayWhatIsNext(); }
-function dropChosenIfGone() { if (takenNames().includes(look.chosen)) choosePart(null); }
+function dropChosenIfGone() { if (goneNames().includes(look.chosen)) choosePart(null); }
 function showAbout() {
   const words = ABOUT[look.chosen], card = document.getElementById("about"); card.hidden = !words; card.classList.remove("small"); if (!words) return;
-  document.getElementById("aboutName").textContent = words[0]; document.getElementById("aboutText").textContent = words[1];
+  document.getElementById("aboutName").textContent = words[0]; document.getElementById("aboutText").textContent = fillWords(words[1]);
+  const action = actionFor(look.chosen), button = document.getElementById("actBtn"); button.hidden = !action; if (action) button.textContent = action.label;
 }
+function handWords() { return LOOK.hands.metal === "bluedSteel" ? "Steel, heated until it turned blue." : NAMES[LOOK.hands.metal] + "."; }
+function fillWords(words) {                         // the cards describe the watch as it is now
+  const count = NUMBER_WORDS[CALIBER.ticksPerSecond];
+  return words.replace("{ticks}", count).replace("{Ticks}", count[0].toUpperCase() + count.slice(1)).replace("{Dial}", DIALS[picks.dial].name).replace("{Hands}", handWords());
+}
+function actionFor(name) {
+  if (name === "crown") return { label: "Wind it", run: askForWinding };
+  return PULLABLE.includes(name) ? { label: "Pull it out", run: () => pullPart(name) } : null;
+}
+function runAction() { const action = actionFor(look.chosen); if (action) action.run(); }
 const DIMMED = 0.28;
 function shadeParts(dt) {
   watchParts.forEach(part => { const goal = look.chosen && part.name !== look.chosen ? DIMMED : 1; part.shade = mix(part.shade, goal, 1 - Math.exp(-dt * 9)); });
@@ -1676,25 +1981,33 @@ function easeZoom(dt) {
 }
 
 /* ---- words on screen ---- */
-function nothingLeftAnywhere() { const gone = takenNames(); return Object.values(LAYERS).flat().every(layer => layer.parts.every(name => gone.includes(name))); }
+function nothingLeftAnywhere() { const gone = goneNames(); return Object.values(LAYERS).flat().every(layer => layer.parts.every(name => gone.includes(name))); }
 function layerLine() {
-  const left = layersLeft();
+  const left = layersLeft(), trouble = troubleLine(); if (trouble) return trouble;
   if (!look.taken.length && !hasTapped) return "Tap a part to see what it does.";
   if (left.length) return "Next layer off: " + left[0].name + "." + (takenNames().includes("mainspring") ? " Kept running so you can watch." : "");
   if (!nothingLeftAnywhere()) return look.side === "gears" ? "Down to the main plate. Turn it over for the dial side." : "Down to the main plate. Turn it over for the gear side.";
   return "Only the main plate is left. Put it all back to see it run.";
 }
+function showWindButton() { document.getElementById("windBtn").hidden = !(life.power <= 0 || life.toWind > 0) || look.pulled.length > 0 || goneNames().includes("crown"); }
 function showChips() {
-  document.getElementById("zoomOutBtn").hidden = look.zoomGoal < 1.01; document.getElementById("allBackBtn").hidden = look.taken.length < 2;
+  const fix = document.getElementById("fixBtn"), last = look.pulled[look.pulled.length - 1]; fix.hidden = !last; if (last) fix.textContent = "Put the " + WHEEL_WORDS[last] + " back";
+  document.getElementById("allBackBtn").hidden = look.taken.length + look.pulled.length < 2;
+  showWindButton();
+  document.body.classList.toggle("closeUp", look.zoomGoal > SLIM_ABOVE);
 }
+const SLIM_ABOVE = 1.12;
 let hasTouched = false, hasTapped = false;
-function sayWhatIsNext() { if (hasTouched) document.getElementById("hint").textContent = layerLine(); }
+function sayWhatIsNext() {
+  const hint = document.getElementById("hint"), words = hasTouched ? layerLine() : hint.textContent; if (words === hint.textContent) return;
+  hint.textContent = words; hint.classList.remove("said"); void hint.offsetWidth; hint.classList.add("said");     // shows again, then fades if you are zoomed in
+}
 function labelButtons() {
   document.getElementById("openBtn").textContent = look.isOpen ? "Bring together" : "Float it apart";
   document.getElementById("flipBtn").textContent = look.side === "dial" ? "See the gears" : "See the dial";
   document.getElementById("offBtn").disabled = !layersLeft().length; document.getElementById("backBtn").disabled = !look.taken.length;
 }
-function refresh() { labelButtons(); sayWhatIsNext(); showChips(); measureRoom(); }
+function refresh() { labelButtons(); sayWhatIsNext(); showChips(); if (!document.body.classList.contains("closeUp")) measureRoom(); }
 function firstTouch() { openingTurn.interrupted = true; if (hasTouched) return; hasTouched = true; refresh(); }
 function setOpen(open) {
   firstTouch(); if (open === look.isOpen) return;
@@ -1716,6 +2029,7 @@ const TAP_SLOP = 9, TAP_MS = 350, DOUBLE_TAP_MS = 340, DOUBLE_TAP_REACH = 34;
 function strayed(event) { return !press || Math.hypot(event.clientX - press.x, event.clientY - press.y) > TAP_SLOP; }
 function isDoubleTap(event) { return lastTap && event.timeStamp - lastTap.time < DOUBLE_TAP_MS && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < DOUBLE_TAP_REACH; }
 function onTap(event) {
+  if (!document.getElementById("sheet").hidden) return;
   const part = partAt(event.clientX, event.clientY);
   if (isDoubleTap(event)) { lastTap = null; if (look.zoomGoal > 1.25) zoomOut(); else { choosePart(part); lookCloser(part); } return; }
   lastTap = { time: event.timeStamp, x: event.clientX, y: event.clientY };
@@ -1725,30 +2039,48 @@ function followDrag(event, touch) {
   const dx = event.clientX - touch.x, dy = event.clientY - touch.y, elapsed = Math.max(8, event.timeStamp - lastMove) / 1000;
   look.pose = null; turnBy(dx, dy); look.spin = [mix(look.spin[0], dx / elapsed, 0.5), mix(look.spin[1], dy / elapsed, 0.5)];
 }
-function noteWhichSide() { if (!look.pose) { look.side = dialFacesYou() ? "dial" : "gears"; refresh(); } }
+function noteWhichSide() {
+  const side = dialFacesYou() ? "dial" : "gears"; if (look.pose || side === look.side) return;
+  look.side = side; refresh();
+}
 
+let isWinding = false;
+const CROWN_REACH = 60;
+function crownOnScreen() {
+  const crown = partsNamed(["crown"])[0], m = lastView.whole, y = crown.middle[1], z = crown.matrix[14], w = m[7] * y + m[11] * z + m[15];
+  return [((m[4] * y + m[8] * z + m[12]) / w + 1) / 2 * stage.clientWidth, (1 - (m[5] * y + m[9] * z + m[13]) / w) / 2 * stage.clientHeight];
+}
+function gripCrown(event) {                         // finding the exact part is slow, so only look when the finger is near the crown
+  if (!lastView) return;
+  const [x, y] = crownOnScreen(), isNear = Math.hypot(event.clientX - x, event.clientY - y) < CROWN_REACH * Math.max(1, look.zoom); if (!isNear) { isWinding = false; return; }
+  const part = partAt(event.clientX, event.clientY); isWinding = !!part && part.name === "crown";
+}
+function isSideways(event) { return Math.abs(event.clientX - press.x) > Math.abs(event.clientY - press.y); }
 function onDown(event) {
   if (event.button > 0 || touches.size >= 2) return;
   firstTouch();
   press = touches.size ? null : { x: event.clientX, y: event.clientY, time: event.timeStamp };
   try { stage.setPointerCapture(event.pointerId); } catch (alreadyLifted) {}
   touches.set(event.pointerId, { x: event.clientX, y: event.clientY }); look.spin = [0, 0]; lastMove = event.timeStamp;
-  if (touches.size === 2) beginPinch();
+  if (touches.size === 2) { isWinding = false; beginPinch(); } else gripCrown(event);
 }
 function onMove(event) {
   const touch = touches.get(event.pointerId); if (!touch) return;
   if (press && !strayed(event)) return;             // a finger resting on a part is not a drag yet
+  if (press && isWinding) isWinding = isSideways(event);        // up or down from the crown turns the watch instead
   press = null;
-  if (!pinch && !liftingOff && touches.size === 1) followDrag(event, touch);
+  if (isWinding) windBy((event.clientX - touch.x) * TURN_PER_DRAG / TAU); else if (!pinch && !liftingOff && touches.size === 1) followDrag(event, touch);
   touch.x = event.clientX; touch.y = event.clientY; lastMove = event.timeStamp;
   if (pinch) followPinch();
 }
 const STILL_BEFORE_LETTING_GO = 60;                 // milliseconds; a pause at the end of a drag means "stop here"
 function onUp(event) {
   if (!touches.delete(event.pointerId)) return;
+  wakeSound();
   if (pinch) { endPinch(); return; }
   if (liftingOff) { liftingOff = touches.size > 0; return; }      // the last finger of a pinch, not a drag
   if (press && event.type === "pointerup" && event.timeStamp - press.time < TAP_MS) { press = null; noteWhichSide(); onTap(event); return; }
+  if (isWinding) { isWinding = false; return; }
   if (event.timeStamp - lastMove > STILL_BEFORE_LETTING_GO) look.spin = [0, 0];
   noteWhichSide();
 }
@@ -1759,7 +2091,7 @@ function onWheel(event) {
 }
 function closeCard() { choosePart(null); stage.focus({ preventScroll: true }); }
 function chooseNextPart() {                         // Enter walks through every part still on the watch
-  const here = watchParts.filter(part => !takenNames().includes(part.name)); choosePart(here[(here.findIndex(part => part.name === look.chosen) + 1) % here.length]);
+  const here = watchParts.filter(part => !goneNames().includes(part.name)); choosePart(here[(here.findIndex(part => part.name === look.chosen) + 1) % here.length]);
 }
 const KEY_ZOOM = 1.25;
 function zoomKey(key) { const factor = { "+": KEY_ZOOM, "=": KEY_ZOOM, "-": 1 / KEY_ZOOM }[key]; if (factor) { firstTouch(); zoomAt(...roomMiddle(), factor); } }
@@ -1771,14 +2103,16 @@ function onKey(event) {
   event.preventDefault(); firstTouch(); look.pose = null; turnBy(...step); noteWhichSide();
 }
 function wireHandling() {
-  document.addEventListener("keydown", event => { if (event.key === "Escape" && look.chosen) closeCard(); });
+  document.addEventListener("keydown", event => { if (event.key !== "Escape") return; if (!document.getElementById("sheet").hidden) showSheet(false); else if (look.chosen) closeCard(); });
+  document.addEventListener("visibilitychange", hushWhenHidden);
   wasWide = screenIsWide(); new ResizeObserver(refitAfterRotation).observe(stage);
   stage.addEventListener("pointerdown", onDown); stage.addEventListener("pointermove", onMove);
   ["pointerup", "pointercancel", "lostpointercapture"].forEach(name => stage.addEventListener(name, onUp));
   stage.addEventListener("wheel", onWheel, { passive: false }); stage.addEventListener("keydown", onKey);
   const onPress = (id, action) => document.getElementById(id).addEventListener("click", () => { firstTouch(); action(); });
   onPress("openBtn", () => setOpen(!look.isOpen)); onPress("flipBtn", flipOver);
-  onPress("offBtn", takeOffLayer); onPress("backBtn", putBackLayer); onPress("allBackBtn", putBackEverything);
+  onPress("offBtn", takeOffLayer); onPress("backBtn", putBackLayer); onPress("allBackBtn", putBackEverything); onPress("fixBtn", putPulledBack); onPress("actBtn", runAction); onPress("windBtn", askForWinding);
+  onPress("lookBtn", () => showSheet(true)); onPress("sheetDone", () => showSheet(false)); onPress("soundBtn", () => setSound(!sound.isOn));
   onPress("zoomOutBtn", zoomOut); onPress("doneBtn", closeCard); onPress("closerBtn", () => lookCloser(partsNamed([look.chosen])[0]));
 }
 
@@ -1885,8 +2219,9 @@ function tick(now) {
   requestAnimationFrame(tick);
   if (document.hidden || !gl || gl.isContextLost()) { lastFrame = now; forgetPace(); return; }
   const elapsed = now - lastFrame, dt = Math.min(elapsed, 50) / 1000; lastFrame = now;
-  springOpen(dt); coastSpin(dt); easeToPose(dt); easeZoom(dt); slideLayers(dt); shadeParts(dt); watchPace(elapsed);
-  drawFrame(secondsSinceMidnight(new Date()), swayedFacing(now), look.openness, look.zoom, look.offset);
+  springOpen(dt); coastSpin(dt); easeToPose(dt); easeZoom(dt); easeRoom(dt); slideLayers(dt); shadeParts(dt); watchPace(elapsed);
+  const seconds = secondsSinceMidnight(new Date()), angles = liveOn(seconds, dt); soundTheTicks(seconds, now); sayWhatIsNext(); showWindButton();
+  drawFrame(angles, swayedFacing(now), look.openness, look.zoom, look.offset);
 }
 function openOnGears() { look.side = "gears"; look.facing = POSES.gears.slice(); refresh(); }
 function openingTurn() {
@@ -1904,9 +2239,9 @@ function recoverGraphics() {                        // phones can take the graph
   stage.addEventListener("webglcontextrestored", () => { clearTimeout(giveUp); graphicsStarted(); repaintWithFonts(); });
 }
 function start() {
-  wireBadge(); jumpToNewerBuild();
+  wireBadge(); jumpToNewerBuild(); loadPicks(); applyPicks();
   if (!graphicsStarted()) { showNoGraphics(); return; }
-  recoverGraphics(); repaintWithFonts(); wireHandling(); refresh(); openingTurn(); requestAnimationFrame(tick);
+  recoverGraphics(); repaintWithFonts(); measureRates(); fillSheet(); wireHandling(); refresh(); openingTurn(); requestAnimationFrame(tick);
 }
 start();
 </script>

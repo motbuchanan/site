@@ -34,7 +34,16 @@ The "This Phone" portfolio at motbuchanan.com: a phone-shaped home screen of sin
 - RESUME: separate project (motbuchanan/resume). Never linked from this site. Never logged here.
 
 ## What shipped (newest first)
-### Dec 29 · The Watch, faster up close (watch.html v0.3, direct link only)
+### Dec 29 · The Watch, it reacts (watch.html v0.4, direct link only)
+- Mot's phone numbers for v0.3 on the S20 FE: 62 frames a second floated apart, 62 close up at 100% detail, 59 zoomed far in at 80%. The speed work held.
+- Mot asked for all three next features at once:
+- Pull a gear: tap one of the 9 power parts, "Pull it out". Wheels before the gap spin free until the mainspring is empty, wheels after it stop. No fork: the whole train runs wild. No balance or hairspring: everything locks. See the life section (freeWheels, liveOn). This is separate from taking layers off, which keeps the watch running on purpose so people can look.
+- Wind the crown: drag it to the right, or "Wind it" on its card. It only winds one way and stops when full. The mainspring's coils really pack toward the middle (uTight). Full power lasts 36 hours. An empty watch needs winding after the part is back, then the hands sweep to the right time.
+- Ticking sound: made in code, off until asked for, silent again when the tab is hidden.
+- Change the metals: four whole watches (Antique, Railroad, Rose, Midnight) or part by part, plus dial color and 5, 6 or 8 ticks a second. The faster beats use different tooth counts (BEATS) and still pass checkCaliber. Saved on the visitor's phone under watch.choices.v1.
+- Fixed from Mot's screenshots: the hard shadow line when zoomed, faceted round edges, and the buttons covering the view (one slim row while zoomed in).
+
+### Dec 29 · The Watch, faster up close (watch.html v0.3)
 - Mot measured v0.2 on the S20 FE: 49 frames a second whole, 26 zoomed in on the parted watch, both at 100% detail. No change to the look in this version, only cheaper drawing.
 - The room the metal reflects is painted once into a cube picture at load (paintStudio) instead of being worked out for every dot. The two shadow maps take turns, one per frame, except while parts are moving (a part falls under its own old shadow and flashes dark). Parts off the screen are skipped. Picture memory is half the size.
 - The speed guard keeps separate settings for whole and close up, and no longer gives up for good after one useless cut.
@@ -52,7 +61,7 @@ The "This Phone" portfolio at motbuchanan.com: a phone-shaped home screen of sin
 - Raw WebGL 2 in one file, no libraries, no picture files. The dial and engraving are painted in code at load.
 - Mot's ruling: metals, mechanics and the like must be adjustable by the visitor later. So METALS, LOOK (part to metal and finish) and CALIBER (teeth, beat, layout) sit at the top of the script, and nothing below names a metal or tooth count. No controls for them yet.
 - The gear ratios are real: 80/10 x 75/10 gives the seconds, 10/30 x 8/32 gives the hours, 15 escape teeth gives 5 ticks a second. If a tooth count changes, those products have to stay 60, 12 and 300 ticks a minute.
-- Next (not started): show the chain of what a tapped gear drives, pull one to stop the watch, wind the crown, optional ticking sound, the metal and mechanism choices.
+- Next (not started): home screen tile, about card, icon, share picture, trailer, install.
 
 ### v8.28 · Dec 28 · The Brief replaces the pitch form (brief.html v1.0)
 - Mot asked for the pitch form to narrow an idea one question at a time and end in a one-page brief. Nine questions; only the problem is required. Answers print onto a yellow ticket; the pink copy is the visitor's to save as a picture.
