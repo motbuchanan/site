@@ -34,6 +34,17 @@ The "This Phone" portfolio at motbuchanan.com: a phone-shaped home screen of sin
 - RESUME: separate project (motbuchanan/resume). Never linked from this site. Never logged here.
 
 ## What shipped (newest first)
+### camera.html v2.2 · Dec 29 · Filters, Steal a look, Whose eyes
+- Mot picked these from five ideas and approved the set from sample sheets. Filters button on the picture opens a strip of live previews with a strength slider. Hold the picture to see it without the filter; swipe changes the filter while the strip is open.
+- Looks: Shoebox, Last Light, Snow Day, Night Shift (pushed greener and darker than the sample so it separates from House Colors), Darkroom, House Colors.
+- Whose eyes: Dog, Cat, Bee, No red, No green, No blue, each with a line on what is missing. Color blindness uses the Machado, Oliveira and Fernandes 2009 numbers. Bee ultraviolet is a guess and the app says so.
+- Steal a look: open a photo and the camera takes on its colors. Six numbers and a name are saved on the device (localStorage motcam.looks.v1, 24 at most). The photo itself is not kept.
+- Filters sit on top of every effect, saved shots and foil cards. Painted by WebGL from a color table; without WebGL the button says so and the rest works.
+
+### camera.html v2.1 · Dec 29 · Glitch knobs you can control
+- Mot tried v2.0: likes the effects, the knobs had no precision. A slow finger makes small changes, a quick one sweeps; the drag locks to one direction; the whole column can be grabbed; the number shows on the knob and in the viewfinder.
+- Torn bands hold still while a knob is held. Tear, Split and Melt change evenly across the turn. Shipped inside v2.2.
+
 ### camera.html v2.0 · Dec 29 · The camera gets effects
 - Mot asked to go deeper on what people have on their phones, starting with the Camera app. Effect wheel: Photo, Dither (from lab/dither.html), Time smear, Only what moves, Glitch. All run on the live camera or an opened photo. Drawn fresh for this page; no outside code or libraries.
 - After a shot: save with the aperture mark, or make a foil card (smooth or holo stripes, name, date) and save that. The look comes from lab/foil-maker.html.

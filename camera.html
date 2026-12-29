@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="build" content="v2.0 · Dec 29 2026">
+<meta name="build" content="v2.2 · Dec 29 2026">
 <title>MOT-1 Cam: a phone camera that smears time and breaks on purpose</title>
-<meta name="description" content="A camera that runs in your browser. Dither a photo, smear the last second and a half across the frame, see only what moves, or glitch it with three knobs. Pictures stay on your device.">
+<meta name="description" content="A camera that runs in your browser. Dither a photo, smear the last second and a half across the frame, see only what moves, or glitch it with three knobs. Steal the colors from any photo, or see roughly how a dog or a bee would. Pictures stay on your device.">
 <link rel="canonical" href="https://motbuchanan.com/camera.html">
 <meta property="og:title" content="MOT-1 Cam">
 <meta property="og:description" content="Dither it, smear it through time, see only what moves, or glitch it with three knobs.">
@@ -21,7 +21,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;color:var(--mb-ink);font-family:var(--mb-ui);overflow:hidden}
 button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
-button:focus-visible,input:focus-visible,.knob:focus-visible{outline:2px solid var(--mb-teal);outline-offset:2px}
+button:focus-visible,input:focus-visible,.knob:focus-visible{outline:2px solid var(--mb-teal);outline-offset:-2px}
 [hidden]{display:none!important}
 
 /* ---- camera body: top bar, viewfinder, panel ---- */
@@ -36,10 +36,10 @@ button:focus-visible,input:focus-visible,.knob:focus-visible{outline:2px solid v
 .icon[aria-pressed="true"] svg{stroke:var(--mb-teal)}
 
 #finder{grid-area:view;position:relative;overflow:hidden;background:#000;touch-action:none}
-#video,#view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#view{background:#000}
-#view.whole{object-fit:contain}
-#view.blocks{image-rendering:pixelated}
+#video,#view,#glass{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#view,#glass{background:#000}
+#view.whole,#glass.whole{object-fit:contain}
+#view.blocks,#glass.blocks{image-rendering:pixelated}
 .mirror{transform:scaleX(-1)}
 .thirds{position:absolute;inset:0;pointer-events:none;opacity:.3}
 .thirds i{position:absolute;background:#fff}
@@ -72,15 +72,37 @@ button:focus-visible,input:focus-visible,.knob:focus-visible{outline:2px solid v
 .sliders{display:flex;gap:16px}
 .sliders label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font:600 12px var(--mb-ui);color:var(--mb-soft);min-height:44px}
 .sliders input{flex:1;min-width:0;width:40px;height:44px;accent-color:var(--mb-teal)}
-.knobs{display:flex;align-items:center;justify-content:space-around;gap:6px}
-.knobwrap{display:grid;justify-items:center;gap:4px;font:600 12px var(--mb-ui);color:var(--mb-soft)}
-.knob{position:relative;width:60px;height:60px;border-radius:50%;touch-action:none;cursor:grab;border:6px solid #000;
+.knobs{display:flex;align-items:stretch;gap:4px;height:96px}
+.knob{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+  font:600 12px var(--mb-ui);color:var(--mb-soft)}
+.knob.held{background:#15191e;color:#fff}
+.dial{position:relative;width:66px;height:66px;flex:none;border-radius:50%;display:grid;place-items:center;pointer-events:none;
   background:conic-gradient(from 225deg,var(--mb-orange) calc(var(--v)*270deg),#2b3139 0 270deg,#000 0)}
-.knob::before{content:"";position:absolute;inset:1px;border-radius:50%;background:#1b2027}
-.knob::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:17px;margin:-20px 0 0 -1.5px;background:#fff;border-radius:2px;
-  transform-origin:50% 20px;transform:rotate(calc(var(--v)*270deg - 135deg))}
-.rewire{border:1px solid var(--mb-orange);color:var(--mb-orange);border-radius:4px;min-height:48px;padding:0 12px;font:800 13px var(--mb-ui)}
+.dial::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#1b2027}
+.dial::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:9px;margin:-27px 0 0 -1.5px;background:#fff;border-radius:2px;
+  transform-origin:50% 27px;transform:rotate(calc(var(--v)*270deg - 135deg))}
+.dial b{position:relative;font:700 16px var(--mb-mono);color:#fff}
+.rewire{flex:none;align-self:center;border:1px solid var(--mb-orange);color:var(--mb-orange);border-radius:4px;min-height:48px;padding:0 12px;font:800 13px var(--mb-ui)}
 .rewire:active{background:var(--mb-orange);color:#1b0f03}
+
+/* the filter strip takes the place of the tools and the wheel, at the same height, so the picture never jumps */
+#filterBtn{position:absolute;top:10px;left:10px;min-height:44px;padding:0 15px;border-radius:22px;background:rgba(0,0,0,.72);color:#fff;font:700 14px var(--mb-ui)}
+#filterBtn.on{color:var(--mb-orange)}
+#filters{height:150px;display:flex;flex-direction:column;justify-content:space-between}
+#strip{display:flex;gap:3px;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:8px 14px 0}
+#strip::-webkit-scrollbar{display:none}
+.swatch{flex:none;width:76px;display:grid;gap:5px;justify-items:center;font:600 12px var(--mb-ui);color:var(--mb-soft)}
+.swatch canvas,.swatch b{width:66px;height:66px;border-radius:9px;border:2px solid transparent;background:#1b2027}
+.swatch b{display:grid;place-items:center;border:2px dashed #56616d;font:500 30px var(--mb-ui);color:#fff}
+.swatch span{max-width:78px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swatch[aria-pressed="true"]{color:var(--mb-orange)}
+.swatch[aria-pressed="true"] canvas{border-color:var(--mb-orange)}
+.striplabel{flex:none;align-self:center;width:52px;padding-left:8px;font:700 13px/1.25 var(--mb-ui);color:#fff}
+.filterrow{display:flex;align-items:center;gap:8px;padding:0 14px}
+.filterrow label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font:600 12px var(--mb-ui);color:var(--mb-soft);min-height:46px}
+.filterrow input{flex:1;min-width:0;width:40px;height:44px;accent-color:var(--mb-teal)}
+.filterrow input:disabled{opacity:.35}
+.small{min-height:44px;padding:0 13px;border-radius:22px;background:#20262d;font:700 13px var(--mb-ui);color:#fff}
 
 /* the mode wheel, like the one on a real phone camera */
 #effects{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-behavior:smooth}
@@ -96,7 +118,7 @@ button:focus-visible,input:focus-visible,.knob:focus-visible{outline:2px solid v
 .sheet{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;z-index:5;
   padding:calc(10px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
 .sheet .picture{flex:1;min-height:0;display:grid;place-items:center;margin-bottom:12px}
-#shot{max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain}
+#shot,#stolenFrom{max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain}
 .picture.card{perspective:1000px;touch-action:none;overflow:visible}
 #card{height:auto;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform}
 .cardname{display:flex;gap:10px;align-items:center;margin-bottom:10px;width:100%;max-width:460px;align-self:center;color:var(--mb-soft);font:600 13px var(--mb-ui)}
@@ -110,6 +132,8 @@ button:focus-visible,input:focus-visible,.knob:focus-visible{outline:2px solid v
 @media (orientation:landscape) and (max-height:600px){
   #camera{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) 296px;grid-template-areas:"view top" "view panel"}
   #panel{justify-content:space-between}
+  .dial{width:58px;height:58px}
+  .dial::after{margin-top:-24px;transform-origin:50% 24px}
   .shoot{padding-bottom:10px}
   #shutter{width:62px;height:62px}
   .topbar{gap:4px;padding:4px 6px}
@@ -120,7 +144,7 @@ button:focus-visible,input:focus-visible,.knob:focus-visible{outline:2px solid v
   .sheet .actions .cardname{margin:0}
 }
 @media (min-height:601px) and (min-width:700px){
-  #tools,.shoot{width:100%;max-width:560px;align-self:center}
+  #tools,.filterrow,.shoot{width:100%;max-width:560px;align-self:center}
 }
 @media (prefers-reduced-motion:reduce){#flash.go{animation:none}#effects{scroll-behavior:auto}}
 </style>
@@ -137,6 +161,7 @@ button:focus-visible,input:focus-visible,.knob:focus-visible{outline:2px solid v
   <main id="finder">
     <video id="video" autoplay playsinline muted></video>
     <canvas id="view" hidden></canvas>
+    <canvas id="glass" hidden></canvas>
     <div class="thirds" id="thirds" hidden><i></i><i></i><i></i><i></i></div>
     <div id="nocam" hidden>
       <svg id="aperture" xmlns="http://www.w3.org/2000/svg" width="880" height="880" viewBox="860 -200 880 880" aria-hidden="true"><g transform="translate(844.9,-213.7) scale(9.2129)"><path d="M27.6,5.0 L26.5,6.7 L24.6,9.4 L23.0,11.8 L20.7,15.0 L20.4,15.6 L19.4,15.7 L13.5,15.8 L12.3,16.0 L12.3,19.9 L12.7,20.1 L18.6,20.2 L22.7,20.2 L23.8,18.8 L25.5,16.4 L26.6,14.7 L28.5,12.0 L29.9,9.9 L31.0,8.2 L32.3,6.3 L32.5,6.1 L63.5,6.1 L63.8,6.8 L65.4,9.1 L66.8,11.1 L68.6,13.7 L69.6,15.1 L71.1,17.4 L72.8,19.6 L73.5,20.4 L86.2,20.4 L86.3,20.2 L86.3,15.8 L86.2,15.7 L75.9,15.6 L73.9,13.0 L73.0,11.5 L71.8,9.9 L70.1,7.5 L68.6,5.3 L68.5,5.0 Z  M48.5,33.3 L45.9,33.6 L42.7,34.2 L39.4,35.1 L38.0,35.7 L38.0,36.3 L40.8,38.0 L44.4,40.1 L46.6,41.3 L50.3,43.6 L52.5,45.0 L54.5,46.1 L58.5,48.5 L61.4,50.4 L62.1,50.9 L62.5,50.8 L62.3,49.5 L60.8,43.9 L59.0,36.7 L58.6,34.7 L58.0,34.3 L55.4,33.7 L53.7,33.5 L52.0,33.3 Z  M61.4,35.6 L61.3,36.3 L61.5,37.1 L62.1,39.9 L63.8,46.7 L65.4,52.6 L66.1,55.1 L67.2,59.1 L68.0,62.2 L68.2,63.3 L68.7,63.5 L70.4,60.4 L71.7,58.2 L73.7,54.7 L75.1,52.3 L75.9,50.8 L76.8,49.4 L76.6,48.7 L75.6,47.3 L75.1,46.3 L73.4,44.0 L73.1,44.0 L72.8,43.5 L70.1,40.8 L67.3,38.7 L64.8,37.1 L62.5,36.0 L61.7,35.6 Z  M34.6,37.3 L33.1,38.2 L31.4,39.5 L29.9,40.8 L28.2,42.3 L26.5,44.2 L26.5,44.4 L26.2,44.4 L24.8,46.4 L23.8,48.0 L22.5,49.9 L21.7,51.8 L21.3,53.2 L23.0,52.9 L26.2,52.0 L28.0,51.5 L33.5,49.9 L35.2,49.4 L36.3,49.1 L40.3,48.0 L43.5,47.0 L47.0,46.0 L48.3,45.6 L48.3,45.1 L46.8,44.3 L44.1,42.7 L43.1,42.2 L39.2,39.8 L36.9,38.5 L34.8,37.3 Z  M35.2,51.8 L33.7,52.3 L31.3,53.0 L28.5,54.0 L24.9,55.0 L22.1,55.8 L20.3,56.5 L20.1,57.1 L20.4,57.1 L20.4,57.5 L19.9,57.4 L19.4,60.6 L19.4,61.9 L19.7,61.8 L19.9,60.5 L19.9,62.3 L20.0,63.5 L19.7,63.5 L19.7,62.3 L19.6,62.3 L19.4,65.0 L19.4,68.1 L19.7,70.4 L20.3,72.5 L20.8,74.6 L21.4,76.3 L21.8,76.3 L23.2,73.9 L24.6,71.6 L26.6,68.2 L27.3,67.0 L29.2,63.9 L31.5,59.8 L33.5,56.4 L34.8,54.2 L35.9,52.0 L35.9,51.8 Z  M77.9,51.9 L77.0,53.2 L76.2,54.7 L74.5,57.7 L72.5,61.1 L71.7,62.6 L69.6,66.3 L68.2,68.7 L66.3,71.9 L65.2,73.9 L64.1,75.7 L63.5,76.7 L63.7,77.3 L64.2,77.1 L68.2,76.0 L69.7,75.4 L71.7,74.9 L74.9,73.9 L78.9,72.7 L79.7,72.3 L80.1,70.5 L80.6,67.4 L80.7,66.0 L80.7,61.9 L80.3,58.5 L79.9,56.4 L79.2,54.2 L78.5,52.2 Z  M31.0,65.6 L29.3,68.4 L28.3,70.4 L26.9,72.7 L26.1,74.2 L25.2,75.7 L23.7,78.4 L23.0,79.8 L23.9,81.3 L25.2,83.0 L26.5,84.6 L28.0,86.3 L30.1,88.2 L31.8,89.5 L33.7,90.8 L35.5,91.9 L37.7,92.9 L38.2,92.7 L37.9,91.3 L36.9,87.5 L35.6,82.2 L34.5,77.8 L33.9,75.8 L33.2,72.9 L31.5,66.7 L31.3,65.6 Z  M78.2,75.1 L73.8,76.5 L70.4,77.5 L67.3,78.4 L63.7,79.5 L60.7,80.4 L56.5,81.6 L53.0,82.6 L51.3,83.0 L51.1,83.6 L53.9,85.3 L56.9,87.1 L60.8,89.5 L63.5,91.2 L64.4,91.6 L65.2,91.5 L66.6,90.5 L67.5,89.9 L69.4,88.4 L70.1,87.8 L70.1,87.5 L70.7,87.3 L73.0,85.0 L74.5,83.0 L76.1,80.9 L77.0,79.4 L78.3,76.7 L78.7,75.8 L78.7,75.1 Z  M37.2,78.1 L37.0,78.5 L37.6,80.5 L38.5,83.9 L39.2,87.0 L40.3,91.6 L41.0,93.9 L41.1,94.2 L43.4,94.7 L44.8,95.0 L45.1,95.1 L54.5,95.1 L55.6,94.9 L58.0,94.3 L60.6,93.5 L61.7,93.0 L61.5,92.6 L59.9,91.6 L57.3,90.1 L54.6,88.4 L51.5,86.5 L49.6,85.3 L46.9,83.7 L44.9,82.5 L42.0,80.8 L41.0,80.1 L39.4,79.2 L38.5,78.5 L37.6,78.1 Z" fill="#4cf0e0" fill-rule="evenodd"/></g></svg>
@@ -147,11 +172,20 @@ button:focus-visible,input:focus-visible,.knob:focus-visible{outline:2px solid v
         <button class="ghost" id="openInstead" type="button">Open a photo</button>
       </div>
     </div>
+    <button id="filterBtn" type="button" aria-expanded="false" aria-controls="filters">Filters</button>
     <div id="caption" role="status"></div>
   </main>
 
   <section id="panel" aria-label="Camera controls">
     <div id="tools"></div>
+    <div id="filters" hidden>
+      <div id="strip" role="group" aria-label="Filter"></div>
+      <div class="filterrow">
+        <label>Strength <input type="range" id="strength" min="0" max="100" value="100" disabled></label>
+        <button class="small" id="editLook" type="button" hidden>Edit</button>
+        <button class="small" id="filtersDone" type="button">Done</button>
+      </div>
+    </div>
     <div id="effects" role="group" aria-label="Effect"></div>
     <div class="shoot">
       <button class="side" id="openPhoto" type="button" aria-label="Open a photo"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/><circle cx="15.5" cy="8.5" r="1.3"/></svg></button>
@@ -159,6 +193,7 @@ button:focus-visible,input:focus-visible,.knob:focus-visible{outline:2px solid v
       <button class="side" id="flip" type="button" aria-label="Switch camera"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-4.5L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.5L4 15M4 20v-5h5"/></svg></button>
     </div>
     <input type="file" id="file" accept="image/*" hidden>
+    <input type="file" id="stealFile" accept="image/*" hidden>
   </section>
 </div>
 
@@ -168,6 +203,15 @@ button:focus-visible,input:focus-visible,.knob:focus-visible{outline:2px solid v
     <button class="ghost" id="again" type="button">Shoot again</button>
     <button class="ghost" id="toFoil" type="button">Make a foil card</button>
     <button class="primary" id="saveShot" type="button">Save</button>
+  </div>
+</section>
+
+<section class="sheet" id="nameSheet" hidden aria-label="Name this look">
+  <div class="picture"><canvas id="stolenFrom"></canvas></div>
+  <div class="row actions">
+    <label class="cardname">Name <input id="lookName" type="text" maxlength="18" autocomplete="off"></label>
+    <button class="ghost" id="deleteLook" type="button">Delete</button>
+    <button class="primary" id="keepLook" type="button">Keep it</button>
   </div>
 </section>
 
@@ -203,8 +247,9 @@ var CAPTION_MS = 4200;
 var TOAST_MS = 2600;
 var RELOAD_DELAY_MS = 700;
 var SHEET_GUARD_MS = 450;
-var SWIPE_PX = 50;
-var KNOB_TRAVEL_PX = 170;          // finger travel that takes a knob from 0 to full
+var SWIPE_PX = 50, HOLD_MS = 260, HOLD_SLOP_PX = 12;
+// Knobs: a slow finger makes small changes, a quick one sweeps the whole range.
+var KNOB = { travelPx: 260, slowGain: 0.45, fastGain: 1.6, gainPerSpeed: 1.6, lockPx: 6, keyStep: 0.01 };
 var SWAY = { zoom: 1.22, amount: 0.1, speed: 4.2 };   // how an opened photo is rocked so there is motion to work with
 var TEAL = "#4cf0e0";
 
@@ -327,10 +372,11 @@ function cameraIsLive() { return stream !== null && video.readyState >= 2 && vid
 /* =====================================================================
    OPENED PHOTOS
    ===================================================================== */
-function readPhotoFile(file) {
+function readPhotoFile(file) { openImage(file, function (image) { usePhoto(shrinkPhoto(image)); }); }
+function openImage(file, whenReady) {
   if (!file) return;
   var address = URL.createObjectURL(file), image = new Image();
-  image.onload = function () { URL.revokeObjectURL(address); usePhoto(shrinkPhoto(image)); };
+  image.onload = function () { URL.revokeObjectURL(address); whenReady(image); };
   image.onerror = function () { URL.revokeObjectURL(address); showToast("That file would not open. Try a JPG or PNG."); };
   image.src = address;
 }
@@ -421,6 +467,7 @@ function clampByte(value) { return value < 0 ? 0 : value > 255 ? 255 : value; }
 var past = { frames: [], newest: -1, filled: 0, kind: "" };
 function freeFrames() { past.frames.forEach(function (kept) { if (kept.getContext) kept.width = kept.height = 0; }); }   // Safari holds on to canvas memory unless told
 function forgetHistory() {
+  forgetScene(); glassIsStale = true;
   freeFrames();
   past.frames = [];
   past.newest = -1; past.filled = 0; past.kind = "";
@@ -619,7 +666,7 @@ function paintTrails(out, now, before) {
 var CHANNEL_ORDERS = [[1, 2, 0], [2, 0, 1], [0, 2, 1], [2, 1, 0], [1, 0, 2]];
 var DRIPS = [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1]];
 var BAND_HEIGHTS = [7, 12, 22, 40];
-var GLITCH = { jumpsPerSecond: 7, farthestTear: 0.45, farthestSplit: 26, meltStep: 3, shortDrip: 0.72, longDrip: 0.985 };
+var GLITCH = { jumpsPerSecond: 7, farthestTear: 0.45, farthestSplit: 26, meltStep: 3, longestDrip: 65, tearRamp: 5 };
 var meltBuffer = null;
 var wiring = { order: CHANNEL_ORDERS[0], drip: DRIPS[0], band: 22, seed: 1 };
 function pickOne(list) { return list[Math.floor(Math.random() * list.length)]; }
@@ -634,8 +681,9 @@ function steadyRandom(a, b) {
 }
 function bandTear(band, moment, width) {
   var tear = effect.values.tear;
-  if (steadyRandom(band, moment) > tear * 0.9) return 0;
-  return Math.round((steadyRandom(band + 50, moment) - 0.5) * 2 * GLITCH.farthestTear * tear * width);
+  // Each band has its own point where it starts to slip, and eases out from there instead of jumping.
+  var slip = Math.min(1, Math.max(0, tear - steadyRandom(band, moment) * 0.9) * GLITCH.tearRamp);
+  return Math.round((steadyRandom(band + 50, moment) - 0.5) * 2 * GLITCH.farthestTear * tear * slip * width);
 }
 function drawGlitch(size) {
   var source = readPixels(size, false), out = viewCtx.createImageData(size.w, size.h);
@@ -643,8 +691,14 @@ function drawGlitch(size) {
   if (effect.values.melt > 0) melt(out.data, size); else meltBuffer = null;
   viewCtx.putImageData(out, 0, 0);
 }
+// While a knob is being turned the bands stop jumping, so what changes on screen is what the finger is doing.
+var heldMoment = null;
+function currentMoment() { return Math.floor(frameSeconds * GLITCH.jumpsPerSecond); }
+function holdGlitch() { heldMoment = currentMoment(); }
+function releaseGlitch() { heldMoment = null; }
+function glitchMoment() { return heldMoment === null ? currentMoment() : heldMoment; }
 function tearAndSplit(out, px, size) {
-  var moment = Math.floor(frameSeconds * GLITCH.jumpsPerSecond), split = Math.round(effect.values.split * GLITCH.farthestSplit);
+  var moment = glitchMoment(), split = effect.values.split * GLITCH.farthestSplit;
   for (var y = 0; y < size.h; y++) {
     var band = Math.floor(y / wiring.band);
     var crossed = steadyRandom(band + 99, moment) < effect.values.split * 0.35;
@@ -653,12 +707,14 @@ function tearAndSplit(out, px, size) {
 }
 function wrap(x, width) { return ((x % width) + width) % width; }
 function copyRow(out, px, width, y, tear, split, order) {
-  var rowStart = y * width;
+  var rowStart = y * width, whole = Math.floor(split), part = split - whole;      // part of a pixel is blended, so the colors slide apart evenly
   for (var x = 0; x < width; x++) {
     var to = (rowStart + x) * 4;
-    out[to] = px[(rowStart + wrap(x + tear + split, width)) * 4 + order[0]];
+    var ahead = px[(rowStart + wrap(x + tear + whole, width)) * 4 + order[0]], aheadNext = px[(rowStart + wrap(x + tear + whole + 1, width)) * 4 + order[0]];
+    var behind = px[(rowStart + wrap(x + tear - whole, width)) * 4 + order[2]], behindNext = px[(rowStart + wrap(x + tear - whole - 1, width)) * 4 + order[2]];
+    out[to] = ahead + (aheadNext - ahead) * part;
     out[to + 1] = px[(rowStart + wrap(x + tear, width)) * 4 + order[1]];
-    out[to + 2] = px[(rowStart + wrap(x + tear - split, width)) * 4 + order[2]];
+    out[to + 2] = behind + (behindNext - behind) * part;
     out[to + 3] = 255;
   }
 }
@@ -668,8 +724,10 @@ function melt(out, size) {
   else meltBuffer = new Uint8ClampedArray(out.length);
   meltBuffer.set(out);
 }
+// Drips get longer smoothly as the knob turns: short ones get most of the travel, because that is where the eye can tell them apart.
+function dripFade(amount) { return 1 - 1 / (1 + amount * amount * GLITCH.longestDrip); }
 function dripInto(out, size) {
-  var fade = GLITCH.shortDrip + effect.values.melt * (GLITCH.longDrip - GLITCH.shortDrip), dx = wiring.drip[0] * GLITCH.meltStep, dy = wiring.drip[1] * GLITCH.meltStep;
+  var fade = dripFade(effect.values.melt), dx = wiring.drip[0] * GLITCH.meltStep, dy = wiring.drip[1] * GLITCH.meltStep;
   for (var y = 0; y < size.h; y++) {
     var fromY = y - dy;
     if (fromY < 0 || fromY >= size.h) continue;
@@ -683,6 +741,443 @@ function keepBrighter(out, to, from, fade) {
   out[to] = Math.max(out[to], meltBuffer[from] * fade);
   out[to + 1] = Math.max(out[to + 1], meltBuffer[from + 1] * fade);
   out[to + 2] = Math.max(out[to + 2], meltBuffer[from + 2] * fade);
+}
+
+/* =====================================================================
+   FILTERS: WHAT EACH ONE DOES TO A COLOR (colors here run from 0 to 1)
+   ===================================================================== */
+function clampOne(value) { return value < 0 ? 0 : value > 1 ? 1 : value; }
+function lightOf(c) { return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]; }
+function eachChannel(c, change) { return [change(c[0], 0), change(c[1], 1), change(c[2], 2)]; }
+// amount 0 is grey, 1 is unchanged, above 1 is richer
+function colorfulness(c, amount) { var grey = lightOf(c); return eachChannel(c, function (v) { return grey + (v - grey) * amount; }); }
+// Adds one tint to the dark parts and another to the bright parts.
+function tintDarkAndLight(c, darkTint, lightTint) {
+  var light = clampOne(lightOf(c)), inDark = Math.pow(1 - light, 1.5), inLight = Math.pow(light, 1.5);
+  return eachChannel(c, function (v, i) { return clampOne(v + darkTint[i] * inDark + lightTint[i] * inLight); });
+}
+// Darks get darker and lights get lighter. amount runs from 0 to 1.
+function contrast(c, amount) {
+  return eachChannel(c, function (v) { v = clampOne(v); return v * (1 - amount) + amount * v * v * (3 - 2 * v); });
+}
+function scale(c, times, plus) { return eachChannel(c, function (v) { return clampOne(v * times + plus); }); }
+function brighten(c, power) { return eachChannel(c, function (v) { return Math.pow(clampOne(v), power); }); }
+
+function shoebox(c) { return scale(tintDarkAndLight(colorfulness(c, 0.72), [0.10, 0.03, -0.02], [0.06, 0.02, -0.12]), 0.8, 0.115); }
+function lastLight(c) { return contrast(tintDarkAndLight(colorfulness(c, 1.12), [0.03, -0.01, 0.05], [0.17, 0.04, -0.17]), 0.45); }
+function snowDay(c) { return scale(tintDarkAndLight(brighten(colorfulness(c, 0.78), 0.82), [-0.05, 0.01, 0.10], [-0.03, 0.03, 0.08]), 0.95, 0.05); }
+function nightShift(c) { return contrast(scale(tintDarkAndLight(colorfulness(c, 0.6), [-0.08, 0.05, -0.01], [-0.09, 0.13, -0.15]), 0.78, 0), 0.8); }
+function darkroom(c) {
+  var grey = 0.45 * c[0] + 0.42 * c[1] + 0.13 * c[2], hard = contrast(contrast([grey, grey, grey], 0.9), 0.5);
+  return [hard[0], hard[1] * 0.985, hard[2] * 0.955];
+}
+function houseColors(c) { return contrast(tintDarkAndLight(colorfulness(c, 0.62), [-0.14, 0.05, 0.10], [0.22, 0.05, -0.16]), 0.5); }
+
+/* Color blindness: published numbers (Machado, Oliveira and Fernandes, 2009) for a missing red, green or blue cone. */
+var NO_RED = [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998];
+var NO_GREEN = [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.011820, 0.042940, 0.968881];
+var NO_BLUE = [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.303900];
+// Screens store color bent toward the darks; eyes add up real light, so unbend, mix, bend back.
+function toRealLight(v) { return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+function toScreen(v) { v = clampOne(v); return v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; }
+function missingCone(c, mix) {
+  var r = toRealLight(c[0]), g = toRealLight(c[1]), b = toRealLight(c[2]);
+  return [toScreen(mix[0] * r + mix[1] * g + mix[2] * b), toScreen(mix[3] * r + mix[4] * g + mix[5] * b), toScreen(mix[6] * r + mix[7] * g + mix[8] * b)];
+}
+function dogEyes(c) { return colorfulness(missingCone(c, NO_GREEN), 0.9); }
+function catEyes(c) { return brighten(colorfulness(missingCone(c, NO_GREEN), 0.5), 0.85); }
+// Green is shown as red, blue as green, and a guess at ultraviolet as blue.
+function beeEyes(c) { return [c[1], c[2], clampOne(c[2] * 1.1 - c[0] * 0.35)]; }
+
+var NO_FILTER = { id: "none", name: "None" };
+var LOOKS = [
+  { id: "shoebox", name: "Shoebox", change: shoebox, say: "Faded, like a print that spent years in a shoebox." },
+  { id: "lastlight", name: "Last Light", change: lastLight, say: "The gold just before the sun goes." },
+  { id: "snowday", name: "Snow Day", change: snowDay, say: "Bright, cold and a little washed out." },
+  { id: "nightshift", name: "Night Shift", change: nightShift, say: "Green tubes humming, everything else dark." },
+  { id: "darkroom", name: "Darkroom", change: darkroom, say: "Black and white, printed hard." },
+  { id: "housecolors", name: "House Colors", change: houseColors, say: "Teal in the shadows, orange in the light." }
+];
+// blur is a share of the picture's short side
+var EYES = [
+  { id: "dog", name: "Dog", change: dogEyes, blur: 0.016, say: "Dogs have two kinds of color cells, you have three. Reds and greens look alike and detail blurs." },
+  { id: "cat", name: "Cat", change: catEyes, blur: 0.016, say: "Pale blues and yellows. Cats get by on about a sixth of the light you need. How blurry it looks is still argued." },
+  { id: "bee", name: "Bee", change: beeEyes, blur: 0.03, say: "Bees miss red but see ultraviolet. A phone can't, so that part is a guess." },
+  { id: "nored", name: "No red", change: function (c) { return missingCone(c, NO_RED); }, say: "Protanopia: no working red cones. Reds go dark and mix with greens." },
+  { id: "nogreen", name: "No green", change: function (c) { return missingCone(c, NO_GREEN); }, say: "Deuteranopia: no working green cones. Reds and greens run together." },
+  { id: "noblue", name: "No blue", change: function (c) { return missingCone(c, NO_BLUE); }, say: "Tritanopia: no working blue cones. Blues and greens run together. Very rare." }
+];
+
+/* =====================================================================
+   STEAL A LOOK (match the camera's colors to an opened photo's)
+   ===================================================================== */
+/* A photo is boiled down to six numbers: the average and the spread of its lightness, its green-to-red and its blue-to-yellow.
+   The camera's own six numbers are then stretched and slid until they match. */
+var WHITE = [0.95047, 1, 1.08883];
+var STEAL = { mix: 0.9, keepOwnLight: 0.4, leastStretch: 0.6, mostStretch: 1.6, sample: 48, greyBelow: 7, blackEndsAt: 12, everyMs: 250, staleMs: 1000, previewMs: 3000, settle: 0.35, most: 24 };
+function labCurve(t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; }
+function labUncurve(t) { return t > 0.206893 ? t * t * t : (t - 16 / 116) / 7.787; }
+function toLab(c) {
+  var r = toRealLight(c[0]), g = toRealLight(c[1]), b = toRealLight(c[2]);
+  var x = labCurve((0.4124 * r + 0.3576 * g + 0.1805 * b) / WHITE[0]), y = labCurve(0.2126 * r + 0.7152 * g + 0.0722 * b);
+  var z = labCurve((0.0193 * r + 0.1192 * g + 0.9505 * b) / WHITE[2]);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+function fromLab(lab) {
+  var fy = (lab[0] + 16) / 116, x = labUncurve(fy + lab[1] / 500) * WHITE[0], y = labUncurve(fy), z = labUncurve(fy - lab[2] / 200) * WHITE[2];
+  return [toScreen(3.2406 * x - 1.5372 * y - 0.4986 * z), toScreen(-0.9689 * x + 1.8758 * y + 0.0415 * z), toScreen(0.0557 * x - 0.2040 * y + 1.0570 * z)];
+}
+function measureColors(px) {
+  var total = [0, 0, 0], squares = [0, 0, 0], count = px.length / 4;
+  for (var i = 0; i < px.length; i += 4) {
+    var lab = toLab([px[i] / 255, px[i + 1] / 255, px[i + 2] / 255]);
+    for (var k = 0; k < 3; k++) { total[k] += lab[k]; squares[k] += lab[k] * lab[k]; }
+  }
+  var average = total.map(function (sum) { return sum / count; });
+  return { average: average, spread: squares.map(function (sum, k) { return Math.sqrt(Math.max(0, sum / count - average[k] * average[k])); }) };
+}
+function hasAlmostNoColor(colors) {
+  return Math.hypot(colors.average[1], colors.average[2]) + colors.spread[1] + colors.spread[2] < STEAL.greyBelow;
+}
+// Works out how far to stretch once, then hands back a function that moves any single color.
+function colorMatcher(from, to) {
+  var isGrey = hasAlmostNoColor(to), stretch = [0, 1, 2].map(function (k) {
+    var least = isGrey && k > 0 ? 0 : STEAL.leastStretch;
+    return Math.min(STEAL.mostStretch, Math.max(least, to.spread[k] / Math.max(from.spread[k], 0.001)));
+  });
+  return function (c) {
+    var lab = toLab(c), hold = Math.min(1, lab[0] / STEAL.blackEndsAt);      // true black stays black
+    for (var k = 0; k < 3; k++) {
+      var moved = (lab[k] - from.average[k]) * stretch[k] + to.average[k], mix = isGrey && k > 0 ? 1 : STEAL.mix;
+      if (k === 0) mix *= 1 - STEAL.keepOwnLight;
+      lab[k] += (moved - lab[k]) * mix * hold;
+    }
+    return fromLab(lab);
+  };
+}
+// The camera's own colors, measured four times a second and eased so a stolen look doesn't pump.
+var scene = null, sceneMeasuredAt = 0;
+var tiny = document.createElement("canvas"), tinyCtx = tiny.getContext("2d", { willReadFrequently: true });
+tiny.width = tiny.height = STEAL.sample;
+function forgetScene() { scene = null; }
+function measureScene(now) {
+  if (now - sceneMeasuredAt > STEAL.staleMs) scene = null;           // the light may have changed since; start fresh
+  if (scene && now - sceneMeasuredAt < STEAL.everyMs) return;
+  sceneMeasuredAt = now;
+  drawSource(tinyCtx, STEAL.sample, STEAL.sample, false);
+  var fresh = measureColors(tinyCtx.getImageData(0, 0, STEAL.sample, STEAL.sample).data);
+  scene = scene ? blendMeasures(scene, fresh, STEAL.settle) : fresh;
+}
+function blendMeasures(a, b, amount) {
+  function blend(x, y) { return x.map(function (value, k) { return value + (y[k] - value) * amount; }); }
+  return { average: blend(a.average, b.average), spread: blend(a.spread, b.spread) };
+}
+function measurePhoto(image) {
+  var canvas = makeCanvas(STEAL.sample * 2, STEAL.sample * 2), ctx = canvas.getContext("2d");
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return measureColors(ctx.getImageData(0, 0, canvas.width, canvas.height).data);
+}
+
+/* Saved looks: only the six numbers and a name are kept, on this device. */
+var LOOKS_KEY = "motcam.looks.v1";
+var stolen = [];
+function isSavedLook(item) {
+  function threeNumbers(list) { return Array.isArray(list) && list.length === 3 && list.every(Number.isFinite); }
+  return item && item.id && typeof item.name === "string" && item.colors && threeNumbers(item.colors.average) && threeNumbers(item.colors.spread);
+}
+function loadStolen() {
+  try { stolen = (JSON.parse(localStorage.getItem(LOOKS_KEY)) || []).filter(isSavedLook).map(function (item) { return stolenLook(item.id, item.name, item.colors); }); }
+  catch (blocked) { stolen = []; }
+}
+function saveStolen() {
+  var plain = stolen.map(function (look) { return { id: look.id, name: look.name, colors: look.colors }; });
+  try { localStorage.setItem(LOOKS_KEY, JSON.stringify(plain)); return true; } catch (blocked) { return false; }
+}
+function stolenLook(id, name, colors) { return { id: String(id), name: name, colors: colors, say: "Colors taken from your photo." }; }
+
+/* =====================================================================
+   PAINTING A FILTER (the graphics chip does this, so full video stays smooth)
+   ===================================================================== */
+/* Every filter becomes a table of answers: "this color turns into that color". The chip looks each pixel up in it. */
+var TABLE_SIZE = 32, STOLEN_TABLE_SIZE = 16;      // steps per channel; stolen looks are rebuilt live, so theirs is smaller
+function buildTable(change, n) {
+  var px = new Uint8Array(n * n * n * 4), i = 0, top = n - 1;
+  for (var g = 0; g < n; g++) for (var b = 0; b < n; b++) for (var r = 0; r < n; r++, i += 4) {
+    var out = change([r / top, g / top, b / top]);
+    px[i] = clampOne(out[0]) * 255 + 0.5; px[i + 1] = clampOne(out[1]) * 255 + 0.5; px[i + 2] = clampOne(out[2]) * 255 + 0.5; px[i + 3] = 255;
+  }
+  return { px: px, n: n };
+}
+function tableFor(look) {
+  if (look.colors) return stolenTable(look);
+  if (!look.table) look.table = buildTable(look.change, TABLE_SIZE);
+  return look.table;
+}
+function stolenTable(look) {
+  var now = performance.now(), isInUse = look === filter;
+  if (look.table && !isInUse && now - look.builtAt < STEAL.previewMs) return look.table;      // small previews can lag a little
+  measureScene(now);
+  if (look.table && look.builtFor === scene) return look.table;
+  look.table = buildTable(colorMatcher(scene, look.colors), STOLEN_TABLE_SIZE);
+  look.builtFor = scene; look.builtAt = now;
+  return look.table;
+}
+var CORNERS_CODE = "attribute vec2 corner; varying vec2 at; void main(){ at = corner * .5 + .5; gl_Position = vec4(corner, 0., 1.); }";
+var FILTER_CODE = [
+  "precision highp float;",
+  "varying vec2 at; uniform sampler2D picture, table; uniform float n, strength; uniform vec2 blur;",
+  "vec3 lookUp(vec3 c){",                                                    // the table is laid flat: one square per step of blue
+  "  float blue = c.b * (n - 1.), low = floor(blue), high = min(low + 1., n - 1.);",
+  "  vec2 spot = (c.rg * (n - 1.) + .5) / n;",
+  "  vec3 a = texture2D(table, vec2((low + spot.x) / n, spot.y)).rgb, b = texture2D(table, vec2((high + spot.x) / n, spot.y)).rgb;",
+  "  return mix(a, b, blue - low); }",
+  "vec3 softened(){",                                                        // 28 samples spread evenly over a disc
+  "  vec3 sum = vec3(0.);",
+  "  for (int i = 0; i < 28; i++) { float k = float(i) + .5, turn = k * 2.39996; sum += texture2D(picture, at + blur * sqrt(k / 28.) * vec2(cos(turn), sin(turn))).rgb; }",
+  "  return sum / 28.; }",
+  "void main(){",
+  "  vec3 c = blur.x > 0. ? softened() : texture2D(picture, at).rgb;",
+  "  gl_FragColor = vec4(mix(c, lookUp(c), strength), 1.); }"
+].join("\n");
+// One painter owns one canvas on the graphics chip. There are two: one for the viewfinder, one for previews and saved shots.
+function makePainter(canvas) {
+  var gl = canvas.getContext("webgl", { preserveDrawingBuffer: true, alpha: false, antialias: false });
+  if (!gl) return null;
+  var painter = { canvas: canvas, gl: gl, sentTable: null };
+  setUpPainter(painter);
+  canvas.addEventListener("webglcontextlost", function (event) { event.preventDefault(); painter.lost = true; onChipChange(); });
+  canvas.addEventListener("webglcontextrestored", function () { painter.lost = false; painter.sentTable = null; setUpPainter(painter); onChipChange(); });
+  return painter;
+}
+// The phone can take the graphics chip away and give it back. Show the plain picture meanwhile.
+function onChipChange() { glassIsStale = true; showSource(); }
+function compile(gl, kind, code) { var shader = gl.createShader(kind); gl.shaderSource(shader, code); gl.compileShader(shader); return shader; }
+function setUpPainter(painter) {
+  var gl = painter.gl, program = gl.createProgram();
+  gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, CORNERS_CODE));
+  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FILTER_CODE));
+  gl.linkProgram(program); gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(program, 0, "corner"); gl.linkProgram(program); gl.useProgram(program);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  painter.spots = {};
+  ["picture", "table", "n", "strength", "blur"].forEach(function (name) { painter.spots[name] = gl.getUniformLocation(program, name); });
+  gl.uniform1i(painter.spots.picture, 0); gl.uniform1i(painter.spots.table, 1);
+  addTexture(gl, gl.TEXTURE1); addTexture(gl, gl.TEXTURE0);
+}
+function addTexture(gl, unit) {
+  gl.activeTexture(unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]
+    .forEach(function (setting) { gl.texParameteri(gl.TEXTURE_2D, setting[0], setting[1]); });
+}
+function sendTable(painter, table) {
+  if (painter.sentTable === table) return;
+  var gl = painter.gl;
+  gl.activeTexture(gl.TEXTURE1); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, table.n * table.n, table.n, 0, gl.RGBA, gl.UNSIGNED_BYTE, table.px);
+  gl.uniform1f(painter.spots.n, table.n);
+  painter.sentTable = table;
+}
+function sendPicture(painter, picture) {
+  var gl = painter.gl;
+  gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+}
+// A blur over a sharp picture leaves a pattern of dots, so it is shrunk first until the blur is only a few pixels wide.
+var SOFT_REACH_PX = 6, softCanvas = document.createElement("canvas");
+function softCopy(picture, blur, size) {
+  var shrink = Math.min(1, SOFT_REACH_PX / Math.max(blur, 0.0001) / size.shortSide);
+  resizeTo(softCanvas, { w: Math.max(1, Math.round(size.w * shrink)), h: Math.max(1, Math.round(size.h * shrink)) });
+  var ctx = softCanvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(picture, 0, 0, softCanvas.width, softCanvas.height);
+  return softCanvas;
+}
+function sendAmounts(painter, look, amount, size) {
+  var reach = (look.blur || 0) * amount * size.shortSide;
+  painter.gl.uniform1f(painter.spots.strength, amount);
+  painter.gl.uniform2f(painter.spots.blur, reach / size.w, reach / size.h);
+}
+// Draws `picture` through `look` onto the painter's canvas. Says false if the graphics chip is not available.
+function paintThrough(painter, picture, look, amount, size) {
+  if (!painter || painter.lost) return false;
+  if (!size.shortSide) size.shortSide = Math.min(size.w, size.h);
+  resizeTo(painter.canvas, size);
+  painter.gl.viewport(0, 0, size.w, size.h);
+  sendTable(painter, tableFor(look));
+  sendPicture(painter, look.blur ? softCopy(picture, look.blur * amount, size) : picture);
+  sendAmounts(painter, look, amount, size);
+  painter.gl.drawArrays(painter.gl.TRIANGLE_STRIP, 0, 4);
+  return true;
+}
+
+/* =====================================================================
+   THE FILTER IN USE
+   ===================================================================== */
+var LIVE_LONG_SIDE = 1280;         // the viewfinder never paints more than this; saved shots use full size
+var glass = el("glass"), livePainter = null, stillPainter = null;
+var filter = NO_FILTER, strength = 1, comparing = false, glassIsStale = true;
+function startPainters() { livePainter = makePainter(glass); stillPainter = makePainter(document.createElement("canvas")); }
+function filterIsOn() { return filter !== NO_FILTER && !comparing && livePainter !== null && !livePainter.lost; }
+function liveSize(size) {
+  var shrink = Math.min(1, LIVE_LONG_SIDE / Math.max(size.w, size.h));
+  var live = { w: Math.max(1, Math.round(size.w * shrink)), h: Math.max(1, Math.round(size.h * shrink)) };
+  live.shortSide = visibleShortSide(live);
+  return live;
+}
+// The camera picture is cropped to the viewfinder. Blur is sized from the part you can see, so the saved shot matches.
+function visibleShortSide(size) {
+  var box = pictureBox(), fit = Math.min(size.w / box.w, size.h / box.h);
+  return Math.min(box.w, box.h) * fit;
+}
+function paintGlass() {
+  var picture = usesVideoDirectly() ? video : view;
+  var size = picture === video ? sourceSize() : { w: view.width, h: view.height };
+  if (paintThrough(livePainter, picture, filter, strength, liveSize(size))) glassIsStale = false;
+}
+// The saved shot goes through the same filter at full size.
+function throughFilter(canvas) {
+  if (!filterIsOn()) return canvas;
+  var size = { w: canvas.width, h: canvas.height };
+  if (!paintThrough(stillPainter, canvas, filter, strength, size)) return canvas;
+  var out = makeCanvas(size.w, size.h);
+  out.getContext("2d").drawImage(stillPainter.canvas, 0, 0);
+  return out;
+}
+function chooseFilter(look) {
+  filter = look;
+  glassIsStale = true;
+  markFilters(); showSource();
+  if (hasSource() && look.say) introduce(look);
+}
+var toldAboutHolding = false;
+function introduce(look) {
+  sayFor(look.say + (toldAboutHolding ? "" : " Hold the picture to see it without the filter."), FILTER_CAPTION_MS);
+  toldAboutHolding = true;
+}
+function allFilters() { return [NO_FILTER].concat(stolen, LOOKS, EYES); }
+function stepFilter(step) {
+  var list = allFilters(), next = list[list.indexOf(filter) + step];
+  if (next) chooseFilter(next);
+}
+function setStrength(value) { strength = value; glassIsStale = true; }
+function compare(on) {
+  if (filter === NO_FILTER || comparing === on) return;
+  comparing = on;
+  glassIsStale = true;
+  showSource();
+}
+
+/* =====================================================================
+   FILTER STRIP
+   ===================================================================== */
+var FILTER_CAPTION_MS = 7000;
+var PREVIEW_PX = 120, PREVIEWS_EVERY_MS = 60;     // one small preview is redrawn at a time; the first pass goes as fast as it can
+var previewSource = makeCanvas(PREVIEW_PX, PREVIEW_PX), previews = [], nextPreview = 0, previewedAt = 0, previewsFilled = false;
+function filtersAreOpen() { return !el("filters").hidden; }
+function toggleFilters() { if (filtersAreOpen()) closeFilters(); else openFilters(); }
+function openFilters() {
+  if (!livePainter) { showToast("Filters need the graphics chip, and this browser won't share it."); return; }
+  setFiltersOpen(true);
+  buildFilterStrip();
+}
+function closeFilters() { setFiltersOpen(false); markWheel(); }
+function setFiltersOpen(open) {
+  el("filters").hidden = !open;
+  el("tools").hidden = open; el("effects").hidden = open;
+  el("filterBtn").setAttribute("aria-expanded", open);
+}
+function buildFilterStrip() {
+  var strip = el("strip");
+  strip.textContent = ""; previews = []; nextPreview = 0; previewsFilled = false;
+  strip.appendChild(filterButton(NO_FILTER));
+  strip.appendChild(stealButton());
+  stolen.concat(LOOKS).forEach(function (look) { strip.appendChild(filterButton(look)); });
+  strip.appendChild(make("span", "striplabel", "Whose eyes"));
+  EYES.forEach(function (look) { strip.appendChild(filterButton(look)); });
+  markFilters();
+}
+function filterButton(look) {
+  var button = make("button", "swatch"), picture = makeCanvas(PREVIEW_PX, PREVIEW_PX);
+  button.type = "button"; button.dataset.filter = look.id;
+  button.appendChild(picture); button.appendChild(make("span", "", look.name));
+  button.addEventListener("click", function () { chooseFilter(look); });
+  previews.push({ look: look, ctx: picture.getContext("2d") });
+  return button;
+}
+function stealButton() {
+  var button = make("button", "swatch steal");
+  button.type = "button";
+  button.appendChild(make("b", "", "+")); button.appendChild(make("span", "", "Steal a look"));
+  button.addEventListener("click", function () { el("stealFile").click(); });
+  return button;
+}
+function markFilters() {
+  Array.prototype.forEach.call(el("strip").querySelectorAll("[data-filter]"), function (button) {
+    var chosen = button.dataset.filter === filter.id;
+    button.setAttribute("aria-pressed", chosen);
+    if (chosen && filtersAreOpen()) centerIn(el("strip"), button);
+  });
+  el("filterBtn").textContent = filter === NO_FILTER ? "Filters" : filter.name;
+  el("filterBtn").classList.toggle("on", filter !== NO_FILTER);
+  el("strength").disabled = filter === NO_FILTER;
+  el("editLook").hidden = !filter.colors;
+}
+function drawOnePreview(now) {
+  if (!previews.length || (previewsFilled && now - previewedAt < PREVIEWS_EVERY_MS)) return;
+  previewedAt = now;
+  if (nextPreview === 0) drawSource(previewSource.getContext("2d"), PREVIEW_PX, PREVIEW_PX, false);
+  var preview = previews[nextPreview];
+  nextPreview = (nextPreview + 1) % previews.length;
+  if (nextPreview === 0) previewsFilled = true;
+  if (preview.look === NO_FILTER) { preview.ctx.drawImage(previewSource, 0, 0); return; }
+  if (paintThrough(stillPainter, previewSource, preview.look, 1, { w: PREVIEW_PX, h: PREVIEW_PX })) preview.ctx.drawImage(stillPainter.canvas, 0, 0);
+}
+
+/* =====================================================================
+   NAMING A STOLEN LOOK
+   ===================================================================== */
+var lookBeingNamed = null;
+function stealFrom(file) {
+  if (stolen.length >= STEAL.most) { showToast("That's " + STEAL.most + " stolen looks. Delete one to make room."); return; }
+  openImage(file, function (image) {
+    var look = stolenLook("s" + Date.now(), "Stolen " + (stolen.length + 1), measurePhoto(image));
+    stolen.unshift(look);
+    if (!saveStolen()) showToast("This browser blocks saving, so this look lasts until you close the page.");
+    buildFilterStrip(); chooseFilter(look); nameLook(look, image);
+  });
+}
+function nameLook(look, image) {
+  lookBeingNamed = look;
+  showStolenFrom(image);
+  el("lookName").value = look.name;
+  askBeforeDelete();
+  openSheet("name");
+}
+function currentPicture() { return throughFilter(usesVideoDirectly() ? grabFullFrame() : grabEffect()); }
+// A new look shows the photo it came from. The photo isn't kept, so later edits show the look on the camera instead.
+function showStolenFrom(image) {
+  var canvas = el("stolenFrom"), picture = image || (hasSource() ? currentPicture() : null);
+  canvas.hidden = !picture;
+  if (!picture) return;
+  var w = picture.naturalWidth || picture.width, h = picture.naturalHeight || picture.height, shrink = Math.min(1, 900 / Math.max(w, h));
+  canvas.width = Math.max(1, w * shrink); canvas.height = Math.max(1, h * shrink);
+  canvas.getContext("2d").drawImage(picture, 0, 0, canvas.width, canvas.height);
+}
+function keepName() {
+  if (!lookBeingNamed) return;
+  lookBeingNamed.name = el("lookName").value.trim() || lookBeingNamed.name;
+  lookBeingNamed = null;
+  saveStolen(); buildFilterStrip();
+}
+var deleteAsked = false;
+function askBeforeDelete() { deleteAsked = false; el("deleteLook").textContent = "Delete"; }
+function deleteLook() {
+  if (!deleteAsked) { deleteAsked = true; el("deleteLook").textContent = "Tap again to delete"; return; }
+  stolen = stolen.filter(function (look) { return look !== lookBeingNamed; });
+  lookBeingNamed = null;
+  saveStolen(); chooseFilter(NO_FILTER); buildFilterStrip(); goBack();
 }
 
 /* =====================================================================
@@ -705,7 +1200,13 @@ function frame(now) {
   lastFrameTime = now;
   frameSeconds = now / 1000;
   if (!el("foil").hidden) drawLiveCard(now);
-  else if (!paused && hasSource() && !usesVideoDirectly() && !isStillPicture()) drawEffect();
+  else if (!paused && hasSource()) drawViewfinder(now);
+}
+function drawViewfinder(now) {
+  var isStill = isStillPicture();
+  if (!usesVideoDirectly() && !isStill) drawEffect();
+  if (filterIsOn() && (glassIsStale || !isStill)) paintGlass();
+  if (filtersAreOpen()) drawOnePreview(now);
 }
 
 /* =====================================================================
@@ -727,6 +1228,7 @@ function buildWheel() {
 }
 function chooseEffect(item) {
   effect = item;
+  releaseGlitch();
   forgetHistory();
   markWheel();
   buildTools();
@@ -738,9 +1240,10 @@ function markWheel() {
   Array.prototype.forEach.call(wheel.children, function (button) {
     var chosen = button.dataset.effect === effect.id;
     button.setAttribute("aria-pressed", chosen);
-    if (chosen) wheel.scrollLeft = button.offsetLeft - wheel.offsetLeft - (wheel.clientWidth - button.offsetWidth) / 2;
+    if (chosen) centerIn(wheel, button);
   });
 }
+function centerIn(strip, item) { strip.scrollLeft = item.offsetLeft - strip.offsetLeft - (strip.clientWidth - item.offsetWidth) / 2; }
 function stepEffect(step) {
   var next = EFFECTS[EFFECTS.indexOf(effect) + step];
   if (next) chooseEffect(next);
@@ -790,59 +1293,99 @@ function buildKnobs() {
   return row;
 }
 function buildKnob(key, name, values) {
-  var wrapNode = make("div", "knobwrap"), knob = make("div", "knob");
+  var knob = make("div", "knob"), dial = make("div", "dial"), number = make("b");
+  dial.appendChild(number); knob.appendChild(dial); knob.appendChild(make("span", "", name));
   knob.tabIndex = 0;
   knob.setAttribute("role", "slider"); knob.setAttribute("aria-label", name);
   knob.setAttribute("aria-valuemin", 0); knob.setAttribute("aria-valuemax", 100);
-  function turnTo(value) {
-    values[key] = Math.min(1, Math.max(0, value));
-    knob.style.setProperty("--v", values[key]);
-    knob.setAttribute("aria-valuenow", Math.round(values[key] * 100));
+  function show() {
+    var percent = Math.round(values[key] * 100);
+    dial.style.setProperty("--v", values[key]);
+    number.textContent = percent;
+    knob.setAttribute("aria-valuenow", percent);
+    return name + " " + percent;
   }
-  turnTo(values[key]);
-  wireKnobDrag(knob, function () { return values[key]; }, turnTo);
-  wireKnobKeys(knob, function () { return values[key]; }, turnTo);
-  wrapNode.appendChild(knob); wrapNode.appendChild(make("span", "", name));
-  return wrapNode;
+  function turnBy(change) {
+    values[key] = Math.min(1, Math.max(0, values[key] + change));
+    say(show());                                     // the number also shows in the viewfinder, where a finger can't cover it
+  }
+  show();
+  wireKnobDrag(knob, turnBy);
+  wireKnobKeys(knob, turnBy);
+  return knob;
+}
+// Which way is the finger going? Decided once per drag, so a wobble the other way changes nothing.
+function pickAxis(across, down) {
+  if (Math.max(Math.abs(across), Math.abs(down)) < KNOB.lockPx) return "";
+  return Math.abs(across) > Math.abs(down) ? "x" : "y";
+}
+function gainFor(pixels, milliseconds) {
+  var speed = Math.abs(pixels) / Math.max(1, milliseconds);
+  return Math.min(KNOB.fastGain, KNOB.slowGain + speed * KNOB.gainPerSpeed);
 }
 // Drag up or right to turn it up, down or left to turn it down.
-function wireKnobDrag(knob, current, turnTo) {
-  var start = null;
+function wireKnobDrag(knob, turnBy) {
+  var drag = null;
   knob.addEventListener("pointerdown", function (event) {
+    if (drag) return;
     knob.setPointerCapture(event.pointerId);
-    start = { x: event.clientX, y: event.clientY, value: current() };
+    drag = { id: event.pointerId, axis: "", x: event.clientX, y: event.clientY, at: event.timeStamp };
+    knob.classList.add("held");
+    holdGlitch();
   });
   knob.addEventListener("pointermove", function (event) {
-    if (start) turnTo(start.value + (event.clientX - start.x + start.y - event.clientY) / KNOB_TRAVEL_PX);
+    if (!drag || event.pointerId !== drag.id) return;
+    if (!drag.axis) {
+      drag.axis = pickAxis(event.clientX - drag.x, event.clientY - drag.y);
+      if (!drag.axis) return;
+    } else {
+      var pixels = drag.axis === "x" ? event.clientX - drag.x : drag.y - event.clientY;
+      turnBy(pixels * gainFor(pixels, event.timeStamp - drag.at) / KNOB.travelPx);
+    }
+    drag.x = event.clientX; drag.y = event.clientY; drag.at = event.timeStamp;
   });
-  function letGo() { start = null; }
+  function letGo(event) {
+    if (!drag || event.pointerId !== drag.id) return;
+    drag = null;
+    knob.classList.remove("held");
+    releaseGlitch(); fadeCaption();
+  }
   knob.addEventListener("pointerup", letGo);
   knob.addEventListener("pointercancel", letGo);
 }
-function wireKnobKeys(knob, current, turnTo) {
-  var steps = { ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05 };
+function wireKnobKeys(knob, turnBy) {
+  var steps = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 };
   knob.addEventListener("keydown", function (event) {
     if (!steps[event.key]) return;
     event.preventDefault();
-    turnTo(current() + steps[event.key]);
+    turnBy(steps[event.key] * KNOB.keyStep);
+    fadeCaption();
   });
 }
 
 /* =====================================================================
    VIEWFINDER
    ===================================================================== */
+function canPaintNow() { return usesVideoDirectly() ? cameraIsLive() : drawnEffect === effect; }
 function showSource() {
   var direct = usesVideoDirectly();
   view.hidden = direct;
   video.classList.toggle("mirror", isMirrored());
   view.classList.toggle("whole", photo !== null);
   view.classList.toggle("blocks", effect.id === "dither");
+  if (filterIsOn() && canPaintNow()) paintGlass();            // never flash an old picture
+  glass.hidden = !filterIsOn();
+  glass.className = view.className + (direct && isMirrored() ? " mirror" : "");
   el("flip").setAttribute("aria-label", photo ? "Back to the camera" : "Switch camera");
 }
 var captionTimer = null;
 function showCaption() {
-  say(photo && effect.photoCaption ? effect.photoCaption : effect.caption);
-  captionTimer = setTimeout(function () { el("caption").classList.add("gone"); }, CAPTION_MS);
+  sayFor(photo && effect.photoCaption ? effect.photoCaption : effect.caption, CAPTION_MS);
+}
+function sayFor(words, milliseconds) { say(words); fadeCaption(milliseconds); }
+function fadeCaption(milliseconds) {
+  clearTimeout(captionTimer);
+  captionTimer = setTimeout(function () { el("caption").classList.add("gone"); }, milliseconds || CAPTION_MS);
 }
 function say(words) {
   var caption = el("caption");
@@ -855,18 +1398,33 @@ function toggleGrid() {
   thirds.hidden = !thirds.hidden;
   el("gridBtn").setAttribute("aria-pressed", !thirds.hidden);
 }
-function wireSwipe() {
-  var start = null;
+// On the picture: swipe to change the effect (or the filter, while the filter strip is open), hold still to see it without the filter.
+function wireFinder() {
+  var start = null, holdTimer = null;
+  function stopHolding() { clearTimeout(holdTimer); compare(false); }
   finder.addEventListener("pointerdown", function (event) {
-    start = event.isPrimary ? { x: event.clientX, y: event.clientY } : null;      // a second finger means a pinch
-  });
-  finder.addEventListener("pointercancel", function () { start = null; });
-  finder.addEventListener("pointerup", function (event) {
+    stopHolding();
+    start = event.isPrimary && !event.target.closest("button") ? { x: event.clientX, y: event.clientY } : null;      // a second finger means a pinch
     if (!start) return;
-    var across = event.clientX - start.x, down = event.clientY - start.y;
-    start = null;
-    if (Math.abs(across) > SWIPE_PX && Math.abs(across) > Math.abs(down) * 2) stepEffect(across < 0 ? 1 : -1);
+    finder.setPointerCapture(event.pointerId);       // so letting go outside the picture still counts
+    holdTimer = setTimeout(function () { compare(true); }, HOLD_MS);
   });
+  finder.addEventListener("pointermove", function (event) {
+    if (start && !comparing && Math.hypot(event.clientX - start.x, event.clientY - start.y) > HOLD_SLOP_PX) clearTimeout(holdTimer);
+  });
+  finder.addEventListener("pointercancel", function () { start = null; stopHolding(); });
+  finder.addEventListener("pointerup", function (event) {
+    var wasComparing = comparing;
+    stopHolding();
+    if (start && !wasComparing) finishSwipe(event.clientX - start.x, event.clientY - start.y);
+    start = null;
+  });
+  finder.addEventListener("contextmenu", function (event) { event.preventDefault(); });
+}
+function finishSwipe(across, down) {
+  if (Math.abs(across) < SWIPE_PX || Math.abs(across) < Math.abs(down) * 2) return;
+  var step = across < 0 ? 1 : -1;
+  if (filtersAreOpen()) stepFilter(step); else stepEffect(step);
 }
 
 /* =====================================================================
@@ -874,9 +1432,10 @@ function wireSwipe() {
    ===================================================================== */
 function pressShutter() {
   if (!hasSource()) { showToast("Nothing to shoot yet. Start the camera or open a photo."); return; }
+  compare(false);
   el("cardName").value = "";
   shotIsBlocky = effect.id === "dither";
-  cleanShot = usesVideoDirectly() ? grabFullFrame() : grabEffect();
+  cleanShot = currentPicture();
   paintReview();
   flashOnce();
   openReview();
@@ -915,19 +1474,27 @@ var sheetOpenedAt = 0;
 function openSheet(name) { window.history.pushState({ sheet: name }, ""); showSheet(name); }
 function goBack() { window.history.back(); }
 function showSheet(name) {
-  if (!cleanShot) name = "";
+  if (!sheetCanOpen(name)) name = "";
+  if (name !== "name") keepName();
   el("review").hidden = name !== "review";
   el("foil").hidden = name !== "foil";
+  el("nameSheet").hidden = name !== "name";
   el("camera").inert = name !== "";
   if (name === "foil") prepareCard();
   if (name === "") forgetHistory();
   paused = name !== "";
   sheetOpenedAt = performance.now();
 }
+function sheetCanOpen(name) { return name === "name" ? lookBeingNamed !== null : cleanShot !== null; }
 function openReview() { openSheet("review"); }
 function openFoil() { openSheet("foil"); }
 function onBack(event) { showSheet((event.state && event.state.sheet) || ""); }
-function onKey(event) { if (event.key === "Escape" && paused) goBack(); }
+function onKey(event) {
+  if (event.key === "Enter" && event.target === el("lookName")) goBack();
+  if (event.key !== "Escape") return;
+  if (paused) goBack();
+  else if (filtersAreOpen()) { closeFilters(); el("filterBtn").focus(); }
+}
 // A quick double tap on the shutter must not press the button that just appeared under the finger.
 function tapInSheet(id, action) {
   tap(id, function () { if (performance.now() - sheetOpenedAt > SHEET_GUARD_MS) action(); });
@@ -1081,9 +1648,11 @@ function paintNameplate(ctx, w, h) {
   ctx.fillStyle = "#fff"; ctx.font = "800 " + w * 0.07 + "px Archivo, sans-serif";
   ctx.fillText(el("cardName").value.trim() || "Untitled", w * 0.075, h * 0.905, w * 0.7);
   ctx.fillStyle = "#c2c9d1"; ctx.font = "600 " + w * 0.034 + "px Archivo, sans-serif";
-  ctx.fillText(effect.name + ", " + todayInWords(), w * 0.075, h * 0.945, w * 0.7);
+  ctx.fillText(shotDescription() + ", " + todayInWords(), w * 0.075, h * 0.945, w * 0.7);
   if (markReady) ctx.drawImage(markImage, w * 0.81, h * 0.862, w * 0.12, w * 0.12);
 }
+function shotFileLabel() { return shotDescription().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "photo"; }
+function shotDescription() { return filter === NO_FILTER ? effect.name : effect.id === "photo" ? filter.name : effect.name + ", " + filter.name; }
 function todayInWords() { return new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
 function paintCardFrame(ctx, w, h) {
   ctx.save();
@@ -1150,12 +1719,17 @@ function wireButtons() {
   tap("home", goHome); tap("mbVer", checkForUpdate); tap("gridBtn", toggleGrid);
   tap("retry", startCamera); tap("openInstead", openPicker); tap("openPhoto", openPicker);
   tap("flip", onFlipButton); tap("shutter", pressShutter);
+  tap("filterBtn", toggleFilters); tap("filtersDone", closeFilters);
+  tap("editLook", function () { nameLook(filter, null); });
+  el("strength").addEventListener("input", function () { setStrength(Number(this.value) / 100); });
+  tapInSheet("keepLook", goBack); tapInSheet("deleteLook", deleteLook);
   tapInSheet("again", goBack); tapInSheet("toFoil", openFoil);
-  tapInSheet("saveShot", function () { saveCanvas(el("shot"), effect.id, shotIsBlocky); });
+  tapInSheet("saveShot", function () { saveCanvas(el("shot"), shotFileLabel(), shotIsBlocky); });
   tapInSheet("foilBack", goBack); tapInSheet("saveCard", saveCard); tap("finish", toggleHolo);
 }
 function wirePhotoPicker() {
   el("file").addEventListener("change", function () { readPhotoFile(this.files[0]); this.value = ""; });
+  el("stealFile").addEventListener("change", function () { stealFrom(this.files[0]); this.value = ""; });
 }
 function wireCardTilt() {
   el("cardArea").addEventListener("pointerdown", tiltToward);
@@ -1177,7 +1751,7 @@ function watchPage() {
 }
 function start() {
   el("mbVer").textContent = BADGE_TEXT;
-  loadMark(); buildWheel(); wireButtons(); wirePhotoPicker(); wireSwipe(); wireCardTilt(); watchPage();
+  loadMark(); loadStolen(); startPainters(); buildWheel(); wireButtons(); wirePhotoPicker(); wireFinder(); wireCardTilt(); watchPage();
   chooseEffect(EFFECTS[0]);
   startCamera(); bustStaleCopy();
   requestAnimationFrame(frame);
