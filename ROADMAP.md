@@ -34,24 +34,25 @@ The "This Phone" portfolio at motbuchanan.com: a phone-shaped home screen of sin
 - RESUME: separate project (motbuchanan/resume). Never linked from this site. Never logged here.
 
 ## What shipped (newest first)
-### camera.html v2.2 · Dec 29 · Filters, Steal a look, Whose eyes
-- Mot picked these from five ideas and approved the set from sample sheets. Filters button on the picture opens a strip of live previews with a strength slider. Hold the picture to see it without the filter; swipe changes the filter while the strip is open.
-- Looks: Shoebox, Last Light, Snow Day, Night Shift (pushed greener and darker than the sample so it separates from House Colors), Darkroom, House Colors.
-- Whose eyes: Dog, Cat, Bee, No red, No green, No blue, each with a line on what is missing. Color blindness uses the Machado, Oliveira and Fernandes 2009 numbers. Bee ultraviolet is a guess and the app says so.
-- Steal a look: open a photo and the camera takes on its colors. Six numbers and a name are saved on the device (localStorage motcam.looks.v1, 24 at most). The photo itself is not kept.
-- Filters sit on top of every effect, saved shots and foil cards. Painted by WebGL from a color table; without WebGL the button says so and the rest works.
+### Dec 29 · The Watch, faster up close (watch.html v0.3, direct link only)
+- Mot measured v0.2 on the S20 FE: 49 frames a second whole, 26 zoomed in on the parted watch, both at 100% detail. No change to the look in this version, only cheaper drawing.
+- The room the metal reflects is painted once into a cube picture at load (paintStudio) instead of being worked out for every dot. The two shadow maps take turns, one per frame, except while parts are moving (a part falls under its own old shadow and flashes dark). Parts off the screen are skipped. Picture memory is half the size.
+- The speed guard keeps separate settings for whole and close up, and no longer gives up for good after one useless cut.
+- Speed cannot be measured on the build machine (no graphics chip). Phone numbers for v0.3 are still needed.
 
-### camera.html v2.1 · Dec 29 · Glitch knobs you can control
-- Mot tried v2.0: likes the effects, the knobs had no precision. A slow finger makes small changes, a quick one sweeps; the drag locks to one direction; the whole column can be grabbed; the number shows on the knob and in the viewfinder.
-- Torn bands hold still while a knob is held. Tear, Split and Melt change evenly across the turn. Shipped inside v2.2.
+### Dec 29 · The Watch, look inside (watch.html v0.2)
+- Mot asked to zoom in on parts and take layers off one at a time. Pinch now zooms (to 7x) and two fingers slide the view; pulling it apart moved to the "Float it apart" button. The wheel, a trackpad pinch and the plus and minus keys zoom too.
+- Take off a layer / Put one back: 16 layers from the gear side, 7 from the dial side, in LAYERS at the top of the script. The order is simplified: a watchmaker would pull the hands and case first. Everything keeps running with layers off; that is for looking, a real watch would stop.
+- Tap a part for its name and job (ABOUT, same place). The rest dims. Look closer, or a double tap, zooms to it.
+- A tap is found by drawing every part in its own number off screen (partAt). Near misses on thin wheels still count.
 
-### camera.html v2.0 · Dec 29 · The camera gets effects
-- Mot asked to go deeper on what people have on their phones, starting with the Camera app. Effect wheel: Photo, Dither (from lab/dither.html), Time smear, Only what moves, Glitch. All run on the live camera or an opened photo. Drawn fresh for this page; no outside code or libraries.
-- After a shot: save with the aperture mark, or make a foil card (smooth or holo stripes, name, date) and save that. The look comes from lab/foil-maker.html.
-- An opened photo has no motion, so Time smear and Only what moves rock it.
-- Asks for 1280 x 720 from the camera (it used to take the browser's 640 x 480 default). Lets go of the camera when the page is hidden.
-- First version badge, tap to check. Home button added.
-- NOT DONE: no video saving, no hand tracking, no build log entry or index.html change yet (waiting on Mot's try on his phone).
+### Dec 29 · The Watch, phase 1 (watch.html v0.1)
+- Mot's pick from a list of graphics showpieces: an antique pocket watch the visitor can handle. Runs on the visitor's local time. Drag turns it, a button parts it and brings it back together.
+- Not on the home screen, not in the sitemap, marked noindex until it is finished. No tile, about card, icon, share picture or install yet.
+- Raw WebGL 2 in one file, no libraries, no picture files. The dial and engraving are painted in code at load.
+- Mot's ruling: metals, mechanics and the like must be adjustable by the visitor later. So METALS, LOOK (part to metal and finish) and CALIBER (teeth, beat, layout) sit at the top of the script, and nothing below names a metal or tooth count. No controls for them yet.
+- The gear ratios are real: 80/10 x 75/10 gives the seconds, 10/30 x 8/32 gives the hours, 15 escape teeth gives 5 ticks a second. If a tooth count changes, those products have to stay 60, 12 and 300 ticks a minute.
+- Next (not started): show the chain of what a tapped gear drives, pull one to stop the watch, wind the crown, optional ticking sound, the metal and mechanism choices.
 
 ### v8.28 · Dec 28 · The Brief replaces the pitch form (brief.html v1.0)
 - Mot asked for the pitch form to narrow an idea one question at a time and end in a one-page brief. Nine questions; only the problem is required. Answers print onto a yellow ticket; the pink copy is the visitor's to save as a picture.

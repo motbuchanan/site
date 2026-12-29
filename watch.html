@@ -1,0 +1,1914 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="build" content="v0.3 · Dec 29 2026">
+<meta name="robots" content="noindex">
+<title>The Watch: take apart a running pocket watch</title>
+<meta name="description" content="An antique pocket watch that keeps your real time. Turn it in the light, pull it apart while it runs, and see every gear that moves the hands.">
+<link rel="canonical" href="https://motbuchanan.com/watch.html">
+<meta name="theme-color" content="#0a1f18">
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+  :root{
+    --mb-ink:#ebedef; --mb-soft:#c2c9d1; --mb-dim:#7d8794;
+    --mb-teal:#4cf0e0; --mb-orange:#f59847;
+    --mb-glass:rgba(14,18,23,.62); --mb-line:rgba(255,255,255,.12);
+    --mb-ui:'Archivo',system-ui,-apple-system,sans-serif;
+    --mb-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  }
+  html,body{margin:0;height:100%;background:#0a1f18;color:var(--mb-ink);font-family:var(--mb-ui);overflow:hidden;
+    overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  #stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  #stage:active{cursor:grabbing}
+  #stage:focus-visible{outline:2px solid var(--mb-teal);outline-offset:-4px}
+
+  .top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none;
+    padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left))}
+  .top h1{margin:0;text-shadow:0 1px 8px #06120d,0 0 2px #06120d;font:800 clamp(17px,5vw,21px)/1.1 var(--mb-ui);letter-spacing:-.02em}
+  .mb-home{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;gap:6px;color:var(--mb-teal);background:var(--mb-glass);
+    border:1px solid rgba(76,240,224,.4);border-radius:8px;font:700 12px var(--mb-mono);padding:7px 13px;text-decoration:none}
+
+  .bottom{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;
+    padding:0 calc(14px + env(safe-area-inset-right)) calc(46px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+  .hint{box-sizing:border-box;margin:0;font:500 14px/1.4 var(--mb-ui);color:var(--mb-ink);text-align:center;background:rgba(10,24,19,.78);border-radius:10px;padding:5px 11px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,360px)}
+  .actions button{pointer-events:auto;min-height:46px;border-radius:13px;cursor:pointer;white-space:nowrap}
+  .actions button:disabled{opacity:.42;cursor:default}
+  .notes{position:fixed;left:0;right:0;top:calc(64px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 14px}
+  .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .chips button,.about button{pointer-events:auto;min-height:44px;cursor:pointer}
+  .about{box-sizing:border-box;width:min(100%,360px);background:rgba(16,21,28,.92);border:1px solid var(--mb-line);border-radius:16px;padding:12px 14px}
+  .about{pointer-events:auto;max-height:calc(100vh - 150px);overflow:auto}
+  .about.small p,.about.small #closerBtn{display:none}
+  .about.small{display:flex;align-items:center;justify-content:space-between;gap:12px;width:auto;padding:6px 8px 6px 14px}
+  .about.small h2,.about.small .row{margin:0}
+  button{touch-action:manipulation}
+  .about[hidden],.chips button[hidden]{display:none}
+  .about h2{margin:0 0 4px;font:800 16px/1.2 var(--mb-ui)}
+  .about p{margin:0;font:500 14px/1.4 var(--mb-ui);color:var(--mb-soft)}
+  .about .row{display:flex;gap:8px;margin-top:10px}
+  .primary{background:var(--mb-teal);color:#06110f;font:800 14px var(--mb-ui);border:0;border-radius:13px;padding:11px 12px}
+  .ghost{background:var(--mb-glass);color:var(--mb-ink);border:1px solid var(--mb-line);font:700 14px var(--mb-ui);border-radius:13px;padding:11px 12px}
+  .actions button:active{transform:translateY(1px)}
+
+  .mb-ver{position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));z-index:900;
+    font:600 10px var(--mb-mono);letter-spacing:.04em;color:var(--mb-teal);background:var(--mb-glass);
+    border:1px solid rgba(76,240,224,.25);border-radius:999px;padding:4px 9px;cursor:pointer;opacity:.85}
+  .mb-ver::after{content:"";position:absolute;inset:-10px -8px}
+  .toast{position:fixed;left:50%;top:calc(72px + env(safe-area-inset-top));transform:translateX(-50%);max-width:min(86vw,420px);box-sizing:border-box;
+    pointer-events:none;visibility:hidden;opacity:0;transition:opacity .25s,visibility 0s .25s;
+    background:rgba(16,21,28,.92);border:1px solid var(--mb-line);border-radius:13px;padding:10px 14px;font:600 13px/1.4 var(--mb-ui);text-align:center}
+  .toast.show{opacity:1;visibility:visible;transition:opacity .25s}
+  .noGl{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;font:500 16px/1.5 var(--mb-ui);pointer-events:none}
+  .noGl.show{display:flex}
+  /* a wide screen: buttons go to the corner so the watch keeps the middle */
+  @media (min-aspect-ratio:6/5){
+    .bottom{align-items:flex-start;left:0;right:auto;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+    .actions{grid-template-columns:1fr;width:auto;gap:6px}
+    .actions button{min-height:44px;padding:8px 12px}
+    .hint{position:fixed;left:170px;right:110px;bottom:calc(14px + env(safe-area-inset-bottom))}
+    .notes{left:auto;width:min(38vw,320px);top:calc(52px + env(safe-area-inset-top));align-items:flex-end}
+  }
+  @media (prefers-reduced-motion:reduce){ .toast{transition:none} }
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" role="img" aria-label="A brass pocket watch, running on your local time. Drag or use the arrow keys to turn it, plus and minus to zoom, Enter to step through the parts."></canvas>
+<div class="noGl" id="noGl"><p>This browser can't draw 3D graphics (WebGL 2), so the watch can't run here. A current version of Chrome or Safari will show it.</p></div>
+<header class="top"><a class="mb-home" href="index.html">&larr; home</a><h1>The Watch</h1></header>
+<div class="bottom">
+  <p class="hint" id="hint" aria-live="polite">Drag to turn. Pinch to zoom. Tap a part to see what it does.</p>
+  <div class="actions">
+    <button class="primary" id="offBtn" type="button">Take off a layer</button>
+    <button class="ghost" id="backBtn" type="button" disabled>Put one back</button>
+    <button class="ghost" id="openBtn" type="button">Float it apart</button>
+    <button class="ghost" id="flipBtn" type="button">See the dial</button>
+  </div>
+</div>
+<div class="notes">
+  <div class="chips"><button class="ghost" id="zoomOutBtn" type="button" hidden>Zoom out</button><button class="ghost" id="allBackBtn" type="button" hidden>Put it all back</button></div>
+  <div class="about" id="about" role="status" hidden><h2 id="aboutName"></h2><p id="aboutText"></p>
+    <div class="row"><button class="primary" id="closerBtn" type="button">Look closer</button><button class="ghost" id="doneBtn" type="button">Close</button></div></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="mb-ver" id="mbVer" type="button">v0.3 &middot; Dec 29</button>
+<script>
+"use strict";
+/* =====================================================================
+   WHAT THE WATCH IS MADE OF
+   Everything a visitor may one day change lives in this section:
+   METALS (colors), LOOK (which part wears which metal and finish) and
+   CALIBER (tooth counts, beat, layout). Nothing below it names a metal
+   or a tooth count directly.
+   ===================================================================== */
+const BUILD = document.querySelector('meta[name="build"]').content;
+const BADGE_TEXT = BUILD.replace(/ \d{4}$/, "");
+
+// Color of light each metal reflects, as linear red, green, blue.
+const METALS = {
+  gilt:       [1.00, 0.61, 0.21],
+  brass:      [0.88, 0.62, 0.27],
+  roseGold:   [0.98, 0.50, 0.23],
+  silver:     [0.93, 0.90, 0.84],
+  nickel:     [0.66, 0.61, 0.53],
+  steel:      [0.50, 0.50, 0.50],
+  bluedSteel: [0.045, 0.13, 0.62],
+  copper:     [0.80, 0.30, 0.16],
+  ruby:       [0.75, 0.015, 0.06],
+  enamel:     [1.00, 1.00, 1.00],
+  glass:      [1.00, 1.00, 1.00]
+};
+
+// The numbers the shader uses to pick a surface pattern.
+const FINISHES = { polished: 0, frosted: 1, turned: 2, stripes: 3, perlage: 4, sunray: 5, dial: 6, jewel: 7, coinEdge: 8, glass: 9 };
+
+// rough: 0 is a mirror, 1 is chalk. patina: how much age has darkened it. engraved: carries the lettering and scrollwork.
+const LOOK = {
+  case:     { metal: "gilt",       finish: "coinEdge", rough: 0.10, patina: 0.35 },
+  crown:    { metal: "gilt",       finish: "polished", rough: 0.14, patina: 0.45 },
+  bezel:    { metal: "gilt",       finish: "polished", rough: 0.08, patina: 0.25 },
+  plate:    { metal: "gilt",       finish: "perlage",  rough: 0.22, patina: 0.50 },
+  bridge:   { metal: "gilt",       finish: "stripes",  rough: 0.20, patina: 0.40, engraved: 1 },
+  cock:     { metal: "gilt",       finish: "frosted",  rough: 0.26, patina: 0.35, engraved: 1 },
+  wheel:    { metal: "roseGold",    finish: "turned",   rough: 0.13, patina: 0.25 },
+  barrel:   { metal: "brass",      finish: "sunray",   rough: 0.17, patina: 0.40 },
+  balance:  { metal: "brass",      finish: "polished", rough: 0.10, patina: 0.15 },
+  pinion:   { metal: "steel",      finish: "polished", rough: 0.12, patina: 0.10 },
+  levers:   { metal: "steel",      finish: "polished", rough: 0.12, patina: 0.10 },
+  winding:  { metal: "steel",      finish: "sunray",   rough: 0.15, patina: 0.10 },
+  screw:    { metal: "bluedSteel", finish: "polished", rough: 0.12, patina: 0.00 },
+  spring:   { metal: "bluedSteel", finish: "polished", rough: 0.20, patina: 0.00 },
+  hands:    { metal: "bluedSteel", finish: "sunray",   rough: 0.10, patina: 0.00 },
+  setting:  { metal: "gilt",       finish: "polished", rough: 0.08, patina: 0.05 },
+  jewel:    { metal: "ruby",       finish: "jewel",    rough: 0.04, patina: 0.00 },
+  dial:     { metal: "enamel",     finish: "dial",     rough: 0.05, patina: 0.00 },
+  dialBack: { metal: "copper",     finish: "frosted",  rough: 0.34, patina: 0.20 },
+  crystal:  { metal: "glass",      finish: "glass",    rough: 0.02, patina: 0.00 }
+};
+
+// Tooth counts are chosen so the center wheel turns once an hour, the fourth
+// once a minute, and the escapement lets five ticks through each second.
+// "module" is tooth size; "toward" angles place each wheel, in degrees.
+const CALIBER = {
+  barrel:  { teeth: 80, module: 0.110, toward: 113 },
+  center:  { teeth: 80, pinion: 10, module: 0.075 },
+  third:   { teeth: 75, pinion: 10, module: 0.068 },
+  fourth:  { teeth: 80, pinion: 10, module: 0.055, belowCenter: 4.9 },
+  escape:  { teeth: 15, pinion: 8, radius: 1.15 },
+  balance: { x: 5.3, y: -3.2, radius: 2.85, swingDegrees: 265, coils: 9 },
+  fork:    { lockDegrees: 7 },
+  motion:  { cannon: 10, minuteWheel: 30, minutePinion: 8, hourWheel: 32, module: 0.12, toward: 60 },
+  winding: { ratchet: 48, crown: 28, module: 0.10 },
+  hairspringOuter: 1.95,
+  ticksPerSecond: 5
+};
+
+const PLATE_RADIUS = 9.9;
+const MAKER = { name: "Buchanan", town: "Akron, Ohio", number: "No. 1" };
+
+// Simplified from how a watchmaker does it (they would pull the hands and the case first).
+// Layers come off in this order, from whichever side faces you. "exit" is the direction each one slides away, in degrees.
+const LAYERS = {
+  gears: [
+    { name: "winding wheels", exit: 150, parts: ["winding wheels"] },
+    { name: "balance cock", exit: 0, parts: ["balance cock"] },
+    { name: "hairspring", exit: 0, parts: ["hairspring"] },
+    { name: "balance wheel", exit: 0, parts: ["balance"] },
+    { name: "pallet fork", exit: 0, parts: ["fork"] },
+    { name: "barrel bridge", exit: 40, parts: ["barrel bridge"] },
+    { name: "three finger bridges", exit: 180, parts: ["train bridges"] },
+    { name: "escape bridge", exit: 320, parts: ["escape bridge"] },
+    { name: "center wheel", exit: 0, parts: ["center"] },
+    { name: "seconds wheel", exit: 200, parts: ["fourth"] },
+    { name: "third wheel", exit: 180, parts: ["third"] },
+    { name: "barrel lid", exit: 170, parts: ["barrel lid"] },
+    { name: "mainspring", exit: 170, parts: ["mainspring"] },
+    { name: "barrel", exit: 170, parts: ["barrel"] },
+    { name: "escape wheel", exit: 0, parts: ["escapeWheel"] },
+    { name: "case", exit: 180, parts: ["case", "bezel"] }
+  ],
+  dial: [
+    { name: "crystal", exit: 0, parts: ["bezel"] },
+    { name: "hands", exit: 180, parts: ["hour hand", "minute hand", "second hand"] },
+    { name: "dial", exit: 0, parts: ["dial"] },
+    { name: "hour wheel", exit: 180, parts: ["hour wheel"] },
+    { name: "minute wheel", exit: 0, parts: ["minute wheel"] },
+    { name: "cannon pinion", exit: 180, parts: ["cannon pinion"] },
+    { name: "case", exit: 0, parts: ["case", "bezel"] }
+  ]
+};
+
+// What a visitor reads after tapping a part.
+const ABOUT = {
+  "main plate": ["Main plate", "The floor everything stands on. Each ruby is a bearing: steel turning in ruby hardly wears."],
+  "barrel": ["Barrel", "A drum that holds the mainspring. Its toothed edge drives the whole train and takes 8 hours to turn once."],
+  "mainspring": ["Mainspring", "The engine. Winding coils it tight, and the rest of the works runs on it slowly letting go."],
+  "barrel lid": ["Barrel lid", "Keeps the mainspring in its drum."],
+  "center": ["Center wheel", "Turns once an hour. The minute hand rides on its axle, on the other side of the plate."],
+  "third": ["Third wheel", "The go-between. It carries the turn from the center wheel to the seconds wheel, speeding it up on the way."],
+  "fourth": ["Seconds wheel", "Turns once a minute. The small seconds hand is on the other end of its axle."],
+  "escapeWheel": ["Escape wheel", "Always trying to spin, always being caught. It gets half a tooth farther with every tick."],
+  "fork": ["Pallet fork", "Two ruby fingers that catch the escape wheel, let it slip, and catch it again. Each catch is a tick."],
+  "escape bridge": ["Escape bridge", "Holds the top end of the escape wheel's axle."],
+  "balance": ["Balance wheel", "The timekeeper. Five swings a second, and each one lets a single tick through."],
+  "hairspring": ["Hairspring", "Pulls the balance wheel back to the middle after every swing. Its stiffness and the wheel's weight set how fast the watch runs."],
+  "barrel bridge": ["Barrel bridge", "Holds the top of the barrel and carries the maker's name."],
+  "train bridges": ["Finger bridges", "One finger for each of the center, third and seconds wheels, holding the top end of its axle."],
+  "balance cock": ["Balance cock", "Holds the balance wheel from above. Makers saved their best engraving for this piece."],
+  "winding wheels": ["Winding wheels", "The crown turns the small wheel, the small one turns the big one, and that coils the mainspring. The little catch stops it running back."],
+  "cannon pinion": ["Cannon pinion", "Sits on the center wheel's axle, turns once an hour and carries the minute hand."],
+  "minute wheel": ["Minute wheel", "Slows the once-an-hour turn on its way to the hour hand."],
+  "hour wheel": ["Hour wheel", "Turns once in 12 hours. The hour hand is pressed onto it."],
+  "dial": ["Dial", "White enamel, which is glass baked onto a copper disk."],
+  "hour hand": ["Hour hand", "Steel, heated until it turned blue. The color also slows rust."],
+  "minute hand": ["Minute hand", "Driven straight from the center wheel, once around every hour."],
+  "second hand": ["Seconds hand", "Look closely: it moves in five small steps each second."],
+  "case": ["Case", "Keeps out dust. The ridged edge is decoration, and easy to grip."],
+  "bezel": ["Bezel and crystal", "The ring that holds the glass over the dial."]
+};
+
+/* =====================================================================
+   SMALL MATH
+   ===================================================================== */
+const TAU = Math.PI * 2;
+const rad = degrees => degrees * Math.PI / 180;
+const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
+const mix = (a, b, k) => a + (b - a) * k;
+const smooth = x => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
+const polar = (angle, r) => [Math.cos(angle) * r, Math.sin(angle) * r];
+const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const distance2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const angleTo = (from, to) => Math.atan2(to[1] - from[1], to[0] - from[0]);
+const normalize3 = v => { const n = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / n, v[1] / n, v[2] / n]; };
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+// Quaternions hold which way the watch is facing: [x, y, z, w].
+function quatAbout(axis, angle) { const s = Math.sin(angle / 2); return [axis[0] * s, axis[1] * s, axis[2] * s, Math.cos(angle / 2)]; }
+function quatMultiply(a, b) {
+  return [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+          a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+          a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+          a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+}
+function quatNormalize(q) { const n = Math.hypot(...q); return q.map(v => v / n); }
+function quatToward(a, b, k) {
+  const sign = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1;   // take the short way round
+  return quatNormalize(a.map((v, i) => mix(v, b[i] * sign, k)));
+}
+function quatApart(a, b) { return 1 - Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]); }
+
+// 4x4 matrices, stored column by column the way WebGL reads them.
+function matMultiply(a, b) {
+  const out = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+    out[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+  return out;
+}
+function matFromQuat([x, y, z, w]) {
+  return new Float32Array([1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0,
+    2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0,
+    2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0, 0, 0, 0, 1]);
+}
+function matMove(x, y, z) { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]); }
+function matSpinAt(pivot, angle, lift) {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, pivot[0], pivot[1], lift, 1]);
+}
+function matPerspective(fov, aspect, near, far) {
+  const f = 1 / Math.tan(fov / 2);
+  return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
+}
+function matOrtho(half, near, far) {
+  return new Float32Array([1 / half, 0, 0, 0, 0, 1 / half, 0, 0, 0, 0, -2 / (far - near), 0, 0, 0, -(far + near) / (far - near), 1]);
+}
+function matLookFrom(eye, up) {
+  const z = normalize3(eye), x = normalize3(cross3(up, z)), y = cross3(z, x);
+  return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot3(x, eye), -dot3(y, eye), -dot3(z, eye), 1]);
+}
+
+/* =====================================================================
+   HOW THE MECHANISM MOVES
+   Seen from the back (gear side). Positive angles turn counterclockwise
+   here, which is clockwise for somebody looking at the dial.
+   ===================================================================== */
+const pitchRadius = (teeth, module) => teeth * module / 2;
+
+// Third corner of a triangle when two corners and both side lengths are known.
+function thirdCorner(a, b, fromA, fromB, side) {
+  const d = distance2(a, b), along = (fromA * fromA - fromB * fromB + d * d) / (2 * d);
+  const across = Math.sqrt(Math.max(0, fromA * fromA - along * along)) * side, heading = angleTo(a, b);
+  return add2(a, add2(polar(heading, along), polar(heading + Math.PI / 2, across)));
+}
+function gearSpacing(wheel, pinionTeeth) { return pitchRadius(wheel.teeth, wheel.module) + pitchRadius(pinionTeeth, wheel.module); }
+
+function layOut(c) {
+  const center = [0, 0], fourth = [0, -c.fourth.belowCenter], balance = [c.balance.x, c.balance.y];
+  const third = thirdCorner(center, fourth, gearSpacing(c.center, c.third.pinion), gearSpacing(c.third, c.fourth.pinion), -1);
+  const escapeToFork = c.escape.radius / Math.cos(rad(30));    // pallets touch the wheel 30 degrees either side
+  const forkToBalance = 2.1;
+  const escape = thirdCorner(fourth, balance, gearSpacing(c.fourth, c.escape.pinion), escapeToFork + forkToBalance, -1);
+  const lever = angleTo(escape, balance);
+  const barrel = polar(rad(c.barrel.toward), gearSpacing(c.barrel, c.center.pinion));
+  const windingSpacing = pitchRadius(c.winding.ratchet + c.winding.crown, c.winding.module);
+  const crownWheel = [0, barrel[1] + Math.sqrt(windingSpacing ** 2 - barrel[0] ** 2)];   // sits in line with the crown
+  return { center, third, fourth, escape, balance, barrel, crownWheel, lever, fork: add2(escape, polar(lever, escapeToFork)),
+    minute: polar(rad(c.motion.toward), pitchRadius(c.motion.cannon + c.motion.minuteWheel, c.motion.module)) };
+}
+
+// Angle of gear B so its gaps line up with the teeth of gear A, which is turned to angleA.
+function meshed(teethA, angleA, teethB, headingAtoB) {
+  return headingAtoB + Math.PI + (teethA * (headingAtoB - angleA) - Math.PI) / teethB;
+}
+
+// A watch moves in jumps: the train stands still, then the escapement lets one tick through.
+const TICK_JUMP = 0.22;          // share of each tick spent moving
+function trainSeconds(seconds, ticksPerSecond) {
+  const ticks = seconds * ticksPerSecond, whole = Math.floor(ticks);
+  return (whole + smooth((ticks - whole) / TICK_JUMP)) / ticksPerSecond;
+}
+
+function trainAngles(c, place, seconds) {
+  const t = trainSeconds(seconds, c.ticksPerSecond);
+  const center = TAU * t / 3600;
+  const third = meshed(c.center.teeth, center, c.third.pinion, angleTo(place.center, place.third));
+  const fourth = meshed(c.third.teeth, third, c.fourth.pinion, angleTo(place.third, place.fourth));
+  const escapePinion = meshed(c.fourth.teeth, fourth, c.escape.pinion, angleTo(place.fourth, place.escape));
+  const barrel = meshed(c.center.pinion, center, c.barrel.teeth, angleTo(place.center, place.barrel));
+  const minute = meshed(c.motion.cannon, center, c.motion.minuteWheel, angleTo(place.center, place.minute));
+  const hourWheel = meshed(c.motion.minutePinion, minute, c.motion.hourWheel, angleTo(place.minute, place.center));
+  return { center, third, fourth, escapePinion, barrel, minute, hourWheel,
+    minuteHand: center, secondHand: TAU * t / 60, hourHand: TAU * t / 43200 };
+}
+
+function escapementAngles(c, place, seconds) {
+  const ticks = seconds * c.ticksPerSecond, whole = Math.floor(ticks), part = ticks - whole;
+  const side = whole % 2 === 0 ? 1 : -1;                       // which pallet is holding a tooth
+  const escapeWheel = place.lever + rad(30) - (whole - 1 + smooth(part / TICK_JUMP)) * Math.PI / c.escape.teeth;
+  const fork = place.lever + rad(c.fork.lockDegrees) * mix(-side, side, smooth(part / (TICK_JUMP * 0.6)));
+  const swing = -side * rad(c.balance.swingDegrees) * Math.sin(Math.PI * part);
+  return { escapeWheel, fork, swing, balance: place.lever + Math.PI + swing };
+}
+function mechanismAt(c, place, seconds) { return Object.assign(trainAngles(c, place, seconds), escapementAngles(c, place, seconds)); }
+
+// Changing CALIBER can make a watch that cannot work. This says what is wrong with one, or nothing if it is sound.
+function checkCaliber(c) {
+  const place = layOut(c), near = (a, b) => Math.abs(a - b) < 1e-6, problems = [];
+  const expect = (isTrue, reason) => { if (!isTrue) problems.push(reason); };
+  const fourthPerHour = c.center.teeth / c.third.pinion * c.third.teeth / c.fourth.pinion;
+  const ticksPerHour = fourthPerHour * c.fourth.teeth / c.escape.pinion * c.escape.teeth * 2;
+  const hoursPerTurn = c.motion.minuteWheel / c.motion.cannon * c.motion.hourWheel / c.motion.minutePinion;
+  expect(near(fourthPerHour, 60), "The seconds wheel has to turn 60 times an hour, not " + fourthPerHour);
+  expect(near(ticksPerHour, c.ticksPerSecond * 3600), "The escape wheel does not match the tick rate");
+  expect(near(hoursPerTurn, 12), "The hour hand has to take 12 hours, not " + hoursPerTurn);
+  expect(c.motion.cannon + c.motion.minuteWheel === c.motion.minutePinion + c.motion.hourWheel, "The gears under the dial do not reach each other");
+  Object.entries(place).forEach(([name, at]) => expect([].concat(at).every(Number.isFinite), "There is no room for the " + name));
+  const reach = { barrel: pitchRadius(c.barrel.teeth, c.barrel.module), third: pitchRadius(c.third.teeth, c.third.module),
+    fourth: pitchRadius(c.fourth.teeth, c.fourth.module), balance: c.balance.radius + 0.24, crownWheel: pitchRadius(c.winding.crown, c.winding.module) };
+  Object.entries(reach).forEach(([name, r]) => expect(Math.hypot(...place[name]) + r < PLATE_RADIUS, "The " + name + " runs past the edge of the plate"));
+  return problems;
+}
+function checkLook() {
+  return Object.entries(LOOK).filter(([, look]) => !METALS[look.metal] || FINISHES[look.finish] === undefined).map(([part]) => "Unknown metal or finish on the " + part);
+}
+
+function secondsSinceMidnight(date) {
+  return date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds() + date.getMilliseconds() / 1000;
+}
+
+/* =====================================================================
+   SHAPE TOOLS
+   A shape is a plain list of numbers, seven per corner:
+   x, y, z, the direction it faces (3), and "along" (only springs use it).
+   ===================================================================== */
+const NUMBERS_PER_CORNER = 7;
+
+function pushCorner(shape, p, n, along) { shape.push(p[0], p[1], p[2], n[0], n[1], n[2], along || 0); }
+function pushTriangle(shape, a, b, c, na, nb, nc) { pushCorner(shape, a, na); pushCorner(shape, b, nb || na); pushCorner(shape, c, nc || na); }
+function pushQuad(shape, a, b, c, d, na, nb, nc, nd) {
+  pushTriangle(shape, a, b, c, na, nb, nc);
+  pushTriangle(shape, a, c, d, na, nc, nd);
+}
+function flatQuad(shape, a, b, c, d) {
+  const n = normalize3(cross3([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [d[0] - a[0], d[1] - a[1], d[2] - a[2]]));
+  pushQuad(shape, a, b, c, d, n, n, n, n);
+}
+
+// Copies one shape into another after moving every point and direction.
+function placeShape(into, shape, movePoint, turnDirection) {
+  for (let i = 0; i < shape.length; i += NUMBERS_PER_CORNER)
+    pushCorner(into, movePoint([shape[i], shape[i + 1], shape[i + 2]]), turnDirection([shape[i + 3], shape[i + 4], shape[i + 5]]), shape[i + 6]);
+}
+function placeFlat(into, shape, x, y, angle) {
+  const c = Math.cos(angle || 0), s = Math.sin(angle || 0), turn = v => [v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2]];
+  placeShape(into, shape, p => { const t = turn(p); return [t[0] + x, t[1] + y, t[2]]; }, turn);
+}
+// Stands a shape built along z up along y, for the crown and the neck it sits on.
+function placeUpright(into, shape) { const turn = v => [v[0], v[2], -v[1]]; placeShape(into, shape, turn, turn); }
+
+/* ---- outlines (flat lists of [x, y], counterclockwise) ---- */
+function outlineArea(points) {
+  return points.reduce((sum, p, i) => { const q = points[(i + 1) % points.length]; return sum + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+}
+function counterclockwise(points) { return outlineArea(points) < 0 ? points.slice().reverse() : points; }
+function edgeNormal(a, b) { const d = distance2(a, b) || 1; return [(b[1] - a[1]) / d, (a[0] - b[0]) / d]; }
+
+const LONGEST_MITER = 2;         // keeps sharp corners from shooting off when an outline shrinks
+function shrinkOutline(points, amount) {
+  return points.map((p, i) => {
+    const before = edgeNormal(points[(i + points.length - 1) % points.length], p), after = edgeNormal(p, points[(i + 1) % points.length]);
+    const sum = [before[0] + after[0], before[1] + after[1]], size = Math.hypot(sum[0], sum[1]) || 1;
+    const reach = amount * Math.min(LONGEST_MITER, 2 / size) / size;
+    return [p[0] - sum[0] * reach, p[1] - sum[1] * reach];
+  });
+}
+function arcPoints(x, y, r, from, to, steps) {
+  return Array.from({ length: steps + 1 }, (_, i) => add2([x, y], polar(mix(from, to, i / steps), r)));
+}
+function curveThrough(points, stepsBetween) {           // Catmull-Rom: a smooth line that touches every point
+  const out = [], at = i => points[clamp(i, 0, points.length - 1)];
+  for (let i = 0; i < points.length - 1; i++) for (let k = 0; k < stepsBetween; k++) {
+    const t = k / stepsBetween, a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2);
+    out.push(b.map((v, j) => 0.5 * (2 * v + (c[j] - a[j]) * t + (2 * a[j] - 5 * v + 4 * c[j] - d[j]) * t * t + (3 * v - a[j] - 3 * c[j] + d[j]) * t ** 3)));
+  }
+  out.push(points[points.length - 1]);
+  return out;
+}
+// A finger-shaped outline: follows [x, y, halfWidth] points and ends in a round tip.
+function fingerOutline(points) {
+  const line = curveThrough(points, 8), left = [], right = [];
+  line.forEach((p, i) => {
+    const heading = angleTo(line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]);
+    left.push(add2(p, polar(heading + Math.PI / 2, p[2]))); right.push(add2(p, polar(heading - Math.PI / 2, p[2])));
+  });
+  const end = line[line.length - 1], heading = angleTo(line[line.length - 2], end);
+  const tip = arcPoints(end[0], end[1], end[2], heading - Math.PI / 2, heading + Math.PI / 2, 14).slice(1, -1);
+  return right.concat(tip, left.reverse());
+}
+function ringSectorOutline(inner, outer, from, to) {
+  return arcPoints(0, 0, outer, from, to, 16).concat(arcPoints(0, 0, inner, to, from, 16));
+}
+
+/* ---- filling an outline with triangles (ear clipping) ---- */
+function cornerTurn(a, b, c) { return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); }
+function insideTriangle(p, a, b, c) { return cornerTurn(a, b, p) >= 0 && cornerTurn(b, c, p) >= 0 && cornerTurn(c, a, p) >= 0; }
+function isEar(points, left, i) {
+  const n = left.length, a = left[(i + n - 1) % n], b = left[i], c = left[(i + 1) % n];
+  if (cornerTurn(points[a], points[b], points[c]) <= 1e-9) return false;
+  return !left.some(k => k !== a && k !== b && k !== c && insideTriangle(points[k], points[a], points[b], points[c]));
+}
+function fillOutline(points) {
+  const left = points.map((_, i) => i), triangles = [];
+  while (left.length > 3) {
+    let ear = left.findIndex((_, i) => isEar(points, left, i));
+    if (ear < 0) ear = 0;                                // a crossed outline: clip anyway so this always ends
+    triangles.push([left[(ear + left.length - 1) % left.length], left[ear], left[(ear + 1) % left.length]]);
+    left.splice(ear, 1);
+  }
+  triangles.push(left);
+  return triangles;
+}
+
+/* ---- solid shapes ---- */
+const lift2 = (p, z) => [p[0], p[1], z];
+function pushWall(shape, lower, upper, zLow, zHigh) {
+  for (let i = 0; i < lower.length; i++) {
+    const j = (i + 1) % lower.length;
+    if (distance2(lower[i], lower[j]) > 1e-7) flatQuad(shape, lift2(lower[i], zLow), lift2(lower[j], zLow), lift2(upper[j], zHigh), lift2(upper[i], zHigh));
+  }
+}
+function pushFace(shape, points, z, up) {
+  const n = [0, 0, up ? 1 : -1];
+  fillOutline(points).forEach(([a, b, c]) => {
+    if (up) pushTriangle(shape, lift2(points[a], z), lift2(points[b], z), lift2(points[c], z), n);
+    else pushTriangle(shape, lift2(points[a], z), lift2(points[c], z), lift2(points[b], z), n);
+  });
+}
+// A flat piece cut from sheet metal, with the top edge beveled to catch light.
+function plateShape(shape, outline, zLow, zHigh, bevel) {
+  const edge = counterclockwise(outline), top = shrinkOutline(edge, bevel);
+  pushFace(shape, top, zHigh, true);
+  pushWall(shape, edge, top, zHigh - bevel, zHigh);
+  pushWall(shape, edge, edge, zLow, zHigh - bevel);
+  pushFace(shape, edge, zLow, false);
+}
+// Spins a [radius, z] profile around the z axis. Walk the profile with the solid on your left.
+const SOFT_CORNER = 0.8;         // profile corners gentler than this shade as one smooth curve
+function latheShape(shape, profile, steps) {
+  const faces = profile.slice(1).map((p, i) => { const q = profile[i], d = distance2(p, q) || 1; return [(p[1] - q[1]) / d, (q[0] - p[0]) / d]; });
+  const blend = (i, j) => {
+    if (j < 0 || j >= faces.length || faces[i][0] * faces[j][0] + faces[i][1] * faces[j][1] < SOFT_CORNER) return faces[i];
+    const sum = add2(faces[i], faces[j]), n = Math.hypot(sum[0], sum[1]); return [sum[0] / n, sum[1] / n];
+  };
+  faces.forEach((_, i) => {
+    const [r0, z0] = profile[i], [r1, z1] = profile[i + 1], n0 = blend(i, i - 1), n1 = blend(i, i + 1);
+    for (let k = 0; k < steps; k++) {
+      const a = polar(TAU * k / steps, 1), b = polar(TAU * (k + 1) / steps, 1);
+      const at = (dir, r, z) => [dir[0] * r, dir[1] * r, z], facing = (dir, n) => [dir[0] * n[0], dir[1] * n[0], n[1]];
+      pushQuad(shape, at(a, r0, z0), at(b, r0, z0), at(b, r1, z1), at(a, r1, z1), facing(a, n0), facing(b, n0), facing(b, n1), facing(a, n1));
+    }
+  });
+}
+function diskShape(shape, r, zLow, zHigh, bevel, steps) {
+  latheShape(shape, [[0, zLow], [r, zLow], [r, zHigh - bevel], [r - bevel, zHigh], [0, zHigh]], steps);
+}
+function ringShape(shape, inner, outer, zLow, zHigh, bevel, steps) {
+  latheShape(shape, [[inner, zLow], [outer, zLow], [outer, zHigh - bevel], [outer - bevel, zHigh], [inner + bevel, zHigh], [inner, zHigh - bevel], [inner, zLow]], steps);
+}
+// A round bar bent along a flat path, for the bow at the top of the case.
+function bentBar(shape, path, thickness, sides) {
+  const ring = i => {
+    const heading = angleTo(path[Math.max(0, i - 1)], path[Math.min(path.length - 1, i + 1)]), out = polar(heading - Math.PI / 2, 1);
+    return Array.from({ length: sides + 1 }, (_, k) => { const [a, b] = polar(TAU * k / sides, 1), n = [out[0] * a, out[1] * a, b];
+      return { n, p: [path[i][0] + n[0] * thickness, path[i][1] + n[1] * thickness, n[2] * thickness] }; });
+  };
+  for (let i = 0; i < path.length - 1; i++) {
+    const a = ring(i), b = ring(i + 1);
+    for (let k = 0; k < sides; k++) pushQuad(shape, a[k].p, b[k].p, b[k + 1].p, a[k + 1].p, a[k].n, b[k].n, b[k + 1].n, a[k + 1].n);
+  }
+}
+// A coiled ribbon standing on edge. "along" runs 0 at the middle to 1 at the outside, so the shader can wind it.
+function coilShape(shape, inner, outer, turns, thickness, zLow, zHigh, startAngle) {
+  const steps = Math.round(turns * 44);
+  const at = (i, offset, z) => { const k = i / steps; return lift2(polar(startAngle + TAU * turns * k, mix(inner, outer, k) + offset), z); };
+  const h = thickness / 2;
+  for (let i = 0; i < steps; i++) {
+    const n0 = lift2(polar(startAngle + TAU * turns * i / steps, 1), 0), n1 = lift2(polar(startAngle + TAU * turns * (i + 1) / steps, 1), 0);
+    const flip = n => [-n[0], -n[1], 0], up = [0, 0, 1], down = [0, 0, -1], k0 = i / steps, k1 = (i + 1) / steps;
+    const side = (a, b, c, d, na, nb) => { pushCorner(shape, a, na, k0); pushCorner(shape, b, nb, k1); pushCorner(shape, c, nb, k1);
+      pushCorner(shape, a, na, k0); pushCorner(shape, c, nb, k1); pushCorner(shape, d, na, k0); };
+    side(at(i, h, zLow), at(i + 1, h, zLow), at(i + 1, h, zHigh), at(i, h, zHigh), n0, n1);
+    side(at(i, -h, zHigh), at(i + 1, -h, zHigh), at(i + 1, -h, zLow), at(i, -h, zLow), flip(n0), flip(n1));
+    side(at(i, h, zHigh), at(i + 1, h, zHigh), at(i + 1, -h, zHigh), at(i, -h, zHigh), up, up);
+    side(at(i, -h, zLow), at(i + 1, -h, zLow), at(i + 1, h, zLow), at(i, h, zLow), down, down);
+  }
+}
+
+/* ---- gears ---- */
+// Tooth outlines as [share of one tooth, height]. Height 0 is the root and 1 the tip.
+const WHEEL_TOOTH = [[-0.27, 0], [-0.21, 0.5], [-0.10, 0.93], [0, 1], [0.10, 0.93], [0.21, 0.5], [0.27, 0]];
+const PINION_TOOTH = [[-0.24, 0], [-0.17, 0.55], [-0.11, 0.88], [0, 1], [0.11, 0.88], [0.17, 0.55], [0.24, 0]];
+const RATCHET_TOOTH = [[-0.30, 0], [-0.13, 0.95], [0, 1], [0.13, 0.95], [0.30, 0]];
+const ESCAPE_TOOTH = [[-0.10, 0.98], [0.05, 1], [0.10, 0.72], [0.28, 0.22], [0.55, 0], [0.76, 0.12]];
+
+function toothedOutline(teeth, root, tip, tooth) {
+  const points = [];
+  for (let i = 0; i < teeth; i++) tooth.forEach(([share, height]) => points.push(polar(TAU * (i + share) / teeth, mix(root, tip, height))));
+  return points;
+}
+function gearOutline(teeth, module, tooth) {
+  const r = pitchRadius(teeth, module);
+  return toothedOutline(teeth, r - 1.15 * module, r + 0.95 * module, tooth);
+}
+// A toothed ring: outer edge follows the outline, inner edge is a plain circle.
+function toothedRing(shape, outline, inner, zLow, zHigh, bevel) {
+  const top = shrinkOutline(outline, bevel), hole = outline.map(p => polar(Math.atan2(p[1], p[0]), inner));
+  const up = [0, 0, 1], down = [0, 0, -1];
+  for (let i = 0; i < outline.length; i++) {
+    const j = (i + 1) % outline.length;
+    pushQuad(shape, lift2(hole[i], zHigh), lift2(top[i], zHigh), lift2(top[j], zHigh), lift2(hole[j], zHigh), up, up, up, up);
+    pushQuad(shape, lift2(hole[i], zLow), lift2(hole[j], zLow), lift2(outline[j], zLow), lift2(outline[i], zLow), down, down, down, down);
+  }
+  pushWall(shape, outline, top, zHigh - bevel, zHigh);
+  pushWall(shape, outline, outline, zLow, zHigh - bevel);
+  pushWall(shape, hole.slice().reverse(), hole.slice().reverse(), zLow, zHigh);
+}
+function pushSpokes(shape, count, from, to, narrow, wide, zLow, zHigh, bevel) {
+  for (let i = 0; i < count; i++) {
+    const arm = [];
+    plateShape(arm, [[from, -wide], [mix(from, to, 0.5), -narrow], [to, -wide], [to, wide], [mix(from, to, 0.5), narrow], [from, wide]], zLow, zHigh, bevel);
+    placeFlat(shape, arm, 0, 0, TAU * i / count);
+  }
+}
+function spokedWheel(shape, teeth, module, zLow, zHigh, spokes) {
+  const root = pitchRadius(teeth, module) - 1.15 * module, rim = root - Math.max(0.16, root * 0.09), hub = root * 0.19;
+  toothedRing(shape, gearOutline(teeth, module, WHEEL_TOOTH), rim, zLow, zHigh, 0.012);
+  pushSpokes(shape, spokes, hub * 0.8, rim + 0.03, root * 0.034, root * 0.052, zLow, zHigh - 0.004, 0.02);
+  diskShape(shape, hub, zLow, zHigh + 0.02, 0.03, 40);
+}
+function pinionShape(shape, teeth, module, zLow, zHigh) {
+  const outline = gearOutline(teeth, module, PINION_TOOTH);
+  plateShape(shape, outline, zLow, zHigh, 0.012);
+}
+function arborShape(shape, r, zLow, zHigh) {
+  latheShape(shape, [[0, zLow], [r * 0.45, zLow], [r * 0.45, zLow + r], [r, zLow + r * 1.4], [r, zHigh - r * 1.4], [r * 0.45, zHigh - r], [r * 0.45, zHigh], [0, zHigh]], 18);
+}
+
+/* ---- hardware ---- */
+function screwShape(shape, x, y, r, z, slotAngle) {
+  const head = [], half = Math.asin(0.16), height = r * 0.55;
+  [0, Math.PI].forEach(turn => {
+    const cap = [];
+    plateShape(cap, arcPoints(0, 0, r, half, Math.PI - half, 18), z - 0.05, z + height, r * 0.14);
+    placeFlat(head, cap, 0, 0, turn);
+  });
+  diskShape(head, r * 0.97, z - 0.05, z + height * 0.35, 0.01, 24);      // floor of the slot
+  placeFlat(shape, head, x, y, slotAngle);
+}
+// A ruby bearing in its gold cup, sitting proud of a bridge.
+function jewelShapes(cup, ruby, x, y, r, z) {
+  const ring = [], stone = [];
+  latheShape(ring, [[r * 1.75, z - 0.02], [r * 1.72, z + 0.035], [r * 1.5, z + 0.075], [r * 1.12, z + 0.06], [r, z - 0.01]], 36);
+  latheShape(stone, [[r * 1.02, z - 0.02], [r * 0.98, z + 0.03], [r * 0.8, z + 0.065], [r * 0.55, z + 0.05], [r * 0.32, z - 0.01], [r * 0.16, z - 0.03]], 32);
+  placeFlat(cup, ring, x, y); placeFlat(ruby, stone, x, y);
+}
+
+/* =====================================================================
+   THE PARTS
+   Each part knows where it sits, how far it floats when the watch is
+   apart ("lift"), which angle from the mechanism turns it ("turns"),
+   and the shapes it is made of, sorted by their entry in LOOK.
+   Heights: the main plate's top face is z = 0, gears stack upward,
+   the dial and hands hang below.
+   ===================================================================== */
+const Z = {
+  barrel: [0.15, 1.15], barrelTeeth: [0.18, 0.42], third: [0.50, 0.62], fourth: [0.94, 1.05], center: [1.30, 1.43],
+  escape: [0.44, 0.56], fork: [0.42, 0.58], escapeBridge: [1.13, 1.45], bridge: [1.60, 2.05], winding: [2.10, 2.32],
+  balance: [1.56, 1.80], hairspring: [1.98, 2.12], cock: [2.24, 2.62],
+  cannon: [-1.32, -1.08], minutePinion: [-1.62, -1.36], hourWheel: [-1.60, -1.40], dial: -2.05, hourHand: -2.24, minuteHand: -2.40, secondHand: -2.17
+};
+const JEWEL_R = 0.17;
+
+function newPart(name, lift, options) {
+  return Object.assign({ name, lift, pivot: [0, 0], turns: null, turnedBy: 0, shapes: {} }, options);
+}
+function shapeIn(part, look) { return part.shapes[look] || (part.shapes[look] = []); }
+
+function buildMainPlate(place) {
+  const part = newPart("main plate", 0);
+  latheShape(shapeIn(part, "plate"), [[0, -1], [PLATE_RADIUS - 0.1, -1], [PLATE_RADIUS, -0.9], [PLATE_RADIUS, -0.08], [PLATE_RADIUS - 0.08, 0], [0, 0]], 144);
+  [place.third, place.fourth, place.escape, place.fork, place.balance].forEach(p =>
+    jewelShapes(shapeIn(part, "setting"), shapeIn(part, "jewel"), p[0], p[1], JEWEL_R, 0));
+  return part;
+}
+
+function buildBarrel(c, place) {
+  const [low, high] = Z.barrel, at = { pivot: place.barrel, turns: "barrel" }, wall = pitchRadius(c.barrel.teeth, c.barrel.module) - 0.32;
+  const drum = newPart("barrel", 3.0, at), spring = newPart("mainspring", 5.2, at), lid = newPart("barrel lid", 7.0, at);
+  toothedRing(shapeIn(drum, "barrel"), gearOutline(c.barrel.teeth, c.barrel.module, WHEEL_TOOTH), wall - 0.12, Z.barrelTeeth[0], Z.barrelTeeth[1], 0.015);
+  latheShape(shapeIn(drum, "barrel"), [[0, low], [wall, low], [wall, high - 0.1], [wall - 0.1, high - 0.1], [wall - 0.1, low + 0.1], [0, low + 0.1]], 110);
+  coilShape(shapeIn(spring, "spring"), 1.1, wall - 0.22, 8.5, 0.085, low + 0.14, high - 0.18, 0);
+  diskShape(shapeIn(spring, "levers"), 1.05, low + 0.1, high - 0.16, 0.05, 48);
+  latheShape(shapeIn(lid, "barrel"), [[0, high - 0.09], [wall, high - 0.09], [wall, high - 0.03], [wall - 0.04, high], [0.9, high], [0.82, high + 0.05], [0, high + 0.05]], 110);
+  return [drum, spring, lid];
+}
+
+// A wheel and its pinion share one arbor. The pinion lines up with the wheel that drives it.
+function buildTrainWheel(name, wheel, pinionTeeth, driverModule, levels, pivot, lift) {
+  const part = newPart(name, lift, { pivot, turns: name });
+  spokedWheel(shapeIn(part, "wheel"), wheel.teeth, wheel.module, levels.wheel[0], levels.wheel[1], 5);
+  pinionShape(shapeIn(part, "pinion"), pinionTeeth, driverModule, levels.pinion[0], levels.pinion[1]);
+  arborShape(shapeIn(part, "pinion"), 0.13, 0.0, levels.top);
+  return part;
+}
+function buildTrain(c, place) {
+  return [
+    buildTrainWheel("center", c.center, c.center.pinion, c.barrel.module, { wheel: Z.center, pinion: [0.12, 0.95], top: 2.1 }, place.center, 6.2),
+    buildTrainWheel("third", c.third, c.third.pinion, c.center.module, { wheel: Z.third, pinion: [0.95, 1.5], top: 2.1 }, place.third, 3.2),
+    buildTrainWheel("fourth", c.fourth, c.fourth.pinion, c.third.module, { wheel: Z.fourth, pinion: [0.3, 0.86], top: 2.1 }, place.fourth, 5.0)
+  ];
+}
+
+function buildEscapeWheel(c, place, start) {
+  const part = newPart("escapeWheel", 3.4, { pivot: place.escape, turns: "escapeWheel" }), r = c.escape.radius, pinion = [];
+  toothedRing(shapeIn(part, "levers"), toothedOutline(c.escape.teeth, r * 0.76, r, ESCAPE_TOOTH), r * 0.62, Z.escape[0], Z.escape[1], 0.012);
+  pushSpokes(shapeIn(part, "levers"), 4, 0.1, r * 0.64, 0.045, 0.06, Z.escape[0], Z.escape[1], 0.012);
+  pinionShape(pinion, c.escape.pinion, c.fourth.module, 0.72, 1.09);
+  placeFlat(shapeIn(part, "pinion"), pinion, 0, 0, start.escapePinion - start.escapeWheel);
+  arborShape(shapeIn(part, "pinion"), 0.09, 0, 1.47);
+  return part;
+}
+
+function buildFork(c, place) {
+  const part = newPart("fork", 1.8, { pivot: place.fork, turns: "fork" }), steel = shapeIn(part, "levers"), [low, high] = Z.fork;
+  const reach = c.escape.radius / Math.cos(rad(30)), entry = add2(polar(rad(30), c.escape.radius), [-reach, 0]), exit = [entry[0], -entry[1]];
+  plateShape(steel, fingerOutline([[0.25, 0, 0.15], [0, 0, 0.17], [entry[0] * 0.35, entry[1] * 0.75, 0.12], [entry[0] - 0.03, entry[1] + 0.04, 0.12]]), low, high, 0.03);
+  plateShape(steel, fingerOutline([[0.25, 0, 0.15], [0, 0, 0.17], [exit[0] * 0.35, exit[1] * 0.75, 0.12], [exit[0] - 0.03, exit[1] - 0.04, 0.12]]), low, high - 0.002, 0.03);
+  plateShape(steel, [[0, -0.12], [1.2, -0.05], [1.42, -0.17], [1.72, -0.15], [1.70, -0.07], [1.5, -0.06], [1.5, 0.06], [1.70, 0.07], [1.72, 0.15], [1.42, 0.17], [1.2, 0.05], [0, 0.12]], low, high - 0.004, 0.025);
+  [entry, exit].forEach(tip => {
+    const stone = []; plateShape(stone, [[-0.16, -0.07], [0.16, -0.07], [0.16, 0.07], [-0.12, 0.07]], low - 0.03, high + 0.03, 0.015);
+    placeFlat(shapeIn(part, "jewel"), stone, tip[0] - 0.02, tip[1], angleTo([-reach, 0], tip));
+  });
+  arborShape(shapeIn(part, "pinion"), 0.08, 0, 1.2);
+  return part;
+}
+
+function pushTimingScrews(shape, count, r, z) {
+  for (let i = 0; i < count; i++) {
+    const angle = TAU * (i + 0.5) / count, screw = [];
+    latheShape(screw, [[0, 0], [0.10, 0], [0.10, 0.20], [0.075, 0.235], [0, 0.235]], 14);
+    const c = Math.cos(angle), s = Math.sin(angle), turn = v => [v[2] * c - v[0] * s, v[2] * s + v[0] * c, v[1]];   // built upright, then laid outward
+    placeShape(shape, screw, p => { const t = turn(p); return [t[0] + c * r, t[1] + s * r, t[2] + z]; }, turn);
+  }
+}
+function buildBalance(c, place) {
+  const part = newPart("balance", 9.6, { pivot: place.balance, turns: "balance" }), [low, high] = Z.balance, r = c.balance.radius, steel = shapeIn(part, "levers");
+  ringShape(shapeIn(part, "balance"), r - 0.17, r, low, high, 0.03, 96);
+  ringShape(steel, r - 0.27, r - 0.17, low + 0.01, high - 0.015, 0.01, 96);
+  pushSpokes(steel, 2, 0.05, r - 0.25, 0.10, 0.17, low + 0.05, high - 0.05, 0.03);
+  diskShape(steel, 0.36, low, high + 0.03, 0.04, 36);
+  pushTimingScrews(shapeIn(part, "setting"), 16, r - 0.01, (low + high) / 2);
+  diskShape(steel, 0.42, 0.66, 0.78, 0.03, 36);                                   // roller that carries the ruby pin
+  const pin = []; diskShape(pin, 0.06, 0.42, 0.66, 0.01, 14); placeFlat(shapeIn(part, "jewel"), pin, 0.33, 0);
+  arborShape(shapeIn(part, "pinion"), 0.10, 0, 2.64);
+  return part;
+}
+function buildHairspring(c, place) {
+  const part = newPart("hairspring", 12.6, { pivot: place.balance, winds: true });
+  coilShape(shapeIn(part, "spring"), 0.30, c.hairspringOuter, c.balance.coils, 0.042, Z.hairspring[0], Z.hairspring[1], 0);
+  diskShape(shapeIn(part, "setting"), 0.27, Z.hairspring[0] - 0.05, Z.hairspring[1] + 0.03, 0.04, 28);
+  return part;
+}
+
+/* ---- bridges: the plates that hold the top end of every arbor ---- */
+const BRIDGE_REACH = 9.78;
+// Fingers are drawn running off the plate, then trimmed so their feet follow its round edge.
+function trimToPlate(outline) {
+  const last = outline[outline.length - 1], first = outline[0], squareEnd = [];
+  for (let i = 1; i < 14; i++) squareEnd.push([mix(last[0], first[0], i / 14), mix(last[1], first[1], i / 14)]);
+  const all = outline.concat(squareEnd), isIn = p => Math.hypot(p[0], p[1]) < BRIDGE_REACH;
+  return all.filter((p, i) => isIn(p) || isIn(all[(i + 1) % all.length]) || isIn(all[(i + all.length - 1) % all.length]) || i >= outline.length)
+    .map(p => isIn(p) ? p : polar(Math.atan2(p[1], p[0]), BRIDGE_REACH));
+}
+function footUnder(outline) {                         // the stretch of rim a trimmed finger covers, in degrees
+  const middle = angleTo([0, 0], outline[outline.length - 7]);
+  const spread = outline.filter(p => Math.hypot(p[0], p[1]) > BRIDGE_REACH - 0.02).map(p => { const d = Math.atan2(p[1], p[0]) - middle; return Math.atan2(Math.sin(d), Math.cos(d)); });
+  return [(middle + Math.min(...spread)) / rad(1) + 1, (middle + Math.max(...spread)) / rad(1) - 1];
+}
+function addFinger(part, look, points, levels) {
+  const outline = trimToPlate(fingerOutline(points));
+  addBridge(part, look, outline, levels, [footUnder(outline)]);
+}
+function addBridge(part, look, outline, levels, feet) {
+  plateShape(shapeIn(part, look), outline, levels[0], levels[1], 0.075);
+  feet.forEach(([from, to]) => plateShape(shapeIn(part, look), ringSectorOutline(9.25, 9.72, rad(from), rad(to)), 0, levels[0] + 0.01, 0.005));
+}
+function barrelBridgeOutline() {
+  const lowerEdge = curveThrough([[-9.55, 2.25], [-7.2, 1.8], [-4.4, 1.62], [-2, 1.5], [0, 1.62], [2, 2.45], [4.4, 3.6], [6.6, 3.95], [8.9, 4.1]], 7);
+  return arcPoints(0, 0, 9.8, Math.atan2(4.1, 8.9), Math.atan2(2.25, -9.55), 60).slice(1, -1).concat(lowerEdge);
+}
+function buildBarrelBridge() {
+  const part = newPart("barrel bridge", 10.6);
+  addBridge(part, "bridge", barrelBridgeOutline(), Z.bridge, [[30, 88], [140, 162]]);
+  [[8.15, 4.75, 0.4], [3.4, 8.55, 1.9], [-6.1, 7.05, 2.6], [-8.35, 2.95, 0.9]].forEach(s => screwShape(shapeIn(part, "screw"), s[0], s[1], 0.36, Z.bridge[1], s[2]));
+  return part;
+}
+function buildTrainBridges(place) {
+  const part = newPart("train bridges", 8.4), top = Z.bridge[1], c0 = place.center, third = place.third, fourth = place.fourth;
+  const fingers = [
+    { points: [[-10.6, -0.95, 1.25], [-9.0, -0.7, 1.15], [-7.6, -0.45, 1.0], [-4.6, 0.30, 0.66], [-2.2, 0.38, 0.60], [c0[0], c0[1], 0.72]], screw: [-8.45, -0.6, 1.2] },
+    { points: [[-10.0, -4.2, 1.2], [-8.5, -3.8, 1.1], [-7.1, -3.45, 0.95], [-4.9, -2.7, 0.60], [-3.4, -2.55, 0.56], [third[0], third[1], 0.66]], screw: [-7.8, -3.6, 0.3] },
+    { points: [[-6.6, -8.6, 1.2], [-5.4, -7.7, 1.1], [-4.4, -7.0, 0.95], [-2.6, -5.9, 0.58], [-1.2, -5.2, 0.54], [fourth[0], fourth[1], 0.64]], screw: [-4.95, -7.25, 2.2] }
+  ];
+  fingers.forEach(f => { addFinger(part, "bridge", f.points, Z.bridge); screwShape(shapeIn(part, "screw"), f.screw[0], f.screw[1], 0.34, top, f.screw[2]); });
+  [[place.center, 0.24], [place.third, JEWEL_R], [place.fourth, JEWEL_R]].forEach(([p, r]) => jewelShapes(shapeIn(part, "setting"), shapeIn(part, "jewel"), p[0], p[1], r, top));
+  return part;
+}
+function buildEscapeBridge(place) {
+  const part = newPart("escape bridge", 6.9), top = Z.escapeBridge[1], e = place.escape;
+  addFinger(part, "bridge", [[4.1, -10.4, 1.15], [3.65, -8.8, 1.0], [3.3, -7.6, 0.8], [2.7, -6.2, 0.45], [e[0], e[1], 0.44]], Z.escapeBridge);
+  screwShape(shapeIn(part, "screw"), 3.45, -8.1, 0.30, top, 0.7);
+  jewelShapes(shapeIn(part, "setting"), shapeIn(part, "jewel"), e[0], e[1], 0.14, top);
+  return part;
+}
+// The hairspring's outer end is pinned to a steel post hanging from an arm of the cock.
+function addHairspringStud(part, middle) {
+  const end = add2(middle, [CALIBER.hairspringOuter, 0]), post = [];
+  plateShape(shapeIn(part, "levers"), fingerOutline([[middle[0] + 1.1, middle[1] - 0.25, 0.16], [middle[0] + 1.6, middle[1] - 0.12, 0.14], [end[0], end[1], 0.17]]), Z.cock[0] - 0.02, Z.cock[0] + 0.14, 0.03);
+  diskShape(post, 0.09, Z.hairspring[0] - 0.04, Z.cock[0], 0.01, 16); placeFlat(shapeIn(part, "levers"), post, end[0], end[1]);
+}
+function buildBalanceCock(place) {
+  const part = newPart("balance cock", 15.2), top = Z.cock[1], b = place.balance;
+  const points = [[9.9, -4.7, 1.45], [8.9, -4.4, 1.3], [8.2, -4.2, 1.1], [7.3, -3.85, 0.7], [6.6, -3.6, 0.85], [b[0], b[1], 1.45]];
+  addFinger(part, "cock", points, Z.cock);
+  screwShape(shapeIn(part, "screw"), 8.55, -4.3, 0.38, top, 1.1);
+  jewelShapes(shapeIn(part, "setting"), shapeIn(part, "jewel"), b[0], b[1], 0.22, top);
+  addHairspringStud(part, b);
+  return part;
+}
+// The click is the little catch that stops the ratchet wheel from running back and letting the mainspring go.
+function addClick(part, ratchet, ratchetRadius) {
+  const [low, high] = Z.winding, tip = add2(ratchet, polar(rad(-22), ratchetRadius)), pivot = add2(tip, [1.0, -0.42]);
+  plateShape(shapeIn(part, "winding"), fingerOutline([[pivot[0] + 0.1, pivot[1] - 0.04, 0.27], [pivot[0], pivot[1], 0.27], [mix(pivot[0], tip[0], 0.6), mix(pivot[1], tip[1], 0.6), 0.16], [tip[0], tip[1], 0.05]]), low, high - 0.02, 0.03);
+  screwShape(shapeIn(part, "screw"), pivot[0], pivot[1], 0.2, high - 0.02, 0.5);
+}
+function buildWindingWheels(c, place) {
+  const part = newPart("winding wheels", 12.9), steel = shapeIn(part, "winding"), [low, high] = Z.winding;
+  [[c.winding.ratchet, place.barrel, 0, 0.62], [c.winding.crown, place.crownWheel, 1, 0.46]].forEach(([teeth, at, isDriven, screw]) => {
+    const wheel = [], heading = angleTo(place.barrel, place.crownWheel);
+    toothedRing(wheel, gearOutline(teeth, c.winding.module, RATCHET_TOOTH), screw * 0.8, low, high, 0.03);
+    placeFlat(steel, wheel, at[0], at[1], isDriven ? meshed(c.winding.ratchet, 0, teeth, heading) : 0);
+    screwShape(shapeIn(part, "screw"), at[0], at[1], screw, high, 0.8 + isDriven);
+  });
+  addClick(part, place.barrel, pitchRadius(c.winding.ratchet, c.winding.module));
+  return part;
+}
+
+/* ---- dial side ---- */
+function buildMotionWorks(c, place, start) {
+  const m = c.motion, cannon = newPart("cannon pinion", -2.2, { turns: "center" });
+  const minute = newPart("minute wheel", -3.4, { pivot: place.minute, turns: "minute" }), hour = newPart("hour wheel", -4.8, { turns: "hourWheel" });
+  pinionShape(shapeIn(cannon, "pinion"), m.cannon, m.module, Z.cannon[0], Z.cannon[1]);
+  arborShape(shapeIn(cannon, "pinion"), 0.16, -2.42, -0.95);
+  spokedWheel(shapeIn(minute, "wheel"), m.minuteWheel, m.module, Z.cannon[0], Z.cannon[1], 4);
+  pinionShape(shapeIn(minute, "pinion"), m.minutePinion, m.module, Z.minutePinion[0], Z.minutePinion[1]);
+  spokedWheel(shapeIn(hour, "wheel"), m.hourWheel, m.module, Z.hourWheel[0], Z.hourWheel[1], 4);
+  arborShape(shapeIn(hour, "wheel"), 0.28, -2.3, -1.4);
+  return [cannon, minute, hour];
+}
+function buildDial() {
+  const part = newPart("dial", -6.6), z = Z.dial, rim = PLATE_RADIUS - 0.1;
+  latheShape(shapeIn(part, "dial"), [[0, z], [rim - 0.2, z], [rim - 0.03, z + 0.03], [rim, z + 0.08]], 96);
+  latheShape(shapeIn(part, "dialBack"), [[rim, z + 0.08], [rim, z + 0.14], [0, z + 0.14]], 96);
+  return part;
+}
+// Spade hands are drawn pointing to 12, then flattened into sheet steel facing the dial side.
+function handShape(shape, outline, z) {
+  const sheet = []; plateShape(sheet, outline, 0, 0.12, 0.05);
+  const over = v => [-v[0], v[1], -v[2]];
+  placeShape(shape, sheet, p => { const q = over(p); return [q[0], q[1], q[2] + z]; }, over);
+}
+function spadeOutline(length, spadeAt, spadeWidth, stem) {
+  const half = [[stem * 1.5, 0.3], [stem, 0.9], [stem * 0.8, spadeAt - 0.75], [stem * 1.7, spadeAt - 0.62], [stem * 0.8, spadeAt - 0.48],
+    [spadeWidth * 0.7, spadeAt - 0.2], [spadeWidth, spadeAt + 0.12], [spadeWidth * 0.78, spadeAt + 0.45], [spadeWidth * 0.28, spadeAt + 0.8], [stem * 0.55, spadeAt + 1.15]];
+  const smoothHalf = curveThrough(half, 5);
+  return smoothHalf.concat([[0, length]], smoothHalf.map(p => [-p[0], p[1]]).reverse());
+}
+function buildHands(place) {
+  const hour = newPart("hour hand", -8.6, { turns: "hourHand" }), minute = newPart("minute hand", -9.8, { turns: "minuteHand" });
+  const second = newPart("second hand", -9.0, { pivot: place.fourth, turns: "secondHand" });
+  handShape(shapeIn(hour, "hands"), spadeOutline(5.5, 3.9, 0.62, 0.13), Z.hourHand); diskShape(shapeIn(hour, "hands"), 0.46, Z.hourHand - 0.09, Z.hourHand + 0.05, 0.02, 32);
+  handShape(shapeIn(minute, "hands"), spadeOutline(8.1, 6.0, 0.46, 0.11), Z.minuteHand); diskShape(shapeIn(minute, "hands"), 0.38, Z.minuteHand - 0.14, Z.minuteHand + 0.05, 0.02, 32);
+  handShape(shapeIn(second, "hands"), [[0.05, -0.75], [0.04, 0], [0.018, 1.95], [-0.018, 1.95], [-0.04, 0], [-0.05, -0.75]], Z.secondHand);
+  diskShape(shapeIn(second, "hands"), 0.17, Z.secondHand - 0.1, Z.secondHand + 0.05, 0.02, 24);
+  return [hour, minute, second];
+}
+
+/* ---- case ---- */
+function crownOutline(z0, z1) { return [[0, z0], [0.95, z0], [1.28, z0 + 0.22], [1.36, z0 + 0.6], [1.30, z1 - 0.35], [0.95, z1 - 0.06], [0, z1]]; }
+function buildCase() {
+  const part = newPart("case", -13.8), band = shapeIn(part, "case"), neck = [], crown = [], flutes = [];
+  latheShape(band, [[10.0, -2.72], [11.15, -2.78], [11.6, -2.4], [11.86, -1.7], [11.95, -0.8], [11.95, 0.8], [11.86, 1.7], [11.6, 2.4], [11.15, 2.82], [10.7, 2.95], [10.3, 2.86], [10.05, 2.6], [10.0, 2.3], [10.0, -2.72]], 180);
+  latheShape(neck, [[1.5, 11.5], [1.35, 11.9], [0.95, 12.3], [0.86, 12.8], [1.0, 13.0], [1.0, 13.2], [0, 13.2]], 48);
+  latheShape(crown, crownOutline(13.25, 15.05), 64);
+  for (let i = 0; i < 28; i++) { const rib = []; latheShape(rib, [[0, 13.55], [0.09, 13.62], [0.10, 14.5], [0, 14.62]], 8); placeFlat(flutes, rib, 1.31 * Math.cos(TAU * i / 28), 1.31 * Math.sin(TAU * i / 28)); }
+  [neck, crown, flutes].forEach(shape => placeUpright(shapeIn(part, "crown"), shape));
+  bentBar(shapeIn(part, "crown"), arcPoints(0, 14.6, 2.75, rad(-42), rad(222), 60).map(p => [p[0], 14.6 + (p[1] - 14.6) * 0.92]), 0.32, 16);
+  [[-42, 1], [222, -1]].forEach(([angle, side]) => { const end = arcPoints(0, 14.6, 2.75, rad(angle), rad(angle), 1)[0];
+    bentBar(shapeIn(part, "crown"), [[end[0], 14.6 + (end[1] - 14.6) * 0.92], [side * 1.4, 12.42], [side * 0.7, 12.42]], 0.32, 16); });
+  return part;
+}
+function buildBezel() {
+  const part = newPart("bezel", -17.6);
+  latheShape(shapeIn(part, "bezel"), [[9.72, -3.15], [9.95, -3.42], [10.35, -3.5], [10.8, -3.38], [11.1, -3.1], [11.15, -2.8], [9.75, -2.8], [9.72, -3.15]], 160);
+  latheShape(shapeIn(part, "crystal"), [[0, -3.98], [3, -3.93], [6, -3.78], [8.2, -3.55], [9.4, -3.3], [9.85, -3.1]], 96);
+  return part;
+}
+
+function buildWatch(c) {
+  const place = layOut(c), start = mechanismAt(c, place, 0);
+  return [buildMainPlate(place), ...buildBarrel(c, place), ...buildTrain(c, place), buildEscapeWheel(c, place, start), buildFork(c, place),
+    buildEscapeBridge(place), buildBalance(c, place), buildHairspring(c, place), buildBarrelBridge(), buildTrainBridges(place), buildBalanceCock(place),
+    buildWindingWheels(c, place), ...buildMotionWorks(c, place, start), buildDial(), ...buildHands(place), buildCase(), buildBezel()];
+}
+
+/* =====================================================================
+   DRAWN SURFACES: the enamel dial and the engraving on the bridges.
+   Both are painted once on a hidden canvas and handed to the graphics chip.
+   ===================================================================== */
+const DRAWN_SIZE = 2048, DRAWN_SPAN = 20;     // the canvas covers 20 watch units, edge to edge
+const pixels = units => units * DRAWN_SIZE / DRAWN_SPAN;
+const NUMERALS = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+
+function blankCanvas(color) {
+  const canvas = document.createElement("canvas"); canvas.width = canvas.height = DRAWN_SIZE;
+  const ink = canvas.getContext("2d");
+  ink.fillStyle = color; ink.fillRect(0, 0, DRAWN_SIZE, DRAWN_SIZE);
+  ink.translate(DRAWN_SIZE / 2, DRAWN_SIZE / 2);
+  return { canvas, ink };
+}
+function drawTick(ink, turn, from, to, width) {
+  ink.save(); ink.rotate(turn); ink.lineWidth = pixels(width);
+  ink.beginPath(); ink.moveTo(0, -pixels(from)); ink.lineTo(0, -pixels(to)); ink.stroke(); ink.restore();
+}
+function drawTrack(ink, count, inner, outer, everyFifth) {
+  for (let i = 0; i < count; i++) drawTick(ink, TAU * i / count, inner, outer, i % 5 === 0 ? everyFifth : everyFifth * 0.35);
+  [inner, outer].forEach(r => { ink.lineWidth = pixels(0.025); ink.beginPath(); ink.arc(0, 0, pixels(r), 0, TAU); ink.stroke(); });
+}
+function drawNumerals(ink, radius, height) {
+  ink.font = "600 " + pixels(height) + "px 'Playfair Display', serif"; ink.textAlign = "center"; ink.textBaseline = "middle";
+  NUMERALS.forEach((numeral, hour) => {
+    if (hour === 6) return;                     // the seconds dial sits here
+    ink.save(); ink.rotate(TAU * hour / 12); ink.translate(0, -pixels(radius)); ink.scale(0.78, 1.12);
+    ink.fillText(numeral, 0, 0); ink.restore();
+  });
+}
+function drawSecondsDial(ink, y) {
+  ink.save(); ink.translate(0, pixels(y));
+  const recess = ink.createRadialGradient(0, 0, pixels(2.3), 0, 0, pixels(2.62));
+  recess.addColorStop(0, "#efefec"); recess.addColorStop(0.75, "#cfcfcb"); recess.addColorStop(1, "#f7f7f4");
+  ink.fillStyle = recess; ink.beginPath(); ink.arc(0, 0, pixels(2.62), 0, TAU); ink.fill();
+  ink.fillStyle = "#121316"; drawTrack(ink, 60, 1.95, 2.2, 0.055);
+  ink.font = "600 " + pixels(0.42) + "px 'Playfair Display', serif";
+  [60, 10, 20, 30, 40, 50].forEach((n, i) => { const [x, up] = polar(Math.PI / 2 - TAU * i / 6, 1.6); ink.fillText(n, pixels(x), -pixels(up)); });
+  ink.restore();
+}
+function paintDial() {
+  const { canvas, ink } = blankCanvas("#f7f7f4");
+  ink.strokeStyle = ink.fillStyle = "#121316";
+  drawTrack(ink, 60, 8.75, 9.2, 0.13);
+  drawNumerals(ink, 7.45, 1.75);
+  ink.font = "italic 600 " + pixels(0.95) + "px 'Playfair Display', serif"; ink.fillText(MAKER.name, 0, -pixels(3.7));
+  ink.font = "500 " + pixels(0.44) + "px 'Cormorant Garamond', serif"; ink.fillText(MAKER.town.toUpperCase(), 0, -pixels(2.85));
+  drawSecondsDial(ink, CALIBER.fourth.belowCenter);
+  return canvas;
+}
+
+/* ---- engraving: black is untouched metal, white is a deep cut ---- */
+// One scroll: a spiral that thickens toward its outside, with small leaves along its back.
+function engraveScroll(ink, x, y, size, heading, side) {
+  ink.save(); ink.translate(pixels(x), -pixels(y)); ink.rotate(-heading); ink.scale(1, -side);
+  const spot = k => polar(k * TAU * 1.35, size * (1 - k * 0.86));
+  for (let i = 0; i < 40; i++) {
+    const a = spot(i / 40), b = spot((i + 1) / 40);
+    ink.lineWidth = pixels(size * mix(0.13, 0.05, i / 40));
+    ink.beginPath(); ink.moveTo(pixels(a[0]), pixels(a[1])); ink.lineTo(pixels(b[0]), pixels(b[1])); ink.stroke();
+  }
+  for (let i = 0; i < 7; i++) {
+    const base = spot(i / 16), out = Math.atan2(base[1], base[0]), tip = add2(base, polar(out + 0.9, size * (0.42 - i * 0.03))), bend = add2(base, polar(out + 0.1, size * 0.3));
+    ink.lineWidth = pixels(size * 0.05);
+    ink.beginPath(); ink.moveTo(pixels(base[0]), pixels(base[1])); ink.quadraticCurveTo(pixels(bend[0]), pixels(bend[1]), pixels(tip[0]), pixels(tip[1])); ink.stroke();
+  }
+  ink.beginPath(); ink.arc(...spot(1).map(pixels), pixels(size * 0.09), 0, TAU); ink.fill();
+  ink.restore();
+}
+function engraveCock(ink, at) {
+  for (let i = 0; i < 6; i++) { const a = TAU * i / 6, p = add2(at, polar(a, 0.90)); engraveScroll(ink, p[0], p[1], 0.30, a, 1); }
+  [0.52, 1.30].forEach(r => { ink.lineWidth = pixels(0.035); ink.beginPath(); ink.arc(pixels(at[0]), -pixels(at[1]), pixels(r), 0, TAU); ink.stroke(); });
+  engraveScroll(ink, 7.45, -3.55, 0.22, 2.2, 1); engraveScroll(ink, 7.62, -4.30, 0.24, -1.6, -1);
+}
+function engraveWords(ink, words, x, y, height, style, angle) {
+  ink.save(); ink.translate(pixels(x), -pixels(y)); ink.rotate(-(angle || 0));
+  ink.font = style + " " + pixels(height) + "px 'Playfair Display', serif"; ink.textAlign = "center"; ink.textBaseline = "middle";
+  ink.fillText(words, 0, 0); ink.restore();
+}
+function engraveBridges(ink) {
+  engraveWords(ink, MAKER.name, 4.75, 6.25, 1.15, "italic 700", -0.12);
+  engraveWords(ink, MAKER.town, 5.15, 5.05, 0.62, "italic 500", -0.12);
+  engraveWords(ink, MAKER.number, -6.75, 4.55, 0.62, "italic 500", 0.35);
+  engraveScroll(ink, -7.1, 3.0, 0.42, 0.2, 1); engraveScroll(ink, -5.75, 2.75, 0.34, 2.6, -1);
+  engraveScroll(ink, 2.75, 4.75, 0.38, 0.6, 1); engraveScroll(ink, 1.6, 9.0, 0.3, 0, 1);
+  engraveScroll(ink, -6.5, -0.15, 0.34, 0.2, 1); engraveScroll(ink, -6.0, -3.05, 0.30, 0.4, 1); engraveScroll(ink, -3.6, -6.5, 0.28, 0.6, 1);
+}
+function paintEngraving(place) {
+  const { canvas, ink } = blankCanvas("#000");
+  ink.strokeStyle = ink.fillStyle = "#fff"; ink.lineCap = "round";
+  engraveBridges(ink); engraveCock(ink, place.balance);
+  return canvas;
+}
+
+/* =====================================================================
+   SHADERS: small programs that run on the graphics chip.
+   PART draws metal. DEPTH records what the lamp and an overhead view can
+   see, for shadows. The rest turn the finished picture into a photograph.
+   ===================================================================== */
+const PART_VERTEX = `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in float aAlong;
+uniform mat4 uSeen, uTurn, uPart; uniform float uWind;
+out vec3 vWorld, vNormal, vWatch, vOwn, vFlat;
+void main(){
+  float a = uWind * (1.0 - aAlong), c = cos(a), s = sin(a);      // a hairspring winds most at its middle
+  mat3 wind = mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0);
+  vec4 inWatch = uPart * vec4(wind * aPos, 1.0), world = uTurn * inWatch;
+  vFlat = mat3(uPart) * wind * aNormal; vNormal = mat3(uTurn) * vFlat;
+  vWorld = world.xyz; vWatch = inWatch.xyz; vOwn = aPos;
+  gl_Position = uSeen * world;
+}`;
+
+const DEPTH_VERTEX = `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=2) in float aAlong;
+uniform mat4 uSeen, uPart; uniform float uWind;
+void main(){ float a = uWind * (1.0 - aAlong), c = cos(a), s = sin(a);
+  gl_Position = uSeen * uPart * vec4(mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0) * aPos, 1.0); }`;
+const DEPTH_FRAGMENT = `#version 300 es
+precision mediump float; void main(){}`;
+
+const NOISE_SIZE = 256, LAST_BLUR = 5, STUDIO_BRIGHTEST = 8;
+const STUDIO_FRAGMENT = `#version 300 es
+precision highp float; in vec2 vAt; out vec4 outColor; uniform vec3 uAhead, uAcross, uDown; uniform float uBlur;
+/* The studio the watch is photographed in: five soft lamps around a dark green room. */
+float lamp(vec3 d, vec3 toward, vec3 side, vec3 up, vec2 size, float blur){
+  float ahead = dot(d, toward); if (ahead <= 0.02) return 0.0;
+  vec2 at = abs(vec2(dot(d, side), dot(d, up)) / ahead); float edge = 0.05 + blur * 1.5;
+  vec2 inside = 1.0 - smoothstep(max(size - edge, vec2(-0.2)), size + edge, at);
+  vec2 spread = size / (size + edge * 0.55);
+  return inside.x * inside.y * spread.x * spread.y;
+}
+const vec3 KEY = vec3(-0.4767, 0.6674, 0.5721), KEY_SIDE = vec3(0.8137, 0.5812, 0.0), KEY_UP = vec3(-0.3325, 0.4655, -0.8202);
+vec3 room(vec3 d){
+  vec3 c = mix(vec3(0.020, 0.034, 0.026), vec3(0.20, 0.19, 0.16), smoothstep(-0.7, 0.9, d.y));
+  float front = max(d.z, 0.0);
+  return c + vec3(0.62, 0.53, 0.41) * front * front * smoothstep(-0.25, 0.75, d.y * 0.8 - d.x * 0.6 + 0.12 * sin(d.x * 7.0));   // a broad dim card behind the camera
+}
+vec4 paintedStudio(vec3 d, float blur){
+  vec3 c = room(d);
+  c += vec3(2.3, 2.7, 3.1) * lamp(d, vec3(0.9285, 0.0, 0.3714), vec3(-0.3714, 0.0, 0.9285), vec3(0,1,0), vec2(0.13, 1.1), blur);
+  c += vec3(3.6, 2.6, 1.6) * lamp(d, vec3(-0.8944, -0.1, -0.4358), vec3(-0.4380, 0.0, 0.8990), vec3(0,1,0), vec2(0.22, 0.9), blur);
+  c += vec3(1.1, 0.95, 0.7) * lamp(d, vec3(0.1961, -0.9806, 0.0), vec3(0.9806, 0.1961, 0.0), vec3(0,0,1), vec2(0.8, 0.5), blur);
+  c += vec3(1.7, 1.5, 1.2) * smoothstep(-0.75, 0.7, d.x) * lamp(d, vec3(0.0, 0.5300, -0.8480), vec3(1,0,0), vec3(0.0, 0.8480, 0.5300), vec2(1.1, 0.42), blur + 0.12);   // a sheet of light behind, for the parts lying flat
+  return vec4(c, lamp(d, KEY, KEY_SIDE, KEY_UP, vec2(0.62, 0.36), blur));
+}
+void main(){
+  vec2 p = vAt * 2.0 - 1.0; vec4 c = paintedStudio(normalize(uAhead + uAcross * p.x + uDown * p.y), uBlur);
+  outColor = sqrt(c / ${STUDIO_BRIGHTEST}.0);                  // stored as a square root, which keeps the dark end smooth
+}`;
+
+const PICK_FRAGMENT = `#version 300 es
+precision mediump float; uniform float uNumber; out vec4 outColor; void main(){ outColor = vec4(uNumber / 255.0, 0.0, 0.0, 1.0); }`;
+
+const PART_FRAGMENT = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D; precision highp samplerCube;
+in vec3 vWorld, vNormal, vWatch, vOwn, vFlat; out vec4 outColor;
+uniform mat4 uTurn, uLampSeen, uTopSeen; uniform float uShade, uLampNudge;
+uniform vec3 uEye, uMetal; uniform vec2 uPivot;
+uniform float uRough, uPatina, uEngraved, uTopRange, uLampTexel; uniform int uFinish;
+uniform samplerCube uStudio; uniform sampler2D uLampDepth, uTopDepth, uDial, uEngraving, uNoise;
+const float PI = 3.14159265;
+
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); return textureLod(uNoise, (i + f + 0.5) / ${NOISE_SIZE}.0, 0.0).r; }
+
+const vec3 KEY = vec3(-0.4767, 0.6674, 0.5721);
+/* What a surface sees when it looks in direction d. The room was painted once into a six-sided picture, sharp to blurry. */
+vec3 studio(vec3 d, float blur, float lampSeen){
+  vec4 c = textureLod(uStudio, d, ${LAST_BLUR}.0 * sqrt(clamp(blur, 0.0, 1.0))); c *= c * ${STUDIO_BRIGHTEST}.0;
+  return c.rgb + vec3(4.9, 4.3, 3.5) * lampSeen * c.a;       // the main lamp is kept apart, so shadows can switch it off
+}
+vec3 softLight(vec3 n, float lampSeen){            // light on something that does not reflect, like enamel
+  return vec3(0.17, 0.18, 0.17) * (0.6 + 0.4 * n.y) + vec3(0.95, 0.87, 0.75) * lampSeen * max(dot(n, KEY), 0.0)
+    + vec3(0.16, 0.19, 0.22) * max(dot(n, vec3(0.93, 0.0, 0.37)), 0.0) + vec3(0.26, 0.24, 0.20) * max(n.z, 0.0);
+}
+
+const mat2 NEXT_TURN = mat2(-0.7374, 0.6755, -0.6755, -0.7374);      // a fixed 2.4 radian turn: spreads the samples evenly
+float lampReach(){
+  vec3 at = (uLampSeen * vec4(vWatch + normalize(vFlat) * uLampNudge, 1.0)).xyz * 0.5 + 0.5; float seen = 0.0;
+  float turn = hash(gl_FragCoord.xy) * 6.283; vec2 toward = vec2(cos(turn), sin(turn));
+  for (int i = 0; i < 5; i++){ toward = NEXT_TURN * toward; float r = sqrt((float(i) + 0.5) / 5.0) * 2.6 * uLampTexel;
+    seen += step(at.z - 0.0006, texture(uLampDepth, at.xy + toward * r).r); }
+  return seen / 5.0;
+}
+/* How boxed-in a spot is: looks at an overhead height map and counts taller neighbors. */
+float openSky(){
+  if (vFlat.z < -0.3) return 1.0;
+  vec3 at = (uTopSeen * vec4(vWatch, 1.0)).xyz * 0.5 + 0.5; float shut = 0.0, turn = hash(gl_FragCoord.yx) * 6.283; vec2 toward = vec2(cos(turn), sin(turn));
+  for (int i = 0; i < 6; i++){ toward = NEXT_TURN * toward; float k = (float(i) + 0.5) / 6.0;
+    float above = (at.z - texture(uTopDepth, at.xy + toward * (0.004 + 0.052 * k)).r) * uTopRange;
+    shut += smoothstep(0.03, 0.30, above) / (1.0 + above * above * 0.35); }
+  return 1.0 - 0.80 * shut / 6.0;
+}
+
+/* Surface patterns. Each answers: which way do the fine scratches run, how far do
+   they smear a reflection, and how is the surface tipped. */
+struct Surface { vec2 grain; float smear; vec2 tip; };
+vec2 across(vec2 v){ return vec2(-v.y, v.x); }
+Surface turned(vec2 fromMiddle){
+  float r = length(fromMiddle); vec2 out_ = fromMiddle / max(r, 1e-3);
+  return Surface(across(out_), 0.24, out_ * (noise(vec2(r * 46.0, 3.0)) - 0.5) * 0.10);
+}
+Surface sunray(vec2 fromMiddle){
+  float r = length(fromMiddle); vec2 out_ = fromMiddle / max(r, 1e-3), own = normalize(vOwn.xy + 1e-5);
+  float streak = noise(vec2(atan(own.y, own.x) * 70.0, 1.0)) - 0.5;
+  return Surface(normalize(out_ + across(out_) * r * 0.16), 0.30, across(out_) * streak * 0.12);
+}
+Surface stripes(vec2 at){
+  vec2 along = normalize(vec2(0.42, 1.0)), over = vec2(along.y, -along.x); float w = dot(at, over) / 0.86, k = fract(w) - 0.5;
+  vec2 cutter = normalize(along + over * k * 1.5);
+  return Surface(cutter, 0.16, over * (k * 0.34 + (noise(vec2(dot(at, over) * 60.0, dot(at, along) * 2.0)) - 0.5) * 0.05));
+}
+Surface perlage(vec2 at){
+  vec2 step_ = vec2(0.50, 0.42), local = vec2(9), base = floor(at / step_);      // overlapping spots, each pressed over the last
+  for (int y = 1; y >= -1; y--) for (int x = 1; x >= -1; x--){
+    vec2 cell = base + vec2(x, y), middle = (cell + vec2(0.5 * mod(cell.y, 2.0) + 0.25, 0.5)) * step_;
+    if (length(at - middle) < 0.36){ local = at - middle; y = -2; break; }
+  }
+  float r = length(local); vec2 out_ = local / max(r, 1e-3);
+  return Surface(across(out_), 0.55, out_ * (0.06 + (noise(vec2(r * 60.0, base.y)) - 0.5) * 0.08));
+}
+Surface plain(){ return Surface(vec2(1, 0), 0.0, vec2(0)); }
+Surface surfaceAt(vec2 at){
+  if (abs(vFlat.z) < 0.9) return plain();
+  if (uFinish == 2) return turned(at - uPivot);
+  if (uFinish == 3) return stripes(at);
+  if (uFinish == 4) return perlage(at);
+  if (uFinish == 5) return sunray(at - uPivot);
+  if (uFinish == 1) return Surface(vec2(1, 0), 0.0, (vec2(noise(at * 38.0), noise(at * 38.0 + 9.0)) - 0.5) * 0.16);
+  return plain();
+}
+
+vec2 drawnSpot(vec2 at){ return at / ${DRAWN_SPAN.toFixed(1)} + 0.5; }
+vec3 engraving(){                                   // x and y tip the surface, z is how deep the cut is
+  if (uEngraved < 0.5 || vFlat.z < 0.9) return vec3(0);
+  vec2 at = drawnSpot(vWatch.xy); float e = 1.0 / ${DRAWN_SIZE.toFixed(1)};
+  float l = texture(uEngraving, at - vec2(e, 0)).r, r = texture(uEngraving, at + vec2(e, 0)).r;
+  float d = texture(uEngraving, at - vec2(0, e)).r, u = texture(uEngraving, at + vec2(0, e)).r;
+  return vec3((r - l) * 0.75, (u - d) * 0.75, (l + r + d + u) * 0.25);
+}
+vec3 coinEdge(vec3 n){                              // fine upright ridges around the case band
+  if (uFinish != 8 || abs(vFlat.z) > 0.25) return n;
+  float fade = 1.0 - smoothstep(1.15, 1.35, abs(vOwn.z)), ridge = cos(atan(vOwn.y, vOwn.x) * 220.0);
+  return normalize(n + mat3(uTurn) * vec3(across(normalize(vOwn.xy)), 0.0) * ridge * 0.34 * fade);
+}
+
+vec3 metalReflection(vec3 n, vec3 view, Surface s, float rough, float lampSeen){
+  if (s.smear == 0.0) return studio(reflect(-view, n), rough, lampSeen);
+  vec3 grain = mat3(uTurn) * vec3(s.grain, 0.0), side = normalize(cross(n, grain)), sum = vec3(0);
+  for (int i = -1; i <= 1; i++) sum += studio(reflect(-view, normalize(n + side * float(i) * 0.8 * s.smear)), rough + s.smear * 0.27, lampSeen);
+  return sum / 3.0;
+}
+vec3 aged(vec3 metal, float open, float bevel){     // old brass darkens in corners and stays bright where fingers rub
+  float cloud = noise(vWatch.xy * 0.9 + 4.0) * 0.6 + noise(vWatch.xy * 3.7) * 0.4;
+  float dark = uPatina * clamp(0.75 * (1.0 - open) + 0.75 * smoothstep(0.45, 0.85, cloud), 0.0, 1.0) * (1.0 - bevel);
+  return metal * mix(vec3(1), vec3(0.42, 0.30, 0.20), dark);
+}
+vec3 metalColor(vec3 n, vec3 view, float open, float lampSeen){
+  Surface s = surfaceAt(vWatch.xy); vec3 cut = engraving();
+  float bevel = smoothstep(0.25, 0.5, abs(vFlat.z)) * (1.0 - smoothstep(0.85, 0.97, abs(vFlat.z)));
+  vec3 bent = normalize(coinEdge(n) + mat3(uTurn) * vec3(s.tip - cut.xy, 0.0));
+  float rough = mix(uRough * (0.85 + 0.4 * noise(vWatch.xy * 7.0)), 0.05, bevel) + cut.z * 0.2;
+  float facing = pow(1.0 - clamp(dot(bent, view), 0.0, 1.0), 5.0);
+  vec3 tint = mix(aged(uMetal, open, bevel), vec3(1), facing * 0.7);
+  return tint * metalReflection(bent, view, s, rough, lampSeen) * mix(1.0, open, 0.85) * (1.0 - 0.72 * cut.z);
+}
+float glaze(vec3 n, vec3 view){ return 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(n, view)), 0.0, 1.0), 5.0); }
+vec3 enamelColor(vec3 n, vec3 view, float lampSeen){
+  vec3 ink = texture(uDial, vec2(1.0 - drawnSpot(vOwn.xy).x, drawnSpot(vOwn.xy).y)).rgb;
+  return ink * uMetal * softLight(n, lampSeen) + studio(reflect(-view, n), uRough, lampSeen) * glaze(n, view) * 0.8;
+}
+vec3 rubyColor(vec3 n, vec3 view, float lampSeen){
+  vec3 through = refract(-view, n, 0.565);
+  vec3 glow = uMetal * (studio(-reflect(through, vec3(n.xy, -n.z)), 0.5, 1.0) * 0.55 + 0.30);
+  return glow + studio(reflect(-view, n), uRough, lampSeen) * (glaze(n, view) + 0.05);
+}
+
+void main(){
+  vec3 n = normalize(vNormal), view = normalize(uEye - vWorld);
+  if (uFinish == 9){ float g = glaze(n, view); vec3 shine = uMetal * studio(reflect(-view, n), uRough, 1.0) * g; outColor = vec4(shine / (1.0 + max(shine.r, max(shine.g, shine.b))), g * 0.5); return; }
+  float lampSeen = lampReach(), open = openSky(); vec3 c;
+  if (uFinish == 6) c = enamelColor(n, view, lampSeen);
+  else if (uFinish == 7) c = rubyColor(n, view, lampSeen);
+  else c = metalColor(n, view, open, lampSeen);
+  c *= uShade;                                                    // everything but the part you tapped goes dim
+  c *= 1.0 + (hash(gl_FragCoord.xy + 7.0) - 0.5) * 0.012;           // hides faint color steps on the white dial
+  outColor = vec4(c / (1.0 + max(c.r, max(c.g, c.b))), 1.0);     // squeezed so bright edges blend smoothly; undone in PHOTO
+}`;
+
+const SCREEN_VERTEX = `#version 300 es
+out vec2 vAt; void main(){ vAt = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(vAt * 2.0 - 1.0, 0.0, 1.0); }`;
+
+// The workbench behind the watch: green baize under one warm lamp.
+const BENCH_FRAGMENT = `#version 300 es
+precision highp float; in vec2 vAt; out vec4 outColor; uniform vec2 uShape; uniform float uJitter;
+void main(){
+  vec2 p = (vAt - 0.5) * uShape; float pool = exp(-dot(p - vec2(-0.10, 0.16), p - vec2(-0.10, 0.16)) * 3.2);
+  vec3 c = mix(vec3(0.0016, 0.0058, 0.0044), vec3(0.020, 0.054, 0.040), pool);
+  float jitter = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;      // hides bands on phones limited to 8-bit color
+  outColor = vec4(c / (1.0 + c.g) * (1.0 + jitter * 0.03) + jitter * uJitter, 1.0);
+}`;
+
+const SHRINK_FRAGMENT = `#version 300 es
+precision highp float; precision highp sampler2D; in vec2 vAt; out vec4 outColor; uniform sampler2D uPicture; uniform vec2 uStep; uniform float uOnlyBright;
+vec3 at(vec2 o){ return texture(uPicture, vAt + o * uStep).rgb; }
+void main(){
+  vec3 c = (at(vec2(-1,-1)) + at(vec2(1,-1)) + at(vec2(-1,1)) + at(vec2(1,1)) + at(vec2(0,0)) * 2.0 + (at(vec2(-2,0)) + at(vec2(2,0)) + at(vec2(0,-2)) + at(vec2(0,2))) * 0.5) / 8.0;
+  float peak = max(c.r, max(c.g, c.b));
+  outColor = vec4(c * mix(1.0, smoothstep(0.66, 0.88, peak), uOnlyBright), 1.0);
+}`;
+
+const PHOTO_FRAGMENT = `#version 300 es
+precision highp float; precision highp sampler2D; in vec2 vAt; out vec4 outColor;
+uniform sampler2D uPicture, uGlintA, uGlintB, uGlintC;
+vec3 film(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+float speck(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec3 c = texture(uPicture, vAt).rgb; c /= max(1.0 - max(c.r, max(c.g, c.b)), 0.02);
+  c += texture(uGlintA, vAt).rgb * 0.10 + texture(uGlintB, vAt).rgb * 0.13 + texture(uGlintC, vAt).rgb * 0.15;
+  vec2 p = vAt - 0.5; c *= 1.0 - dot(p, p) * 0.55;
+  c = pow(film(c * 0.92), vec3(1.0 / 2.2));
+  outColor = vec4(c + (speck(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);     // half a color step of jitter hides banding in the dark green
+}`;
+
+/* =====================================================================
+   DRAWING
+   ===================================================================== */
+const stage = document.getElementById("stage");
+const LAMP_FROM = [-0.4767, 0.6674, 0.5721];       // same direction as KEY in the shader
+const LAMP_MAP = 1536, TOP_MAP = 1024, TOP_HALF = 10.6, TOP_RANGE = 60;
+const FIELD_OF_VIEW = rad(24);
+const MOST_PIXELS_PER_POINT = 2.25, MOST_PIXELS = 2.1e6;
+let gl, programs, watchParts, drawn, maps, frame, picture, layout;
+
+function makeProgram(vertexSource, fragmentSource) {
+  const program = gl.createProgram();
+  [[gl.VERTEX_SHADER, vertexSource], [gl.FRAGMENT_SHADER, fragmentSource]].forEach(([kind, source]) => {
+    const shader = gl.createShader(kind); gl.shaderSource(shader, source); gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program, shader);
+  });
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(program));
+  const at = {}, count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) || 0;
+  for (let i = 0; i < count; i++) { const name = gl.getActiveUniform(program, i).name; at[name] = gl.getUniformLocation(program, name); }
+  return { program, at };
+}
+function uploadShape(numbers) {
+  const array = gl.createVertexArray(), buffer = gl.createBuffer(), stride = NUMBERS_PER_CORNER * 4;
+  gl.bindVertexArray(array); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(numbers), gl.STATIC_DRAW);
+  [[0, 3, 0], [1, 3, 12], [2, 1, 24]].forEach(([slot, size, offset]) => { gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, size, gl.FLOAT, false, stride, offset); });
+  gl.bindVertexArray(null);
+  return { array, buffer, corners: numbers.length / NUMBERS_PER_CORNER };
+}
+// A rebuilt watch keeps the layers you had already taken off.
+function whereItWas(name) {
+  const entry = look.taken.find(taken => taken.layer.parts.includes(name));
+  return entry ? { away: 1, exit: entry.layer.exit, leavesFrom: entry.side } : { away: 0 };
+}
+// Middle and half-width of a part, so "Look closer" knows where to aim and how far to zoom.
+function sizeOfPart(part) {
+  const low = [1e9, 1e9, 1e9], high = [-1e9, -1e9, -1e9];
+  Object.values(part.shapes).forEach(shape => { for (let i = 0; i < shape.length; i += NUMBERS_PER_CORNER) for (let k = 0; k < 3; k++) { low[k] = Math.min(low[k], shape[i + k]); high[k] = Math.max(high[k], shape[i + k]); } });
+  const middle = part.turns || part.winds ? [part.pivot[0], part.pivot[1], (low[2] + high[2]) / 2] : low.map((v, k) => (v + high[k]) / 2);
+  return { middle, halfWidth: Math.max(high[0] - low[0], high[1] - low[1]) / 2 };
+}
+function releaseWatch() {
+  if (!watchParts) return;
+  watchParts.forEach(part => part.pieces.forEach(piece => { gl.deleteVertexArray(piece.array); gl.deleteBuffer(piece.buffer); }));
+  watchParts = null;
+}
+function uploadWatch() {
+  watchParts = buildWatch(CALIBER).map(part => Object.assign(part, sizeOfPart(part), whereItWas(part.name), { shade: 1, pieces: Object.entries(part.shapes).map(([look, numbers]) => Object.assign(uploadShape(numbers), { look })), shapes: null }));
+}
+function uploadDrawing(canvas, format, slot) {
+  const texture = slot || gl.createTexture(), sharper = gl.getExtension("EXT_texture_filter_anisotropic");
+  gl.bindTexture(gl.TEXTURE_2D, texture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, format, gl.RGBA, gl.UNSIGNED_BYTE, canvas); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  if (sharper) gl.texParameterf(gl.TEXTURE_2D, sharper.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  return texture;
+}
+function emptyTexture(format, width, height, layoutFormat, type, filter) {
+  const texture = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, format, width, height, 0, layoutFormat, type, null);
+  [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+  return texture;
+}
+function depthMap(size) {
+  const texture = emptyTexture(gl.DEPTH_COMPONENT24, size, size, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.NEAREST), buffer = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, buffer); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, texture, 0);
+  gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+  return { texture, buffer, size };
+}
+
+/* ---- the studio, painted once onto the inside of a box ---- */
+const STUDIO_SIZE = 256;
+const BOX_SIDES = [                                 // ahead, across, down: how WebGL lays out the six sides
+  [[1, 0, 0], [0, 0, -1], [0, -1, 0]], [[-1, 0, 0], [0, 0, 1], [0, -1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, 1]],
+  [[0, -1, 0], [1, 0, 0], [0, 0, -1]], [[0, 0, 1], [1, 0, 0], [0, -1, 0]], [[0, 0, -1], [-1, 0, 0], [0, -1, 0]]];
+function studioTexture() {
+  const texture = gl.createTexture(); gl.bindTexture(gl.TEXTURE_CUBE_MAP, texture);
+  gl.texStorage2D(gl.TEXTURE_CUBE_MAP, LAST_BLUR + 1, picture.fine ? gl.RGBA16F : gl.RGBA8, STUDIO_SIZE, STUDIO_SIZE);
+  gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  return texture;
+}
+function paintStudioSide(texture, side, level) {
+  const { at } = programs.studio, [ahead, across, down] = BOX_SIDES[side], size = STUDIO_SIZE >> level;
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + side, texture, level); gl.viewport(0, 0, size, size);
+  gl.uniform3fv(at.uAhead, ahead); gl.uniform3fv(at.uAcross, across); gl.uniform3fv(at.uDown, down); gl.uniform1f(at.uBlur, (level / LAST_BLUR) ** 2);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function noiseTexture() {                           // random grays that repeat, for scratches and tarnish
+  const grays = new Uint8Array(NOISE_SIZE * NOISE_SIZE), texture = gl.createTexture(); let seed = 1229;
+  for (let i = 0; i < grays.length; i++) { seed = (seed * 16807) % 2147483647; grays[i] = seed / 2147483647 * 256; }
+  gl.bindTexture(gl.TEXTURE_2D, texture); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, NOISE_SIZE, NOISE_SIZE, 0, gl.RED, gl.UNSIGNED_BYTE, grays);
+  [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(which => gl.texParameteri(gl.TEXTURE_2D, which, gl.LINEAR));
+  return texture;
+}
+function paintStudio() {
+  const texture = studioTexture(), buffer = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, buffer); gl.useProgram(programs.studio.program); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(null);
+  for (let level = 0; level <= LAST_BLUR; level++) for (let side = 0; side < 6; side++) paintStudioSide(texture, side, level);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(buffer);
+  return texture;
+}
+
+/* ---- the off-screen picture, sized to the screen ---- */
+function pictureLayer(width, height) {
+  const texture = picture.fine ? emptyTexture(gl.R11F_G11F_B10F, width, height, gl.RGB, gl.HALF_FLOAT, gl.LINEAR) : emptyTexture(gl.RGBA8, width, height, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
+  const buffer = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, buffer); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+  return { texture, buffer, width, height };
+}
+function smoothEdgedTarget(width, height, samples) {
+  const buffer = gl.createFramebuffer(), color = gl.createRenderbuffer(), depth = gl.createRenderbuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
+  [[color, picture.fine ? gl.R11F_G11F_B10F : gl.RGBA8, gl.COLOR_ATTACHMENT0], [depth, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].forEach(([store, format, where]) => {
+    gl.bindRenderbuffer(gl.RENDERBUFFER, store); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, format, width, height);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, where, gl.RENDERBUFFER, store);
+  });
+  return { buffer, color, depth, works: gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE };
+}
+function releaseFrame() {
+  if (!frame) return;
+  [frame.scene, ...frame.glints].forEach(layer => { gl.deleteTexture(layer.texture); gl.deleteFramebuffer(layer.buffer); });
+  gl.deleteFramebuffer(frame.drawn.buffer); gl.deleteRenderbuffer(frame.drawn.color); gl.deleteRenderbuffer(frame.drawn.depth);
+  frame = null;
+}
+function pixelsPerPoint(box) {
+  const wanted = Math.min(window.devicePixelRatio || 1, MOST_PIXELS_PER_POINT), affordable = Math.sqrt(MOST_PIXELS / Math.max(1, box.width * box.height));
+  return Math.min(wanted, affordable) * picture.detail;
+}
+function sizeFrame() {
+  const box = stage.getBoundingClientRect(), density = pixelsPerPoint(box);
+  const width = Math.max(2, Math.round(box.width * density)), height = Math.max(2, Math.round(box.height * density));
+  if (frame && frame.width === width && frame.height === height) return;
+  releaseFrame(); stage.width = width; stage.height = height;
+  let target = smoothEdgedTarget(width, height, 4);
+  if (!target.works && picture.fine) { picture.fine = false; target = smoothEdgedTarget(width, height, 4); }     // older chips: plain 8-bit color
+  const scene = pictureLayer(width, height);
+  const glints = [4, 8, 16].map(shrink => pictureLayer(Math.max(1, Math.round(width / shrink)), Math.max(1, Math.round(height / shrink))));
+  frame = { width, height, drawn: target, scene, glints };
+}
+
+/* ---- where everything is this instant ---- */
+const FARTHEST_LIFT = 17.6, STAGGER = 0.38;
+function roomToLift(aspect) { return clamp(1.75 - aspect * 0.8, 1, 1.32); }     // a tall screen lets the parts float farther apart
+function liftOf(part, openness, stretch) {                   // outer parts leave first and come home last
+  const wait = (1 - Math.abs(part.lift) / FARTHEST_LIFT) * STAGGER;
+  const k = (openness - wait) / (1 - STAGGER);
+  return part.lift * stretch * (k <= 0 ? 0 : k >= 1 ? 1 + (k - 1) * 0.5 : smooth(k));
+}
+// A layer coming off rises clear of the watch, slides away and shrinks to nothing.
+const RISE = 4.5, SLIDE = 60;
+function awaySize(part) { return Math.max(1 - smooth((part.away - 0.55) / 0.45), 1e-4); }
+function awayOffset(part) {
+  const side = part.leavesFrom === "dial" ? -1 : 1, rise = smooth(part.away / 0.45) * RISE * side;
+  const slide = polar(rad(part.exit || 0), smooth((part.away - 0.25) / 0.75) * SLIDE);
+  return [slide[0], slide[1], rise];
+}
+function isGone(part) { return part.away > 0.995; }
+function placeParts(angles, openness, stretch) {
+  watchParts.forEach(part => {
+    const off = awayOffset(part);
+    part.matrix = matSpinAt(add2(part.pivot, off), part.turns ? angles[part.turns] : 0, liftOf(part, openness, stretch) + off[2]);
+    const size = awaySize(part); for (let i = 0; i < 12; i++) part.matrix[i] *= size;
+    part.wind = part.winds ? angles.swing : 0;
+  });
+}
+const STACK_MIDDLE = 2.8;                           // and the parted watch reaches farther on the dial side
+const CASE_MIDDLE = 2.2;                             // the bow makes the closed watch taller above center than below
+const WIDE_SCREEN = 1.2;                            // past this shape the parted watch lies on its side
+let room = { left: 0, right: 1, top: 0, bottom: 1 };   // the part of the screen no button covers, as shares of the screen
+function measureRoom() {
+  const width = stage.clientWidth, height = stage.clientHeight, gap = 8;
+  const buttons = document.querySelector(".actions").getBoundingClientRect(), hint = document.getElementById("hint").getBoundingClientRect();
+  const header = document.querySelector(".top").getBoundingClientRect();
+  if (width / height > WIDE_SCREEN) room = { left: (buttons.right + gap) / width, right: 1 - gap / width, top: gap / height, bottom: 1 - gap / height };
+  else room = { left: 0, right: 1, top: header.bottom / height, bottom: (hint.top - gap) / height };
+}
+function halfSizeOfWatch(open, isWide, stretch) {
+  const stackLength = 12.5 + 17 * stretch;
+  return { across: mix(12.7, isWide ? stackLength + 4 : 15.2, open), up: mix(16.2, isWide ? 19 : stackLength - 1.5, open) };
+}
+function cameraFor(openness, aspect, stretch, zoom) {
+  const open = clamp(openness, 0, 1.1), tangent = Math.tan(FIELD_OF_VIEW / 2), half = halfSizeOfWatch(open, aspect > WIDE_SCREEN, stretch);
+  const away = Math.max(half.up / (tangent * (room.bottom - room.top)), half.across / (tangent * aspect * (room.right - room.left))) + mix(3, 8, open);
+  const intoRoom = matMove(room.left + room.right - 1, 1 - room.top - room.bottom, 0);
+  const closer = new Float32Array([zoom, 0, 0, 0, 0, zoom, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  const seen = matMultiply(matMultiply(intoRoom, closer), matMultiply(matPerspective(FIELD_OF_VIEW, aspect, away - 40, away + 40), matMove(0, 0, -away)));
+  return { eye: [0, 0, away], seen, unitsAcross: 2 * away * tangent / zoom };       // unitsAcross: watch units from top to bottom of the screen
+}
+// The spot the view is centered on, and turns around. Offset is how far zooming and panning have moved it.
+function restingSpot(openness) { const open = clamp(openness, 0, 1); return [0, CASE_MIDDLE * (1 - open), -STACK_MIDDLE * open]; }
+function watchTurn(facing, openness, offset) {
+  const spot = restingSpot(openness).map((v, i) => v + offset[i]);
+  return matMultiply(matFromQuat(facing), matMove(-spot[0], -spot[1], -spot[2]));
+}
+function lampView(openness, zoom) {                  // up close, the shadow map covers less ground in finer detail
+  const reach = mix(18, 30, clamp(openness, 0, 1)) * Math.min(1, 1.7 / zoom), eye = LAMP_FROM.map(v => v * 60);
+  return matMultiply(matOrtho(reach, 24, 96), matLookFrom(eye, [0, 1, 0]));
+}
+const TOP_VIEW = matMultiply(matOrtho(TOP_HALF, 0, TOP_RANGE), matMove(0, 0, -TOP_RANGE / 2));
+
+/* ---- the passes, in order ---- */
+function drawPiece(piece) { gl.bindVertexArray(piece.array); gl.drawArrays(gl.TRIANGLES, 0, piece.corners); }
+function drawDepth(map, seen, skip) {
+  map.seen = seen;                                   // remembered, because a map can be a frame old when it is used
+  const at = programs.depth.at;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, map.buffer); gl.viewport(0, 0, map.size, map.size); gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(programs.depth.program); gl.uniformMatrix4fv(at.uSeen, false, seen);
+  watchParts.forEach(part => {
+    if (isGone(part) || skip(part)) return;
+    gl.uniformMatrix4fv(at.uPart, false, part.matrix); gl.uniform1f(at.uWind, part.wind);
+    part.pieces.forEach(piece => { if (piece.look !== "crystal") drawPiece(piece); });
+  });
+}
+function useTexture(unit, texture, where) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, texture); gl.uniform1i(where, unit); }
+function setLook(at, name) {
+  const look = LOOK[name];
+  gl.uniform3fv(at.uMetal, METALS[look.metal]); gl.uniform1i(at.uFinish, FINISHES[look.finish]);
+  gl.uniform1f(at.uRough, look.rough); gl.uniform1f(at.uPatina, look.patina); gl.uniform1f(at.uEngraved, look.engraved || 0);
+}
+function drawBench() {
+  gl.useProgram(programs.bench.program); gl.disable(gl.DEPTH_TEST);
+  const longSide = Math.max(frame.width, frame.height); gl.uniform2f(programs.bench.at.uShape, frame.width / longSide, frame.height / longSide);
+  gl.uniform1f(programs.bench.at.uJitter, picture.fine ? 0 : 1 / 255);
+  gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
+}
+// Up close most of the watch is off the screen. Those parts can be left out of the picture (but not out of the shadows).
+function isOnScreen(part, view) {
+  const m = view.whole, [x, y, z] = part.middle.map((v, i) => v + awayOffset(part)[i] + (i === 2 ? part.matrix[14] - awayOffset(part)[2] : 0));
+  const w = m[3] * x + m[7] * y + m[11] * z + m[15], reach = part.halfWidth * 1.5 + 2;
+  const across = Math.abs(m[0] * x + m[4] * y + m[8] * z + m[12]), up = Math.abs(m[1] * x + m[5] * y + m[9] * z + m[13]);
+  return across < w + reach * Math.hypot(m[0], m[4], m[8]) && up < w + reach * Math.hypot(m[1], m[5], m[9]);
+}
+// Nearest first, so the chip can skip painting metal that something else will cover.
+function nearestFirst(view) { const side = view.turn[10] >= 0 ? 1 : -1; return watchParts.filter(part => !isGone(part) && isOnScreen(part, view)).sort((a, b) => (b.lift - a.lift) * side); }
+function drawParts(parts, which) {
+  const at = programs.part.at;
+  parts.forEach(part => part.pieces.filter(which).forEach(piece => {
+    gl.uniformMatrix4fv(at.uPart, false, part.matrix); gl.uniform1f(at.uWind, part.wind); gl.uniform2fv(at.uPivot, add2(part.pivot, awayOffset(part))); gl.uniform1f(at.uShade, part.shade);
+    setLook(at, piece.look); drawPiece(piece);
+  }));
+}
+function drawWatch(view) {
+  const at = programs.part.at;
+  gl.useProgram(programs.part.program);
+  gl.uniformMatrix4fv(at.uSeen, false, view.seen); gl.uniformMatrix4fv(at.uTurn, false, view.turn); gl.uniform3fv(at.uEye, view.eye);
+  gl.uniformMatrix4fv(at.uLampSeen, false, maps.lamp.seen); gl.uniformMatrix4fv(at.uTopSeen, false, TOP_VIEW);
+  gl.uniform1f(at.uTopRange, TOP_RANGE); gl.uniform1f(at.uLampTexel, 1 / LAMP_MAP); gl.uniform1f(at.uLampNudge, 0.07 / Math.min(view.zoom, 2.5));
+  useTexture(0, maps.lamp.texture, at.uLampDepth); useTexture(1, maps.top.texture, at.uTopDepth); useTexture(2, drawn.dial, at.uDial); useTexture(3, drawn.engraving, at.uEngraving);
+  useTexture(5, drawn.noise, at.uNoise);
+  gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_CUBE_MAP, drawn.studio); gl.uniform1i(at.uStudio, 4);
+  const parts = nearestFirst(view);
+  drawParts(parts, piece => piece.look !== "crystal");
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  drawParts(parts, piece => piece.look === "crystal");
+  gl.disable(gl.BLEND); gl.depthMask(true);
+}
+function flattenPicture() {                         // blends the four samples per pixel into one smooth-edged picture
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame.drawn.buffer); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, frame.scene.buffer);
+  gl.blitFramebuffer(0, 0, frame.width, frame.height, 0, 0, frame.width, frame.height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+  gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);      // lets a phone skip saving what we no longer need
+}
+function drawGlints() {                             // the brightest spots, blurred three times, like light spilling in a lens
+  const { program, at } = programs.shrink; let from = frame.scene;
+  gl.useProgram(program);
+  frame.glints.forEach((layer, i) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, layer.buffer); gl.viewport(0, 0, layer.width, layer.height);
+    useTexture(0, from.texture, at.uPicture); gl.uniform2f(at.uStep, 1.5 / from.width, 1.5 / from.height); gl.uniform1f(at.uOnlyBright, i === 0 ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); from = layer;
+  });
+}
+function developPhoto() {
+  const { program, at } = programs.photo;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, frame.width, frame.height); gl.useProgram(program);
+  useTexture(0, frame.scene.texture, at.uPicture); frame.glints.forEach((layer, i) => useTexture(i + 1, layer.texture, at["uGlint" + "ABC"[i]]));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+// While the parts hold their places, the two shadow maps take turns, one per frame. When parts are on the move both are redrawn,
+// because a part would fall under its own old shadow and flash dark.
+let mapTurn = 0, lastPlaces = "";
+function partsMoved() { const places = watchParts.map(part => part.matrix[14].toFixed(3) + part.away.toFixed(3)).join(); const moved = places !== lastPlaces; lastPlaces = places; return moved; }
+function refreshShadows(view) {
+  const moved = partsMoved(), lampDue = moved || mapTurn % 2 === 0 || !maps.lamp.seen, topDue = moved || mapTurn % 2 === 1 || !maps.top.seen; mapTurn++;
+  if (lampDue) drawDepth(maps.lamp, matMultiply(view.lamp, view.turn), () => false);
+  if (topDue) drawDepth(maps.top, TOP_VIEW, part => part.name === "case" || part.name === "bezel");
+}
+let lastView = null;                                // what was on screen, so a tap can find the part under it
+function drawFrame(seconds, facing, openness, zoom = 1, offset = [0, 0, 0]) {
+  sizeFrame(); const aspect = frame.width / frame.height, stretch = roomToLift(aspect);
+  placeParts(mechanismAt(CALIBER, layout, seconds), openness, stretch);
+  const turn = watchTurn(facing, openness, offset), camera = cameraFor(openness, aspect, stretch, zoom);
+  const view = { whole: matMultiply(camera.seen, turn), eye: camera.eye, seen: camera.seen, turn, zoom, unitsAcross: camera.unitsAcross, lamp: lampView(openness, zoom) };
+  lastView = view;
+  gl.enable(gl.DEPTH_TEST);
+  refreshShadows(view);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, frame.drawn.buffer); gl.viewport(0, 0, frame.width, frame.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.bindVertexArray(null); drawBench(); drawWatch(view); gl.bindVertexArray(null); gl.disable(gl.DEPTH_TEST);
+  flattenPicture(); drawGlints(); developPhoto();
+}
+
+/* ---- which part is under a fingertip ---- */
+const PICK_REACH = 9;                               // screen points either side of the tap
+const BACKGROUND_PARTS = ["main plate", "dial", "case"];   // big things that sit behind the small ones people aim for
+function readNumbersAround(x, y) {                  // draws every part in its own number, then reads the patch by the tap
+  const width = stage.clientWidth, height = stage.clientHeight, layer = pictureLayerForPicking(width, height), size = PICK_REACH * 2 + 1;
+  const at = programs.pick.at, numbers = new Uint8Array(size * size * 4).fill(255);      // 255 means no part, and stays put where the patch runs off the screen
+  gl.viewport(0, 0, width, height); gl.clearColor(1, 1, 1, 1); gl.enable(gl.DEPTH_TEST); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.clearColor(0, 0, 0, 1);
+  gl.useProgram(programs.pick.program); gl.uniformMatrix4fv(at.uSeen, false, matMultiply(lastView.seen, lastView.turn));
+  watchParts.forEach((part, number) => {
+    if (part.away > 0.05) return;
+    gl.uniformMatrix4fv(at.uPart, false, part.matrix); gl.uniform1f(at.uWind, part.wind); gl.uniform1f(at.uNumber, number);
+    part.pieces.forEach(piece => { if (piece.look !== "crystal") drawPiece(piece); });
+  });
+  gl.readPixels(Math.floor(x) - PICK_REACH, Math.floor(height - y) - PICK_REACH, size, size, gl.RGBA, gl.UNSIGNED_BYTE, numbers);
+  gl.bindVertexArray(null); gl.disable(gl.DEPTH_TEST); layer.release();
+  return numbers;
+}
+function pictureLayerForPicking(width, height) {
+  const buffer = gl.createFramebuffer(), color = gl.createRenderbuffer(), depth = gl.createRenderbuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
+  [[color, gl.RGBA8, gl.COLOR_ATTACHMENT0], [depth, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].forEach(([store, format, where]) => {
+    gl.bindRenderbuffer(gl.RENDERBUFFER, store); gl.renderbufferStorage(gl.RENDERBUFFER, format, width, height); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, where, gl.RENDERBUFFER, store);
+  });
+  return { release() { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(buffer); gl.deleteRenderbuffer(color); gl.deleteRenderbuffer(depth); } };
+}
+// The part covering most of a small square around the tap, and how many points it covers.
+function mostSeen(numbers, reach, isWanted) {
+  const size = PICK_REACH * 2 + 1, counts = new Map();
+  for (let row = PICK_REACH - reach; row <= PICK_REACH + reach; row++) for (let col = PICK_REACH - reach; col <= PICK_REACH + reach; col++) {
+    const part = watchParts[numbers[(row * size + col) * 4]]; if (part && isWanted(part)) counts.set(part, (counts.get(part) || 0) + 1);
+  }
+  const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+  return best ? { part: best[0], points: best[1] } : { part: null, points: 0 };
+}
+const FINGERTIP = 3, ENOUGH_NEARBY = 18;
+function partAt(x, y) {
+  if (!lastView) return null;
+  const numbers = readNumbersAround(x, y), under = mostSeen(numbers, FINGERTIP, () => true).part, isSmall = part => !BACKGROUND_PARTS.includes(part.name);
+  if (under && isSmall(under)) return under;
+  const nearby = mostSeen(numbers, PICK_REACH, isSmall);
+  return nearby.points > ENOUGH_NEARBY ? nearby.part : under;       // a near miss on a thin wheel still counts
+}
+
+function startGraphics() {
+  gl = stage.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "high-performance" });
+  if (!gl) return false;
+  frame = null; picture = { fine: !!gl.getExtension("EXT_color_buffer_float"), detail: 1 };
+  programs = { part: makeProgram(PART_VERTEX, PART_FRAGMENT), depth: makeProgram(DEPTH_VERTEX, DEPTH_FRAGMENT), bench: makeProgram(SCREEN_VERTEX, BENCH_FRAGMENT), pick: makeProgram(DEPTH_VERTEX, PICK_FRAGMENT), studio: makeProgram(SCREEN_VERTEX, STUDIO_FRAGMENT),
+    shrink: makeProgram(SCREEN_VERTEX, SHRINK_FRAGMENT), photo: makeProgram(SCREEN_VERTEX, PHOTO_FRAGMENT) };
+  maps = { lamp: depthMap(LAMP_MAP), top: depthMap(TOP_MAP) }; drawn = { studio: paintStudio(), noise: noiseTexture() }; watchParts = null;
+  rebuildWatch();
+  return true;
+}
+function paintSurfaces() {
+  drawn.dial = uploadDrawing(paintDial(), gl.SRGB8_ALPHA8, drawn.dial);
+  drawn.engraving = uploadDrawing(paintEngraving(layout), gl.RGBA8, drawn.engraving);
+}
+// Run this after any change to CALIBER. A change to METALS or LOOK shows on the next frame by itself.
+function rebuildWatch() {
+  const problems = checkCaliber(CALIBER).concat(checkLook());
+  if (problems.length) throw new Error(problems.join(". "));
+  layout = layOut(CALIBER); releaseWatch(); uploadWatch(); paintSurfaces();
+}
+function repaintWithFonts() {                       // the first painting may use a stand-in font; redo it once the real ones arrive
+  if (!document.fonts || !document.fonts.load) return;
+  Promise.all(["600 40px 'Playfair Display'", "italic 600 40px 'Playfair Display'", "500 40px 'Cormorant Garamond'"].map(f => document.fonts.load(f))).then(() => {
+    if (!gl || gl.isContextLost()) return;
+    paintSurfaces();
+  }).catch(() => {});
+}
+
+/* =====================================================================
+   HANDLING THE WATCH: turning, zooming, taking layers off, the buttons
+   ===================================================================== */
+const X_AXIS = [1, 0, 0], Y_AXIS = [0, 1, 0], Z_AXIS = [0, 0, 1];
+const turnBoth = (first, second) => quatMultiply(second, first);
+const POSES = {
+  gears: turnBoth(quatAbout(Y_AXIS, rad(-9)), quatAbout(X_AXIS, rad(-13))),
+  dial: turnBoth(quatAbout(Y_AXIS, rad(180 + 14)), quatAbout(X_AXIS, rad(-12))),
+  gearsApart: turnBoth(quatAbout(Z_AXIS, rad(-38)), quatAbout(X_AXIS, rad(-62))),
+  dialApart: turnBoth(quatAbout(Z_AXIS, rad(180 + 38)), quatAbout(X_AXIS, rad(118)))
+};
+const TURN_PER_POINT = 0.0085, SPIN_FADE = 2.6, SLOWEST_SPIN = 4, POSE_SPEED = 3.4;
+const SPRING_PULL = 34, SPRING_DRAG = 8.2;          // a little under-damped, so the parts settle with one small bounce
+const MOST_ZOOM = 7;
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+const look = { facing: POSES.dial.slice(), pose: null, spin: [0, 0], openness: 0, speed: 0, isOpen: false, side: "dial",
+  zoom: 1, zoomGoal: 1, offset: [0, 0, 0], offsetGoal: [0, 0, 0], taken: [], chosen: null };
+
+function turnBy(dx, dy) {
+  const amount = TURN_PER_POINT / Math.sqrt(look.zoom), step = turnBoth(quatAbout(Y_AXIS, dx * amount), quatAbout(X_AXIS, dy * amount));
+  look.facing = quatNormalize(quatMultiply(step, look.facing));
+}
+function poseName() { return look.side + (look.isOpen ? "Apart" : ""); }
+const LIE_DOWN = quatAbout(Z_AXIS, rad(74));
+function screenIsWide() { return stage.clientWidth / stage.clientHeight > WIDE_SCREEN; }
+function goToPose() {
+  const pose = POSES[poseName()];
+  look.pose = look.isOpen && screenIsWide() ? quatMultiply(LIE_DOWN, pose) : pose; look.spin = [0, 0];
+}
+let wasWide = false;
+function refitAfterRotation() {                     // phone turned on its side while the watch is apart
+  measureRoom();
+  if (screenIsWide() === wasWide) return;
+  wasWide = !wasWide; if (look.isOpen) goToPose();
+}
+function dialFacesYou() { return matFromQuat(look.facing)[10] < 0; }
+
+/* ---- layers ---- */
+function partsNamed(names) { return watchParts.filter(part => names.includes(part.name)); }
+function takenNames() { return look.taken.flatMap(entry => entry.layer.parts); }
+function layersLeft() { const gone = takenNames(); return LAYERS[look.side].filter(layer => layer.parts.some(name => !gone.includes(name))); }
+function takeOffLayer() {
+  noteWhichSide();
+  const layer = layersLeft()[0]; if (!layer) return;
+  partsNamed(layer.parts).filter(part => !takenNames().includes(part.name)).forEach(part => { part.exit = layer.exit; part.leavesFrom = look.side; });
+  look.taken.push({ layer, side: look.side }); dropChosenIfGone(); refresh();
+}
+function putBackLayer() {
+  const last = look.taken.pop(); if (!last) return;
+  if (last.side !== look.side) { look.side = last.side; choosePart(null); zoomOut(); goToPose(); }          // turn over so you see it land
+  refresh();
+}
+function putBackEverything() { look.taken = []; refresh(); }
+function slideLayers(dt) {
+  const gone = takenNames(), speed = calm.matches ? 1 : dt * 1.5;
+  watchParts.forEach(part => { part.away = clamp(part.away + (gone.includes(part.name) ? speed : -speed), 0, 1); });
+}
+
+/* ---- the part you tapped ---- */
+function choosePart(part) { look.chosen = part ? part.name : null; if (part) hasTapped = true; showAbout(); sayWhatIsNext(); }
+function dropChosenIfGone() { if (takenNames().includes(look.chosen)) choosePart(null); }
+function showAbout() {
+  const words = ABOUT[look.chosen], card = document.getElementById("about"); card.hidden = !words; card.classList.remove("small"); if (!words) return;
+  document.getElementById("aboutName").textContent = words[0]; document.getElementById("aboutText").textContent = words[1];
+}
+const DIMMED = 0.28;
+function shadeParts(dt) {
+  watchParts.forEach(part => { const goal = look.chosen && part.name !== look.chosen ? DIMMED : 1; part.shade = mix(part.shade, goal, 1 - Math.exp(-dt * 9)); });
+}
+
+/* ---- zoom ---- */
+const FARTHEST_PAN = 12, FARTHEST_PAN_APART = 34, FREE_PAN_ZOOM = 1.6;
+function farthestPan() { return (look.isOpen ? FARTHEST_PAN_APART : FARTHEST_PAN) * smooth((look.zoom - 1) / (FREE_PAN_ZOOM - 1)); }   // the whole watch stays in the middle
+function limitOffset(offset) { const far = farthestPan(), size = Math.hypot(...offset); return size > far ? offset.map(v => v * far / size) : offset; }
+function screenToWatch(dx, dy) {                    // turns a move across the screen into a move across the watch
+  const m = matFromQuat(look.facing); return [m[0] * dx + m[1] * dy, m[4] * dx + m[5] * dy, m[8] * dx + m[9] * dy];
+}
+function unitsPerPoint() { return lastView ? lastView.unitsAcross * lastView.zoom / look.zoom / stage.clientHeight : 0; }
+function panBy(dx, dy) {
+  const units = unitsPerPoint(), move = screenToWatch(-dx * units, dy * units);
+  look.offset = look.offsetGoal = limitOffset(look.offset.map((v, i) => v + move[i]));
+}
+function roomMiddle() { return [(room.left + room.right) / 2 * stage.clientWidth, (room.top + room.bottom) / 2 * stage.clientHeight]; }
+function snapHome() { if (look.zoom < 1.01) look.offset = look.offsetGoal = [0, 0, 0]; }
+function zoomAt(x, y, factor) {                     // keeps whatever is under the fingers under the fingers
+  const before = look.zoom, middle = roomMiddle();
+  look.zoom = look.zoomGoal = clamp(before * factor, 1, MOST_ZOOM);
+  const kept = look.zoom / before - 1; panBy(-(x - middle[0]) * kept, -(y - middle[1]) * kept);
+  snapHome(); showChips();
+}
+function zoomOut() { look.zoomGoal = 1; look.offsetGoal = [0, 0, 0]; showChips(); }
+function lookCloser(part) {
+  if (!part) return;
+  const rest = restingSpot(look.isOpen ? 1 : 0), stretch = roomToLift(stage.clientWidth / stage.clientHeight), lift = look.isOpen ? liftOf(part, 1, stretch) : 0;
+  look.offsetGoal = part.middle.map((v, i) => v + (i === 2 ? lift : 0) - rest[i]);
+  look.zoomGoal = clamp(9.5 / part.halfWidth, 1.3, MOST_ZOOM - 1); showChips();
+  document.getElementById("about").classList.add("small");      // out of the way of what you asked to see
+}
+function easeZoom(dt) {
+  if (pinch) return;
+  const k = calm.matches ? 1 : 1 - Math.exp(-dt * 6);
+  look.zoom = mix(look.zoom, look.zoomGoal, k); look.offset = look.offset.map((v, i) => mix(v, look.offsetGoal[i], k));
+}
+
+/* ---- words on screen ---- */
+function nothingLeftAnywhere() { const gone = takenNames(); return Object.values(LAYERS).flat().every(layer => layer.parts.every(name => gone.includes(name))); }
+function layerLine() {
+  const left = layersLeft();
+  if (!look.taken.length && !hasTapped) return "Tap a part to see what it does.";
+  if (left.length) return "Next layer off: " + left[0].name + "." + (takenNames().includes("mainspring") ? " Kept running so you can watch." : "");
+  if (!nothingLeftAnywhere()) return look.side === "gears" ? "Down to the main plate. Turn it over for the dial side." : "Down to the main plate. Turn it over for the gear side.";
+  return "Only the main plate is left. Put it all back to see it run.";
+}
+function showChips() {
+  document.getElementById("zoomOutBtn").hidden = look.zoomGoal < 1.01; document.getElementById("allBackBtn").hidden = look.taken.length < 2;
+}
+let hasTouched = false, hasTapped = false;
+function sayWhatIsNext() { if (hasTouched) document.getElementById("hint").textContent = layerLine(); }
+function labelButtons() {
+  document.getElementById("openBtn").textContent = look.isOpen ? "Bring together" : "Float it apart";
+  document.getElementById("flipBtn").textContent = look.side === "dial" ? "See the gears" : "See the dial";
+  document.getElementById("offBtn").disabled = !layersLeft().length; document.getElementById("backBtn").disabled = !look.taken.length;
+}
+function refresh() { labelButtons(); sayWhatIsNext(); showChips(); measureRoom(); }
+function firstTouch() { openingTurn.interrupted = true; if (hasTouched) return; hasTouched = true; refresh(); }
+function setOpen(open) {
+  firstTouch(); if (open === look.isOpen) return;
+  look.isOpen = open; zoomOut(); goToPose(); refresh();
+}
+function flipOver() {
+  noteWhichSide(); choosePart(null);
+  look.side = look.side === "dial" ? "gears" : "dial"; goToPose(); refresh();
+}
+
+/* ---- fingers and mouse ---- */
+const touches = new Map(); let pinch = null, liftingOff = false, lastMove = 0, press = null, lastTap = null;
+function pinchNow() { const [a, b] = [...touches.values()]; return { gap: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+function beginPinch() { pinch = pinchNow(); press = null; look.spin = [0, 0]; }
+function followPinch() { const now = pinchNow(); panBy(now.x - pinch.x, now.y - pinch.y); zoomAt(now.x, now.y, now.gap / pinch.gap); pinch = now; }
+function endPinch() { pinch = null; noteWhichSide(); liftingOff = touches.size > 0; }
+
+const TAP_SLOP = 9, TAP_MS = 350, DOUBLE_TAP_MS = 340, DOUBLE_TAP_REACH = 34;
+function strayed(event) { return !press || Math.hypot(event.clientX - press.x, event.clientY - press.y) > TAP_SLOP; }
+function isDoubleTap(event) { return lastTap && event.timeStamp - lastTap.time < DOUBLE_TAP_MS && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < DOUBLE_TAP_REACH; }
+function onTap(event) {
+  const part = partAt(event.clientX, event.clientY);
+  if (isDoubleTap(event)) { lastTap = null; if (look.zoomGoal > 1.25) zoomOut(); else { choosePart(part); lookCloser(part); } return; }
+  lastTap = { time: event.timeStamp, x: event.clientX, y: event.clientY };
+  choosePart(part);
+}
+function followDrag(event, touch) {
+  const dx = event.clientX - touch.x, dy = event.clientY - touch.y, elapsed = Math.max(8, event.timeStamp - lastMove) / 1000;
+  look.pose = null; turnBy(dx, dy); look.spin = [mix(look.spin[0], dx / elapsed, 0.5), mix(look.spin[1], dy / elapsed, 0.5)];
+}
+function noteWhichSide() { if (!look.pose) { look.side = dialFacesYou() ? "dial" : "gears"; refresh(); } }
+
+function onDown(event) {
+  if (event.button > 0 || touches.size >= 2) return;
+  firstTouch();
+  press = touches.size ? null : { x: event.clientX, y: event.clientY, time: event.timeStamp };
+  try { stage.setPointerCapture(event.pointerId); } catch (alreadyLifted) {}
+  touches.set(event.pointerId, { x: event.clientX, y: event.clientY }); look.spin = [0, 0]; lastMove = event.timeStamp;
+  if (touches.size === 2) beginPinch();
+}
+function onMove(event) {
+  const touch = touches.get(event.pointerId); if (!touch) return;
+  if (press && !strayed(event)) return;             // a finger resting on a part is not a drag yet
+  press = null;
+  if (!pinch && !liftingOff && touches.size === 1) followDrag(event, touch);
+  touch.x = event.clientX; touch.y = event.clientY; lastMove = event.timeStamp;
+  if (pinch) followPinch();
+}
+const STILL_BEFORE_LETTING_GO = 60;                 // milliseconds; a pause at the end of a drag means "stop here"
+function onUp(event) {
+  if (!touches.delete(event.pointerId)) return;
+  if (pinch) { endPinch(); return; }
+  if (liftingOff) { liftingOff = touches.size > 0; return; }      // the last finger of a pinch, not a drag
+  if (press && event.type === "pointerup" && event.timeStamp - press.time < TAP_MS) { press = null; noteWhichSide(); onTap(event); return; }
+  if (event.timeStamp - lastMove > STILL_BEFORE_LETTING_GO) look.spin = [0, 0];
+  noteWhichSide();
+}
+const WHEEL_REACH = 0.0016, TRACKPAD_REACH = 0.012;   // browsers mark a trackpad pinch as a wheel with ctrl held
+function onWheel(event) {
+  event.preventDefault(); firstTouch();
+  zoomAt(event.clientX, event.clientY, Math.exp(-event.deltaY * (event.ctrlKey ? TRACKPAD_REACH : WHEEL_REACH)));
+}
+function closeCard() { choosePart(null); stage.focus({ preventScroll: true }); }
+function chooseNextPart() {                         // Enter walks through every part still on the watch
+  const here = watchParts.filter(part => !takenNames().includes(part.name)); choosePart(here[(here.findIndex(part => part.name === look.chosen) + 1) % here.length]);
+}
+const KEY_ZOOM = 1.25;
+function zoomKey(key) { const factor = { "+": KEY_ZOOM, "=": KEY_ZOOM, "-": 1 / KEY_ZOOM }[key]; if (factor) { firstTouch(); zoomAt(...roomMiddle(), factor); } }
+const KEY_TURN = 14;
+function onKey(event) {
+  const step = { ArrowLeft: [-KEY_TURN, 0], ArrowRight: [KEY_TURN, 0], ArrowUp: [0, -KEY_TURN], ArrowDown: [0, KEY_TURN] }[event.key];
+  if (event.key === "Enter") { firstTouch(); chooseNextPart(); return; }
+  if (!step) { zoomKey(event.key); return; }
+  event.preventDefault(); firstTouch(); look.pose = null; turnBy(...step); noteWhichSide();
+}
+function wireHandling() {
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && look.chosen) closeCard(); });
+  wasWide = screenIsWide(); new ResizeObserver(refitAfterRotation).observe(stage);
+  stage.addEventListener("pointerdown", onDown); stage.addEventListener("pointermove", onMove);
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(name => stage.addEventListener(name, onUp));
+  stage.addEventListener("wheel", onWheel, { passive: false }); stage.addEventListener("keydown", onKey);
+  const onPress = (id, action) => document.getElementById(id).addEventListener("click", () => { firstTouch(); action(); });
+  onPress("openBtn", () => setOpen(!look.isOpen)); onPress("flipBtn", flipOver);
+  onPress("offBtn", takeOffLayer); onPress("backBtn", putBackLayer); onPress("allBackBtn", putBackEverything);
+  onPress("zoomOutBtn", zoomOut); onPress("doneBtn", closeCard); onPress("closerBtn", () => lookCloser(partsNamed([look.chosen])[0]));
+}
+
+/* ---- what moves by itself between frames ---- */
+function springOpen(dt) {
+  const target = look.isOpen ? 1 : 0;
+  if (calm.matches) { look.openness = mix(look.openness, target, 1 - Math.exp(-dt * 8)); return; }
+  look.speed += ((target - look.openness) * SPRING_PULL - look.speed * SPRING_DRAG) * dt;
+  look.openness = Math.max(0, look.openness + look.speed * dt);
+}
+function coastSpin(dt) {
+  if (touches.size || look.pose || (!look.spin[0] && !look.spin[1])) return;
+  if (calm.matches || Math.hypot(...look.spin) < SLOWEST_SPIN) { look.spin = [0, 0]; noteWhichSide(); return; }
+  turnBy(look.spin[0] * dt, look.spin[1] * dt);
+  look.spin = look.spin.map(v => v * Math.exp(-dt * SPIN_FADE));
+}
+function easeToPose(dt) {
+  if (!look.pose || touches.size) return;
+  look.facing = quatToward(look.facing, look.pose, calm.matches ? 1 : 1 - Math.exp(-dt * POSE_SPEED));
+  if (quatApart(look.facing, look.pose) < 1e-7) look.pose = null;
+}
+// Held in a hand, a watch is never perfectly still. This is what keeps light sliding over the metal.
+function swayedFacing(now) {
+  if (calm.matches) return look.facing;
+  const size = 1 / look.zoom, sway = turnBoth(quatAbout(Y_AXIS, Math.sin(now * 0.00052) * rad(4.5) * size), quatAbout(X_AXIS, Math.sin(now * 0.00039 + 1) * rad(3) * size));
+  return quatMultiply(sway, look.facing);
+}
+
+/* =====================================================================
+   KEEPING IT SMOOTH: if frames come too slowly, draw fewer pixels
+   ===================================================================== */
+const FRAMES_PER_CHECK = 45, WARM_UP_FRAMES = 12, SLOWEST_GOOD_FRAME = 20, LEAST_DETAIL = 0.45, DETAIL_CUT = 0.8, WORTH_IT = 0.92, USELESS_CUTS = 2, MUCH_WORSE = 1.3, HITCH_MS = 250;
+const CLOSE_UP_ABOVE = 1.6, WHOLE_BELOW = 1.4;     // a gap between them, so hovering at the border does not flip back and forth
+// Seeing the whole watch and seeing it up close cost different amounts, so each keeps its own setting.
+const newPace = () => ({ frames: -WARM_UP_FRAMES, total: 0, average: 0, beforeCut: 0, uselessCuts: 0, settledAt: 0, detail: 1 });
+const paces = { whole: newPace(), close: newPace() };
+let pace = paces.whole;
+function forgetPace() { pace.frames = -WARM_UP_FRAMES; pace.total = 0; }
+function setDetail(detail) { pace.detail = picture.detail = clamp(detail, LEAST_DETAIL, 1); }
+function cutDetail() { pace.beforeCut = pace.average; setDetail(pace.detail * DETAIL_CUT); }
+function giveUpCutting() { setDetail(pace.detail / DETAIL_CUT ** pace.uselessCuts); pace.settledAt = pace.average; pace.uselessCuts = pace.beforeCut = 0; }
+function countUselessCut() { pace.uselessCuts = pace.beforeCut && pace.average > pace.beforeCut * WORTH_IT ? pace.uselessCuts + 1 : 0; }
+function judgePace() {
+  if (pace.average <= SLOWEST_GOOD_FRAME) { pace.beforeCut = pace.uselessCuts = 0; return; }
+  if (pace.settledAt && pace.average < pace.settledAt * MUCH_WORSE) return;
+  pace.settledAt = 0; countUselessCut();
+  if (pace.uselessCuts >= USELESS_CUTS) giveUpCutting();                 // the phone itself is holding the speed down, as in low power mode
+  else if (pace.detail > LEAST_DETAIL) cutDetail();
+}
+function paceForZoom() { return look.zoom > CLOSE_UP_ABOVE ? paces.close : look.zoom < WHOLE_BELOW ? paces.whole : pace; }
+function pickPace() {
+  const wanted = paceForZoom(); if (wanted === pace || pinch) return;
+  pace = wanted; forgetPace(); picture.detail = pace.detail;
+}
+function watchPace(elapsed) {
+  pickPace(); if (elapsed > HITCH_MS) return;       // one long pause says nothing about ordinary frames
+  pace.frames++; if (pace.frames <= 0) return;
+  pace.total += elapsed;
+  if (pace.frames < FRAMES_PER_CHECK) return;
+  pace.average = pace.total / pace.frames; forgetPace(); judgePace();
+}
+
+/* =====================================================================
+   VERSION BADGE (tap it to check for a newer build)
+   ===================================================================== */
+const TOAST_MS = 3200, RELOAD_DELAY_MS = 700;
+let toastTimer = 0;
+function showToast(message) {
+  const toast = document.getElementById("toast"); toast.textContent = message; toast.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), TOAST_MS);
+}
+function fetchDeployedBuild() {
+  return fetch(location.pathname, { cache: "no-store" }).then(response => { if (!response.ok) throw new Error("refused"); return response.text(); })
+    .then(html => (/<meta name="build" content="([^"]+)"/.exec(html) || [])[1]);
+}
+function reloadOnto(build) { location.replace(location.pathname + "?v=" + encodeURIComponent(build) + location.hash); }
+function paceInWords() { return pace.average ? " Drawing " + Math.round(1000 / pace.average) + " frames a second at " + Math.round(picture.detail * 100) + "% detail." : ""; }
+function checkForUpdate() {
+  if (!location.protocol.startsWith("http")) { showToast("Opened from your files, so there is nothing to check against." + paceInWords()); return; }
+  showToast(BADGE_TEXT + " loaded. Checking for a newer one.");
+  fetchDeployedBuild().then(build => {
+    if (build && build !== BUILD) { showToast("Newer build found. Loading it."); setTimeout(() => reloadOnto(build), RELOAD_DELAY_MS); }
+    else showToast("You have the newest version." + paceInWords());
+  }).catch(() => showToast("Could not check. No connection." + paceInWords()));
+}
+function jumpToNewerBuild() {                       // once per visit, if this page came from an old saved copy
+  let tried = /[?&]v=/.test(location.search);
+  try { tried = tried || sessionStorage.getItem("watch.bust") === "1"; } catch (blocked) {}
+  if (tried || !location.protocol.startsWith("http")) return;
+  fetchDeployedBuild().then(build => {
+    if (!build || build === BUILD) return;
+    try { sessionStorage.setItem("watch.bust", "1"); } catch (blocked) {}
+    reloadOnto(build);
+  }).catch(() => {});
+}
+function wireBadge() { const badge = document.getElementById("mbVer"); badge.textContent = BADGE_TEXT; badge.addEventListener("click", checkForUpdate); }
+
+/* =====================================================================
+   START
+   ===================================================================== */
+const DIAL_FIRST_MS = 1900;                         // you read the time, then the watch turns over to show why it is right
+let lastFrame = 0;
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (document.hidden || !gl || gl.isContextLost()) { lastFrame = now; forgetPace(); return; }
+  const elapsed = now - lastFrame, dt = Math.min(elapsed, 50) / 1000; lastFrame = now;
+  springOpen(dt); coastSpin(dt); easeToPose(dt); easeZoom(dt); slideLayers(dt); shadeParts(dt); watchPace(elapsed);
+  drawFrame(secondsSinceMidnight(new Date()), swayedFacing(now), look.openness, look.zoom, look.offset);
+}
+function openOnGears() { look.side = "gears"; look.facing = POSES.gears.slice(); refresh(); }
+function openingTurn() {
+  if (calm.matches) { openOnGears(); return; }
+  setTimeout(() => { if (!look.pose && !touches.size && look.side === "dial" && !openingTurn.interrupted) flipOver(); }, DIAL_FIRST_MS);
+}
+function showNoGraphics() { document.getElementById("noGl").classList.add("show"); document.querySelector(".bottom").style.display = "none"; }
+function graphicsStarted() {
+  try { const works = startGraphics(); if (works) { picture.detail = pace.detail; forgetPace(); } return works; } catch (problem) { console.error(problem); return false; }
+}
+const GIVE_UP_MS = 5000;
+function recoverGraphics() {                        // phones can take the graphics chip away from a page and give it back
+  let giveUp = 0;
+  stage.addEventListener("webglcontextlost", event => { event.preventDefault(); giveUp = setTimeout(() => showToast("The picture stopped. Reload the page to start it again."), GIVE_UP_MS); });
+  stage.addEventListener("webglcontextrestored", () => { clearTimeout(giveUp); graphicsStarted(); repaintWithFonts(); });
+}
+function start() {
+  wireBadge(); jumpToNewerBuild();
+  if (!graphicsStarted()) { showNoGraphics(); return; }
+  recoverGraphics(); repaintWithFonts(); wireHandling(); refresh(); openingTurn(); requestAnimationFrame(tick);
+}
+start();
+</script>
+</body>
+</html>
