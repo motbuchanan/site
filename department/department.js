@@ -1,4 +1,4 @@
-/* The Department v1.2, Dec 31 2026. motbuchanan.com/department/. Made by sitebuild.py from the source in source.zip (same folder): change the source, not this file. */
+/* The Department v1.3, Dec 31 2026. motbuchanan.com/department/. Made by sitebuild.py from the source in source.zip (same folder): change the source, not this file. */
 /* ============ data (real, from the live site) ============ */
 var APPS=[{"id": "weather", "name": "Weather", "cat": "tool", "verb": "See the sky", "for": "myself", "since": "December 2026", "month": 12, "what": "A weather app where the whole screen is the sky.", "url": "https://motbuchanan.com/weather.html", "trailer": false}, {"id": "field-journal", "name": "Field Journal", "cat": "tool", "verb": "Start your life list", "for": "anyone who birds", "since": "July 2026", "month": 7, "what": "A free birding life list that works offline.", "url": "https://motbuchanan.github.io/field-journal/", "trailer": true}, {"id": "light-scout", "name": "Light Scout", "cat": "tool", "verb": "Scout the light", "for": "myself", "since": "November 2026", "month": 11, "what": "A sun planner for photos.", "url": "https://motbuchanan.com/lightscout/", "trailer": true}, {"id": "rookery", "name": "Rookery", "cat": "tool", "verb": "Start your checklist", "for": "my wife and me", "since": "November 2026", "month": 11, "what": "A free checklist for the complete Hallmark Beauty of Birds ornament line: the main yearly series, the Lady companions, the miniatures, the special editions, the premium and seasonal Keepsakes, and the branded tie-in sets.", "url": "https://motbuchanan.com/rookery/", "trailer": true}, {"id": "civic-compass", "name": "Civic Compass", "cat": "tool", "verb": "Find your reps", "for": "a local volunteer group", "since": "November 2026", "month": 11, "what": "A pocket civic toolkit: election dates with reminders, who represents you from city hall to Congress, a voting plan, and tools to help you canvass or organize.", "url": "https://motbuchanan.com/civic-compass/", "trailer": true}, {"id": "pocket-shark", "name": "Pocket Shark", "cat": "play", "verb": "Rack them up", "for": "a coworker", "since": "October 2026", "month": 10, "what": "A 3D pool table you can walk around, with a shark that reads the table and shows you the best shot.", "url": "https://motbuchanan.com/pocketshark/", "trailer": true}, {"id": "the-brew-deck", "name": "The Brew Deck", "cat": "learn", "verb": "Learn to brew", "for": "a friend who homebrews", "since": "June 2026", "month": 6, "what": "A homebrew training system.", "url": "https://motbuchanan.com/brewdeck/", "trailer": true}, {"id": "roughcut", "name": "RoughCut", "cat": "make", "verb": "Cut a video", "for": "myself", "since": "September 2026", "month": 9, "what": "A real video editor that runs in your phone browser.", "url": "https://motbuchanan.github.io/roughcut/", "trailer": true}, {"id": "side-boss", "name": "Side Boss", "cat": "tool", "verb": "Level up", "for": "a friend who makes leather goods, pens and knives", "since": "September 2026", "month": 9, "what": "A game that turns growing a side hustle into quests, levels and boss fights.", "url": "https://motbuchanan.com/sideboss/", "trailer": true}, {"id": "gather", "name": "Gather", "cat": "tool", "verb": "Plan a holiday", "for": "my family", "since": "August 2026", "month": 8, "what": "A holiday and party planner that lives on one phone: your people, the gifts and budget, a Secret Santa draw, who brings what, and party games, in six themes.", "url": "https://motbuchanan.com/gather/", "trailer": true}, {"id": "the-keep", "name": "The Keep", "cat": "play", "verb": "Walk the Keep", "for": "myself", "since": "September 2026", "month": 9, "what": "A living valley drawn in letters.", "url": "https://motbuchanan.com/thekeep/", "trailer": true}, {"id": "knight-school", "name": "Knight School", "cat": "learn", "verb": "Learn chess", "for": "my son and me", "since": "July 2026", "month": 7, "what": "Learn chess from square one on a real board, then play the computer at ten levels with a coach watching.", "url": "https://motbuchanan.com/knightschool.html", "trailer": true}, {"id": "all-thumbs", "name": "All Thumbs", "cat": "learn", "verb": "Take the course", "for": "myself, and anyone starting out", "since": "August 2026", "month": 8, "what": "A build-it-on-a-phone course with interactive explainers, sandboxes, drills and quizzes for total beginners.", "url": "https://motbuchanan.com/allthumbs/", "trailer": true}, {"id": "pigment", "name": "Pigment", "cat": "make", "verb": "Play with color", "for": "my son", "since": "July 2026", "month": 7, "what": "A giant color wheel to find and name colors, mix them like paint or light, play color games, and keep your own.", "url": "https://motbuchanan.com/pigment.html", "trailer": true}, {"id": "reframe", "name": "Reframe", "cat": "tool", "verb": "Try the tool", "for": "a colleague's team", "since": "August 2026", "month": 8, "what": "Paste expert writing, get jargon and blame flagged with plainer wording.", "url": "https://motbuchanan.com/reframe/", "trailer": false}, {"id": "star-stuff", "name": "Star Stuff", "cat": "play", "verb": "Play Star Stuff", "for": "my son", "since": "July 2026", "month": 7, "what": "Drop and merge planets around a point of gravity, climbing from stardust all the way to a galaxy.", "url": "https://motbuchanan.com/starstuff.html", "trailer": true}, {"id": "the-production-triangle", "name": "The Production Triangle", "cat": "tool", "verb": "Drag the point", "for": "a coworker", "since": "August 2026", "month": 8, "what": "Drag a point around the good, fast, cheap triangle and watch chasing one corner cost you the other two.", "url": "https://motbuchanan.com/production-triangle.html", "trailer": true}, {"id": "liftsafe", "name": "LiftSafe", "cat": "tool", "verb": "Start training", "for": "coworkers", "since": "July 2026", "month": 7, "what": "A forklift operator course from OSHA and NIOSH sources: pick your truck, learn to inspect, fuel and drive it.", "url": "https://motbuchanan.com/liftsafe.html", "trailer": true}, {"id": "brick-breaker", "name": "Brick Breaker", "cat": "play", "verb": "Break bricks", "for": "my family", "since": "August 2026", "month": 8, "what": "Drag the paddle, keep the ball alive, grab the power-ups, chain combos.", "url": "https://motbuchanan.com/brickbreak.html", "trailer": true}, {"id": "sharp", "name": "SHARP", "cat": "learn", "verb": "Learn piano", "for": "my son", "since": "June 2026", "month": 6, "what": "An on-screen piano that lights up the next key.", "url": "https://motbuchanan.com/sharp.html", "trailer": true}, {"id": "harp", "name": "HARP", "cat": "learn", "verb": "Learn harmonica", "for": "my son and me", "since": "June 2026", "month": 6, "what": "A ten-hole harmonica trainer: blow is orange, draw is teal, follow the glowing hole and learn riffs and songs.", "url": "https://motbuchanan.com/harp.html", "trailer": true}, {"id": "nazca", "name": "Nazca", "cat": "make", "verb": "Start drawing", "for": "myself", "since": "September 2026", "month": 9, "what": "An infinite drawing canvas you can zoom into forever, with kid brushes, pro tools, layers, and replay.", "url": "https://motbuchanan.com/nazca/", "trailer": true}, {"id": "the-upcard", "name": "The Upcard", "cat": "learn", "verb": "Play blackjack", "for": "a friend", "since": "August 2026", "month": 8, "what": "Play blackjack with a coach that flags your mistakes and a strategy chart you can study.", "url": "https://motbuchanan.com/upcard.html", "trailer": true}, {"id": "sudoku", "name": "Sudoku", "cat": "play", "verb": "Play Sudoku", "for": "myself", "since": "August 2026", "month": 8, "what": "Fresh puzzles at four levels, a daily with a streak, pencil marks, hints and undo.", "url": "https://motbuchanan.com/sudoku.html", "trailer": true}, {"id": "game-shelf", "name": "Game Shelf", "cat": "play", "verb": "Pull a box", "for": "my family", "since": "September 2026", "month": 9, "what": "Eleven board games and thirteen card games on one wooden shelf.", "url": "https://motbuchanan.com/shelf.html", "trailer": true}, {"id": "jigsaw", "name": "Jigsaw", "cat": "play", "verb": "Cut a puzzle", "for": "my son", "since": "July 2026", "month": 7, "what": "Turn any photo on your phone, or one you take right now, into a jigsaw with your choice of piece count and cut.", "url": "https://motbuchanan.com/jigsaw.html", "trailer": true}, {"id": "five-letters", "name": "Five Letters", "cat": "play", "verb": "Guess the word", "for": "myself", "since": "July 2026", "month": 7, "what": "Guess the hidden five-letter word in six tries.", "url": "https://motbuchanan.com/fiveletters.html", "trailer": true}, {"id": "bloom", "name": "Bloom", "cat": "make", "verb": "Grow a plant", "for": "myself", "since": "September 2026", "month": 9, "what": "Turn the dials, pick the colors, and grow a different real-looking plant every time.", "url": "https://motbuchanan.com/lab/bloom.html", "trailer": true}, {"id": "spectra", "name": "Spectra", "cat": "tool", "verb": "Map your senses", "for": "myself", "since": "August 2026", "month": 8, "what": "Play a note, then capture the color, shape and movement you see with it.", "url": "https://motbuchanan.github.io/spectra/", "trailer": true}, {"id": "two-cans", "name": "Two Cans", "cat": "tool", "verb": "Pick up a can", "for": "my son and me", "since": "October 2026", "month": 10, "what": "A private line between two phones.", "url": "https://motbuchanan.com/twocans/", "trailer": true}, {"id": "paper-wing", "name": "Paper Wing", "cat": "make", "verb": "Fold a plane", "for": "my son and me", "since": "September 2026", "month": 9, "what": "Ten paper airplanes with animated fold-by-fold steps, why each one flies, and a flight log.", "url": "https://motbuchanan.com/paperwing.html", "trailer": true}];
 var CLIPS=/*CLIPS*/{};
@@ -1772,7 +1772,7 @@ function actBreaker(bot,t){
 
 /* ============ the reviewer ============ */
 /* Tall and narrow, gliding on one hidden wheel. A long neck, a head that is mostly lens, one eyebrow, a clipboard and a pen.
-   Routine: leans in and reads the build, doubts it, writes it up, files the sheet in one of three trays. It never touches the build. */
+   Routine: leans in and reads the build, doubts it, writes it up, stamps it, then lights the pad under it. It never lays a hand on the build. */
 function makeReviewer(){
   var bot={group:new THREE.Group(),name:'The reviewer'},g=bot.group;
   var skin=clay(PINK),shade=clay(PINK_DARK),steel=clay(STEEL),dark=clay(DARK),paper=clay(PAPER);
@@ -1808,13 +1808,12 @@ function makeReviewer(){
 
   bot.bench=makeBench();
   bot.trays=makeTrays(bot.bench.group);
-  bot.loose=part(softBlock(.17,.22,.006,.003),paper,0,0,0,bot.bench.group);bot.loose.visible=false;    /* the sheet once it is torn off */
-  makeStamp(bot,bot.bench.group);
+  makeStampDesk(bot,bot.bench.group);
   bot.readLine=part(sheet(.166,.016),new THREE.MeshBasicMaterial({color:PINK,transparent:true,opacity:0}),0,.0215,0,bot.bench.build);bot.readLine.rotation.x=-Math.PI/2;   /* the line its lens draws down the build as it reads */
   bot.readGlow=part(sheet(.3,.09),glow(PINK,0),0,.024,0,bot.bench.build);bot.readGlow.rotation.x=-Math.PI/2;
   bot.tall=1.56;bot.halfWide=.33;bot.middle={x:-.04,z:.06};
   bot.act=function(t){actReviewer(bot,t);};
-  bot.steps=[[0,'reads it'],[1.7,'doubts it'],[2.5,'writes it up'],[4.5,'files it']];
+  bot.steps=[[0,'reads it'],[1.7,'doubts it'],[2.5,'writes it up'],[4.5,'stamps it']];
   bot.job='Reads the damage and sorts it: breaks, fix, improve. Never touches the build.';
   return bot;
 }
@@ -1828,28 +1827,6 @@ function thinArm(body,x,y,skin,shade){
   return arm;
 }
 var TRAY_X=.62,TRAY_Z=BENCH_Z-.06,TRAY_STEP=.135,TRAY_LIP=.085;   /* where the trays stand, how far apart, and how tall the lip with its name is */
-var STAMP_UP=.3,STAMP_TALL=.05,STAMP_HITS=5.95;                       /* how high the stamp waits over the top tray, how thick it is, and when it comes down */
-var BUTTON={x:.31,y:.715,z:.068};                                             /* the button that sets it off, on a post by the reviewer's right hand */
-function makeStamp(bot,g){
-  /* one press of the red button and the stamp drops on the sheet in the top tray */
-  var steel=clay(STEEL),dark=clay(0x2b333d);
-  [-.19,.19].forEach(function(x){part(tube(.014,.014,.42,10),steel,TRAY_X+x,.8,TRAY_Z-.14,g);});
-  part(softBlock(.44,.035,.05,.012),dark,TRAY_X,1.02,TRAY_Z-.14,g);
-  var stamp=bot.stamp=joint(g,TRAY_X,0,TRAY_Z);
-  part(softBlock(.42,.03,.05,.01),dark,0,STAMP_TALL+.02,-.13,stamp);part(softBlock(.05,.03,.16,.01),dark,0,STAMP_TALL+.02,-.06,stamp);
-  part(softBlock(.2,STAMP_TALL,.12,.014),clay(0xc62822),0,STAMP_TALL/2,0,stamp);part(softBlock(.18,.008,.1,.003),clay(DARK),0,.002,0,stamp);
-  part(tube(.02,.026,.05,12),clay(0x7a5a38),0,STAMP_TALL+.055,0,stamp);
-  part(tube(.02,.02,BUTTON.y-.05,12),steel,BUTTON.x,(BUTTON.y-.05)/2,BUTTON.z,g);part(tube(.075,.085,.025,20),dark,BUTTON.x,.0125,BUTTON.z,g);
-  part(tube(.05,.05,.03,20),dark,BUTTON.x,BUTTON.y-.045,BUTTON.z,g);
-  bot.button=part(tube(.038,.038,.03,20),clay(0xc62822),BUTTON.x,BUTTON.y-.018,BUTTON.z,g);
-  bot.mark=label('BROKEN','rgba(0,0,0,0)','#c62822',.13,.042,bot.loose,0,.02,.0045);
-}
-function dropStamp(bot,t){
-  var press=glide(t,STAMP_HITS-.12,STAMP_HITS)-glide(t,STAMP_HITS+.12,STAMP_HITS+.3),down=through(t,STAMP_HITS-.1,STAMP_HITS),back=glide(t,STAMP_HITS+.14,STAMP_HITS+.6);
-  bot.button.position.y=BUTTON.y-.018-press*.014;
-  bot.stamp.position.y=bot.trays[0]+.02+STAMP_UP*(1-down*down*(1-back));
-  bot.mark.visible=t>=STAMP_HITS;
-}
 function makeTrays(g){
   /* the three piles every review gets sorted into, top to bottom */
   part(softBlock(.05,.62,.05,.015),clay(0x2b333d),TRAY_X-.19,.31,TRAY_Z-.14,g);part(softBlock(.05,.62,.05,.015),clay(0x2b333d),TRAY_X+.19,.31,TRAY_Z-.14,g);
@@ -1868,18 +1845,17 @@ function actReviewer(bot,t){
   var resting=t<0;
   var reading=resting?0:glide(t,.05,.6)-glide(t,1.55,1.9);                   /* 1 while its lens is on the build */
   var doubt=resting?0:thereAndBack(t,1.7,2.5);
-  var writing=!resting&&t>2.6&&t<4.3,raise=resting?.25:glide(t,2.3,2.7)-glide(t,5.4,5.9)*.75;
-  var atBoard=resting?0:glide(t,2.5,2.9)-glide(t,4.4,4.7);                   /* 1 while its eye is on the clipboard */
-  var filing=resting?0:through(t,4.5,5.5),toTray=filing>0&&filing<1?Math.sin(filing*Math.PI):0;
-  var nod=resting?0:thereAndBack(t,6.2,6.8);
+  var writing=!resting&&t>2.6&&t<4.2,raise=resting?.25:glide(t,2.3,2.7)-glide(t,4.2,4.6)*.75;
+  var atBoard=resting?0:glide(t,2.5,2.9)-glide(t,4.2,4.5);                   /* 1 while its eye is on the clipboard */
+  var nod=resting?0:thereAndBack(t,7.2,7.8);
   bot.group.position.z=resting?0:REVIEWER_BACK;
   bowReviewer(bot,reading,doubt,atBoard);
-  turnReviewerHead(bot,resting?0:t,reading,doubt,atBoard,toTray,nod);
+  turnReviewerHead(bot,resting?0:t,reading,doubt,atBoard,nod);
   zoomReviewerLens(bot,resting?0:t,reading,doubt);
   bot.brow.rotation.z=doubt*-.4+(resting?-.1:0);bot.brow.position.y=.238+doubt*.02;
-  moveReviewerArms(bot,t,raise,writing,toTray);
-  bot.ticks.forEach(function(m,i){m.visible=!resting&&t>3.0+i*.45&&t<4.5;});
-  fileTheSheet(bot,resting?0:t);dropStamp(bot,resting?0:t);
+  moveReviewerArms(bot,t,raise,writing);
+  bot.ticks.forEach(function(m,i){m.visible=!resting&&t>3.0+i*.45&&t<6.6;});
+  stampTheBuild(bot,resting?0:t);
 }
 function bowReviewer(bot,reading,doubt,atBoard){
   /* a small bow toward the build with its head drawn down to peer; on a doubt the neck runs back out to full height and a bit more.
@@ -1894,12 +1870,12 @@ function pitchDownTo(bot,y,z){
   var at=bot.bench.group.worldToLocal(bot.head.getWorldPosition(new THREE.Vector3()));
   return Math.atan2(at.y+.1-y,z-at.z);
 }
-function turnReviewerHead(bot,t,reading,doubt,atBoard,toTray,nod){
+function turnReviewerHead(bot,t,reading,doubt,atBoard,nod){
   var ontoBuild=pitchDownTo(bot,BENCH_TOP+.04,BENCH_Z)-bot.body.rotation.x-bot.neck.rotation.x;
   var acrossBuild=Math.sin(through(t,.5,1.5)*Math.PI*2)*.24*reading;         /* its eye runs side to side over the build */
   var headShake=Math.sin(doubt*Math.PI*2)*.22;
   bot.head.rotation.x=reading*ontoBuild+doubt*.1+atBoard*LOOK_AT_BOARD.down+nod*.25;
-  bot.head.rotation.y=acrossBuild+headShake+atBoard*LOOK_AT_BOARD.aside+toTray*.62;
+  bot.head.rotation.y=acrossBuild+headShake+atBoard*LOOK_AT_BOARD.aside;
 }
 function zoomReviewerLens(bot,t,reading,doubt){
   var out=ZOOM_REACH*reading;
@@ -1916,42 +1892,23 @@ var PEN_LOW={shoulder:-.08,elbow:-.4,across:-.1,grip:0};         /* grip: how fa
 var PEN_HIGH={shoulder:-.887,elbow:-1.545,across:-.562,grip:1};   /* worked out so the pen's point lands on the sheet */
 var LOOK_AT_BOARD={neck:.2,down:.82,aside:-.18};                   /* how its neck and head turn to read its own clipboard */
 var SHEET_ON_BOARD=-2.3;                                         /* how a sheet is tilted as it leaves the raised clipboard */
-function moveReviewerArms(bot,t,raise,writing,toTray){
-  /* clipboard in the left hand; the pen writes, then that hand flicks the sheet at the trays */
+function moveReviewerArms(bot,t,raise,writing){
+  /* clipboard in the left hand; the pen writes. Taking a stamp is in stamps.js */
   holdBoard(bot,raise);
   var scribble=writing?Math.sin(t*34)*.05:0;
-  bot.armR.rotation.y=lerp(PEN_LOW.across,PEN_HIGH.across,raise)+scribble+toTray*.45;
-  bot.armR.rotation.x=lerp(PEN_LOW.shoulder,PEN_HIGH.shoulder,raise)+toTray*.25;
-  bot.armR.fore.rotation.x=lerp(PEN_LOW.elbow,PEN_HIGH.elbow,raise)+toTray*.5;
+  bot.armR.rotation.z=0;                                                     /* taking a stamp turns this arm every way: start straight each time */
+  bot.armR.rotation.y=lerp(PEN_LOW.across,PEN_HIGH.across,raise)+scribble;
+  bot.armR.rotation.x=lerp(PEN_LOW.shoulder,PEN_HIGH.shoulder,raise);
+  bot.armR.fore.rotation.x=lerp(PEN_LOW.elbow,PEN_HIGH.elbow,raise);
   bot.pen.rotation.x=lerp(PEN_LOW.grip,PEN_HIGH.grip,raise);
-  pressButton(bot,t);
-}
-var OVER_BUTTON={turn:.35,lift:-.62,roll:.25,elbow:-1.8},ON_BUTTON={turn:.35,lift:-.45,roll:.25,elbow:-1.75};
-function pressButton(bot,t){
-  /* its right hand goes out over the button, comes down on it, and goes back to its side */
-  var over=t<0?0:glide(t,5.4,5.78)-glide(t,6.2,6.65),down=t<0?0:glide(t,STAMP_HITS-.12,STAMP_HITS)-glide(t,STAMP_HITS+.12,STAMP_HITS+.3);
-  if(over<=0)return;
-  var arm=bot.armR,was={turn:arm.rotation.y,lift:arm.rotation.x,roll:0,elbow:arm.fore.rotation.x};
-  poseArm(arm,mixPose(was,mixPose(OVER_BUTTON,ON_BUTTON,down),over));bot.pen.rotation.x=lerp(bot.pen.rotation.x,1.35,over);
 }
 function holdBoard(bot,raise){
-  /* the paper side always faces the reviewer: what it writes is for the trays, not for whoever is watching */
+  /* the paper side always faces the reviewer: what it writes is for the builder, not for whoever is watching */
   bot.armL.rotation.x=lerp(BOARD_LOW.shoulder,BOARD_HIGH.shoulder,raise);
   bot.armL.fore.rotation.x=lerp(BOARD_LOW.elbow,BOARD_HIGH.elbow,raise);
   bot.armL.rotation.y=lerp(BOARD_LOW.across,BOARD_HIGH.across,raise);
   bot.wrist.rotation.x=Math.PI-lerp(BOARD_LOW.lift,BOARD_HIGH.lift,raise);
 }
-function fileTheSheet(bot,t){
-  /* the sheet: on the board, then loose in the air, then lying in the BREAKS tray, the top one */
-  var torn=t>=4.5;
-  bot.sheetOnBoard.visible=!torn||t>6.3;
-  bot.loose.visible=torn;
-  if(!torn)return;
-  var k=ease(through(t,4.5,5.5)),from=bot.bench.group.worldToLocal(bot.sheetOnBoard.getWorldPosition(new THREE.Vector3())),toY=bot.trays[0]+.018;
-  bot.loose.position.set(lerp(from.x,TRAY_X,k),lerp(from.y,toY,k)+Math.sin(k*Math.PI)*.2,lerp(from.z,TRAY_Z,k));
-  bot.loose.rotation.set(lerp(SHEET_ON_BOARD,-Math.PI/2,k),0,lerp(0,.12,k));
-}
-
 /* ============ putting the cast on the stage ============ */
 var cast=[],byName={};
 function buildCast(){
@@ -6288,6 +6245,102 @@ function artistHatShot(n){
 var CHOSEN_HAT=2;                      /* the bandana: Mot's pick, in place of the paper hat */
 function wearChosenHat(){everyone('artist').hat.visible=false;artistHats.forEach(function(hat,i){hat.visible=i===CHOSEN_HAT;});}
 
+/* ============ the reviewer's three hand stamps, the ink they leave on a build, and the pad a build sits on ============ */
+var VERDICTS=['BROKEN','NEEDS WORK','PASS'],VERDICT_INK={'BROKEN':'#c62822','NEEDS WORK':'#f0962a','PASS':'#12a594'},VERDICT_GLOW={'BROKEN':0xff4a3d,'NEEDS WORK':0xffa52e,'PASS':0x4cf0e0};
+var STAMP_SHELF=.66,STAMP_ROW_Z=TRAY_Z-.15,STAMP_GAP=.145,STAMP_GRIP=.19;     /* where the stamps stand, how far apart, and how high up a stamp the hand holds it */
+var PAD_HINGE=.21,PAD_TIP=.78,PAD_DARK=0x2c3842;                              /* the pad tips up on its front edge to show the verdict */
+var STAMP_BUTTON={x:.228,z:.47};
+var INK_W=512,INK_H=280;
+function inkPicture(word){
+  /* a block of ink with pale letters, as big as they will go; two words sit on two lines */
+  var c=canvasOf(INK_W,INK_H),g=c.getContext('2d'),lines=word.split(' ');
+  g.fillStyle=VERDICT_INK[word];roundedPath(g,4,4,INK_W-8,INK_H-8,26);g.fill();
+  g.strokeStyle='#fff8ea';g.lineWidth=8;roundedPath(g,18,18,INK_W-36,INK_H-36,16);g.stroke();
+  g.fillStyle='#fff8ea';g.textAlign='center';g.textBaseline='middle';g.font='900 100px Archivo';
+  var widest=Math.max.apply(null,lines.map(function(l){return g.measureText(l).width;})),size=Math.min(lines.length>1?112:190,100*440/widest);g.font='900 '+size+'px Archivo';
+  lines.forEach(function(l,i){g.fillText(l,INK_W/2,INK_H/2+(i-(lines.length-1)/2)*size*.95+size*.05);});
+  return textureOf(c);
+}
+function inkMark(word,parent,wide){return part(sheet(wide,wide*INK_H/INK_W),new THREE.MeshBasicMaterial({map:inkPicture(word),transparent:true}),0,0,0,parent);}
+function stampX(i){return TRAY_X+(i-1)*STAMP_GAP;}
+function makeHandStamp(word,i,g){
+  var s=joint(g,stampX(i),STAMP_SHELF,STAMP_ROW_Z),ink=clay(parseInt(VERDICT_INK[word].slice(1),16));
+  part(turned([[0,0],[.03,0],[.024,.02],[.017,.045],[.022,.075],[.034,.1],[.034,.12],[.02,.138],[0,.142]]),clay(0x8a5f38),0,.065,0,s);
+  part(softBlock(.125,.05,.085,.012),ink,0,.045,0,s);part(block(.115,.02,.075),clay(0x20262d),0,.01,0,s);
+  return s;
+}
+function makeStampDesk(bot,g){
+  part(softBlock(.45,.05,.12,.012),clay(0x2b333d),TRAY_X,STAMP_SHELF-.025,STAMP_ROW_Z,g);                    /* the shelf the stamps stand on */
+  bot.stamps=VERDICTS.map(function(word,i){return makeHandStamp(word,i,g);});
+  part(tube(.05,.054,.016,22),clay(0x20262d),STAMP_BUTTON.x,BENCH_TOP+.008,STAMP_BUTTON.z,g);
+  bot.button=part(tube(.036,.036,.026,22),clay(0xe0a12a),STAMP_BUTTON.x,BENCH_TOP+.026,STAMP_BUTTON.z,g);
+  /* the pad and the build on it tip up together */
+  var tip=bot.tipper=joint(g,0,BENCH_TOP,BENCH_Z+PAD_HINGE);
+  part(softBlock(.3,.01,.43,.004),clay(0x1a2129),0,.0045,-PAD_HINGE,tip);
+  bot.padEdge=new THREE.MeshBasicMaterial({color:PAD_DARK});
+  [[0,.2,.27,.012],[0,-.2,.27,.012],[.13,0,.012,.4],[-.13,0,.012,.4]].forEach(function(e){part(block(e[2],.006,e[3]),bot.padEdge,e[0],.011,e[1]-PAD_HINGE,tip);});
+  bot.padGlow=part(sheet(.62,.76),glow(0xffffff,0),0,.013,-PAD_HINGE,tip);bot.padGlow.rotation.x=-Math.PI/2;
+  tip.add(bot.bench.build);bot.bench.build.position.set(0,.03,-PAD_HINGE);
+  bot.marks=VERDICTS.map(function(word){var m=inkMark(word,bot.bench.build,.164);m.position.set(0,.0195,-.05);m.rotation.set(-Math.PI/2,0,.06);m.visible=false;return m;});
+}
+
+/* ---------- the move: take a stamp, stamp the build, put it back, press the button ---------- */
+var STAMP_HITS=5.3,BUTTON_HITS=6.45,PAD_FALLS=11.1;
+var STAMP_SPOT={x:.02,y:BENCH_TOP+.052,z:BENCH_Z-.05};                        /* where the stamp lands on the build */
+function along(path,t){
+  /* a value or a point that moves through [when, value] pairs, easing between them */
+  if(t<=path[0][0])return path[0][1];
+  for(var i=1;i<path.length;i++)if(t<=path[i][0]){var k=ease(through(t,path[i-1][0],path[i][0])),a=path[i-1][1],b=path[i][1];return typeof a==='number'?lerp(a,b,k):a.clone().lerp(b,k);}
+  return path[path.length-1][1];
+}
+function verdictNow(bot,t){
+  /* the next verdict each time the round starts over */
+  if(bot.lastTime!==undefined&&t<bot.lastTime-1)bot.round=(bot.round||0)+1;bot.lastTime=t;
+  return (bot.round||0)%VERDICTS.length;
+}
+function up(p,y){return new THREE.Vector3(p.x,p.y+y,p.z);}
+function handPath(which){
+  var grip=new THREE.Vector3(stampX(which),STAMP_SHELF+STAMP_GRIP,STAMP_ROW_Z),land=new THREE.Vector3(STAMP_SPOT.x,STAMP_SPOT.y+STAMP_GRIP,STAMP_SPOT.z),press=new THREE.Vector3(STAMP_BUTTON.x,BENCH_TOP+.075,STAMP_BUTTON.z);
+  return [[4.55,grip],[4.78,up(grip,.16)],[5.12,up(land,.13)],[STAMP_HITS-.07,up(land,.05)],[STAMP_HITS,land],[STAMP_HITS+.14,land],[5.6,up(land,.24)],[5.9,up(grip,.16)],[6.05,grip],[6.16,up(grip,.1)],[6.34,up(press,.09)],[BUTTON_HITS,press],[BUTTON_HITS+.12,press],[6.75,up(press,.1)]];
+}
+function leanToStamp(bot,t,which){
+  /* it rolls up to the bench, over to the stamp it wants, and bows over the build */
+  var side=.05+which*.13;
+  bot.group.position.z=along([[4.1,REVIEWER_BACK],[4.5,.13],[6.7,.13],[7.2,REVIEWER_BACK]],t);
+  bot.group.position.x=along([[4.1,0],[4.5,side],[4.75,side],[5.1,0],[5.6,0],[5.92,side],[6.08,side],[6.34,.03],[6.7,.03],[7.1,0]],t);
+  bot.body.rotation.x+=along([[4.1,0],[4.5,.12],[4.75,.12],[5.12,.4],[5.55,.4],[5.92,.12],[6.08,.12],[6.36,.34],[6.62,.34],[7,0]],t);
+}
+function bendTo(arm,target,twist){
+  /* how the shoulder and the elbow have to turn for the hand to be on a spot */
+  var len=.2,d=arm.parent.worldToLocal(target.clone()).sub(arm.position),far=Math.min(len*2-.002,Math.max(.03,d.length()));
+  var bend=Math.acos(far*far/(2*len*len)-1),hand=new THREE.Vector3(0,-len-len*Math.cos(bend),len*Math.sin(bend)).normalize(),to=d.normalize();
+  return {turn:new THREE.Quaternion().setFromAxisAngle(to,twist).multiply(new THREE.Quaternion().setFromUnitVectors(hand,to)),elbow:-bend};
+}
+function holdBoardAside(bot,k){bot.armL.rotation.y-=.55*k;bot.armL.fore.rotation.x-=.75*k;}        /* the clipboard goes up and out of the way of the build */
+function stampTheBuild(bot,t){
+  var which=verdictNow(bot,t),stamp=bot.stamps[which],busy=t>4.1&&t<7.2;
+  bot.stamps.forEach(function(s,i){s.position.set(stampX(i),STAMP_SHELF,STAMP_ROW_Z);});
+  bot.group.position.x=0;bot.pen.visible=t<4.2||t>7;
+  if(busy){
+    leanToStamp(bot,t,which);bot.station.updateWorldMatrix(true,true);
+    var hand=along(handPath(which),t),w=glide(t,4.15,4.5)-glide(t,6.65,7.1),arm=bot.armR,was=arm.quaternion.clone(),elbow=arm.fore.rotation.x;
+    var to=bendTo(arm,bot.bench.group.localToWorld(hand.clone()),.45);
+    arm.quaternion.copy(was).slerp(to.turn,w);arm.fore.rotation.x=lerp(elbow,to.elbow,w);
+    bot.head.rotation.x+=along([[4.2,0],[4.55,.1],[5.1,.5],[5.6,.5],[5.92,.1],[6.36,.45],[6.65,.45],[7.1,0]],t);
+    bot.head.rotation.y+=along([[4.2,0],[4.5,.45],[4.8,.45],[5.12,0],[5.6,0],[5.92,.45],[6.08,.45],[6.36,.2],[7,0]],t);
+    holdBoardAside(bot,glide(t,4.2,4.6)-glide(t,6.9,7.3));
+    if(t>4.55&&t<6.05)stamp.position.set(hand.x,hand.y-STAMP_GRIP,hand.z);
+  }
+  showVerdict(bot,t,which);
+}
+function showVerdict(bot,t,which){
+  /* the ink, then the button, then the pad lights in the same color and tips the build up to be seen */
+  var pressed=glide(t,BUTTON_HITS-.08,BUTTON_HITS)-glide(t,BUTTON_HITS+.12,BUTTON_HITS+.3),lit=t>=BUTTON_HITS&&t<PAD_FALLS+.5,tip=glide(t,BUTTON_HITS+.05,BUTTON_HITS+.5)-glide(t,PAD_FALLS,PAD_FALLS+.5),color=VERDICT_GLOW[VERDICTS[which]];
+  bot.marks.forEach(function(m,i){m.visible=i===which&&t>=STAMP_HITS;});
+  bot.button.position.y=BENCH_TOP+.026-pressed*.012;
+  bot.tipper.rotation.x=tip*PAD_TIP;bot.padEdge.color.setHex(lit?color:PAD_DARK);bot.padGlow.material.color.setHex(color);bot.padGlow.material.opacity=lit?.5:0;
+}
+
 
 
 /* ============ the detailed rooms, at the size they have in the phone, with windows onto the back of the screen ============ */
@@ -6398,7 +6451,7 @@ function fingerTaps(){
 var ROUTINES={
   builder:{room:'tools',long:9.5,move:function(b,t){b.act(t);},cues:BLOWS.map(function(at){return [at,'builder-hammer'];}).concat([[.05,'builder-talk-a'],[2.86,'builder-visor-down'],[3.2,'builder-weld'],[5.05,'builder-visor-up'],[5.42,'builder-version-up'],[6.1,'builder-talk-b']])},
   breaker:{room:'breakroom',long:12,move:function(b,t){b.act(t);},cues:fingerTaps().concat([[1.95,'breaker-turn'],[3.86,'breaker-windup'],[4.92,'breaker-smash'],[5.7,'breaker-talk-b']],many(2.92,.85/3,3,'breaker-swipe'))},
-  reviewer:{room:'breakroom',long:12,later:6,move:function(b,t){b.act(t);},cues:[[.1,'reviewer-lens-out'],[.5,'reviewer-scan'],[1.56,'reviewer-lens-in'],[2.0,'reviewer-talk-a'],[2.62,'reviewer-scribble'],[3.0,'reviewer-check'],[3.45,'reviewer-check'],[3.9,'reviewer-check'],[4.5,'reviewer-tear'],[5.36,'reviewer-file'],[STAMP_HITS,'reviewer-stamp'],[6.5,'reviewer-talk-b']]},
+  reviewer:{room:'breakroom',long:12,later:6,move:function(b,t){b.act(t);},cues:[[.1,'reviewer-lens-out'],[.5,'reviewer-scan'],[1.56,'reviewer-lens-in'],[2.0,'reviewer-talk-a'],[2.62,'reviewer-scribble'],[3.0,'reviewer-check'],[3.45,'reviewer-check'],[3.9,'reviewer-check'],[STAMP_HITS,'reviewer-stamp'],[BUTTON_HITS,'reviewer-button'],[7.1,'reviewer-talk-b']]},
   camera:{room:'screening',long:10,move:function(b,t){b.set(rise(t,.8,1.5,5.1,5.7),t);},cues:[[.15,'camera-talk-a'],[.82,'camera-raise'],[1.47,'camera-clap'],[1.75,'camera-rolling'],[5.2,'camera-talk-b']].concat(many(8/3,4/3,2,'camera-lamp'))},
   editor:{room:'screening',long:10,later:5,move:function(b,t){b.set(rise(t,.5,1.05,5.0,5.6),t);},cues:[[.05,'editor-talk-a'],[.5,'editor-film'],[4.55,'editor-talk-b'],[5.05,'editor-film']].concat(many((1.5*Math.PI+2*Math.PI)/7-.07,2*Math.PI/7,4,'editor-snip'))},
   opponent:{room:'arcade',long:11,move:function(b,t){b.set(1,t<3.2?t:Math.max(0,Math.min(2.2,7-t)));},cues:[[.15,'opponent-talk-a'],[1.05,'opponent-lift'],[2.12,'opponent-place'],[2.6,'opponent-talk-b'],[4.85,'opponent-lift'],[5.92,'opponent-place']]},
@@ -6497,13 +6550,13 @@ function pick(px,py){
   });
   return best;
 }
-return {build:build,enter:enter,frame:frame,slide:slide,leave:leave,pick:pick,where:function(){return {room:here&&here.id,pan:pan.now};},list:roomList};
+return {build:build,enter:enter,frame:frame,slide:slide,leave:leave,pick:pick,where:function(){return {room:here&&here.id,pan:pan.now};},list:roomList,routines:ROUTINES};
 
 })();
 
 /* ============ what this test tries ============ */
-var HOMES=[{"flip": [0.8056, 0.1308, 0.1278, 0.1016], "icons": [{"name": "Pitch me one", "at": [0.1365, 0.2111, 0.5991, 0.0721]}, {"name": "All Thumbs", "at": [0.0822, 0.3316, 0.144, 0.1379]}, {"name": "RoughCut", "at": [0.3127, 0.3316, 0.144, 0.1379]}, {"name": "Weather", "at": [0.5433, 0.3316, 0.144, 0.1379]}, {"name": "The Keep", "at": [0.7738, 0.3316, 0.144, 0.1379]}, {"name": "Pocket Shark", "at": [0.0822, 0.4931, 0.144, 0.1379]}, {"name": "Knight School", "at": [0.3127, 0.4931, 0.144, 0.1379]}, {"name": "LiftSafe", "at": [0.5433, 0.4931, 0.144, 0.1379]}, {"name": "Nazca", "at": [0.7738, 0.4931, 0.144, 0.1379]}, {"name": "Learn", "at": [0.0822, 0.6546, 0.144, 0.1379]}, {"name": "Make", "at": [0.3127, 0.6546, 0.144, 0.1379]}, {"name": "Tools", "at": [0.5433, 0.6546, 0.144, 0.1379]}, {"name": "Play", "at": [0.7738, 0.6546, 0.144, 0.1379]}], "clock": {"x": 0.0722, "y": 0.0352, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "12:33"}, "foot": {"x": 0.5, "y": 0.9664, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.31 \u00b7 Dec 31"}, "wide": 360, "tall": 610, "id": "360x610", "wall": "home-wall-360x610.webp?v=1.2", "front": "home-front-360x610.webp?v=1.2"}, {"flip": [0.8133, 0.144, 0.1227, 0.1131], "icons": [{"name": "Pitch me one", "at": [0.1511, 0.2336, 0.5751, 0.0803]}, {"name": "All Thumbs", "at": [0.0909, 0.3504, 0.1242, 0.1439]}, {"name": "RoughCut", "at": [0.3222, 0.3504, 0.1242, 0.1439]}, {"name": "Weather", "at": [0.5535, 0.3504, 0.1242, 0.1439]}, {"name": "The Keep", "at": [0.7849, 0.3504, 0.1242, 0.1439]}, {"name": "Pocket Shark", "at": [0.0909, 0.5023, 0.1242, 0.1439]}, {"name": "Knight School", "at": [0.3222, 0.5023, 0.1242, 0.1439]}, {"name": "LiftSafe", "at": [0.5535, 0.5023, 0.1242, 0.1439]}, {"name": "Nazca", "at": [0.7849, 0.5023, 0.1242, 0.1439]}, {"name": "Learn", "at": [0.0909, 0.6543, 0.1242, 0.1465]}, {"name": "Make", "at": [0.3222, 0.6543, 0.1242, 0.1465]}, {"name": "Tools", "at": [0.5535, 0.6543, 0.1242, 0.1465]}, {"name": "Play", "at": [0.7849, 0.6543, 0.1242, 0.1465]}], "clock": {"x": 0.0693, "y": 0.0392, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "12:33"}, "foot": {"x": 0.5, "y": 0.9626, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.31 \u00b7 Dec 31"}, "wide": 375, "tall": 548, "id": "375x548", "wall": "home-wall-375x548.webp?v=1.2", "front": "home-front-375x548.webp?v=1.2"}, {"flip": [0.8205, 0.1251, 0.1179, 0.0934], "icons": [{"name": "Pitch me one", "at": [0.1645, 0.2016, 0.553, 0.0663]}, {"name": "All Thumbs", "at": [0.0796, 0.3264, 0.1447, 0.1336]}, {"name": "RoughCut", "at": [0.3116, 0.3264, 0.1447, 0.1336]}, {"name": "Weather", "at": [0.5437, 0.3264, 0.1447, 0.1336]}, {"name": "The Keep", "at": [0.7757, 0.3264, 0.1447, 0.1336]}, {"name": "Pocket Shark", "at": [0.0796, 0.4945, 0.1447, 0.1336]}, {"name": "Knight School", "at": [0.3116, 0.4945, 0.1447, 0.1336]}, {"name": "LiftSafe", "at": [0.5437, 0.4945, 0.1447, 0.1336]}, {"name": "Nazca", "at": [0.7757, 0.4945, 0.1447, 0.1336]}, {"name": "Learn", "at": [0.0796, 0.6626, 0.1447, 0.1336]}, {"name": "Make", "at": [0.3116, 0.6626, 0.1447, 0.1336]}, {"name": "Tools", "at": [0.5437, 0.6626, 0.1447, 0.1336]}, {"name": "Play", "at": [0.7757, 0.6626, 0.1447, 0.1336]}], "clock": {"x": 0.0667, "y": 0.0324, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "12:34"}, "foot": {"x": 0.5, "y": 0.9691, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.31 \u00b7 Dec 31"}, "wide": 390, "tall": 664, "id": "390x664", "wall": "home-wall-390x664.webp?v=1.2", "front": "home-front-390x664.webp?v=1.2"}, {"flip": [0.8301, 0.1195, 0.1117, 0.0838], "icons": [{"name": "Pitch me one", "at": [0.1824, 0.1923, 0.5235, 0.0595]}, {"name": "All Thumbs", "at": [0.0741, 0.3223, 0.1526, 0.1286]}, {"name": "RoughCut", "at": [0.3072, 0.3223, 0.1526, 0.1286]}, {"name": "Weather", "at": [0.5402, 0.3223, 0.1526, 0.1286]}, {"name": "The Keep", "at": [0.7732, 0.3223, 0.1526, 0.1286]}, {"name": "Pocket Shark", "at": [0.0741, 0.4975, 0.1526, 0.1286]}, {"name": "Knight School", "at": [0.3072, 0.4975, 0.1526, 0.1286]}, {"name": "LiftSafe", "at": [0.5402, 0.4975, 0.1526, 0.1286]}, {"name": "Nazca", "at": [0.7732, 0.4975, 0.1526, 0.1286]}, {"name": "Learn", "at": [0.0741, 0.6728, 0.1526, 0.1286]}, {"name": "Make", "at": [0.3072, 0.6728, 0.1526, 0.1286]}, {"name": "Tools", "at": [0.5402, 0.6728, 0.1526, 0.1286]}, {"name": "Play", "at": [0.7732, 0.6728, 0.1526, 0.1286]}], "clock": {"x": 0.0631, "y": 0.0291, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "12:34"}, "foot": {"x": 0.5, "y": 0.9723, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.31 \u00b7 Dec 31"}, "wide": 412, "tall": 740, "id": "412x740", "wall": "home-wall-412x740.webp?v=1.2", "front": "home-front-412x740.webp?v=1.2"}, {"flip": [0.8301, 0.1101, 0.1117, 0.0747], "icons": [{"name": "Pitch me one", "at": [0.1824, 0.1769, 0.5235, 0.053]}, {"name": "All Thumbs", "at": [0.0649, 0.3133, 0.1712, 0.1239]}, {"name": "RoughCut", "at": [0.2979, 0.3133, 0.1712, 0.1239]}, {"name": "Weather", "at": [0.5309, 0.3133, 0.1712, 0.1239]}, {"name": "The Keep", "at": [0.7639, 0.3133, 0.1712, 0.1239]}, {"name": "Pocket Shark", "at": [0.0649, 0.4969, 0.1712, 0.1239]}, {"name": "Knight School", "at": [0.2979, 0.4969, 0.1712, 0.1239]}, {"name": "LiftSafe", "at": [0.5309, 0.4969, 0.1712, 0.1239]}, {"name": "Nazca", "at": [0.7639, 0.4969, 0.1712, 0.1239]}, {"name": "Learn", "at": [0.0649, 0.6806, 0.1712, 0.1239]}, {"name": "Make", "at": [0.2979, 0.6806, 0.1712, 0.1239]}, {"name": "Tools", "at": [0.5309, 0.6806, 0.1712, 0.1239]}, {"name": "Play", "at": [0.7639, 0.6806, 0.1712, 0.1239]}], "clock": {"x": 0.0631, "y": 0.0259, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "12:34"}, "foot": {"x": 0.5, "y": 0.9753, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.31 \u00b7 Dec 31"}, "wide": 412, "tall": 830, "id": "412x830", "wall": "home-wall-412x830.webp?v=1.2", "front": "home-front-412x830.webp?v=1.2"}, {"flip": [0.8301, 0.1004, 0.1117, 0.0678], "icons": [{"name": "Pitch me one", "at": [0.1824, 0.1615, 0.5235, 0.0481]}, {"name": "All Thumbs", "at": [0.0607, 0.3059, 0.1796, 0.1162]}, {"name": "RoughCut", "at": [0.2937, 0.3059, 0.1796, 0.1162]}, {"name": "Weather", "at": [0.5267, 0.3059, 0.1796, 0.1162]}, {"name": "The Keep", "at": [0.7597, 0.3059, 0.1796, 0.1162]}, {"name": "Pocket Shark", "at": [0.0607, 0.4962, 0.1796, 0.1162]}, {"name": "Knight School", "at": [0.2937, 0.4962, 0.1796, 0.1162]}, {"name": "LiftSafe", "at": [0.5267, 0.4962, 0.1796, 0.1162]}, {"name": "Nazca", "at": [0.7597, 0.4962, 0.1796, 0.1162]}, {"name": "Learn", "at": [0.0607, 0.6865, 0.1796, 0.1162]}, {"name": "Make", "at": [0.2937, 0.6865, 0.1796, 0.1162]}, {"name": "Tools", "at": [0.5267, 0.6865, 0.1796, 0.1162]}, {"name": "Play", "at": [0.7597, 0.6865, 0.1796, 0.1162]}], "clock": {"x": 0.0631, "y": 0.0235, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "12:34"}, "foot": {"x": 0.5, "y": 0.9776, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.31 \u00b7 Dec 31"}, "wide": 412, "tall": 915, "id": "412x915", "wall": "home-wall-412x915.webp?v=1.2", "front": "home-front-412x915.webp?v=1.2"}, {"flip": [0.8128, 0.1228, 0.123, 0.0827], "icons": [{"name": "Pitch me one", "at": [0.1502, 0.1978, 0.5767, 0.0587]}, {"name": "All Thumbs", "at": [0.0541, 0.3182, 0.1979, 0.1417]}, {"name": "RoughCut", "at": [0.2854, 0.3182, 0.1979, 0.1417]}, {"name": "Weather", "at": [0.5167, 0.3182, 0.1979, 0.1417]}, {"name": "The Keep", "at": [0.748, 0.3182, 0.1979, 0.1417]}, {"name": "Pocket Shark", "at": [0.0541, 0.4966, 0.1979, 0.1417]}, {"name": "Knight School", "at": [0.2854, 0.4966, 0.1979, 0.1417]}, {"name": "LiftSafe", "at": [0.5167, 0.4966, 0.1979, 0.1417]}, {"name": "Nazca", "at": [0.748, 0.4966, 0.1979, 0.1417]}, {"name": "Learn", "at": [0.0541, 0.675, 0.1979, 0.1417]}, {"name": "Make", "at": [0.2854, 0.675, 0.1979, 0.1417]}, {"name": "Tools", "at": [0.5167, 0.675, 0.1979, 0.1417]}, {"name": "Play", "at": [0.748, 0.675, 0.1979, 0.1417]}], "clock": {"x": 0.0695, "y": 0.0287, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "12:34"}, "foot": {"x": 0.5, "y": 0.9727, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.31 \u00b7 Dec 31"}, "wide": 374, "tall": 750, "id": "374x750", "wall": "home-wall-374x750.webp?v=1.2", "front": "home-front-374x750.webp?v=1.2"}];                 /* the real home screen at seven screen shapes: {wide, tall, wall, front, flip, icons}. wall is the lit background alone */
-var PICTURES={"records": {"crew": [0.4930555555555556, 0.6155606407322655, 0.15873015873015872, 0.37986270022883295], "across": 12, "rows": 3, "frames": 28, "panes": [], "room": "room-records.webp?v=1.2", "strip": "crew-records.webp?v=1.2"}, "arcade": {"crew": [0.23047375160051217, 0.5681381957773513, 0.5416133162612036, 0.42034548944337813], "across": 2, "rows": 14, "frames": 28, "panes": [], "room": "room-arcade.webp?v=1.2", "strip": "crew-arcade.webp?v=1.2"}, "tools": {"crew": [0.44174135723431496, 0.5067178502879078, 0.11267605633802817, 0.4760076775431862], "across": 11, "rows": 3, "frames": 28, "panes": [{"at": [0.6491754053709726, 0.23165606542480682, 0.2216320308368737, 0.3833484779645616], "x": 3.05, "y": 1.85, "w": 2.6, "h": 1.5}], "room": "room-tools.webp?v=1.2", "strip": "crew-tools.webp?v=1.2"}, "breakroom": {"crew": [0.23572170301142265, 0.42070484581497797, 0.35514018691588783, 0.5594713656387665], "across": 5, "rows": 6, "frames": 28, "panes": [], "room": "room-breakroom.webp?v=1.2", "strip": "crew-breakroom.webp?v=1.2"}, "screening": {"crew": [0.09141583054626533, 0.43392070484581496, 0.5462653288740246, 0.526431718061674], "across": 4, "rows": 7, "frames": 28, "panes": [{"at": [0.6113845839810322, 0.22124413145539912, 0.25247172369033977, 0.34037558685446], "x": 1.6, "y": 1.72, "w": 1.7, "h": 1.16}], "room": "room-screening.webp?v=1.2", "strip": "crew-screening.webp?v=1.2"}, "classroom": {"crew": [0.4048165137614679, 0.5893223819301848, 0.2190366972477064, 0.33059548254620125], "across": 10, "rows": 3, "frames": 28, "panes": [{"at": [0.644181807270386, 0.2541282175813502, 0.20597401038626578, 0.38246721709567755], "x": 1.62, "y": 1.65, "w": 1.35, "h": 1.4}], "room": "room-classroom.webp?v=1.2", "strip": "crew-classroom.webp?v=1.2"}, "mail": {"crew": [0.09433962264150944, 0.5088105726872246, 0.7838765008576329, 0.44713656387665196], "across": 4, "rows": 7, "frames": 28, "panes": [{"at": [0.618820412469097, 0.22711267605633811, 0.22850079320980193, 0.35211267605633795], "x": 1.02, "y": 1.68, "w": 1, "h": 1.2}], "room": "room-mail.webp?v=1.2", "strip": "crew-mail.webp?v=1.2"}, "office": {"crew": [0.07716049382716049, 0.40969162995594716, 0.25308641975308643, 0.5594713656387665], "across": 12, "rows": 3, "frames": 28, "panes": [{"at": [0.6562409436040109, 0.2359154929577465, 0.20969179273169877, 0.3814553990610329], "x": 1.27, "y": 1.6, "w": 1.02, "h": 1.3}], "room": "room-office.webp?v=1.2", "strip": "crew-office.webp?v=1.2"}, "studio": {"crew": [0.3219584569732938, 0.6201232032854209, 0.16468842729970326, 0.3347022587268994], "across": 18, "rows": 2, "frames": 28, "panes": [{"at": [0.6480459421833364, 0.24046867411364725, 0.21713404853556004, 0.4371053909664887], "x": 1.3, "y": 1.6, "w": 1.1, "h": 1.6}], "room": "room-studio.webp?v=1.2", "strip": "crew-studio.webp?v=1.2"}, "door": {"crew": [0.32342007434944237, 0.4233409610983982, 0.5111524163568774, 0.5652173913043478], "across": 7, "rows": 4, "frames": 28, "panes": [], "room": "room-door.webp?v=1.2", "strip": "crew-door.webp?v=1.2"}};           /* every room, pictured straight on: {room, crew, at, across, rows, frames, panes} */
+var HOMES=[{"flip": [0.8056, 0.1308, 0.1278, 0.1016], "icons": [{"name": "Pitch me one", "at": [0.1365, 0.2111, 0.5991, 0.0721]}, {"name": "All Thumbs", "at": [0.0822, 0.3316, 0.144, 0.1379]}, {"name": "RoughCut", "at": [0.3127, 0.3316, 0.144, 0.1379]}, {"name": "Weather", "at": [0.5433, 0.3316, 0.144, 0.1379]}, {"name": "The Keep", "at": [0.7738, 0.3316, 0.144, 0.1379]}, {"name": "Pocket Shark", "at": [0.0822, 0.4931, 0.144, 0.1379]}, {"name": "Knight School", "at": [0.3127, 0.4931, 0.144, 0.1379]}, {"name": "LiftSafe", "at": [0.5433, 0.4931, 0.144, 0.1379]}, {"name": "Nazca", "at": [0.7738, 0.4931, 0.144, 0.1379]}, {"name": "Learn", "at": [0.0822, 0.6546, 0.144, 0.1379]}, {"name": "Make", "at": [0.3127, 0.6546, 0.144, 0.1379]}, {"name": "Tools", "at": [0.5433, 0.6546, 0.144, 0.1379]}, {"name": "Play", "at": [0.7738, 0.6546, 0.144, 0.1379]}], "clock": {"x": 0.0722, "y": 0.0352, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "12:33"}, "foot": {"x": 0.5, "y": 0.9664, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.31 \u00b7 Dec 31"}, "wide": 360, "tall": 610, "id": "360x610", "wall": "home-wall-360x610.webp?v=1.3", "front": "home-front-360x610.webp?v=1.3"}, {"flip": [0.8133, 0.144, 0.1227, 0.1131], "icons": [{"name": "Pitch me one", "at": [0.1511, 0.2336, 0.5751, 0.0803]}, {"name": "All Thumbs", "at": [0.0909, 0.3504, 0.1242, 0.1439]}, {"name": "RoughCut", "at": [0.3222, 0.3504, 0.1242, 0.1439]}, {"name": "Weather", "at": [0.5535, 0.3504, 0.1242, 0.1439]}, {"name": "The Keep", "at": [0.7849, 0.3504, 0.1242, 0.1439]}, {"name": "Pocket Shark", "at": [0.0909, 0.5023, 0.1242, 0.1439]}, {"name": "Knight School", "at": [0.3222, 0.5023, 0.1242, 0.1439]}, {"name": "LiftSafe", "at": [0.5535, 0.5023, 0.1242, 0.1439]}, {"name": "Nazca", "at": [0.7849, 0.5023, 0.1242, 0.1439]}, {"name": "Learn", "at": [0.0909, 0.6543, 0.1242, 0.1465]}, {"name": "Make", "at": [0.3222, 0.6543, 0.1242, 0.1465]}, {"name": "Tools", "at": [0.5535, 0.6543, 0.1242, 0.1465]}, {"name": "Play", "at": [0.7849, 0.6543, 0.1242, 0.1465]}], "clock": {"x": 0.0693, "y": 0.0392, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "12:33"}, "foot": {"x": 0.5, "y": 0.9626, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.31 \u00b7 Dec 31"}, "wide": 375, "tall": 548, "id": "375x548", "wall": "home-wall-375x548.webp?v=1.3", "front": "home-front-375x548.webp?v=1.3"}, {"flip": [0.8205, 0.1251, 0.1179, 0.0934], "icons": [{"name": "Pitch me one", "at": [0.1645, 0.2016, 0.553, 0.0663]}, {"name": "All Thumbs", "at": [0.0796, 0.3264, 0.1447, 0.1336]}, {"name": "RoughCut", "at": [0.3116, 0.3264, 0.1447, 0.1336]}, {"name": "Weather", "at": [0.5437, 0.3264, 0.1447, 0.1336]}, {"name": "The Keep", "at": [0.7757, 0.3264, 0.1447, 0.1336]}, {"name": "Pocket Shark", "at": [0.0796, 0.4945, 0.1447, 0.1336]}, {"name": "Knight School", "at": [0.3116, 0.4945, 0.1447, 0.1336]}, {"name": "LiftSafe", "at": [0.5437, 0.4945, 0.1447, 0.1336]}, {"name": "Nazca", "at": [0.7757, 0.4945, 0.1447, 0.1336]}, {"name": "Learn", "at": [0.0796, 0.6626, 0.1447, 0.1336]}, {"name": "Make", "at": [0.3116, 0.6626, 0.1447, 0.1336]}, {"name": "Tools", "at": [0.5437, 0.6626, 0.1447, 0.1336]}, {"name": "Play", "at": [0.7757, 0.6626, 0.1447, 0.1336]}], "clock": {"x": 0.0667, "y": 0.0324, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "12:34"}, "foot": {"x": 0.5, "y": 0.9691, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.31 \u00b7 Dec 31"}, "wide": 390, "tall": 664, "id": "390x664", "wall": "home-wall-390x664.webp?v=1.3", "front": "home-front-390x664.webp?v=1.3"}, {"flip": [0.8301, 0.1195, 0.1117, 0.0838], "icons": [{"name": "Pitch me one", "at": [0.1824, 0.1923, 0.5235, 0.0595]}, {"name": "All Thumbs", "at": [0.0741, 0.3223, 0.1526, 0.1286]}, {"name": "RoughCut", "at": [0.3072, 0.3223, 0.1526, 0.1286]}, {"name": "Weather", "at": [0.5402, 0.3223, 0.1526, 0.1286]}, {"name": "The Keep", "at": [0.7732, 0.3223, 0.1526, 0.1286]}, {"name": "Pocket Shark", "at": [0.0741, 0.4975, 0.1526, 0.1286]}, {"name": "Knight School", "at": [0.3072, 0.4975, 0.1526, 0.1286]}, {"name": "LiftSafe", "at": [0.5402, 0.4975, 0.1526, 0.1286]}, {"name": "Nazca", "at": [0.7732, 0.4975, 0.1526, 0.1286]}, {"name": "Learn", "at": [0.0741, 0.6728, 0.1526, 0.1286]}, {"name": "Make", "at": [0.3072, 0.6728, 0.1526, 0.1286]}, {"name": "Tools", "at": [0.5402, 0.6728, 0.1526, 0.1286]}, {"name": "Play", "at": [0.7732, 0.6728, 0.1526, 0.1286]}], "clock": {"x": 0.0631, "y": 0.0291, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "12:34"}, "foot": {"x": 0.5, "y": 0.9723, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.31 \u00b7 Dec 31"}, "wide": 412, "tall": 740, "id": "412x740", "wall": "home-wall-412x740.webp?v=1.3", "front": "home-front-412x740.webp?v=1.3"}, {"flip": [0.8301, 0.1101, 0.1117, 0.0747], "icons": [{"name": "Pitch me one", "at": [0.1824, 0.1769, 0.5235, 0.053]}, {"name": "All Thumbs", "at": [0.0649, 0.3133, 0.1712, 0.1239]}, {"name": "RoughCut", "at": [0.2979, 0.3133, 0.1712, 0.1239]}, {"name": "Weather", "at": [0.5309, 0.3133, 0.1712, 0.1239]}, {"name": "The Keep", "at": [0.7639, 0.3133, 0.1712, 0.1239]}, {"name": "Pocket Shark", "at": [0.0649, 0.4969, 0.1712, 0.1239]}, {"name": "Knight School", "at": [0.2979, 0.4969, 0.1712, 0.1239]}, {"name": "LiftSafe", "at": [0.5309, 0.4969, 0.1712, 0.1239]}, {"name": "Nazca", "at": [0.7639, 0.4969, 0.1712, 0.1239]}, {"name": "Learn", "at": [0.0649, 0.6806, 0.1712, 0.1239]}, {"name": "Make", "at": [0.2979, 0.6806, 0.1712, 0.1239]}, {"name": "Tools", "at": [0.5309, 0.6806, 0.1712, 0.1239]}, {"name": "Play", "at": [0.7639, 0.6806, 0.1712, 0.1239]}], "clock": {"x": 0.0631, "y": 0.0259, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "12:34"}, "foot": {"x": 0.5, "y": 0.9753, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.31 \u00b7 Dec 31"}, "wide": 412, "tall": 830, "id": "412x830", "wall": "home-wall-412x830.webp?v=1.3", "front": "home-front-412x830.webp?v=1.3"}, {"flip": [0.8301, 0.1004, 0.1117, 0.0678], "icons": [{"name": "Pitch me one", "at": [0.1824, 0.1615, 0.5235, 0.0481]}, {"name": "All Thumbs", "at": [0.0607, 0.3059, 0.1796, 0.1162]}, {"name": "RoughCut", "at": [0.2937, 0.3059, 0.1796, 0.1162]}, {"name": "Weather", "at": [0.5267, 0.3059, 0.1796, 0.1162]}, {"name": "The Keep", "at": [0.7597, 0.3059, 0.1796, 0.1162]}, {"name": "Pocket Shark", "at": [0.0607, 0.4962, 0.1796, 0.1162]}, {"name": "Knight School", "at": [0.2937, 0.4962, 0.1796, 0.1162]}, {"name": "LiftSafe", "at": [0.5267, 0.4962, 0.1796, 0.1162]}, {"name": "Nazca", "at": [0.7597, 0.4962, 0.1796, 0.1162]}, {"name": "Learn", "at": [0.0607, 0.6865, 0.1796, 0.1162]}, {"name": "Make", "at": [0.2937, 0.6865, 0.1796, 0.1162]}, {"name": "Tools", "at": [0.5267, 0.6865, 0.1796, 0.1162]}, {"name": "Play", "at": [0.7597, 0.6865, 0.1796, 0.1162]}], "clock": {"x": 0.0631, "y": 0.0235, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "12:34"}, "foot": {"x": 0.5, "y": 0.9776, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.31 \u00b7 Dec 31"}, "wide": 412, "tall": 915, "id": "412x915", "wall": "home-wall-412x915.webp?v=1.3", "front": "home-front-412x915.webp?v=1.3"}, {"flip": [0.8128, 0.1228, 0.123, 0.0827], "icons": [{"name": "Pitch me one", "at": [0.1502, 0.1978, 0.5767, 0.0587]}, {"name": "All Thumbs", "at": [0.0541, 0.3182, 0.1979, 0.1417]}, {"name": "RoughCut", "at": [0.2854, 0.3182, 0.1979, 0.1417]}, {"name": "Weather", "at": [0.5167, 0.3182, 0.1979, 0.1417]}, {"name": "The Keep", "at": [0.748, 0.3182, 0.1979, 0.1417]}, {"name": "Pocket Shark", "at": [0.0541, 0.4966, 0.1979, 0.1417]}, {"name": "Knight School", "at": [0.2854, 0.4966, 0.1979, 0.1417]}, {"name": "LiftSafe", "at": [0.5167, 0.4966, 0.1979, 0.1417]}, {"name": "Nazca", "at": [0.748, 0.4966, 0.1979, 0.1417]}, {"name": "Learn", "at": [0.0541, 0.675, 0.1979, 0.1417]}, {"name": "Make", "at": [0.2854, 0.675, 0.1979, 0.1417]}, {"name": "Tools", "at": [0.5167, 0.675, 0.1979, 0.1417]}, {"name": "Play", "at": [0.748, 0.675, 0.1979, 0.1417]}], "clock": {"x": 0.0695, "y": 0.0287, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "12:34"}, "foot": {"x": 0.5, "y": 0.9727, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.31 \u00b7 Dec 31"}, "wide": 374, "tall": 750, "id": "374x750", "wall": "home-wall-374x750.webp?v=1.3", "front": "home-front-374x750.webp?v=1.3"}];                 /* the real home screen at seven screen shapes: {wide, tall, wall, front, flip, icons}. wall is the lit background alone */
+var PICTURES={"records": {"crew": [0.4930555555555556, 0.6155606407322655, 0.15873015873015872, 0.37986270022883295], "across": 12, "rows": 3, "frames": 28, "panes": [], "room": "room-records.webp?v=1.3", "strip": "crew-records.webp?v=1.3"}, "arcade": {"crew": [0.23047375160051217, 0.5681381957773513, 0.5416133162612036, 0.42034548944337813], "across": 2, "rows": 14, "frames": 28, "panes": [], "room": "room-arcade.webp?v=1.3", "strip": "crew-arcade.webp?v=1.3"}, "tools": {"crew": [0.44174135723431496, 0.5067178502879078, 0.11267605633802817, 0.4760076775431862], "across": 11, "rows": 3, "frames": 28, "panes": [{"at": [0.6491754053709726, 0.23165606542480682, 0.2216320308368737, 0.3833484779645616], "x": 3.05, "y": 1.85, "w": 2.6, "h": 1.5}], "room": "room-tools.webp?v=1.3", "strip": "crew-tools.webp?v=1.3"}, "breakroom": {"crew": [0.23572170301142265, 0.42070484581497797, 0.3572170301142264, 0.5594713656387665], "across": 5, "rows": 6, "frames": 28, "panes": [], "room": "room-breakroom.webp?v=1.3", "strip": "crew-breakroom.webp?v=1.3"}, "screening": {"crew": [0.09141583054626533, 0.43392070484581496, 0.5462653288740246, 0.526431718061674], "across": 4, "rows": 7, "frames": 28, "panes": [{"at": [0.6113845839810322, 0.22124413145539912, 0.25247172369033977, 0.34037558685446], "x": 1.6, "y": 1.72, "w": 1.7, "h": 1.16}], "room": "room-screening.webp?v=1.3", "strip": "crew-screening.webp?v=1.3"}, "classroom": {"crew": [0.4048165137614679, 0.5893223819301848, 0.2190366972477064, 0.33059548254620125], "across": 10, "rows": 3, "frames": 28, "panes": [{"at": [0.644181807270386, 0.2541282175813502, 0.20597401038626578, 0.38246721709567755], "x": 1.62, "y": 1.65, "w": 1.35, "h": 1.4}], "room": "room-classroom.webp?v=1.3", "strip": "crew-classroom.webp?v=1.3"}, "mail": {"crew": [0.09433962264150944, 0.5088105726872246, 0.7838765008576329, 0.44713656387665196], "across": 4, "rows": 7, "frames": 28, "panes": [{"at": [0.618820412469097, 0.22711267605633811, 0.22850079320980193, 0.35211267605633795], "x": 1.02, "y": 1.68, "w": 1, "h": 1.2}], "room": "room-mail.webp?v=1.3", "strip": "crew-mail.webp?v=1.3"}, "office": {"crew": [0.07716049382716049, 0.40969162995594716, 0.25308641975308643, 0.5594713656387665], "across": 12, "rows": 3, "frames": 28, "panes": [{"at": [0.6562409436040109, 0.2359154929577465, 0.20969179273169877, 0.3814553990610329], "x": 1.27, "y": 1.6, "w": 1.02, "h": 1.3}], "room": "room-office.webp?v=1.3", "strip": "crew-office.webp?v=1.3"}, "studio": {"crew": [0.3219584569732938, 0.6201232032854209, 0.16468842729970326, 0.3347022587268994], "across": 18, "rows": 2, "frames": 28, "panes": [{"at": [0.6480459421833364, 0.24046867411364725, 0.21713404853556004, 0.4371053909664887], "x": 1.3, "y": 1.6, "w": 1.1, "h": 1.6}], "room": "room-studio.webp?v=1.3", "strip": "crew-studio.webp?v=1.3"}, "door": {"crew": [0.32342007434944237, 0.4233409610983982, 0.5111524163568774, 0.5652173913043478], "across": 7, "rows": 4, "frames": 28, "panes": [], "room": "room-door.webp?v=1.3", "strip": "crew-door.webp?v=1.3"}};           /* every room, pictured straight on: {room, crew, at, across, rows, frames, panes} */
 var FLIP_MS=1900,BACK_MS=1000;
 var LOOK_FOV=26,FIT_MARGIN=1.13;       /* the camera's angle, and the room left around the whole phone */
 var THIN=.2;                           /* how deep the phone is while it is only a phone. It deepens into a dollhouse as it turns */
@@ -6519,9 +6572,81 @@ function turnClock(id,seconds){
 }
 function turnFrame(id,seconds,frames){var into=turnClock(id,seconds);return into<0?0:Math.min(frames-1,Math.floor(into/TURN_LONG*frames));}
 
+/* ============ sound: off until the visitor switches it on, and never saved ============ */
+/* The bots' own sounds, each lined up with the move it belongs to (routines.js). The whole building is far off and muffled; a room is right there. */
+var SOUND={"src": "sounds.mp3?v=1.3", "clips": {"archivist-drop": [0.5, 0.15], "archivist-pull": [0.8, 0.53], "archivist-slide": [1.48, 0.55], "archivist-talk-a": [2.18, 0.76], "archivist-talk-b": [3.09, 0.86], "artist-dab": [4.1, 0.1], "artist-swish": [4.35, 0.4], "artist-talk-a": [4.9, 0.8], "artist-talk-b": [5.85, 0.62], "breaker-smash": [6.62, 0.8], "breaker-swipe": [7.57, 0.17], "breaker-talk-a": [7.89, 0.34], "breaker-talk-b": [8.38, 0.94], "breaker-tap-1": [9.47, 0.05], "breaker-tap-2": [9.67, 0.05], "breaker-tap-3": [9.87, 0.05], "breaker-turn": [10.07, 0.74], "breaker-windup": [10.96, 0.98], "builder-hammer": [12.09, 0.4], "builder-talk-a": [12.64, 0.45], "builder-talk-b": [13.24, 0.64], "builder-version-up": [14.03, 0.9], "builder-visor-down": [15.08, 0.23], "builder-visor-up": [15.46, 0.27], "builder-weld": [15.88, 1.8], "camera-clap": [17.83, 0.248], "camera-lamp": [18.228, 0.05], "camera-raise": [18.428, 0.35], "camera-rolling": [18.9279, 3.4744], "camera-talk-a": [22.5524, 0.52], "camera-talk-b": [23.2224, 0.33], "courier-bell": [23.7024, 0.8], "courier-paper": [24.6524, 0.37], "courier-post": [25.1724, 0.22], "courier-talk-a": [25.5424, 0.36], "courier-talk-b": [26.0524, 0.28], "editor-film": [26.4824, 0.529], "editor-snip": [27.1614, 0.17], "editor-talk-a": [27.4814, 0.32], "editor-talk-b": [27.9514, 0.345], "gatekeeper-buzz": [28.4463, 0.24], "gatekeeper-gate-down": [28.8363, 1.09], "gatekeeper-gate-up": [30.0763, 0.8], "gatekeeper-pass": [31.0263, 0.6], "gatekeeper-talk-a": [31.7763, 0.49], "gatekeeper-talk-b": [32.4163, 0.36], "opponent-lift": [32.9263, 0.14], "opponent-place": [33.2163, 0.25], "opponent-talk-a": [33.6163, 0.64], "opponent-talk-b": [34.4063, 0.58], "planner-paper": [35.1363, 0.48], "planner-pencil": [35.7663, 1.7], "planner-talk-a": [37.6163, 0.42], "planner-talk-b": [38.1863, 0.58], "reviewer-button": [38.9163, 0.53], "reviewer-check": [39.5963, 0.105], "reviewer-lens-in": [39.8513, 0.32], "reviewer-lens-out": [40.3213, 0.42], "reviewer-scan": [40.8913, 1.05], "reviewer-scribble": [42.0913, 1.6559], "reviewer-stamp": [43.8972, 0.5], "reviewer-talk-a": [44.5472, 0.62], "reviewer-talk-b": [45.3172, 0.42], "scout-page": [45.8872, 0.43], "scout-spyglass-in": [46.4672, 0.52], "scout-spyglass-out": [47.1372, 0.97], "scout-talk-a": [48.2572, 0.5], "scout-talk-b": [48.9072, 0.56], "teacher-talk-a": [49.6172, 0.72], "teacher-talk-b": [50.4872, 0.85], "teacher-tap": [51.4872, 0.07], "tester-button-1": [51.7072, 0.055], "tester-button-2": [51.9122, 0.055], "tester-game-blip": [52.1172, 0.07], "tester-game-coin": [52.3372, 0.3], "tester-talk-a": [52.7872, 0.29], "tester-talk-b": [53.2272, 0.4], "tester-win": [53.7772, 0.57]}};               /* {src, clips: name to [start, length]}, both in seconds after the click that opens the file */
+var SOUND_AHEAD=.4,SOUND_LATE=.06;     /* how far ahead cues are handed to the phone, and how late one may be before it is skipped */
+var NEAR_LOUD=.68,FAR_LOUD=.24,FAR_DULL=750,FADE_S=.12;
+var CLICK_WITHIN=.4;                   /* the click that marks the start of the file is somewhere in this much of it */
+var ears={on:false,busy:false,ctx:null,clip:null,start:0,near:null,far:null,farOut:null,place:'',upTo:0,drift:null};
+function soundPlace(){
+  /* what should be heard right now: 'house', a room, or nothing */
+  if(!ears.on||resting||isCovered()||state.u<1||state.run)return '';
+  return focus2.live?focus2.room.id:'house';
+}
+function openEars(){
+  var c=ears.ctx=new (window.AudioContext||window.webkitAudioContext)();
+  ears.near=c.createGain();ears.near.gain.value=0;ears.near.connect(c.destination);
+  var dull=ears.farOut=c.createBiquadFilter();dull.type='lowpass';dull.frequency.value=FAR_DULL;ears.far=c.createGain();ears.far.gain.value=0;ears.far.connect(dull);dull.connect(c.destination);
+}
+function loadSounds(){
+  return fetch(SOUND.src).then(function(r){if(!r.ok)throw new Error('missing');return r.arrayBuffer();}).then(function(raw){return new Promise(function(yes,no){ears.ctx.decodeAudioData(raw,yes,no);});}).then(function(clip){ears.clip=clip;ears.start=clickAt(clip);});
+}
+function clickAt(clip){
+  /* phones add a sliver of silence when they unpack the file. The click says exactly where it starts */
+  var d=clip.getChannelData(0),n=Math.floor(CLICK_WITHIN*clip.sampleRate),best=0,at=0;
+  for(var i=0;i<n;i++){var a=Math.abs(d[i]);if(a>best){best=a;at=i;}}
+  return at/clip.sampleRate;
+}
+function tapSound(){
+  /* the first tap also fetches the sounds. A browser only lets a page make noise after a tap, so all of it starts here */
+  if(ears.busy)return;
+  if(ears.on){ears.on=false;showSoundButton();say('Sound off');return;}
+  try{if(!ears.ctx)openEars();ears.ctx.resume();}catch(e){say('This browser has no sound');return;}
+  if(ears.clip){soundIsOn();return;}
+  ears.busy=true;showSoundButton();
+  loadSounds().then(function(){ears.busy=false;soundIsOn();},function(){ears.busy=false;showSoundButton();say('The sounds did not load. Try again.');});
+}
+function soundIsOn(){ears.on=true;showSoundButton();say('Sound on');}
+function showSoundButton(){var b=$('soundBtn');b.setAttribute('aria-pressed',ears.on);b.classList.toggle('busy',ears.busy);}
+function heardAt(seconds){
+  /* the moment on the audio clock that will come out of the speaker when the picture shows `seconds` */
+  var c=ears.ctx,drift=c.currentTime-performance.now()/1000-(c.outputLatency||c.baseLatency||0);
+  if(ears.drift===null||Math.abs(drift-ears.drift)>.03)ears.drift=drift;                       /* the two clocks tick in different steps: follow a real change, not the jitter */
+  return seconds+ears.drift;
+}
+function playClip(name,when,bus){
+  var at=SOUND.clips[name];if(!at)return;
+  var s=ears.ctx.createBufferSource();s.buffer=ears.clip;s.connect(bus);s.start(Math.max(when,ears.ctx.currentTime),ears.start+at[0],at[1]);
+}
+function cuesBetween(id,place,a,b,then){
+  /* every sound a bot makes between two moments, whichever round they fall in */
+  var r=INSIDE.routines[id],house=place==='house',turn=TURN_ORDER.indexOf(r.room)*TURN_GAP;
+  if(!house&&r.room!==place)return;
+  var from=house?turn:-(r.later||0),long=house?TURN_ORDER.length*TURN_GAP:r.long;
+  for(var round=Math.floor((a-from)/long);from+round*long<b;round++)
+    r.cues.forEach(function(c){var at=from+round*long+c[0];if(at>=a&&at<b&&!(house&&c[0]>=TURN_LONG))then(c[1],at);});
+}
+function stepSound(){
+  if(!ears.clip)return;
+  var c=ears.ctx,t=performance.now()/1000,place=soundPlace();
+  if(place!==ears.place){
+    ears.place=place;ears.upTo=t;
+    ears.near.gain.setTargetAtTime(place&&place!=='house'?NEAR_LOUD:0,c.currentTime,FADE_S);ears.far.gain.setTargetAtTime(place==='house'?FAR_LOUD:0,c.currentTime,FADE_S);
+  }
+  if(!place||c.state!=='running')return;
+  var from=Math.max(ears.upTo,t-SOUND_LATE),to=t+SOUND_AHEAD,bus=place==='house'?ears.far:ears.near;if(to<=from)return;
+  Object.keys(INSIDE.routines).forEach(function(id){cuesBetween(id,place,from,to,function(name,at){playClip(name,heardAt(at),bus);});});
+  ears.upTo=to;
+}
+function wireSound(){
+  $('soundBtn').addEventListener('click',tapSound);
+  document.addEventListener('visibilitychange',function(){if(!ears.ctx)return;if(document.hidden)ears.ctx.suspend();else if(ears.on)ears.ctx.resume();});     /* silent the moment the page is put away */
+}
+
 var LIVE=true;                /* false in the phone test file, true on the site */
 var HOME_URL=LIVE?'../':'https://motbuchanan.com/';   /* the home screen, where a build's card lives */
-var ICON_SHEET={"src": "icons.webp?v=1.2", "size": 144, "across": 6};          /* on the site the 31 icons come as one picture: {src, size, across}. The test file carries them inside APPS */
+var ICON_SHEET={"src": "icons.webp?v=1.3", "size": 144, "across": 6};          /* on the site the 31 icons come as one picture: {src, size, across}. The test file carries them inside APPS */
 var BOTS={"planner": ["The planner", "Asks one question at a time, then writes the brief."], "builder": ["The builder", "Builds it from the brief. Every touch of the file bumps the version."], "artist": ["The artist", "Paints it. The one you make things with."], "breaker": ["The breaker", "Taps, turns, swipes and mashes every build until something gives."], "reviewer": ["The reviewer", "Watches the breaker, scans the build, then stamps it. Never touches it."], "tester": ["The play-tester", "Plays games through on its own and sets the times to beat."], "opponent": ["The opponent", "The one you play against."], "camera": ["The camera", "Films every video we make: trailers, shorts, demos."], "editor": ["The editor", "Watches every cut first and sorts what it finds."], "gatekeeper": ["The gatekeeper", "Checks every upload at the door. Five checks, and one fail gets a red X."], "courier": ["The courier", "Brings pitches in, sends posts out, and routes everything else by its stamp."], "archivist": ["The archivist", "Writes the handoff and keeps a page on every app."], "teacher": ["The teacher", "The one you learn from."], "scout": ["The scout", "Goes out and looks things up. Brings back research, and rules on what gives a machine away."]};                    /* the name and the job a tap on a bot shows: id to [name, job] */
 var LEAN_MS=720,FADE_AT=.62;           /* how long the camera takes to reach a room, and how far along it is when the live room fades in */
 
@@ -6796,7 +6921,7 @@ function drawFrame(){
   if(state.u>=1)setPose(pose({pull:1,yaw:Math.PI+Math.sin(now()*.0005)*.05*(1-focus2.k),deep:1}));
   lightRooms();if(state.u>.3)moveCrews();
   stepLean();
-  $('home').style.visibility=state.u>=1?'visible':'hidden';if($('mbVer'))$('mbVer').style.visibility=state.u>=1?'visible':'hidden';
+  $('home').style.visibility=$('soundBtn').style.visibility=state.u>=1?'visible':'hidden';if($('mbVer'))$('mbVer').style.visibility=state.u>=1?'visible':'hidden';
   moveFiles();drawOutside();
   renderer.render(scene,camera);
 }
@@ -6926,6 +7051,7 @@ function countSpeed(){
 function loop(){
   requestAnimationFrame(loop);
   if(LIVE&&!announced&&wallPic&&frontPic)announce();
+  stepSound();
   if(clock.byHand||resting||isCovered())return;
   drawFrame();
   if(!LIVE)countSpeed();
@@ -6941,7 +7067,7 @@ function begin(){
   listRooms();$('home').addEventListener('click',function(){if(document.body.classList.contains('plain'))leave();else stepBack();});
   try{buildPhone();}catch(e){goPlain();return;}
   $('gl').addEventListener('webglcontextlost',goPlain);
-  measureView();wireTaps();wireRooms();wireBar();window.flipReady=true;loop();
+  measureView();wireTaps();wireRooms();wireBar();wireSound();window.flipReady=true;loop();
   if(LIVE)setTimeout(announce,PICTURES_WAIT_MS);                  /* if the home screen's pictures never arrive, carry on without them */
 }
 
