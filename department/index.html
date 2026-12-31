@@ -1,1 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="build" content="v1.0 · Dec 31 2026">
+<title>The Department: the back of Mot Buchanan&#x27;s phone</title>
+<meta name="description" content="Flip the phone over and the back is open. Ten rooms and fourteen bots show how every app on motbuchanan.com gets planned, built, broken on purpose and sent out.">
+<link rel="canonical" href="https://motbuchanan.com/department/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://motbuchanan.com/department/">
+<meta property="og:title" content="The Department: the back of Mot Buchanan&#x27;s phone">
+<meta property="og:description" content="Flip the phone over and the back is open. Ten rooms and fourteen bots show how every app on motbuchanan.com gets planned, built, broken on purpose and sent out.">
+<meta property="og:image" content="https://motbuchanan.com/department/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../mot-aperture.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0d1116">
+<!-- Anonymous visit count (GoatCounter). It counts that this page was opened, nothing else. Framed inside the home screen it does not count at all. -->
+<script data-goatcounter="https://motbuchanan.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<link href="../fonts/fonts.css" rel="stylesheet">
+<noscript><style>#gl,#front,#home{display:none}html,body{height:auto;overflow:auto}#rooms{position:static;width:auto;height:auto;clip:auto;overflow:visible;padding:28px 20px;max-width:34em;margin:auto;display:block}#rooms li{margin:0 0 14px;list-style:none}#rooms h2{margin:24px 0 10px}#rooms a{color:#4cf0e0}</style></noscript>
+<style>
+.flipbtn{position:absolute;width:46px;height:62px;border:0;border-radius:15px;background:#14262c;box-shadow:inset 0 0 0 1.5px rgba(76,240,224,.62);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#dffaf6;cursor:pointer}
+.flipbtn:active{background:#f59847;color:#120a03;box-shadow:none}
+.flipbtn b{font:600 11px -apple-system,'Segoe UI',Roboto,system-ui,sans-serif;line-height:1}
+.flipbtn .turns{position:relative;width:19px;height:33px;transform-style:preserve-3d}
+.flipbtn .turns svg{position:absolute;inset:0;width:19px;height:33px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flipbtn .turns .bk{transform:rotateY(180deg)}
 
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#0d1116;color:#ebedef;font-family:'Archivo',system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#front{position:fixed;inset:0;overflow:hidden;background:#12161c}
+#front > .home{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#flipBtn{z-index:2}#flipBtn .turns{animation:turnOver 6s 1.5s infinite}
+@keyframes turnOver{0%,20%{transform:rotateY(0)}34%,72%{transform:rotateY(180deg)}86%,100%{transform:rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){#flipBtn .turns{animation:none}}
+body.film #flipBtn .turns{animation:none;transform:rotateY(var(--turn,0deg))}
+#say{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);background:#eef0f2;color:#0b0e12;font-weight:600;font-size:14px;padding:9px 14px;border-radius:10px;z-index:5;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+#say.on{opacity:1}
+#insideGl{position:fixed;inset:0;width:100%;height:100%;opacity:0;visibility:hidden;touch-action:none;transition:opacity .38s}
+#insideGl.on{opacity:1;visibility:visible}
+#plate{position:fixed;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 18px 13px;background:rgba(10,13,17,.97);z-index:4;transform:translateY(-105%);transition:transform .3s;visibility:hidden}
+#plate.on{transform:none;visibility:visible}
+#plate h2{font-weight:800;font-size:clamp(20px,6vw,26px);letter-spacing:-.02em;line-height:1.1}#plate p{font-size:14px;line-height:1.3;color:#c2c9d1;margin-top:3px}
+#wait{height:3px;margin-top:9px;background:#28313b;border-radius:2px;overflow:hidden;display:none}#wait i{display:block;height:100%;width:0;background:#f59847}
+#plate.waiting #wait{display:block}
+#chip{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;background:rgba(10,13,17,.97);border:1px solid #2b3540;border-radius:14px 14px 14px 3px;padding:11px 13px;display:none;align-items:center;gap:12px}
+#chip.on{display:flex}#chip div{flex:1;min-width:0}
+#chip b{display:block;font-weight:800;font-size:16px;letter-spacing:-.01em}#chip span{display:block;font-size:13.5px;line-height:1.3;color:#c2c9d1;margin-top:2px}
+#chipGo{flex:none;min-height:44px;padding:0 15px;border-radius:12px;background:#4cf0e0;color:#04110f;font-weight:800;font-size:14px;white-space:nowrap}
+#chipGo[hidden]{display:none}
+#chip.on ~ #stamp{display:none}
+#rooms{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+body.plain{overflow:auto;-webkit-user-select:text;user-select:text}body.plain #gl,body.plain #front,body.plain #stamp,body.plain #insideGl,body.plain #plate,body.plain #chip{display:none}body.plain #home{visibility:visible!important;position:static;transform:none;display:block;margin:24px auto 0}
+body.plain #rooms{position:static;width:auto;height:auto;clip:auto;overflow:visible;padding:28px 20px;max-width:34em;margin:auto}body.plain #rooms h1{font-size:30px;margin-bottom:10px}body.plain #rooms h2{font-size:15px;margin:26px 0 12px;color:#4cf0e0;font-family:'JetBrains Mono',monospace;font-weight:600;text-transform:uppercase;letter-spacing:.08em}body.plain #rooms li{margin:0 0 14px;list-style:none}body.plain #rooms p{color:#c2c9d1;line-height:1.4}body.plain #rooms button,body.plain #rooms b,body.plain #rooms a{font-weight:800;font-size:18px;color:#ebedef;cursor:default}body.plain #rooms a{text-decoration:underline;cursor:pointer}
+body.live #flipBtn,body.live #stamp{display:none}
+.mb-ver{position:fixed;right:10px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:4;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.04em;color:#4cf0e0;background:rgba(10,13,17,.97);border:1px solid rgba(76,240,224,.25);border-radius:999px;padding:4px 9px;min-height:24px;opacity:.85;visibility:hidden}
+.mb-ver::after{content:'';position:absolute;inset:-12px -8px}      /* a bigger place to tap than the pill looks */
+#chip.on ~ .mb-ver{display:none}body.plain .mb-ver::after{display:none}body.plain #say{display:none}body.plain .mb-ver{visibility:visible;position:static;display:block;margin:0 auto 24px}
+#home{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;background:#eef0f2;color:#0b0e12;font-weight:700;font-size:15px;min-height:46px;padding:0 20px;border-radius:23px;white-space:nowrap;visibility:hidden}
+#stamp{position:fixed;left:0;right:0;text-align:center;bottom:calc(78px + env(safe-area-inset-bottom));padding:0 10px;font:500 10px 'JetBrains Mono',monospace;color:#c2c9d1;z-index:4;pointer-events:none;text-shadow:0 1px 3px #000}
+@media(max-width:372px){#bar{gap:1px;padding:3px 5px}#bar button{width:31px}#bar span{font-size:10px;margin:0 1px}}
+body.film #bar,body.film #stamp{display:none}
+#cap{display:none;position:fixed;left:0;right:0;bottom:0;padding:16px 20px 0;background:#07090c;z-index:6;font-weight:800;font-size:25px;letter-spacing:-.02em;line-height:1.1}
+#cap small{display:block;font-weight:500;font-size:14.5px;letter-spacing:0;color:#c2c9d1;margin-top:5px;line-height:1.3}
+#finger{display:none;position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.45);box-shadow:0 0 0 2px rgba(255,255,255,.8);z-index:6}
+body.film #cap{display:block;height:92px}
+body.film #gl,body.film #front{bottom:92px;height:calc(100% - 92px)}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="The phone, turning around to show the department inside"></canvas>
+<div id="front"><canvas class="home" id="wall"></canvas><canvas class="home" id="homePic" role="img" aria-label="The home screen"></canvas><button class="flipbtn" id="flipBtn" type="button" aria-label="Flip the phone over"><span class="turns" aria-hidden="true"><svg class="ft" viewBox="0 0 19 33"><rect x="1" y="1" width="17" height="31" rx="4" fill="#0b1014" stroke="#4cf0e0" stroke-width="1.6"/><g fill="#4cf0e0"><rect x="4.4" y="9" width="4" height="4" rx="1"/><rect x="10.6" y="9" width="4" height="4" rx="1"/><rect x="4.4" y="15.4" width="4" height="4" rx="1"/><rect x="10.6" y="15.4" width="4" height="4" rx="1"/><rect x="5" y="26" width="9" height="2" rx="1"/></g></svg><svg class="bk" viewBox="0 0 19 33"><rect x="1" y="1" width="17" height="31" rx="4" fill="#0b1014" stroke="#f59847" stroke-width="1.6"/><g fill="#f59847"><rect x="3.8" y="4.6" width="5" height="6"/><rect x="10" y="4.6" width="5.2" height="6" fill="#4cf0e0"/><rect x="3.8" y="12.4" width="11.4" height="6" fill="#ffc98f"/><rect x="3.8" y="20.2" width="6.4" height="7.4" fill="#b57cff"/><rect x="11.4" y="20.2" width="3.8" height="7.4"/></g></svg></span><b>Flip</b>
+</button></div>
+<canvas id="insideGl" aria-hidden="true"></canvas>
+<div id="plate" aria-live="polite"><h2 id="plateName"></h2><p id="plateJob"></p><div id="wait"><i></i></div></div>
+<div id="say" role="status"></div>
+<div id="chip" aria-live="polite"><div><b id="chipName"></b><span id="chipLine"></span></div><button id="chipGo" type="button">Open its card</button></div>
+<button id="home" type="button">Turn it back</button>
+<div id="stamp"></div><button class="mb-ver" id="mbVer" type="button">v1.0 &middot; Dec 31</button>
+<nav id="rooms" aria-label="The Department, as a list">
+<h1>The Department</h1>
+<p>This is the back of the phone at motbuchanan.com. Every app on the front gets made in here: ten rooms, and a team of fourteen bots that Mot directs.</p>
+<h2>The rooms</h2>
+<ul id="roomLinks"><li><button type="button" data-room="office">Front office</button><p>The questions get asked here, and the brief gets written.</p></li><li><button type="button" data-room="screening">Screening room</button><p>Every trailer gets watched here first.</p></li><li><button type="button" data-room="arcade">Arcade</button><p>The games get played here.</p></li><li><button type="button" data-room="classroom">Classroom</button><p>Every lesson on the site gets taught here.</p></li><li><button type="button" data-room="studio">Studio</button><p>You do the making in this room.</p></li><li><button type="button" data-room="tools">Tool room</button><p>Every build starts on this bench.</p></li><li><button type="button" data-room="breakroom">Break room</button><p>Builds get broken here on purpose, before they go out.</p></li><li><button type="button" data-room="mail">Mail room</button><p>Pitches come in here and posts go out.</p></li><li><button type="button" data-room="records">Records room</button><p>What got built, and when, is kept here.</p></li><li><button type="button" data-room="door">The Shippery</button><p>Where things get shipmatized. Every upload is checked here on its way out.</p></li></ul>
+<h2>The team</h2>
+<ul><li><b>The planner</b><p>Asks one question at a time, then writes the brief.</p></li><li><b>The builder</b><p>Builds it from the brief. Every touch of the file bumps the version.</p></li><li><b>The artist</b><p>Paints it. The one you make things with.</p></li><li><b>The breaker</b><p>Taps, turns, swipes and mashes every build until something gives.</p></li><li><b>The reviewer</b><p>Watches the breaker, scans the build, then stamps it. Never touches it.</p></li><li><b>The play-tester</b><p>Plays games through on its own and sets the times to beat.</p></li><li><b>The opponent</b><p>The one you play against.</p></li><li><b>The camera</b><p>Films every video we make: trailers, shorts, demos.</p></li><li><b>The editor</b><p>Watches every cut first and sorts what it finds.</p></li><li><b>The gatekeeper</b><p>Checks every upload at the door. Five checks, and one fail gets a red X.</p></li><li><b>The courier</b><p>Brings pitches in, sends posts out, and routes everything else by its stamp.</p></li><li><b>The archivist</b><p>Writes the handoff and keeps a page on every app.</p></li><li><b>The teacher</b><p>The one you learn from.</p></li><li><b>The scout</b><p>Goes out and looks things up. Brings back research, and rules on what gives a machine away.</p></li></ul>
+<h2>What they built</h2>
+<ul><li><a href="../app/all-thumbs.html">All Thumbs</a><p>A build-it-on-a-phone course with interactive explainers, sandboxes, drills and quizzes for total beginners.</p></li><li><a href="../app/bloom.html">Bloom</a><p>Turn the dials, pick the colors, and grow a different real-looking plant every time.</p></li><li><a href="../app/brick-breaker.html">Brick Breaker</a><p>Drag the paddle, keep the ball alive, grab the power-ups, chain combos.</p></li><li><a href="../app/civic-compass.html">Civic Compass</a><p>A pocket civic toolkit: election dates with reminders, who represents you from city hall to Congress, a voting plan, and tools to help you canvass or organize.</p></li><li><a href="../app/field-journal.html">Field Journal</a><p>A free birding life list that works offline.</p></li><li><a href="../app/five-letters.html">Five Letters</a><p>Guess the hidden five-letter word in six tries.</p></li><li><a href="../app/game-shelf.html">Game Shelf</a><p>Eleven board games and thirteen card games on one wooden shelf.</p></li><li><a href="../app/gather.html">Gather</a><p>A holiday and party planner that lives on one phone: your people, the gifts and budget, a Secret Santa draw, who brings what, and party games, in six themes.</p></li><li><a href="../app/harp.html">HARP</a><p>A ten-hole harmonica trainer: blow is orange, draw is teal, follow the glowing hole and learn riffs and songs.</p></li><li><a href="../app/jigsaw.html">Jigsaw</a><p>Turn any photo on your phone, or one you take right now, into a jigsaw with your choice of piece count and cut.</p></li><li><a href="../app/knight-school.html">Knight School</a><p>Learn chess from square one on a real board, then play the computer at ten levels with a coach watching.</p></li><li><a href="../app/liftsafe.html">LiftSafe</a><p>A forklift operator course from OSHA and NIOSH sources: pick your truck, learn to inspect, fuel and drive it.</p></li><li><a href="../app/light-scout.html">Light Scout</a><p>A sun planner for photos.</p></li><li><a href="../app/nazca.html">Nazca</a><p>An infinite drawing canvas you can zoom into forever, with kid brushes, pro tools, layers, and replay.</p></li><li><a href="../app/paper-wing.html">Paper Wing</a><p>Ten paper airplanes with animated fold-by-fold steps, why each one flies, and a flight log.</p></li><li><a href="../app/pigment.html">Pigment</a><p>A giant color wheel to find and name colors, mix them like paint or light, play color games, and keep your own.</p></li><li><a href="../app/pocket-shark.html">Pocket Shark</a><p>A 3D pool table you can walk around, with a shark that reads the table and shows you the best shot.</p></li><li><a href="../app/reframe.html">Reframe</a><p>Paste expert writing, get jargon and blame flagged with plainer wording.</p></li><li><a href="../app/rookery.html">Rookery</a><p>A free checklist for the complete Hallmark Beauty of Birds ornament line: the main yearly series, the Lady companions, the miniatures, the special editions, the premium and seasonal Keepsakes, and the branded tie-in sets.</p></li><li><a href="../app/roughcut.html">RoughCut</a><p>A real video editor that runs in your phone browser.</p></li><li><a href="../app/sharp.html">SHARP</a><p>An on-screen piano that lights up the next key.</p></li><li><a href="../app/side-boss.html">Side Boss</a><p>A game that turns growing a side hustle into quests, levels and boss fights.</p></li><li><a href="../app/spectra.html">Spectra</a><p>Play a note, then capture the color, shape and movement you see with it.</p></li><li><a href="../app/star-stuff.html">Star Stuff</a><p>Drop and merge planets around a point of gravity, climbing from stardust all the way to a galaxy.</p></li><li><a href="../app/sudoku.html">Sudoku</a><p>Fresh puzzles at four levels, a daily with a streak, pencil marks, hints and undo.</p></li><li><a href="../app/the-brew-deck.html">The Brew Deck</a><p>A homebrew training system.</p></li><li><a href="../app/the-keep.html">The Keep</a><p>A living valley drawn in letters.</p></li><li><a href="../app/the-production-triangle.html">The Production Triangle</a><p>Drag a point around the good, fast, cheap triangle and watch chasing one corner cost you the other two.</p></li><li><a href="../app/the-upcard.html">The Upcard</a><p>Play blackjack with a coach that flags your mistakes and a strategy chart you can study.</p></li><li><a href="../app/two-cans.html">Two Cans</a><p>A private line between two phones.</p></li><li><a href="../app/weather.html">Weather</a><p>A weather app where the whole screen is the sky.</p></li></ul>
+</nav>
+<div id="cap"></div><div id="finger"></div>
+<div id="dirBtn" hidden><svg viewBox="940 -200 720 880"><path transform="translate(844.9,-213.7) scale(9.2129)" d="M27.6,5.0 L26.5,6.7 L24.6,9.4 L23.0,11.8 L20.7,15.0 L20.4,15.6 L19.4,15.7 L13.5,15.8 L12.3,16.0 L12.3,19.9 L12.7,20.1 L18.6,20.2 L22.7,20.2 L23.8,18.8 L25.5,16.4 L26.6,14.7 L28.5,12.0 L29.9,9.9 L31.0,8.2 L32.3,6.3 L32.5,6.1 L63.5,6.1 L63.8,6.8 L65.4,9.1 L66.8,11.1 L68.6,13.7 L69.6,15.1 L71.1,17.4 L72.8,19.6 L73.5,20.4 L86.2,20.4 L86.3,20.2 L86.3,15.8 L86.2,15.7 L75.9,15.6 L73.9,13.0 L73.0,11.5 L71.8,9.9 L70.1,7.5 L68.6,5.3 L68.5,5.0 Z  M48.5,33.3 L45.9,33.6 L42.7,34.2 L39.4,35.1 L38.0,35.7 L38.0,36.3 L40.8,38.0 L44.4,40.1 L46.6,41.3 L50.3,43.6 L52.5,45.0 L54.5,46.1 L58.5,48.5 L61.4,50.4 L62.1,50.9 L62.5,50.8 L62.3,49.5 L60.8,43.9 L59.0,36.7 L58.6,34.7 L58.0,34.3 L55.4,33.7 L53.7,33.5 L52.0,33.3 Z  M61.4,35.6 L61.3,36.3 L61.5,37.1 L62.1,39.9 L63.8,46.7 L65.4,52.6 L66.1,55.1 L67.2,59.1 L68.0,62.2 L68.2,63.3 L68.7,63.5 L70.4,60.4 L71.7,58.2 L73.7,54.7 L75.1,52.3 L75.9,50.8 L76.8,49.4 L76.6,48.7 L75.6,47.3 L75.1,46.3 L73.4,44.0 L73.1,44.0 L72.8,43.5 L70.1,40.8 L67.3,38.7 L64.8,37.1 L62.5,36.0 L61.7,35.6 Z  M34.6,37.3 L33.1,38.2 L31.4,39.5 L29.9,40.8 L28.2,42.3 L26.5,44.2 L26.5,44.4 L26.2,44.4 L24.8,46.4 L23.8,48.0 L22.5,49.9 L21.7,51.8 L21.3,53.2 L23.0,52.9 L26.2,52.0 L28.0,51.5 L33.5,49.9 L35.2,49.4 L36.3,49.1 L40.3,48.0 L43.5,47.0 L47.0,46.0 L48.3,45.6 L48.3,45.1 L46.8,44.3 L44.1,42.7 L43.1,42.2 L39.2,39.8 L36.9,38.5 L34.8,37.3 Z  M35.2,51.8 L33.7,52.3 L31.3,53.0 L28.5,54.0 L24.9,55.0 L22.1,55.8 L20.3,56.5 L20.1,57.1 L20.4,57.1 L20.4,57.5 L19.9,57.4 L19.4,60.6 L19.4,61.9 L19.7,61.8 L19.9,60.5 L19.9,62.3 L20.0,63.5 L19.7,63.5 L19.7,62.3 L19.6,62.3 L19.4,65.0 L19.4,68.1 L19.7,70.4 L20.3,72.5 L20.8,74.6 L21.4,76.3 L21.8,76.3 L23.2,73.9 L24.6,71.6 L26.6,68.2 L27.3,67.0 L29.2,63.9 L31.5,59.8 L33.5,56.4 L34.8,54.2 L35.9,52.0 L35.9,51.8 Z  M77.9,51.9 L77.0,53.2 L76.2,54.7 L74.5,57.7 L72.5,61.1 L71.7,62.6 L69.6,66.3 L68.2,68.7 L66.3,71.9 L65.2,73.9 L64.1,75.7 L63.5,76.7 L63.7,77.3 L64.2,77.1 L68.2,76.0 L69.7,75.4 L71.7,74.9 L74.9,73.9 L78.9,72.7 L79.7,72.3 L80.1,70.5 L80.6,67.4 L80.7,66.0 L80.7,61.9 L80.3,58.5 L79.9,56.4 L79.2,54.2 L78.5,52.2 Z  M31.0,65.6 L29.3,68.4 L28.3,70.4 L26.9,72.7 L26.1,74.2 L25.2,75.7 L23.7,78.4 L23.0,79.8 L23.9,81.3 L25.2,83.0 L26.5,84.6 L28.0,86.3 L30.1,88.2 L31.8,89.5 L33.7,90.8 L35.5,91.9 L37.7,92.9 L38.2,92.7 L37.9,91.3 L36.9,87.5 L35.6,82.2 L34.5,77.8 L33.9,75.8 L33.2,72.9 L31.5,66.7 L31.3,65.6 Z  M78.2,75.1 L73.8,76.5 L70.4,77.5 L67.3,78.4 L63.7,79.5 L60.7,80.4 L56.5,81.6 L53.0,82.6 L51.3,83.0 L51.1,83.6 L53.9,85.3 L56.9,87.1 L60.8,89.5 L63.5,91.2 L64.4,91.6 L65.2,91.5 L66.6,90.5 L67.5,89.9 L69.4,88.4 L70.1,87.8 L70.1,87.5 L70.7,87.3 L73.0,85.0 L74.5,83.0 L76.1,80.9 L77.0,79.4 L78.3,76.7 L78.7,75.8 L78.7,75.1 Z  M37.2,78.1 L37.0,78.5 L37.6,80.5 L38.5,83.9 L39.2,87.0 L40.3,91.6 L41.0,93.9 L41.1,94.2 L43.4,94.7 L44.8,95.0 L45.1,95.1 L54.5,95.1 L55.6,94.9 L58.0,94.3 L60.6,93.5 L61.7,93.0 L61.5,92.6 L59.9,91.6 L57.3,90.1 L54.6,88.4 L51.5,86.5 L49.6,85.3 L46.9,83.7 L44.9,82.5 L42.0,80.8 L41.0,80.1 L39.4,79.2 L38.5,78.5 L37.6,78.1 Z" fill="#4cf0e0" fill-rule="evenodd"/></svg></div>
+<script src="three.min.js?v=1.0"></script>
+<script src="department.js?v=1.0"></script>
+<script>window.VC_CFG={v:"v1.0 · Dec 31 2026",badge:"#mbVer",auto:window.parent===window};</script>
+<!-- Version check v1 · Dec 1 2026: tap the version badge to check for a newer build; also checks on its own a few seconds after opening and when the app comes back to the front. -->
+<script>
+(function(){
+  var C = window.VC_CFG || {};
+  var CUR = String(C.v || '');
+  var RE = C.re || /<meta\s+name=["']build["']\s+content=["']([^"']+)["']/i;
+  var lastAuto = 0, busy = false, box = null, going = false;
+  function num(s){ var m = String(s||'').match(/(\d+(?:\.\d+)*)/); return m ? m[1].split('.').map(Number) : null; }
+  function newer(a, b){ a = num(a); b = num(b); if(!a || !b) return false;
+    for(var i=0;i<Math.max(a.length,b.length);i++){ var x=a[i]||0, y=b[i]||0; if(x!==y) return x>y; } return false; }
+  function el(tag, css, txt){ var e=document.createElement(tag); if(css) e.style.cssText=css; if(txt!=null) e.textContent=txt; return e; }
+  function close(){ if(box && box.parentNode) box.parentNode.removeChild(box); box=null; }
+  function show(msg, live){
+    close();
+    box = el('div','position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;width:min(92vw,380px);box-sizing:border-box;background:#14181f;color:#f2f4f7;border:1px solid #3a4250;border-radius:14px;padding:14px 16px;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:left');
+    box.setAttribute('role','status'); box.setAttribute('aria-live','polite');
+    var p = el('div','overflow-wrap:anywhere', msg); box.appendChild(p);
+    var row = el('div','display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:flex-end');
+    if(live){
+      var note = el('div','font-size:13px;opacity:.75;margin-top:6px','If it still shows the old number after updating, close the app fully and open it again.');
+      box.appendChild(note);
+      var up = el('button','min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#4cf0e0;color:#071214;font:600 15px system-ui,sans-serif;cursor:pointer','Update');
+      up.onclick = function(){ update(live); };
+      row.appendChild(up);
+    }
+    var x = el('button','min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #3a4250;background:transparent;color:#f2f4f7;font:15px system-ui,sans-serif;cursor:pointer', live ? 'Later' : 'OK');
+    x.onclick = close; row.appendChild(x);
+    if(busy && !live){ x.style.display='none'; }
+    box.appendChild(row);
+    (document.body || document.documentElement).appendChild(box);
+  }
+  function go(live){
+    if(going) return; going = true;
+    var q = location.search.replace(/^\?/, '').split('&').filter(function(x){ return x && !/^(v|vc)=/.test(x); });
+    q.push('v=' + encodeURIComponent(num(live) ? num(live).join('.') : Date.now()));
+    var u = location.pathname + '?' + q.join('&') + location.hash; /* keeps any other address options, like ?app= or ?pat= */
+    try{ location.replace(u); }catch(e){ location.reload(); }
+  }
+  function update(live){
+    show('Updating to ' + live + '...');
+    try{ if(typeof C.save === 'function') C.save(); }catch(e){}
+    var sw = navigator.serviceWorker;
+    if(!sw || !sw.getRegistration){ go(live); return; }
+    sw.getRegistration().then(function(r){
+      if(!r){ go(live); return; }
+      sw.addEventListener('controllerchange', function(){ go(live); });
+      r.update().then(function(){
+        var w = r.waiting || r.installing;
+        if(w){ try{ w.postMessage({type:'SKIP_WAITING'}); }catch(e){} setTimeout(function(){ go(live); }, 4000); }
+        else go(live);
+      }).catch(function(){ go(live); });
+    }).catch(function(){ go(live); });
+  }
+  function fetchLive(){
+    return new Promise(function(res, rej){
+      var done = false, ctl = null;
+      try{ ctl = new AbortController(); }catch(e){}
+      var t = setTimeout(function(){ if(ctl) try{ ctl.abort(); }catch(e){} if(!done){ done = true; rej(new Error('timeout')); } }, 8000);
+      try{
+        fetch(location.pathname + '?vc=' + Date.now(), {cache:'no-store', signal: ctl ? ctl.signal : undefined})
+          .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+          .then(function(txt){ var m = txt.match(RE); if(!m || !num(m[1])) throw new Error('no version'); if(!done){ done = true; clearTimeout(t); res(m[1].trim()); } })
+          .catch(function(e){ if(!done){ done = true; clearTimeout(t); rej(e); } });
+      }catch(e){ done = true; clearTimeout(t); rej(e); }
+    });
+  }
+  var wantShow = false;
+  function check(auto){
+    if(!auto){ wantShow = true; show('Checking for a newer version...'); }
+    if(busy) return; busy = true;
+    fetchLive().then(function(live){ busy = false; var loud = wantShow; wantShow = false;
+      if(newer(live, CUR)) show('New version ' + live + ' is ready.', live);
+      else if(loud) show('You have the latest (' + CUR + ').');
+    }, function(){ busy = false; var loud = wantShow; wantShow = false; if(loud) show("Can't check right now. Try again when you're online."); });
+  }
+  function auto(){ if(document.hidden || /^(file|content):/.test(location.protocol)) return; var n = Date.now(); if(n - lastAuto < 10*60*1000) return; lastAuto = n; check(true); }
+  window.VC = { check: function(){ check(false); }, newer: newer, live: fetchLive, update: update, current: CUR };
+  function bind(){
+    var b = C.badge ? document.querySelectorAll(C.badge) : [];
+    for(var i=0;i<b.length;i++){ (function(e){
+      e.style.cursor = 'pointer'; if(!e.getAttribute('role')) e.setAttribute('role','button');
+      if(!e.hasAttribute('tabindex')) e.setAttribute('tabindex','0');
+      e.setAttribute('aria-label', 'Version ' + CUR + '. Tap to check for a newer version');
+      e.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopImmediatePropagation(); check(false); }, true);
+      e.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); check(false); } });
+    })(b[i]); }
+    if(C.auto === false) return; /* the app runs its own automatic check */
+    setTimeout(auto, 4000);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) auto(); });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+})();
+</script>
+</body>
+</html>
