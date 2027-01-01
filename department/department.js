@@ -1,4 +1,4 @@
-/* The Department v1.4, Dec 31 2026. motbuchanan.com/department/. Made by sitebuild.py from the source in source.zip (same folder): change the source, not this file. */
+/* The Department v1.5, Jan 1 2027. motbuchanan.com/department/. Made by sitebuild.py from the source in source.zip (same folder): change the source, not this file. */
 /* ============ data (real, from the live site) ============ */
 var APPS=[{"id": "weather", "name": "Weather", "cat": "tool", "verb": "See the sky", "for": "myself", "since": "December 2026", "month": 12, "what": "A weather app where the whole screen is the sky.", "url": "https://motbuchanan.com/weather.html", "trailer": false}, {"id": "field-journal", "name": "Field Journal", "cat": "tool", "verb": "Start your life list", "for": "anyone who birds", "since": "July 2026", "month": 7, "what": "A free birding life list that works offline.", "url": "https://motbuchanan.github.io/field-journal/", "trailer": true}, {"id": "light-scout", "name": "Light Scout", "cat": "tool", "verb": "Scout the light", "for": "myself", "since": "November 2026", "month": 11, "what": "A sun planner for photos.", "url": "https://motbuchanan.com/lightscout/", "trailer": true}, {"id": "rookery", "name": "Rookery", "cat": "tool", "verb": "Start your checklist", "for": "my wife and me", "since": "November 2026", "month": 11, "what": "A free checklist for the complete Hallmark Beauty of Birds ornament line: the main yearly series, the Lady companions, the miniatures, the special editions, the premium and seasonal Keepsakes, and the branded tie-in sets.", "url": "https://motbuchanan.com/rookery/", "trailer": true}, {"id": "civic-compass", "name": "Civic Compass", "cat": "tool", "verb": "Find your reps", "for": "a local volunteer group", "since": "November 2026", "month": 11, "what": "A pocket civic toolkit: election dates with reminders, who represents you from city hall to Congress, a voting plan, and tools to help you canvass or organize.", "url": "https://motbuchanan.com/civic-compass/", "trailer": true}, {"id": "pocket-shark", "name": "Pocket Shark", "cat": "play", "verb": "Rack them up", "for": "a coworker", "since": "October 2026", "month": 10, "what": "A 3D pool table you can walk around, with a shark that reads the table and shows you the best shot.", "url": "https://motbuchanan.com/pocketshark/", "trailer": true}, {"id": "the-brew-deck", "name": "The Brew Deck", "cat": "learn", "verb": "Learn to brew", "for": "a friend who homebrews", "since": "June 2026", "month": 6, "what": "A homebrew training system.", "url": "https://motbuchanan.com/brewdeck/", "trailer": true}, {"id": "roughcut", "name": "RoughCut", "cat": "make", "verb": "Cut a video", "for": "myself", "since": "September 2026", "month": 9, "what": "A real video editor that runs in your phone browser.", "url": "https://motbuchanan.github.io/roughcut/", "trailer": true}, {"id": "side-boss", "name": "Side Boss", "cat": "tool", "verb": "Level up", "for": "a friend who makes leather goods, pens and knives", "since": "September 2026", "month": 9, "what": "A game that turns growing a side hustle into quests, levels and boss fights.", "url": "https://motbuchanan.com/sideboss/", "trailer": true}, {"id": "gather", "name": "Gather", "cat": "tool", "verb": "Plan a holiday", "for": "my family", "since": "August 2026", "month": 8, "what": "A holiday and party planner that lives on one phone: your people, the gifts and budget, a Secret Santa draw, who brings what, and party games, in six themes.", "url": "https://motbuchanan.com/gather/", "trailer": true}, {"id": "the-keep", "name": "The Keep", "cat": "play", "verb": "Walk the Keep", "for": "myself", "since": "September 2026", "month": 9, "what": "A living valley drawn in letters.", "url": "https://motbuchanan.com/thekeep/", "trailer": true}, {"id": "knight-school", "name": "Knight School", "cat": "learn", "verb": "Learn chess", "for": "my son and me", "since": "July 2026", "month": 7, "what": "Learn chess from square one on a real board, then play the computer at ten levels with a coach watching.", "url": "https://motbuchanan.com/knightschool.html", "trailer": true}, {"id": "all-thumbs", "name": "All Thumbs", "cat": "learn", "verb": "Take the course", "for": "myself, and anyone starting out", "since": "August 2026", "month": 8, "what": "A build-it-on-a-phone course with interactive explainers, sandboxes, drills and quizzes for total beginners.", "url": "https://motbuchanan.com/allthumbs/", "trailer": true}, {"id": "pigment", "name": "Pigment", "cat": "make", "verb": "Play with color", "for": "my son", "since": "July 2026", "month": 7, "what": "A giant color wheel to find and name colors, mix them like paint or light, play color games, and keep your own.", "url": "https://motbuchanan.com/pigment.html", "trailer": true}, {"id": "reframe", "name": "Reframe", "cat": "tool", "verb": "Try the tool", "for": "a colleague's team", "since": "August 2026", "month": 8, "what": "Paste expert writing, get jargon and blame flagged with plainer wording.", "url": "https://motbuchanan.com/reframe/", "trailer": false}, {"id": "star-stuff", "name": "Star Stuff", "cat": "play", "verb": "Play Star Stuff", "for": "my son", "since": "July 2026", "month": 7, "what": "Drop and merge planets around a point of gravity, climbing from stardust all the way to a galaxy.", "url": "https://motbuchanan.com/starstuff.html", "trailer": true}, {"id": "the-production-triangle", "name": "The Production Triangle", "cat": "tool", "verb": "Drag the point", "for": "a coworker", "since": "August 2026", "month": 8, "what": "Drag a point around the good, fast, cheap triangle and watch chasing one corner cost you the other two.", "url": "https://motbuchanan.com/production-triangle.html", "trailer": true}, {"id": "liftsafe", "name": "LiftSafe", "cat": "tool", "verb": "Start training", "for": "coworkers", "since": "July 2026", "month": 7, "what": "A forklift operator course from OSHA and NIOSH sources: pick your truck, learn to inspect, fuel and drive it.", "url": "https://motbuchanan.com/liftsafe.html", "trailer": true}, {"id": "brick-breaker", "name": "Brick Breaker", "cat": "play", "verb": "Break bricks", "for": "my family", "since": "August 2026", "month": 8, "what": "Drag the paddle, keep the ball alive, grab the power-ups, chain combos.", "url": "https://motbuchanan.com/brickbreak.html", "trailer": true}, {"id": "sharp", "name": "SHARP", "cat": "learn", "verb": "Learn piano", "for": "my son", "since": "June 2026", "month": 6, "what": "An on-screen piano that lights up the next key.", "url": "https://motbuchanan.com/sharp.html", "trailer": true}, {"id": "harp", "name": "HARP", "cat": "learn", "verb": "Learn harmonica", "for": "my son and me", "since": "June 2026", "month": 6, "what": "A ten-hole harmonica trainer: blow is orange, draw is teal, follow the glowing hole and learn riffs and songs.", "url": "https://motbuchanan.com/harp.html", "trailer": true}, {"id": "nazca", "name": "Nazca", "cat": "make", "verb": "Start drawing", "for": "myself", "since": "September 2026", "month": 9, "what": "An infinite drawing canvas you can zoom into forever, with kid brushes, pro tools, layers, and replay.", "url": "https://motbuchanan.com/nazca/", "trailer": true}, {"id": "the-upcard", "name": "The Upcard", "cat": "learn", "verb": "Play blackjack", "for": "a friend", "since": "August 2026", "month": 8, "what": "Play blackjack with a coach that flags your mistakes and a strategy chart you can study.", "url": "https://motbuchanan.com/upcard.html", "trailer": true}, {"id": "sudoku", "name": "Sudoku", "cat": "play", "verb": "Play Sudoku", "for": "myself", "since": "August 2026", "month": 8, "what": "Fresh puzzles at four levels, a daily with a streak, pencil marks, hints and undo.", "url": "https://motbuchanan.com/sudoku.html", "trailer": true}, {"id": "game-shelf", "name": "Game Shelf", "cat": "play", "verb": "Pull a box", "for": "my family", "since": "September 2026", "month": 9, "what": "Eleven board games and thirteen card games on one wooden shelf.", "url": "https://motbuchanan.com/shelf.html", "trailer": true}, {"id": "jigsaw", "name": "Jigsaw", "cat": "play", "verb": "Cut a puzzle", "for": "my son", "since": "July 2026", "month": 7, "what": "Turn any photo on your phone, or one you take right now, into a jigsaw with your choice of piece count and cut.", "url": "https://motbuchanan.com/jigsaw.html", "trailer": true}, {"id": "five-letters", "name": "Five Letters", "cat": "play", "verb": "Guess the word", "for": "myself", "since": "July 2026", "month": 7, "what": "Guess the hidden five-letter word in six tries.", "url": "https://motbuchanan.com/fiveletters.html", "trailer": true}, {"id": "bloom", "name": "Bloom", "cat": "make", "verb": "Grow a plant", "for": "myself", "since": "September 2026", "month": 9, "what": "Turn the dials, pick the colors, and grow a different real-looking plant every time.", "url": "https://motbuchanan.com/lab/bloom.html", "trailer": true}, {"id": "spectra", "name": "Spectra", "cat": "tool", "verb": "Map your senses", "for": "myself", "since": "August 2026", "month": 8, "what": "Play a note, then capture the color, shape and movement you see with it.", "url": "https://motbuchanan.github.io/spectra/", "trailer": true}, {"id": "two-cans", "name": "Two Cans", "cat": "tool", "verb": "Pick up a can", "for": "my son and me", "since": "October 2026", "month": 10, "what": "A private line between two phones.", "url": "https://motbuchanan.com/twocans/", "trailer": true}, {"id": "paper-wing", "name": "Paper Wing", "cat": "make", "verb": "Fold a plane", "for": "my son and me", "since": "September 2026", "month": 9, "what": "Ten paper airplanes with animated fold-by-fold steps, why each one flies, and a flight log.", "url": "https://motbuchanan.com/paperwing.html", "trailer": true}];
 var CLIPS=/*CLIPS*/{};
@@ -1436,11 +1436,22 @@ function roundedRectShape(w,h,r){
   s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
   return s;
 }
+function smoothEdges(geo,w,h,d,corner,edge){
+  /* light the rounded edges as true curves. The shape is made of flat strips; this only tells the light which way each point really faces,
+     worked out from where it sits: outward from the block's straight core, tipping toward the front or back across the rounded edge */
+  var at=geo.attributes.position,facing=geo.attributes.normal,coreX=w/2-corner,coreY=h/2-corner,coreZ=d/2-edge;
+  for(var i=0;i<at.count;i++){
+    var x=at.getX(i),y=at.getY(i),z=at.getZ(i),outX=x-clamp(x,-coreX,coreX),outY=y-clamp(y,-coreY,coreY),far=Math.hypot(outX,outY);
+    var tip=clamp((Math.abs(z)-coreZ)/edge,0,1),flat=Math.sqrt(1-tip*tip);
+    if(far<1e-6){facing.setXYZ(i,0,0,z<0?-1:1);continue;}
+    facing.setXYZ(i,outX/far*flat,outY/far*flat,(z<0?-1:1)*tip);
+  }
+}
 function softBlock(w,h,d,r){
   /* a box with every edge rounded off, so things read as moulded toys, not crates */
   var b=Math.min(r,w/2-.002,h/2-.002,d/2-.002)*.6;
   var geo=new THREE.ExtrudeGeometry(roundedRectShape(w-2*b,h-2*b,Math.max(.004,r-b)),{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:10,curveSegments:14});   /* enough steps that a rounded edge shades as a curve */
-  geo.center();
+  geo.center();smoothEdges(geo,w,h,d,Math.max(.004,r-b)+b,b);
   return geo;
 }
 function coil(radius,height,turns,thick){
@@ -3201,15 +3212,16 @@ function makeFolder(g){
   part(softBlock(.08,.036,.013,.004),clay(WHITE),.09,.108,0,folder);
   return folder;
 }
+var FILES_LOW=.17;                     /* how much lower than a bench its cabinet is: low enough that the box never hides its face */
 function setArchivist(bot,k,t){
   bot.head.rotation.x=k*.42;bot.head.rotation.y=-k*.24;
-  var box=between(v3(0,BENCH_TOP+.012,.33),v3(-.14,BENCH_TOP,BENCH_Z),k);                    /* it carries the box, then sets it on the bench, to one side */
+  var box=between(v3(0,BENCH_TOP+.012,.33),v3(-.14,BENCH_TOP-FILES_LOW,BENCH_Z),k);                    /* it carries the box, then sets it on the bench, to one side */
   bot.box.position.copy(box);
   var slide=k*(.5+.5*Math.sin(Math.min(2.1*(t%4.5),Math.PI*2)));                 /* the new folder going in and out once, then a rest */
-  var folder=between(v3(box.x,box.y+.11,box.z+.085),v3(-.12,BENCH_TOP+.33-slide*.19,BENCH_Z+.085),k);
+  var folder=between(v3(box.x,box.y+.11,box.z+.085),v3(-.12,BENCH_TOP-FILES_LOW+.33-slide*.19,BENCH_Z+.085),k);
   bot.folder.position.copy(folder);bot.folder.rotation.set(-.08*k,0,.06*k);
-  setLimb(bot.arms[0],v3(-.27,.54,0),between(v3(-.38,.46,.1),v3(-.48,.6,.3),k),between(v3(-.21,.5,.3),v3(-.34,.66,.54),k));     /* one hand steadies the box */
-  setLimb(bot.arms[1],v3(.27,.54,0),between(v3(.38,.46,.1),v3(.46,.56,.34),k),between(v3(.21,.5,.3),v3(folder.x+.17,folder.y+.1,folder.z-.03),k));   /* the other files */
+  setLimb(bot.arms[0],v3(-.27,.54,0),between(v3(-.38,.46,.1),v3(-.48,.6-FILES_LOW*.6,.3),k),between(v3(-.21,.5,.3),v3(-.34,.66-FILES_LOW,.54),k));     /* one hand steadies the box */
+  setLimb(bot.arms[1],v3(.27,.54,0),between(v3(.38,.46,.1),v3(.46,.56-FILES_LOW*.5,.34),k),between(v3(.21,.5,.3),v3(folder.x+.17,folder.y+.1,folder.z-.03),k));   /* the other files */
 }
 
 /* ============ the teacher: stands for the whole classroom, the one visitors learn from ============ */
@@ -4300,7 +4312,7 @@ function curtains(room){
   var g=room.group,z=-ROOM_DEPTH+.1;
   [-1,1].forEach(function(side){
     for(var i=0;i<4;i++)part(tube(.05,.06,1.36,12),clay(i%2?0x8c1c2b:0x741522),side*(.93+i*.09),1.3,z,g);
-    part(ring(.2,.012),clay(0xc9973a),side*1.065,1.1,z+.03,g).scale.set(1,.3,1);
+    part(softBlock(.4,.045,.145,.018),clay(0xc9973a),side*1.065,1.1,z,g);            /* the tie goes right round the folds */
   });
   hung(part(tube(.012,.012,2.7,8),clay(0xc9973a),0,2.0,z,g)).rotation.z=Math.PI/2;
 }
@@ -4448,6 +4460,7 @@ function filmLine(room,from,to,y){
     part(block(.02,.05,.02),clay(0xc79a62),x,y,z,g);                             /* a peg */
   }
 }
+function paperFace(shown,which){return oneFace(shown,which).map(function(m,i){return i===which?m:clay(PAPER);});}      /* paper is the same color on its cut edges */
 function rollEasel(parent,app,x,z,turn){
   /* Nazca is a drawing that never runs out of paper, so this easel holds a roll:
      the sheet comes down off the board and carries on across the floor */
@@ -4455,9 +4468,9 @@ function rollEasel(parent,app,x,z,turn){
   layRod(rod(e,.02,wood),v3(-.3,0,.12),v3(-.07,1.34,-.03));layRod(rod(e,.02,wood),v3(.3,0,.12),v3(.07,1.34,-.03));layRod(rod(e,.02,wood),v3(0,0,-.42),v3(0,1.3,-.04));
   part(block(.68,.035,.07),wood,0,.44,.1,e);
   var board=joint(e,0,.46,.085);board.rotation.x=-.13;
-  part(block(.62,.8,.012),oneFace(paper,FACE.front),0,.4,0,board);
-  hung(part(block(.6,.44,.004),oneFace(paper,FACE.front),0,.22,.14,e));            /* the sheet, hanging off the ledge */
-  hung(part(block(.6,.004,.8),oneFace(paper,FACE.top),0,FLOOR_LIFT+.006,.55,e));   /* and running out across the floor */
+  part(block(.62,.8,.012),paperFace(paper,FACE.front),0,.4,0,board);
+  hung(part(block(.6,.44,.004),paperFace(paper,FACE.front),0,.22,.14,e));            /* the sheet, hanging off the ledge */
+  hung(part(block(.6,.004,.8),paperFace(paper,FACE.top),0,FLOOR_LIFT+.006,.55,e));   /* and running out across the floor */
   part(tube(.05,.05,.62,16),clay(PAPER),0,.058,.97,e).rotation.z=Math.PI/2;        /* the rest of the roll */
   iconTag(e,app,.2,0,1.44,-.02);
 }
@@ -4617,11 +4630,13 @@ function padlock(g,x,y){
   g.strokeStyle=g.fillStyle='#f59847';g.lineWidth=6;
   g.beginPath();g.arc(x,y-8,13,Math.PI,0);g.stroke();g.fillRect(x-18,y-8,36,30);
 }
+var KIT_GREY=0x8d9a9e;                  /* it hangs right under a lamp, so white paint would burn out and lose the word */
+MADE_OF[KIT_GREY]='paint';
 function patchKit(room,x,y){
   /* what a first aid box is to people */
   var g=room.group,z=-ROOM_DEPTH;
-  part(softBlock(.36,.22,.08,.02),clay(WHITE),x,y,z+.04,g);
-  label('PATCHES','#0b6b61',hexOf(WHITE),.17,.05,g,x+.05,y,z+.082);
+  part(softBlock(.36,.22,.08,.02),clay(KIT_GREY),x,y,z+.04,g);
+  label('PATCHES','#06332f',hexOf(KIT_GREY),.17,.05,g,x+.05,y,z+.082);
   [[.022,.07],[.07,.022]].forEach(function(bar){hung(part(block(bar[0],bar[1],.004),clay(TEAL_DARK),x-.115,y,z+.082,g));});
 }
 function breakTable(room,x,z){
@@ -4738,7 +4753,7 @@ function recordBay(room,bay,x){
   /* one bay, with a box for each build begun that month. The boxes fill from the top shelf down, two to a shelf */
   var g=room.group,z=-ROOM_DEPTH+.2,steel=clay(0x2b333d);
   [-1,1].forEach(function(side){part(block(.03,1.78,.36),steel,x+side*BAY_WIDE/2,.89,z,g);});
-  [0,1,2,3,4].forEach(function(i){part(block(BAY_WIDE,.025,.36),steel,x,.1+i*SHELF_STEP,z,g);});
+  [0,1,2,3,4].forEach(function(i){part(block(BAY_WIDE-.03,.025,.35),steel,x,.1+i*SHELF_STEP,z,g);});
   part(block(BAY_WIDE,1.7,.01),clay(0x1c2229),x,.9,z-.17,g);
   part(softBlock(BAY_WIDE,.15,.03,.012),clay(0x10161d),x,1.86,z+.15,g);
   label(bay[1],'#f2c230','#10161d',bay[1].length>3?.36:.22,.1,g,x,1.86,z+.167);
@@ -6341,6 +6356,305 @@ function showVerdict(bot,t,which){
   bot.tipper.rotation.x=tip*PAD_TIP;bot.padEdge.color.setHex(lit?color:PAD_DARK);bot.padGlow.material.color.setHex(color);bot.padGlow.material.opacity=lit?.5:0;
 }
 
+/* ============ the look pass: what things are made of up close, where they touch, and a bench made for each job ============
+   Nothing here changes a bot's shape or color, or where anything moves. finishRoom(room) runs once, when a room has been furnished. */
+
+/* ---------- materials ---------- */
+var WOOD_HEXES=[0x8a6a45,0x8a6238,0x9a744a,0x7a5632,0x6b4f30,0x4a3420,0x5a4428,0x5a4026,0x7a5c3a,0x4a3423,0x6b4a30,0x6a4c2c,0x3a2a18,0x7a5a3a,0x7a5a38,0xb98a4e,0xc79a62,0xd9b98a,0x8a5a30,0x6b4423,0x7b5733,0x8a5f38,0x6b4226,0xb07a45];
+var NOISE_CODE=[
+  'float lkHash(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}',
+  'float lkNoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);',
+  ' return mix(mix(mix(lkHash(i),lkHash(i+vec3(1,0,0)),f.x),mix(lkHash(i+vec3(0,1,0)),lkHash(i+vec3(1,1,0)),f.x),f.y),',
+  '  mix(mix(lkHash(i+vec3(0,0,1)),lkHash(i+vec3(1,0,1)),f.x),mix(lkHash(i+vec3(0,1,1)),lkHash(i+vec3(1,1,1)),f.x),f.y),f.z);}'].join('\n');
+function teach(mat,key,spot,colorCode,roughCode,uniforms){
+  /* give a material a surface worked out from where each point sits. spot: the GLSL that finds that place. colorCode and roughCode may use lkSpot */
+  mat.onBeforeCompile=function(shader){
+    Object.assign(shader.uniforms,uniforms||{});
+    var names=Object.keys(uniforms||{}).map(function(n){return 'uniform vec3 '+n+';';}).join('\n');
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 lkSpot;varying vec3 lkFacing;'+(spot.indexOf('lkAt')>=0?'attribute vec3 lkAt;':''))
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nlkSpot='+spot+';lkFacing=normal;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 lkSpot;varying vec3 lkFacing;\n'+names+'\n'+NOISE_CODE)
+      .replace('#include <color_fragment>','#include <color_fragment>\n'+(colorCode||''))
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(roughCode||''));
+  };
+  mat.customProgramCacheKey=function(){return key;};
+  return mat;
+}
+var lookMats={};
+function woodLook(hex,axis){
+  /* grain that runs the long way of the board, with darker rings and a soft satin shine */
+  var key='w'+hex+axis;if(lookMats[key])return lookMats[key];
+  var order={x:'lkAt.yzx',y:'lkAt.zxy',z:'lkAt.xyz'}[axis];           /* the long way always ends up as z */
+  return lookMats[key]=teach(new THREE.MeshStandardMaterial({color:hex,roughness:.62,metalness:0,envMapIntensity:.9}),'wood'+axis,order,
+    'float lkWarp=lkNoise(lkSpot*vec3(9.,9.,2.2))*2.6;float lkRing=abs(fract((lkSpot.x*22.+lkSpot.y*13.)+lkWarp)-.5)*2.;float lkFine=lkNoise(lkSpot*vec3(260.,260.,9.));diffuseColor.rgb*=mix(.8,1.1,smoothstep(.05,.8,lkRing))*mix(.9,1.07,lkFine);',
+    'roughnessFactor=clamp(roughnessFactor+(lkFine-.5)*.22,.3,1.);');
+}
+function isBall(geo){return geo.type==='SphereGeometry'||geo.type==='TorusGeometry';}      /* balls and rings are polished, not brushed: brushing has no one direction to run on them */
+function steelLook(hex,polished){
+  /* brushed: fine lines along the metal, and a highlight that stretches across them */
+  var key='s'+hex+(polished?'p':'');if(lookMats[key])return lookMats[key];
+  return lookMats[key]=teach(new THREE.MeshPhysicalMaterial({color:hex,metalness:.92,roughness:.4,envMapIntensity:1.15,anisotropy:polished?0:.75}),'steel','vec3(lkAt)',
+    'float lkLine=lkNoise(lkSpot*vec3(14.,620.,14.))*.6+lkNoise(lkSpot*vec3(30.,1300.,30.))*.4;lkLine=mix(lkLine,.5,smoothstep(.25,.9,fwidth(lkSpot.y)*620.));diffuseColor.rgb*=mix(.975,1.02,lkLine);','roughnessFactor=clamp(roughnessFactor+(lkLine-.5)*.07,.18,1.);');
+}
+function paperLook(hex){
+  /* card, canvas and paper: a faint fibre, no shine */
+  var key='p'+hex;if(lookMats[key])return lookMats[key];
+  return lookMats[key]=teach(new THREE.MeshStandardMaterial({color:hex,roughness:.92,metalness:0}),'paper','vec3(lkAt)','diffuseColor.rgb*=mix(.93,1.04,lkNoise(lkSpot*210.));');
+}
+function paintLook(hex){
+  /* sprayed paint: the same color and coat as before, with a shine that is not perfectly even */
+  var key='c'+hex;if(lookMats[key])return lookMats[key];
+  var mat=realMaterial(hex);
+  return lookMats[key]=teach(mat,'paint','vec3(lkAt)','diffuseColor.rgb*=mix(.988,1.01,lkNoise(lkSpot*9.));','roughnessFactor=clamp(roughnessFactor+(lkNoise(lkSpot*11.)-.5)*.14,.2,1.);');
+}
+function longWay(geo){
+  geo.computeBoundingBox();var s=geo.boundingBox.getSize(new THREE.Vector3());
+  return s.x>=s.y&&s.x>=s.z?'x':s.y>=s.z?'y':'z';
+}
+var hexOfClay=null;
+function lookFor(mesh,mat){
+  /* the finished surface for a plain clay color, or the material unchanged when it is a picture, a light or something made specially */
+  if(!hexOfClay||!hexOfClay.has(mat)){hexOfClay=new Map();Object.keys(mats).forEach(function(k){if(k[0]==='c')hexOfClay.set(mats[k],Number(k.slice(1)));});}
+  var hex=hexOfClay.get(mat);if(hex===undefined||isNaN(hex))return mat;
+  var kind=madeOf(hex);
+  if(WOOD_HEXES.indexOf(hex)>=0&&(kind==='dull'||kind==='paint'))return woodLook(hex,longWay(mesh.geometry));
+  if(kind==='steel')return steelLook(hex,isBall(mesh.geometry));
+  if(kind==='dull')return paperLook(hex);
+  return kind==='paint'?paintLook(hex):mat;
+}
+function isPrintedSheet(o){return o.geometry.type==='PlaneGeometry'&&!Array.isArray(o.material)&&!!o.material.map;}      /* a label lying on something: its own hairline shadow would draw a box round the word */
+function dressSurfaces(group){
+  group.traverse(function(o){
+    if(o.isMesh&&isPrintedSheet(o)){o.userData.noShadow=true;o.castShadow=false;}
+    if(!o.isMesh||o.userData.dressed)return;o.userData.dressed=true;
+    o.geometry.setAttribute('lkAt',o.geometry.attributes.position);      /* where the grain is worked out from: each piece's own measure, which it keeps when pieces are joined */
+    o.material=Array.isArray(o.material)?o.material.map(function(m){return lookFor(o,m);}):lookFor(o,o.material);
+  });
+}
+
+/* ---------- walls and floors: darker where they meet ---------- */
+function dressShell(room){
+  var size={lkRoom:{value:new THREE.Vector3(room.w,room.h,ROOM_DEPTH)}};
+  room.group.children.forEach(function(o){
+    if(!o.userData.backdrop||!Array.isArray(o.material))return;
+    o.material.forEach(function(m){
+      if(!m.map||m.userData.shell)return;m.userData.shell=true;
+      teach(m,'shell','(modelMatrix*vec4(position,1.)).xyz',
+        ['vec3 lkN=abs(lkFacing);float lkSide=min(lkSpot.x+lkRoom.x*.5,lkRoom.x*.5-lkSpot.x),lkBack=lkSpot.z+lkRoom.z*.5;',
+         'float lkDark=(1.-lkN.x)*exp(-max(lkSide,0.)/.17)+(1.-lkN.y)*exp(-max(lkSpot.y,0.)/.15)+(1.-lkN.z)*exp(-max(lkBack,0.)/.2);',
+         'diffuseColor.rgb*=(1.-.42*min(lkDark,1.25))*mix(.95,1.03,lkNoise(lkSpot*vec3(7.,7.,7.)))*mix(.97,1.02,lkNoise(lkSpot*95.));'].join('\n'),
+        'roughnessFactor=clamp(roughnessFactor-.16*lkN.y*lkNoise(lkSpot*5.),.3,1.);',size);
+      m.needsUpdate=true;
+    });
+  });
+}
+var SKIRT_HIGH=.12;
+function skirting(room,hex){
+  /* a board along the bottom of the three walls */
+  var g=room.group,wood=clay(hex);
+  [[0,-ROOM_DEPTH+.014,room.w,0],[-room.w/2+.014,-ROOM_DEPTH/2,ROOM_DEPTH,Math.PI/2],[room.w/2-.014,-ROOM_DEPTH/2,ROOM_DEPTH,Math.PI/2]].forEach(function(s){
+    var b=part(softBlock(s[2],SKIRT_HIGH,.028,.008),wood,s[0],FLOOR_LIFT+SKIRT_HIGH/2,s[1],g);b.rotation.y=s[3];b.userData.noShadow=true;
+  });
+}
+
+/* ---------- contact: a soft dark patch where things stand on the floor or hang on the wall ---------- */
+var LAMP_NEAR=.34;
+var MAP_SCALE=90,TOUCHING=.16,ON_WALL=.1;    /* pixels to a unit; how near the floor or the wall counts as touching it */
+function isRound(o){return o.geometry.type==='CircleGeometry'||(o.geometry.type==='CylinderGeometry'&&Math.abs(Math.abs(o.rotation.x)-Math.PI/2)<.01);}   /* a clock or a wheel on the wall */
+function footprints(room,near){
+  /* the outline of every solid thing that touches, in the room's own measure */
+  var list=[],box=new THREE.Box3(),back=-ROOM_DEPTH/2,mid=new THREE.Vector3();room.group.updateWorldMatrix(true,true);
+  var lamps=[];room.group.traverse(function(o){if(o.isPointLight)lamps.push(o.getWorldPosition(new THREE.Vector3()));});
+  function isLamp(){box.getCenter(mid);return lamps.some(function(l){return l.distanceTo(mid)<LAMP_NEAR;});}      /* a lamp lights the wall behind it, so it leaves no dark patch there */
+  room.group.traverse(function(o){
+    if(!o.isMesh||o.userData.backdrop||o.userData.pane)return;
+    var one=Array.isArray(o.material)?o.material[0]:o.material;if(one.transparent)return;
+    box.setFromObject(o);var s=box.getSize(new THREE.Vector3());
+    if(near==='floor'&&box.min.y<TOUCHING&&s.y>.02&&Math.max(s.x,s.z)<4)list.push({a:box.min.x,b:box.max.x,c:box.min.z-back,d:box.max.z-back,deep:box.min.y<.05?1:.5});
+    if(near==='wall'&&!isLamp()&&box.min.z<back+ON_WALL&&box.min.y>.16&&s.x<5&&s.x*s.y>.004)list.push({round:isRound(o),a:box.min.x,b:box.max.x,c:room.h-box.max.y,d:room.h-box.min.y,deep:Math.min(1,.45+s.z*3)});
+  });
+  return list;
+}
+function contactSheet(room,near,tall){
+  var list=footprints(room,near),c=canvasOf(Math.round(room.w*MAP_SCALE),Math.round(tall*MAP_SCALE)),g=c.getContext('2d');
+  [[.11,.34],[.045,.4]].forEach(function(pass){
+    /* twice: wide and faint, then tight and darker. Drawn off to one side so only its shadow lands, which blurs on every browser */
+    g.shadowColor='rgba(0,0,0,'+pass[1]+')';g.shadowBlur=pass[0]*MAP_SCALE*2;g.shadowOffsetX=c.width*2;g.fillStyle='#000';
+    list.forEach(function(f){var grow=pass[0]*.35,low=near==='wall'?.03:0;g.globalAlpha=f.deep;
+      var x=(f.a+room.w/2-grow)*MAP_SCALE-c.width*2,y=(f.c-grow+low)*MAP_SCALE,w=(f.b-f.a+grow*2)*MAP_SCALE,h=(f.d-f.c+grow*2)*MAP_SCALE;
+      g.beginPath();if(f.round)g.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);else g.rect(x,y,w,h);g.fill();});
+  });
+  var t=textureOf(c);return new THREE.MeshBasicMaterial({map:t,color:0x000000,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,toneMapped:false});
+}
+function groundThings(room){
+  var floor=part(sheet(room.w,ROOM_DEPTH),contactSheet(room,'floor',ROOM_DEPTH),0,FLOOR_LIFT+.0015,-ROOM_DEPTH/2,room.group);floor.rotation.x=-Math.PI/2;
+  var wall=part(sheet(room.w,room.h),contactSheet(room,'wall',room.h),0,room.h/2,-ROOM_DEPTH+.0015,room.group);
+  [floor,wall].forEach(function(m){hung(backdrop(m));m.renderOrder=1;});
+}
+function groundBot(bot){
+  /* the same for a bot: one soft patch that travels with it */
+  if(bot.patch)return;
+  var box=new THREE.Box3().setFromObject(bot.group),s=box.getSize(new THREE.Vector3()),wide=Math.min(.95,Math.max(.5,s.x*.62));
+  bot.patch=part(sheet(wide*1.5,wide*1.25),new THREE.MeshBasicMaterial({map:shadePatch(),color:0x000000,transparent:true,opacity:.75,depthWrite:false,toneMapped:false}),0,FLOOR_LIFT+.003,0,bot.station);
+  bot.patch.rotation.x=-Math.PI/2;bot.patch.renderOrder=2;hung(bot.patch);
+}
+var shadePatchPic=null;
+function shadePatch(){
+  return shadePatchPic||(shadePatchPic=drawn(128,128,function(g){var f=g.createRadialGradient(64,64,4,64,64,62);f.addColorStop(0,'rgba(0,0,0,.85)');f.addColorStop(.45,'rgba(0,0,0,.5)');f.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=f;g.fillRect(0,0,128,128);}));
+}
+
+/* ---------- lamps: the light shows in the air ---------- */
+var BEAM=null;
+function beamPicture(){
+  return BEAM||(BEAM=drawn(8,128,function(g){var f=g.createLinearGradient(0,0,0,128);f.addColorStop(0,'rgba(255,255,255,.9)');f.addColorStop(.35,'rgba(255,255,255,.32)');f.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=f;g.fillRect(0,0,8,128);}));
+}
+var BEAM_STRENGTH=.42,PALE_BEAM={studio:.1,breakroom:.24};      /* pale walls take a much weaker beam, or the light burns out to plain white */
+var NO_BEAM={door:true};               /* the Shippery's lamp hangs right over its UPLOADS sign: a beam there washes the word out */
+function beamLook(color,strength){
+  /* brightest through the middle of the cone and nothing at its sides, so it never shows a hard edge */
+  return new THREE.ShaderMaterial({uniforms:{tint:{value:color.clone()},fade:{value:beamPicture()},strength:{value:strength}},
+    vertexShader:'varying vec2 vAt;varying vec3 vFacing,vEye;void main(){vAt=uv;vec4 p=modelViewMatrix*vec4(position,1.);vFacing=normalMatrix*normal;vEye=-p.xyz;gl_Position=projectionMatrix*p;}',
+    fragmentShader:'uniform vec3 tint;uniform sampler2D fade;uniform float strength;varying vec2 vAt;varying vec3 vFacing,vEye;void main(){float middle=abs(dot(normalize(vFacing),normalize(vEye)));gl_FragColor=vec4(tint,texture2D(fade,vec2(.5,vAt.y)).a*strength*pow(middle,2.));}',
+    transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.FrontSide});
+}
+function lampBeams(room){
+  /* a faint, soft-sided cone under every hanging lamp, in that lamp's color */
+  if(NO_BEAM[room.id])return;
+  room.group.children.filter(function(o){return o.isPointLight&&o.distance===6;}).forEach(function(lamp){
+    var tall=Math.min(1.5,lamp.position.y-.5),cone=part(new THREE.CylinderGeometry(.15,.66,tall,48,1,true),beamLook(lamp.color,PALE_BEAM[room.id]||BEAM_STRENGTH),lamp.position.x,lamp.position.y+.07-tall/2,lamp.position.z,room.group);
+    hung(cone);cone.renderOrder=5;
+  });
+}
+
+/* ---------- benches: one for each job, all the same size, so nobody's reach changes ---------- */
+var BENCH_W=.56,BENCH_D=.46,FRONT=BENCH_Z+BENCH_D/2;
+function legs(g,hex,thick,round){[-1,1].forEach(function(x){[-1,1].forEach(function(z){part(round?tube(thick,thick*.7,BENCH_TOP-.03,14):softBlock(thick*2,BENCH_TOP-.03,thick*2,.008),clay(hex),x*(BENCH_W/2-thick*1.4),(BENCH_TOP-.03)/2,BENCH_Z+z*(BENCH_D/2-thick*1.4),g);});});}
+function benchTop(g,hex,tall){part(softBlock(.6,tall||.035,.5,.012),clay(hex),0,BENCH_TOP-(tall||.035)/2,BENCH_Z,g);}
+function benchBody(g,hex,w,h,y){part(softBlock(w||BENCH_W,h||BENCH_TOP-.03,BENCH_D,.022),clay(hex),0,y||(h||BENCH_TOP-.03)/2,BENCH_Z,g);}
+function drawerFronts(g,rows,hex,pullHex){
+  rows.forEach(function(r){part(softBlock(BENCH_W-.07,r[1],.016,.007),clay(hex),0,r[0],FRONT+.004,g);part(softBlock(.13,.014,.02,.006),clay(pullHex),0,r[0]+r[1]*.18,FRONT+.018,g);});
+}
+function trim(g,hex,y){[[0,FRONT+.001,BENCH_W+.01,.01],[0,BENCH_Z-BENCH_D/2-.001,BENCH_W+.01,.01],[-BENCH_W/2-.001,BENCH_Z,.01,BENCH_D],[BENCH_W/2+.001,BENCH_Z,.01,BENCH_D]].forEach(function(s){part(block(s[2],.022,s[3]),clay(hex),s[0],y,s[1],g);});}
+var BENCHES={
+  planner:function(g){      /* a plan chest: shallow drawers, brass pulls */
+    benchBody(g,0x6b4a30);benchTop(g,0x8a6a45,.04);drawerFronts(g,[[.33,.06],[.25,.06],[.17,.06],[.085,.07]],0x7a5632,BRASS);},
+  builder:function(g){      /* a workbench: a thick wooden top on a steel frame, with a shelf of stock */
+    benchTop(g,0x9a744a,.065);legs(g,0x4d5864,.026);part(softBlock(.5,.024,.4,.006),clay(0x4d5864),0,.1,BENCH_Z,g);
+    part(softBlock(.5,.15,.02,.006),clay(0x4d5864),0,BENCH_TOP-.2,FRONT-.045,g);                /* the panel the version plate stands on */
+    [-.15,-.03,.1].forEach(function(x,i){part(softBlock(.1,.05+i*.016,.26,.008),clay([0xc79a62,0x8a6238,0xb98a4e][i]),x,.14+i*.008,BENCH_Z-.02,g);});},
+  breaker:function(g){      /* a test block: poured heavy, edged in hazard tape, a steel plate on top that has taken a few */
+    part(softBlock(.6,.06,.5,.015),clay(0x4d5864),0,.03,BENCH_Z,g);benchBody(g,0x6d7276,.52,.32,.2);part(softBlock(.6,.05,.5,.01),clay(0x8e99a6),0,BENCH_TOP-.025,BENCH_Z,g);
+    var tape=printed(repeated(bandsTexture('#f2c230','#14181d',8,14),2,1));part(block(.524,.055,.004),tape,0,.31,BENCH_Z+BENCH_D/2+.002,g);
+    [[-.25,-.2],[.25,-.2],[-.25,.2],[.25,.2]].forEach(function(b){part(tube(.014,.014,.008,6),clay(0x39424d),b[0],BENCH_TOP+.002,BENCH_Z+b[1],g);});},
+  reviewer:function(g){     /* an inspection counter: pale, spotless, a pink line round it */
+    benchBody(g,0xd8dde2);benchTop(g,0xf3efe6,.03);part(softBlock(.5,.035,.4,.01),clay(DARK),0,.018,BENCH_Z,g);trim(g,PINK,.345);
+    part(softBlock(BENCH_W-.09,.2,.012,.006),clay(0xe4e7ea),0,.19,FRONT+.003,g);part(softBlock(.014,.1,.02,.005),clay(0x8e99a6),.17,.2,FRONT+.016,g);},
+  tester:function(g){       /* a table-top arcade cabinet: coin slots on the front */
+    benchBody(g,0x18233c);benchTop(g,DARK,.03);trim(g,0xa6cf3a,.375);trim(g,0xa6cf3a,.03);
+    part(softBlock(.2,.17,.016,.008),clay(0x39424d),0,.19,FRONT+.005,g);[-.045,.045].forEach(function(x){part(softBlock(.05,.07,.012,.005),flat(0xffa23a),x,.215,FRONT+.014,g);part(block(.005,.035,.004),clay(DARK),x,.215,FRONT+.022,g);});},
+  opponent:function(g){     /* a games table: turned legs and a checkered edge */
+    benchTop(g,0x6b4a30,.05);legs(g,0x6b4a30,.032,true);[-1,1].forEach(function(x){[-1,1].forEach(function(z){[.12,.3].forEach(function(y){part(ball(.042),clay(0x8a6a45),x*(BENCH_W/2-.045),y,BENCH_Z+z*(BENCH_D/2-.045),g).scale.y=.6;});});});
+    part(block(.48,.05,.38),clay(0x8a6a45),0,BENCH_TOP-.075,BENCH_Z,g);part(sheet(.46,.036),printed(checkTexture(20,2)),0,BENCH_TOP-.075,BENCH_Z+.1925,g);},
+  camera:function(g){       /* a flight case: black panels, steel edges, a ball on every corner */
+    benchBody(g,0x1a1f26,.54,BENCH_TOP-.05,(BENCH_TOP-.05)/2+.03);var s=clay(0xa9b3be),x=BENCH_W/2-.008,z=BENCH_D/2;
+    [.035,BENCH_TOP-.012].forEach(function(y){[-1,1].forEach(function(k){part(softBlock(BENCH_W,.03,.03,.006),s,0,y,BENCH_Z+k*z,g);part(softBlock(.03,.03,BENCH_D,.006),s,k*x,y,BENCH_Z,g);});});
+    [-1,1].forEach(function(a){[-1,1].forEach(function(b){part(softBlock(.022,BENCH_TOP-.05,.022,.006),s,a*x,BENCH_TOP/2,BENCH_Z+b*z,g);[.035,BENCH_TOP-.012].forEach(function(y){part(ball(.023),s,a*x,y,BENCH_Z+b*z,g);});});});
+    part(softBlock(.55,.016,.45,.006),clay(0x1a1f26),0,BENCH_TOP-.008,BENCH_Z,g);[-.15,.15].forEach(function(c){part(softBlock(.05,.06,.014,.006),s,c,.27,FRONT+.004,g);});part(softBlock(.13,.02,.025,.008),clay(DARK),0,.2,FRONT+.012,g);},
+  editor:function(g){       /* a cutting table: walnut, a lit panel let into the front, film hanging in the bin */
+    benchTop(g,0x6b4f30,.045);legs(g,0x3a2a18,.022);part(softBlock(.48,.19,.36,.015),clay(0x5a4026),0,.27,BENCH_Z,g);part(softBlock(.34,.1,.01,.006),flat(0xffe2b0),0,.28,BENCH_Z+.184,g);
+    for(var i=0;i<6;i++)part(block(.036,.084,.003),clay(DARK),-.14+i*.056,.28,BENCH_Z+.191,g);},
+  archivist:function(g){    /* a low filing cabinet: one deep drawer with its card. Lower than the rest, so the box on top does not hide its face */
+    var top=BENCH_TOP-FILES_LOW;benchBody(g,0x71806f,BENCH_W,top-.03);part(softBlock(.6,.03,.5,.012),clay(0x71806f),0,top-.015,BENCH_Z,g);
+    part(softBlock(BENCH_W-.06,.165,.016,.008),clay(0x7f8f7c),0,.115,FRONT+.004,g);part(softBlock(.14,.045,.01,.004),clay(0xa9b3be),0,.155,FRONT+.013,g);part(block(.12,.03,.003),clay(PAPER),0,.155,FRONT+.0195,g);part(softBlock(.12,.016,.026,.006),clay(0xa9b3be),0,.09,FRONT+.02,g);}
+};
+MADE_OF[0x71806f]=MADE_OF[0x7f8f7c]='paint';MADE_OF[0xd8dde2]='paint';MADE_OF[0x6d7276]='dull';
+function dressBench(bot){
+  /* take the plain block and its top off the shared bench and stand the bot's own in their place */
+  if(!bot.bench||!BENCHES[bot.id]||bot.bench.dressed)return;bot.bench.dressed=true;
+  var g=bot.bench.group;g.children.slice(0,2).forEach(function(m){g.remove(m);});
+  var own=new THREE.Group();g.add(own);BENCHES[bot.id](own);castsShadows(own);
+}
+
+/* ---------- the walls under the windows: something for the job in each ---------- */
+function briefShelf(room,x){
+  /* the office: every brief that got its yes, in binders */
+  var s=joint(room.group,x,0,-ROOM_DEPTH+.17),wood=clay(0x6b4423),inks=[0x2f6fd0,0x24535a,0xd9a05a,0x2f6fd0,0xc65b4a,0x24535a];
+  [0,.27,.54].forEach(function(y){part(softBlock(1.04,.03,.3,.008),wood,0,y+.05,0,s);});[-.52,0,.52].forEach(function(px){part(softBlock(.03,.56,.3,.008),wood,px,.31,0,s);});
+  for(var i=0;i<16;i++){if(i===6||i===7||i===13)continue;var row=i<8?0:1,k=i%8,tall=.19+(i*7%3)*.012,px=-.44+k*.115+(k>3?.02:0);
+    part(softBlock(.062,tall,.2,.008),clay(inks[i%6]),px,.065+row*.27+tall/2,.02,s);hung(part(sheet(.034,.06),clay(PAPER),px,.08+row*.27+tall*.6,.1215,s));}
+  potPlant(s,.34,.57,0);
+}
+function potPlant(g,x,y,z){
+  part(tube(.065,.05,.1,20),clay(0xc65b4a),x,y+.05,z,g);part(tube(.056,.056,.01,20),clay(0x3a2a18),x,y+.1,z,g);
+  for(var i=0;i<9;i++){var a=i*2.4,leaf=part(ball(.05),clay(i%2?0x3f9c58:0x57b36a),x+Math.cos(a)*.055,y+.17+(i%3)*.035,z+Math.sin(a)*.045,g);leaf.scale.set(.42,1.25,.16);leaf.rotation.set(Math.sin(a)*.6,-a,-Math.cos(a)*.6);}
+}
+function popcornCart(room,x){
+  /* the screening room: where the popcorn comes from */
+  var c=joint(room.group,x,0,-ROOM_DEPTH+.3),red=clay(0xc62f3a),gold=clay(0xd9a63a);
+  part(softBlock(.46,.34,.36,.02),red,0,.29,0,c);part(softBlock(.5,.03,.4,.01),gold,0,.475,0,c);part(softBlock(.5,.06,.4,.015),red,0,.93,0,c);part(softBlock(.36,.03,.28,.01),gold,0,.975,0,c);
+  [[-.21,-.16],[.21,-.16],[-.21,.16],[.21,.16]].forEach(function(p){part(tube(.011,.011,.44,8),gold,p[0],.7,p[1],c);});
+  for(var i=0;i<70;i++){var a=i*2.4,r=.17*Math.sqrt((i*37%70)/70);part(ball(.026),clay(i%4?0xfff3d0:0xf6dc9a),Math.cos(a)*r*1.12,.51+(i*13%9)*.012*(1-r*3.4),Math.sin(a)*r*.85,c);}
+  part(tube(.06,.05,.07,18),clay(0xa9b3be),0,.83,0,c);part(sheet(.55,.5),glow(0xffd28a,.3),0,.72,.17,c);
+  label('POPCORN','#fff4dc','#c62f3a',.36,.07,c,0,.3,.1815);
+  [-1,1].forEach(function(s){var w=part(ring(.1,.012),gold,s*.245,.115,.02,c);w.rotation.y=Math.PI/2;part(tube(.014,.014,.03,10),gold,s*.245,.115,.02,c).rotation.z=Math.PI/2;});
+}
+function cubbies(room,x){
+  /* the classroom: somewhere to put your things down */
+  var s=joint(room.group,x,0,-ROOM_DEPTH+.18),wood=clay(0x9a744a),hexes=[0xff6fae,0xf59847,0x4cb8b0,0xf2c230];
+  [.06,.5].forEach(function(y){part(softBlock(1.16,.035,.32,.01),wood,0,y,0,s);});for(var i=0;i<5;i++)part(softBlock(.03,.44,.32,.008),wood,-.565+i*.2825,.28,0,s);
+  hexes.forEach(function(hex,k){var px=-.424+k*.2825;
+    if(k===2){part(softBlock(.2,.03,.22,.006),clay(0x2f6fd0),px,.095,.02,s);part(softBlock(.18,.03,.2,.006),clay(0xc65b4a),px+.01,.125,.02,s);return;}
+    part(softBlock(.19,.22+k*.01,.17,.05),clay(hex),px,.2,.04,s);part(softBlock(.13,.1,.04,.02),clay(darker(hex,.78)),px,.165,.135,s);var loop=part(ring(.03,.008),clay(darker(hex,.78)),px,.32,.05,s);});
+  globeStack(s,.3);
+}
+function globeStack(s,x){[[.3,.045,0x24535a],[.26,.04,0xc65b4a],[.28,.035,0xd9a05a]].reduce(function(y,b,i){part(softBlock(b[0],b[1],.2,.006),clay(b[2]),x,y+b[1]/2,0,s).rotation.y=i*.14;return y+b[1];},.518);}
+function stockRack(room,x){
+  /* the tool room: boards, sheet and rod, waiting to be cut */
+  var g=joint(room.group,x,0,-ROOM_DEPTH+.24),steel=clay(0x4d5864);
+  [-.95,0,.95].forEach(function(px){part(softBlock(.05,.88,.05,.01),steel,px,.44,-.14,g);[.14,.42,.7].forEach(function(y){part(softBlock(.04,.035,.34,.008),steel,px,y,.02,g);});});
+  [[.14,[0xc79a62,0x8a6238,0xb98a4e,0xc79a62]],[.42,[0x9a744a,0xc79a62,0x6b4f30]],[.7,[0xa9b3be,0xa9b3be,0xc98a4a,0xa9b3be,0xc98a4a]]].forEach(function(row,r){row[1].forEach(function(hex,i){
+    var len=2.05-((i*3+r)%4)*.16,at=-.09+i*.066;
+    if(r===2){part(tube(.02,.02,len,14),clay(hex),(i%2)*.06,row[0]+.038,at,g).rotation.z=Math.PI/2;return;}
+    part(softBlock(len,.05,.058,.006),clay(hex),(i%2?.05:-.04),row[0]+.045,at,g);if(i<2)part(softBlock(len*.9,.045,.058,.006),clay(row[1][(i+1)%3]),.02,row[0]+.094,at+.03,g);});});
+}
+MADE_OF[0xc98a4a]='steel';
+var UNDER_WINDOW={office:function(r){briefShelf(r,1.24);},screening:function(r){popcornCart(r,2.2);},classroom:function(r){cubbies(r,1.68);},tools:function(r){stockRack(r,3.05);}};
+var SKIRTS={office:0x4a3423,screening:0x3a2a18,arcade:0x1b2742,classroom:0x4a3420,studio:0xd8dde2,tools:0x3a2a18,breakroom:0x39424d,mail:0x3a2a18,records:0x39424d};
+
+function finishRoom(room){
+  if(UNDER_WINDOW[room.id])UNDER_WINDOW[room.id](room);
+  if(SKIRTS[room.id])skirting(room,SKIRTS[room.id]);
+  dressShell(room);lampBeams(room);groundThings(room);dressSurfaces(room.group);
+}
+function finishBots(){
+  /* after every bot has its details on */
+  rooms.forEach(function(room){room.places.forEach(function(place){var bot=everyone(place.id);if(!place.bare)dressBench(bot);groundBot(bot);dressSurfaces(bot.station);});});
+}
+
+function mailSacks(room,x,z){
+  /* two canvas sacks, tied at the neck and full of post. (They used to come out as polished steel: their grey-brown was read as metal.) */
+  var g=room.group,canvas=clay(SACKING),cord=clay(TWINE);
+  [[0,0,1.12,.2],[.34,.14,.86,-.5]].forEach(function(s){
+    var sack=joint(g,x+s[0],0,z+s[1]);sack.scale.setScalar(s[2]);sack.rotation.y=s[3];
+    part(sackShape(),canvas,0,0,0,sack);
+    [.462,.478].forEach(function(y){part(ring(.058,.009),cord,0,y,0,sack).rotation.x=Math.PI/2;});
+    layRod(rod(sack,.006,cord),v3(.05,.465,.04),v3(.085,.36,.13));layRod(rod(sack,.006,cord),v3(.05,.465,.04),v3(.03,.35,.155));
+    var band=part(sackBand(),clay(GUARD_BLUE),0,0,0,sack);band.userData.noShadow=true;
+    [[-.03,.58,.01,.2,-.3],[.035,.6,-.01,-.25,.4],[.0,.565,.035,.05,0]].forEach(function(l,i){var e=part(softBlock(.1,.13,.006,.003),clay(i===1?0xf6f4ee:PAPER),l[0],l[1],l[2],sack);e.rotation.set(-.12,l[4],l[3]);});
+  });
+}
+var SACKING=0xb7a07a;MADE_OF[SACKING]='dull';
+var SACK_LINE=[[.001,.0],[.17,.004],[.215,.05],[.232,.13],[.222,.22],[.186,.31],[.125,.395],[.07,.45],[.055,.47],[.062,.49],[.095,.53],[.108,.555]];
+function slump(geo){
+  /* creases that gather toward the neck, and a belly that is not quite round */
+  var p=geo.attributes.position;
+  for(var i=0;i<p.count;i++){var px=p.getX(i),py=p.getY(i),pz=p.getZ(i),a=Math.atan2(pz,px),k=1+Math.sin(a*11)*.045*clamp((py-.12)/.3,0,1)+Math.sin(a*3+1)*.04+Math.sin(a*2+py*14)*.025;p.setX(i,px*k);p.setZ(i,pz*k);}
+  geo.computeVertexNormals();return geo;
+}
+function spun(line){return new THREE.LatheGeometry(new THREE.CatmullRomCurve3(line.map(function(q){return v3(q[0],q[1],0);})).getPoints(48).map(function(q){return new THREE.Vector2(Math.max(.001,q.x),q.y);}),72);}
+function sackShape(){return slump(spun(SACK_LINE));}
+function sackBand(){return slump(spun([[.2355,.14],[.2355,.155],[.234,.17],[.232,.185]]));}
+
 
 
 /* ============ the detailed rooms, at the size they have in the phone, with windows onto the back of the screen ============ */
@@ -6360,7 +6674,7 @@ function roomList(){
    ['mail','Mail room','Pitches come in here and posts go out.',buildMailRoom],['records','Records room','What got built, and when, is kept here.',buildRecords],['door','The Shippery','Where things get shipmatized. Every upload is checked here on its way out.',buildDoor]]);
 }
 function buildRooms(){roomList().forEach(buildOneRoom);}
-function buildOneRoom(r){addRoom(r[0],r[1],r[2],ROOM_SIZE[r[0]][0],ROOM_SIZE[r[0]][1],function(room){r[3](room);fitOut(room);});}
+function buildOneRoom(r){addRoom(r[0],r[1],r[2],ROOM_SIZE[r[0]][0],ROOM_SIZE[r[0]][1],function(room){r[3](room);fitOut(room);finishRoom(room);});}
 function fitOut(room){
   shiftThings(room,CENTER[room.id]||0);
   PANES.forEach(function(p){if(p.room===room.id)cutPane(room,p);});
@@ -6433,6 +6747,7 @@ function start(){
   if(typeof buildRooms==='function')buildRooms();
   cast.concat(typeof crew==='undefined'?[]:crew).forEach(function(bot){if(bot.eye)seatLight(bot.eye);});   /* some bots move their point of light after the eye is made */
   if(typeof buildVersions==='function')buildVersions();
+  if(typeof finishBots==='function')finishBots();
   lineup();
   window.castReady=true;
 }
@@ -6469,6 +6784,121 @@ function soundsOf(id){
   var seen=[];ROUTINES[id].cues.slice().sort(function(a,b){return a[0]-b[0];}).forEach(function(c){var k=groupOf(c[1]);if(seen.indexOf(k)<0)seen.push(k);});return seen;
 }
 function groupOf(name){return name.replace(/-\d$/,'');}                             /* breaker-tap-1, -2 and -3 are one sound to the ear */
+/* ============ fewer pieces: everything that never moves against its neighbors is joined into one, so the phone is asked to draw far less often ============
+   The look does not change. What moves was found by watching every routine play through (movers.py), and anything that shifts, hides or changes color is left alone.
+   Run movers.py again after any change to a bot, a room or a routine. A list that no longer fits is ignored, and that bot or room is simply drawn piece by piece. */
+var MOVERS={"office":{"of":211,"move":[]},"planner":{"of":99,"move":[12,18,47,48,50,51,57,58,60,61,63,97]},"screening":{"of":248,"move":[8,124,129]},"camera":{"of":131,"move":[11,18,24,30,31,67,68,70,71,73,74,76,77,79,85]},"editor":{"of":122,"move":[19,44,45,47,48,50,51,53,54,57,60,64,107,113,119,120]},"arcade":{"of":164,"move":[22,36,50,64,78,92,106,120]},"opponent":{"of":124,"move":[5,43,46,51]},"tester":{"of":111,"move":[1,8,16,55,56,58,59,61,62,64,65,67,93]},"classroom":{"of":200,"move":[]},"teacher":{"of":108,"move":[16,71,72,74,75]},"studio":{"of":194,"move":[6,113,147,149,151,153,155,158,160,162,164,166]},"artist":{"of":198,"move":[13,151,152,154,155,171,174]},"tools":{"of":141,"move":[]},"builder":{"of":150,"move":[6,35,44,75,78,85,89,92,96,111,115,119,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137]},"breakroom":{"of":111,"move":[97,99,102,103]},"breaker":{"of":142,"move":[3,5,6,51,61,76,79,94,97,100,103,106,115,118,119,120,121,122,123,124,125,126,127,128,129,130,131]},"reviewer":{"of":146,"move":[1,4,11,13,14,16,17,22,46,49,52,57,58,59,64,67,70,104,108,112,117,118,120,121,122,123,124,130,131,132,133,134]},"mail":{"of":117,"move":[51,52]},"courier":{"of":126,"move":[10,16,72,73,75,76,78,79,81,82,84,92]},"scout":{"of":83,"move":[11,29,30,32,33,35,36,38,39,41,43,44,45,46]},"records":{"of":234,"move":[]},"archivist":{"of":119,"move":[14,70,73,91]},"door":{"of":51,"move":[29]},"gatekeeper":{"of":108,"move":[13,16,76,77,79,80,84,100]}};               /* for each room and bot: how many things it is made of, and which of them move */
+var WATCH_TIMES=1400,WATCH_LONG=77.7;    /* for movers.py: how many moments are looked at, across how many seconds */
+function stillness(roots,pose){
+  /* what each thing under these roots looks like at every moment; returns the set of things that changed */
+  var first=new Map(),moved=new Set();
+  function signOf(o){
+    o.updateMatrix();var s=[o.visible];if(o.isMesh){s.push(o.geometry.uuid);[].concat(o.material).forEach(function(m){s.push(m.uuid,m.color?m.color.getHex():'',m.opacity,m.visible);});}
+    return s.join();
+  }
+  function shifted(a,b){for(var i=0;i<16;i++)if(Math.abs(a[i]-b[i])>1e-5)return true;return false;}
+  for(var n=0;n<WATCH_TIMES;n++){
+    pose(n*WATCH_LONG/WATCH_TIMES);
+    roots.forEach(function(root){root.traverse(function(o){
+      var sign=signOf(o),was=first.get(o);
+      if(!was){first.set(o,{sign:sign,at:o.matrix.elements.slice(),n:n});if(n>0)moved.add(o);return;}
+      if(was.sign!==sign||shifted(was.at,o.matrix.elements))moved.add(o);
+    });});
+  }
+  return moved;
+}
+function isPicture(m){return !!(m.map||m.alphaMap||m.emissiveMap||m.normalMap);}
+function kindOf(m){
+  /* materials that differ only in color count as one kind: the color travels with the piece instead */
+  if(isPicture(m))return m.uuid;
+  return [m.type,m.metalness,m.roughness,m.clearcoat,m.clearcoatRoughness,m.envMapIntensity,m.anisotropy,m.side,m.fog,m.toneMapped,m.flatShading,m.emissive&&m.emissive.getHex(),m.emissiveIntensity,m.polygonOffset,m.customProgramCacheKey()].join();
+}
+function canJoin(o,moved){
+  if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||moved.has(o)||!o.visible||o.children.length||Array.isArray(o.material))return false;
+  var m=o.material;return !m.transparent&&!m.isShaderMaterial&&!o.userData.pane&&!o.userData.backdrop&&!(m.map&&m.map.userData.app);
+}
+function isPutAway(o,root,moved){
+  /* inside something hidden for good, such as an old hat or a spare prop: it must stay hidden */
+  for(var at=o;at&&at!==root;at=at.parent)if(!at.visible&&!moved.has(at))return true;
+  return false;
+}
+function holderOf(o,root,moved,walls){
+  /* the highest thing above it that it never moves against */
+  var at=o.parent;while(at!==root&&!moved.has(at)&&!walls.has(at))at=at.parent;return at;
+}
+var joinedMats={};
+function joinedMaterial(m){
+  if(isPicture(m))return m;
+  var key=kindOf(m);if(joinedMats[key])return joinedMats[key];
+  var copy=m.clone();copy.color.set(0xffffff);copy.vertexColors=true;copy.onBeforeCompile=m.onBeforeCompile;copy.customProgramCacheKey=m.customProgramCacheKey;
+  return joinedMats[key]=copy;
+}
+function joinPieces(list,holder){
+  /* one shape out of many, in the holder's own measure, each corner keeping its color and the spot its grain is worked out from */
+  var corners=0,faces=0;list.forEach(function(o){corners+=o.geometry.attributes.position.count;faces+=(o.geometry.index||o.geometry.attributes.position).count;});
+  var pos=new Float32Array(corners*3),nor=new Float32Array(corners*3),uv=new Float32Array(corners*2),col=new Float32Array(corners*3),own=new Float32Array(corners*3),idx=corners>65535?new Uint32Array(faces):new Uint16Array(faces);
+  var back=new THREE.Matrix4().copy(holder.matrixWorld).invert(),move=new THREE.Matrix4(),turn=new THREE.Matrix3(),v=new THREE.Vector3(),c=0,f=0;
+  list.forEach(function(o){
+    var g=o.geometry,p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,tint=o.material.color,start=c;
+    move.multiplyMatrices(back,o.matrixWorld);turn.getNormalMatrix(move);
+    for(var i=0;i<p.count;i++,c++){
+      v.fromBufferAttribute(p,i);own[c*3]=v.x;own[c*3+1]=v.y;own[c*3+2]=v.z;v.applyMatrix4(move).toArray(pos,c*3);
+      v.fromBufferAttribute(n,i).applyMatrix3(turn).normalize().toArray(nor,c*3);
+      if(u){uv[c*2]=u.getX(i);uv[c*2+1]=u.getY(i);}
+      col[c*3]=tint.r;col[c*3+1]=tint.g;col[c*3+2]=tint.b;
+    }
+    var many=(g.index||p).count,flip=move.determinant()<0;
+    for(var k=0;k<many;k++){var q=flip?k-k%3+(2-k%3):k;idx[f++]=start+(g.index?g.index.getX(q):q);}   /* a mirrored piece has its corners put back in order */
+  });
+  var made=new THREE.BufferGeometry();
+  made.setAttribute('position',new THREE.BufferAttribute(pos,3));made.setAttribute('normal',new THREE.BufferAttribute(nor,3));made.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  made.setAttribute('color',new THREE.BufferAttribute(col,3));made.setAttribute('lkAt',new THREE.BufferAttribute(own,3));made.setIndex(new THREE.BufferAttribute(idx,1));
+  return made;
+}
+function joinStill(root,moved,walls){
+  var sets=new Map();root.updateWorldMatrix(true,true);
+  root.traverse(function(o){
+    if(!canJoin(o,moved)||isPutAway(o,root,moved))return;
+    var holder=holderOf(o,root,moved,walls),key=[holder.uuid,kindOf(o.material),o.castShadow,o.receiveShadow,o.renderOrder].join();
+    if(!sets.has(key))sets.set(key,{holder:holder,list:[]});sets.get(key).list.push(o);
+  });
+  sets.forEach(function(s){
+    if(s.list.length<2)return;
+    var one=s.list[0],mesh=new THREE.Mesh(joinPieces(s.list,s.holder),joinedMaterial(one.material));
+    mesh.castShadow=one.castShadow;mesh.receiveShadow=one.receiveShadow;mesh.renderOrder=one.renderOrder;
+    s.list.forEach(function(o){o.visible=false;});s.holder.add(mesh);joined.push({mesh:mesh,list:s.list});      /* hidden, not removed: a bot may still need to know where one of them is, as the artist does with its paint */
+  });
+}
+function thingsIn(root){var list=[];root.traverse(function(o){list.push(o);});return list;}
+function knownMovers(name,root){
+  var known=MOVERS&&MOVERS[name],things=thingsIn(root);if(!known||known.of!==things.length)return null;
+  return new Set(known.move.map(function(i){return things[i];}));
+}
+function watchAll(){
+  /* for movers.py: play everything through and write down what moved */
+  var out={};
+  function note(name,root,pose){var things=thingsIn(root),moved=stillness([root],pose);out[name]={of:things.length,move:things.map(function(o,i){return moved.has(o)?i:-1;}).filter(function(i){return i>=0;})};}
+  rooms.forEach(function(room){
+    enterRoom(room.id,0);note(room.id,room.group,function(t){roomLife.forEach(function(move){move(t);});});
+    room.places.forEach(function(place){note(place.id,everyone(place.id).station,function(t){standInRoom(room,place,t);});});
+  });
+  leaveRooms();return out;
+}
+var joined=[];                           /* what has been joined for the room that is open. Only ever one room's worth, so it costs little memory */
+function joinRoom(room){
+  var moved=knownMovers(room.id,room.group);
+  if(moved)joinStill(room.group,moved,new Set());
+  room.places.forEach(function(place){joinBot(everyone(place.id));});
+}
+function joinBot(bot){
+  /* the bot, its head and its bench stay separate, because a tap, a turn of the head or an empty bench treats each on its own */
+  var moved=knownMovers(bot.id,bot.station),walls=new Set([bot.group,bot.head,bot.bench&&bot.bench.group,bot.props,bot.patch].filter(Boolean));
+  if(moved)joinStill(bot.station,moved,walls);
+}
+function partRoom(){
+  /* on the way out: every piece back as it was, and the joined ones thrown away */
+  joined.forEach(function(j){j.mesh.parent.remove(j.mesh);j.mesh.geometry.dispose();j.list.forEach(function(o){o.visible=true;});});joined=[];
+}
 
 /* ============ the live rooms: built in small steps, so the page never stops for long, then one room at a time ============ */
 function addVersions(set){
@@ -6477,10 +6907,10 @@ function addVersions(set){
   set.looks[PICKED[set.id]].build(detailGroups(parts),bot);castsShadows(bot.station);
 }
 var FOV_IN=30,HEAD_ROOM=.03,PAN_EASE=.16,PANE_BRIGHT=1.5;
-var here=null,pan={now:0,want:0},paneTex=null,sizeWas='',builtMs=0,frames=0;
+var here=null,pan={now:0,want:0},paneTex=null,sizeWas='',builtMs=0;
 function buildSteps(){
   return [function(){setUpStage();buildCast();},buildCrew].concat(roomList().map(function(r){return function(){buildOneRoom(r);};}),
-    [function(){cast.concat(crew).forEach(function(bot){if(bot.eye)seatLight(bot.eye);});}],VERSION_SETS.map(function(set){return function(){addVersions(set);};}),[function(){buildArtistHats();if(typeof wearChosenHat==='function')wearChosenHat();},hangGlass]);
+    [function(){cast.concat(crew).forEach(function(bot){if(bot.eye)seatLight(bot.eye);});}],VERSION_SETS.map(function(set){return function(){addVersions(set);};}),[function(){buildArtistHats();if(typeof wearChosenHat==='function')wearChosenHat();},finishBots,hangGlass]);
 }
 function build(done){
   var steps=buildSteps(),n=0;
@@ -6490,17 +6920,45 @@ function build(done){
   })();
 }
 function hangGlass(){
-  /* every window looks out through the same live picture of the back of the screen */
-  paneTex=new THREE.CanvasTexture(backView.canvas);paneTex.colorSpace=THREE.SRGBColorSpace;paneTex.generateMipmaps=false;paneTex.minFilter=THREE.LinearFilter;
+  /* every window looks out through the same live picture, which only ever holds the part of the screen behind this room's own windows */
+  paneTex=new THREE.CanvasTexture(paneView.canvas);paneTex.colorSpace=THREE.SRGBColorSpace;paneTex.generateMipmaps=false;paneTex.minFilter=THREE.LinearFilter;
   glassPaint.map=paneTex;glassPaint.color.setScalar(PANE_BRIGHT);glassPaint.needsUpdate=true;
-  rooms.forEach(function(room){(room.panes||[]).forEach(function(pane){var win=pane.userData.pane,at=pane.geometry.attributes.position,uv=pane.geometry.attributes.uv,spot=paneSpot(win);
-    for(var i=0;i<at.count;i++)uv.setXY(i,spot.fx-at.getX(i)/size.w,1-spot.fy+at.getY(i)/size.h);uv.needsUpdate=true;});});
+}
+function aimGlass(room){
+  /* cut the picture down to what is behind this room's windows, and line each window up with its own share of it */
+  var spots=(room.panes||[]).map(function(pane){var win=pane.userData.pane,s=paneSpot(win);return {pane:pane,fx:s.fx,fy:s.fy,w:win.w/size.w,h:win.h/size.h};});
+  if(!spots.length||!home){paneView.on=false;return;}
+  var x0=Math.min.apply(0,spots.map(function(s){return s.fx-s.w/2;})),x1=Math.max.apply(0,spots.map(function(s){return s.fx+s.w/2;})),
+      y0=Math.min.apply(0,spots.map(function(s){return s.fy-s.h/2;})),y1=Math.max.apply(0,spots.map(function(s){return s.fy+s.h/2;}));
+  aimPaneView(x0,y0,x1-x0,y1-y0);paneTex.dispose();
+  spots.forEach(function(s){var at=s.pane.geometry.attributes.position,uv=s.pane.geometry.attributes.uv;
+    for(var i=0;i<at.count;i++)uv.setXY(i,(s.fx-at.getX(i)/size.w-x0)/(x1-x0),1-(s.fy-at.getY(i)/size.h-y0)/(y1-y0));uv.needsUpdate=true;});
 }
 function fitGlass(){
   var now=innerWidth+'x'+stageTall();if(now===sizeWas)return;sizeWas=now;
-  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setSize(innerWidth,stageTall(),false);
+  setSharpness();renderer.setSize(innerWidth,stageTall(),false);
+  if(here)settleAfterTurn();
 }
-function enter(id,across){here=enterRoom(id,1);pan.now=pan.want=clampPan(across);frame(0);}
+function settleAfterTurn(){                 /* the phone was turned inside a room: cut the window's view again, and stay within the side walls */
+  aimGlass(here);pan.want=pan.now=clampPan(pan.want);
+}
+/* ---------- keeping up: a phone that is warm or busy gets a slightly softer picture instead of a jerky one ---------- */
+var SLOW=45,SLOW_TURNS=3,WATCH_MS=1000,SOFTER=.85,SOFTEST=1.2;     /* frames a second that count as slow, how many seconds in a row, how much softer each step is, and the least sharp it may get */
+var SETTLE_MS=4000;                      /* the first seconds in a room do not count: everything in it is being drawn for the first time */
+var sharp=1,sharpIn={},pace={frames:0,at:0,slow:0,from:0};      /* sharpIn: each room keeps its own, so one heavy room never softens the others */
+function setSharpness(){var full=Math.min(2,window.devicePixelRatio||1);renderer.setPixelRatio(Math.max(Math.min(SOFTEST,full),full*sharp));}
+function restartPace(id){
+  pace={frames:0,at:0,slow:0,from:performance.now()+SETTLE_MS};
+  var was=sharp;sharp=sharpIn[id]||1;if(sharp!==was)setSharpness();
+}
+function keepUp(){
+  var t=performance.now();if(t<pace.from)return;
+  if(!pace.at||t-pace.at>WATCH_MS*3){pace.at=t;pace.frames=0;return;}        /* just arrived, or back from another tab: start counting fresh */
+  pace.frames++;if(t-pace.at<WATCH_MS)return;
+  pace.slow=pace.frames*1000/(t-pace.at)<SLOW?pace.slow+1:0;pace.frames=0;pace.at=t;
+  if(pace.slow>=SLOW_TURNS&&renderer.getPixelRatio()>SOFTEST){pace.slow=0;sharp*=SOFTER;sharpIn[here.id]=sharp;setSharpness();}
+}
+function enter(id,across){if(here)leave();here=enterRoom(id,1);joinRoom(here);aimGlass(here);restartPace(id);pan.now=pan.want=clampPan(across);frame(0);}
 function halfSeen(){return (here.h/2+HEAD_ROOM)*innerWidth/stageTall();}                 /* how much of the room's width shows, from the middle out */
 function clampPan(x){var most=Math.max(0,here.w/2-halfSeen()*.94);return Math.max(-most,Math.min(most,x));}
 function slide(px){pan.want=clampPan(pan.want-px/innerWidth*halfSeen()*2);}
@@ -6508,13 +6966,13 @@ function frame(t){
   /* t in seconds */
   fitGlass();pan.now+=(pan.want-pan.now)*PAN_EASE;
   here.places.forEach(function(place){standInRoom(here,place,t);});roomLife.forEach(function(move){move(t);});
-  if(frames++%2===0)paneTex.needsUpdate=true;
+  keepUp();if(paneView.on){drawPaneView();paneTex.needsUpdate=true;}
   var far=(here.h/2+HEAD_ROOM)/Math.tan(FOV_IN*Math.PI/360);
   camera.fov=FOV_IN;camera.aspect=innerWidth/stageTall();camera.updateProjectionMatrix();
   camera.position.set(pan.now*1.1,here.h*.5+far*.045,ROOM_DEPTH/2+far);camera.lookAt(pan.now,here.h*.5,0);
   renderer.render(scene,camera);
 }
-function leave(){if(here){leaveRooms();here=null;}}
+function leave(){if(here){partRoom();leaveRooms();here=null;}}
 
 /* ---------- what a tap landed on ---------- */
 var PICK_LEAST=26,PICK_MOST=70,BOT_REACH=.8;      /* how close a tap has to be, in px: never less, never more; and how much of a bot's height counts */
@@ -6550,13 +7008,13 @@ function pick(px,py){
   });
   return best;
 }
-return {build:build,enter:enter,frame:frame,slide:slide,leave:leave,pick:pick,where:function(){return {room:here&&here.id,pan:pan.now};},list:roomList,routines:ROUTINES};
+return {watchAll:watchAll,sharpness:function(){return renderer.getPixelRatio();},pieces:function(){return renderer.info.render.calls;},build:build,enter:enter,frame:frame,slide:slide,leave:leave,pick:pick,where:function(){return {room:here&&here.id,pan:pan.now};},list:roomList,routines:ROUTINES};
 
 })();
 
 /* ============ what this test tries ============ */
-var HOMES=[{"flip": [0.8056, 0.1449, 0.1278, 0.1016], "icons": [{"name": "Pitch me one", "at": [0.1365, 0.2394, 0.5991, 0.0721]}, {"name": "All Thumbs", "at": [0.0822, 0.3528, 0.144, 0.1379]}, {"name": "RoughCut", "at": [0.3127, 0.3528, 0.144, 0.1379]}, {"name": "Weather", "at": [0.5433, 0.3528, 0.144, 0.1379]}, {"name": "The Keep", "at": [0.7738, 0.3528, 0.144, 0.1379]}, {"name": "Pocket Shark", "at": [0.0822, 0.5072, 0.144, 0.1379]}, {"name": "Knight School", "at": [0.3127, 0.5072, 0.144, 0.1379]}, {"name": "LiftSafe", "at": [0.5433, 0.5072, 0.144, 0.1379]}, {"name": "Nazca", "at": [0.7738, 0.5072, 0.144, 0.1379]}, {"name": "Learn", "at": [0.0822, 0.6616, 0.144, 0.1379]}, {"name": "Make", "at": [0.3127, 0.6616, 0.144, 0.1379]}, {"name": "Tools", "at": [0.5433, 0.6616, 0.144, 0.1379]}, {"name": "Play", "at": [0.7738, 0.6616, 0.144, 0.1379]}], "clock": {"x": 0.0722, "y": 0.0352, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "3:50"}, "foot": {"x": 0.5, "y": 0.9664, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.34 \u00b7 Dec 31"}, "wide": 360, "tall": 610, "id": "360x610", "wall": "home-wall-360x610.webp?v=1.4", "front": "home-front-360x610.webp?v=1.4"}, {"flip": [0.8133, 0.1597, 0.1227, 0.1131], "icons": [{"name": "Pitch me one", "at": [0.1511, 0.2651, 0.5751, 0.0803]}, {"name": "All Thumbs", "at": [0.0909, 0.3819, 0.1242, 0.1439]}, {"name": "RoughCut", "at": [0.3222, 0.3819, 0.1242, 0.1439]}, {"name": "Weather", "at": [0.5535, 0.3819, 0.1242, 0.1439]}, {"name": "The Keep", "at": [0.7849, 0.3819, 0.1242, 0.1439]}, {"name": "Pocket Shark", "at": [0.0909, 0.5338, 0.1242, 0.1439]}, {"name": "Knight School", "at": [0.3222, 0.5338, 0.1242, 0.1439]}, {"name": "LiftSafe", "at": [0.5535, 0.5338, 0.1242, 0.1439]}, {"name": "Nazca", "at": [0.7849, 0.5338, 0.1242, 0.1439]}, {"name": "Learn", "at": [0.0909, 0.6857, 0.1242, 0.1465]}, {"name": "Make", "at": [0.3222, 0.6857, 0.1242, 0.1465]}, {"name": "Tools", "at": [0.5535, 0.6857, 0.1242, 0.1465]}, {"name": "Play", "at": [0.7849, 0.6857, 0.1242, 0.1465]}], "clock": {"x": 0.0693, "y": 0.0392, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "3:50"}, "foot": {"x": 0.5, "y": 0.9626, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.34 \u00b7 Dec 31"}, "wide": 375, "tall": 548, "id": "375x548", "wall": "home-wall-375x548.webp?v=1.4", "front": "home-front-375x548.webp?v=1.4"}, {"flip": [0.8205, 0.1381, 0.1179, 0.0934], "icons": [{"name": "Pitch me one", "at": [0.1645, 0.2276, 0.553, 0.0663]}, {"name": "All Thumbs", "at": [0.0796, 0.3458, 0.1447, 0.1336]}, {"name": "RoughCut", "at": [0.3116, 0.3458, 0.1447, 0.1336]}, {"name": "Weather", "at": [0.5437, 0.3458, 0.1447, 0.1336]}, {"name": "The Keep", "at": [0.7757, 0.3458, 0.1447, 0.1336]}, {"name": "Pocket Shark", "at": [0.0796, 0.5075, 0.1447, 0.1336]}, {"name": "Knight School", "at": [0.3116, 0.5075, 0.1447, 0.1336]}, {"name": "LiftSafe", "at": [0.5437, 0.5075, 0.1447, 0.1336]}, {"name": "Nazca", "at": [0.7757, 0.5075, 0.1447, 0.1336]}, {"name": "Learn", "at": [0.0796, 0.6691, 0.1447, 0.1336]}, {"name": "Make", "at": [0.3116, 0.6691, 0.1447, 0.1336]}, {"name": "Tools", "at": [0.5437, 0.6691, 0.1447, 0.1336]}, {"name": "Play", "at": [0.7757, 0.6691, 0.1447, 0.1336]}], "clock": {"x": 0.0667, "y": 0.0324, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "3:51"}, "foot": {"x": 0.5, "y": 0.9691, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.34 \u00b7 Dec 31"}, "wide": 390, "tall": 664, "id": "390x664", "wall": "home-wall-390x664.webp?v=1.4", "front": "home-front-390x664.webp?v=1.4"}, {"flip": [0.8301, 0.1324, 0.1117, 0.0838], "icons": [{"name": "Pitch me one", "at": [0.1824, 0.2179, 0.5235, 0.0595]}, {"name": "All Thumbs", "at": [0.0741, 0.3416, 0.1526, 0.1286]}, {"name": "RoughCut", "at": [0.3072, 0.3416, 0.1526, 0.1286]}, {"name": "Weather", "at": [0.5402, 0.3416, 0.1526, 0.1286]}, {"name": "The Keep", "at": [0.7732, 0.3416, 0.1526, 0.1286]}, {"name": "Pocket Shark", "at": [0.0741, 0.5103, 0.1526, 0.1286]}, {"name": "Knight School", "at": [0.3072, 0.5103, 0.1526, 0.1286]}, {"name": "LiftSafe", "at": [0.5402, 0.5103, 0.1526, 0.1286]}, {"name": "Nazca", "at": [0.7732, 0.5103, 0.1526, 0.1286]}, {"name": "Learn", "at": [0.0741, 0.6791, 0.1526, 0.1286]}, {"name": "Make", "at": [0.3072, 0.6791, 0.1526, 0.1286]}, {"name": "Tools", "at": [0.5402, 0.6791, 0.1526, 0.1286]}, {"name": "Play", "at": [0.7732, 0.6791, 0.1526, 0.1286]}], "clock": {"x": 0.0631, "y": 0.0291, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "3:51"}, "foot": {"x": 0.5, "y": 0.9723, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.34 \u00b7 Dec 31"}, "wide": 412, "tall": 740, "id": "412x740", "wall": "home-wall-412x740.webp?v=1.4", "front": "home-front-412x740.webp?v=1.4"}, {"flip": [0.8301, 0.1223, 0.1117, 0.0747], "icons": [{"name": "Pitch me one", "at": [0.1824, 0.2011, 0.5235, 0.053]}, {"name": "All Thumbs", "at": [0.0649, 0.3315, 0.1712, 0.1239]}, {"name": "RoughCut", "at": [0.2979, 0.3315, 0.1712, 0.1239]}, {"name": "Weather", "at": [0.5309, 0.3315, 0.1712, 0.1239]}, {"name": "The Keep", "at": [0.7639, 0.3315, 0.1712, 0.1239]}, {"name": "Pocket Shark", "at": [0.0649, 0.5091, 0.1712, 0.1239]}, {"name": "Knight School", "at": [0.2979, 0.5091, 0.1712, 0.1239]}, {"name": "LiftSafe", "at": [0.5309, 0.5091, 0.1712, 0.1239]}, {"name": "Nazca", "at": [0.7639, 0.5091, 0.1712, 0.1239]}, {"name": "Learn", "at": [0.0649, 0.6867, 0.1712, 0.1239]}, {"name": "Make", "at": [0.2979, 0.6867, 0.1712, 0.1239]}, {"name": "Tools", "at": [0.5309, 0.6867, 0.1712, 0.1239]}, {"name": "Play", "at": [0.7639, 0.6867, 0.1712, 0.1239]}], "clock": {"x": 0.0631, "y": 0.0259, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "3:51"}, "foot": {"x": 0.5, "y": 0.9753, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.34 \u00b7 Dec 31"}, "wide": 412, "tall": 830, "id": "412x830", "wall": "home-wall-412x830.webp?v=1.4", "front": "home-front-412x830.webp?v=1.4"}, {"flip": [0.8301, 0.1114, 0.1117, 0.0678], "icons": [{"name": "Pitch me one", "at": [0.1824, 0.1835, 0.5235, 0.0481]}, {"name": "All Thumbs", "at": [0.0607, 0.3224, 0.1796, 0.1162]}, {"name": "RoughCut", "at": [0.2937, 0.3224, 0.1796, 0.1162]}, {"name": "Weather", "at": [0.5267, 0.3224, 0.1796, 0.1162]}, {"name": "The Keep", "at": [0.7597, 0.3224, 0.1796, 0.1162]}, {"name": "Pocket Shark", "at": [0.0607, 0.5072, 0.1796, 0.1162]}, {"name": "Knight School", "at": [0.2937, 0.5072, 0.1796, 0.1162]}, {"name": "LiftSafe", "at": [0.5267, 0.5072, 0.1796, 0.1162]}, {"name": "Nazca", "at": [0.7597, 0.5072, 0.1796, 0.1162]}, {"name": "Learn", "at": [0.0607, 0.692, 0.1796, 0.1162]}, {"name": "Make", "at": [0.2937, 0.692, 0.1796, 0.1162]}, {"name": "Tools", "at": [0.5267, 0.692, 0.1796, 0.1162]}, {"name": "Play", "at": [0.7597, 0.692, 0.1796, 0.1162]}], "clock": {"x": 0.0631, "y": 0.0235, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "3:51"}, "foot": {"x": 0.5, "y": 0.9776, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.34 \u00b7 Dec 31"}, "wide": 412, "tall": 915, "id": "412x915", "wall": "home-wall-412x915.webp?v=1.4", "front": "home-front-412x915.webp?v=1.4"}, {"flip": [0.8128, 0.1355, 0.123, 0.0827], "icons": [{"name": "Pitch me one", "at": [0.1502, 0.2234, 0.5767, 0.0587]}, {"name": "All Thumbs", "at": [0.0541, 0.3373, 0.1979, 0.1417]}, {"name": "RoughCut", "at": [0.2854, 0.3373, 0.1979, 0.1417]}, {"name": "Weather", "at": [0.5167, 0.3373, 0.1979, 0.1417]}, {"name": "The Keep", "at": [0.748, 0.3373, 0.1979, 0.1417]}, {"name": "Pocket Shark", "at": [0.0541, 0.5093, 0.1979, 0.1417]}, {"name": "Knight School", "at": [0.2854, 0.5093, 0.1979, 0.1417]}, {"name": "LiftSafe", "at": [0.5167, 0.5093, 0.1979, 0.1417]}, {"name": "Nazca", "at": [0.748, 0.5093, 0.1979, 0.1417]}, {"name": "Learn", "at": [0.0541, 0.6813, 0.1979, 0.1417]}, {"name": "Make", "at": [0.2854, 0.6813, 0.1979, 0.1417]}, {"name": "Tools", "at": [0.5167, 0.6813, 0.1979, 0.1417]}, {"name": "Play", "at": [0.748, 0.6813, 0.1979, 0.1417]}], "clock": {"x": 0.0695, "y": 0.0287, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "3:51"}, "foot": {"x": 0.5, "y": 0.9727, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.34 \u00b7 Dec 31"}, "wide": 374, "tall": 750, "id": "374x750", "wall": "home-wall-374x750.webp?v=1.4", "front": "home-front-374x750.webp?v=1.4"}];                 /* the real home screen at seven screen shapes: {wide, tall, wall, front, flip, icons}. wall is the lit background alone */
-var PICTURES={"records": {"crew": [0.4930555555555556, 0.6155606407322655, 0.15873015873015872, 0.37986270022883295], "across": 12, "rows": 3, "frames": 28, "panes": [], "room": "room-records.webp?v=1.4", "strip": "crew-records.webp?v=1.4"}, "arcade": {"crew": [0.23047375160051217, 0.5681381957773513, 0.5416133162612036, 0.42034548944337813], "across": 2, "rows": 14, "frames": 28, "panes": [], "room": "room-arcade.webp?v=1.4", "strip": "crew-arcade.webp?v=1.4"}, "tools": {"crew": [0.44174135723431496, 0.5067178502879078, 0.11267605633802817, 0.4760076775431862], "across": 11, "rows": 3, "frames": 28, "panes": [{"at": [0.6491754053709726, 0.23165606542480682, 0.2216320308368737, 0.3833484779645616], "x": 3.05, "y": 1.85, "w": 2.6, "h": 1.5}], "room": "room-tools.webp?v=1.4", "strip": "crew-tools.webp?v=1.4"}, "breakroom": {"crew": [0.23572170301142265, 0.42070484581497797, 0.3572170301142264, 0.5594713656387665], "across": 5, "rows": 6, "frames": 28, "panes": [], "room": "room-breakroom.webp?v=1.4", "strip": "crew-breakroom.webp?v=1.4"}, "screening": {"crew": [0.09141583054626533, 0.43392070484581496, 0.5462653288740246, 0.526431718061674], "across": 4, "rows": 7, "frames": 28, "panes": [{"at": [0.6113845839810322, 0.22124413145539912, 0.25247172369033977, 0.34037558685446], "x": 1.6, "y": 1.72, "w": 1.7, "h": 1.16}], "room": "room-screening.webp?v=1.4", "strip": "crew-screening.webp?v=1.4"}, "classroom": {"crew": [0.4048165137614679, 0.5893223819301848, 0.2190366972477064, 0.33059548254620125], "across": 10, "rows": 3, "frames": 28, "panes": [{"at": [0.644181807270386, 0.2541282175813502, 0.20597401038626578, 0.38246721709567755], "x": 1.62, "y": 1.65, "w": 1.35, "h": 1.4}], "room": "room-classroom.webp?v=1.4", "strip": "crew-classroom.webp?v=1.4"}, "mail": {"crew": [0.09433962264150944, 0.5088105726872246, 0.7838765008576329, 0.44713656387665196], "across": 4, "rows": 7, "frames": 28, "panes": [{"at": [0.618820412469097, 0.22711267605633811, 0.22850079320980193, 0.35211267605633795], "x": 1.02, "y": 1.68, "w": 1, "h": 1.2}], "room": "room-mail.webp?v=1.4", "strip": "crew-mail.webp?v=1.4"}, "office": {"crew": [0.07716049382716049, 0.40969162995594716, 0.25308641975308643, 0.5594713656387665], "across": 12, "rows": 3, "frames": 28, "panes": [{"at": [0.6562409436040109, 0.2359154929577465, 0.20969179273169877, 0.3814553990610329], "x": 1.27, "y": 1.6, "w": 1.02, "h": 1.3}], "room": "room-office.webp?v=1.4", "strip": "crew-office.webp?v=1.4"}, "studio": {"crew": [0.3219584569732938, 0.6201232032854209, 0.16468842729970326, 0.3347022587268994], "across": 18, "rows": 2, "frames": 28, "panes": [{"at": [0.6480459421833364, 0.24046867411364725, 0.21713404853556004, 0.4371053909664887], "x": 1.3, "y": 1.6, "w": 1.1, "h": 1.6}], "room": "room-studio.webp?v=1.4", "strip": "crew-studio.webp?v=1.4"}, "door": {"crew": [0.32342007434944237, 0.4233409610983982, 0.5111524163568774, 0.5652173913043478], "across": 7, "rows": 4, "frames": 28, "panes": [], "room": "room-door.webp?v=1.4", "strip": "crew-door.webp?v=1.4"}};           /* every room, pictured straight on: {room, crew, at, across, rows, frames, panes} */
+var HOMES=[{"flip": [0.8056, 0.1449, 0.1278, 0.1016], "icons": [{"name": "Pitch me one", "at": [0.1365, 0.2394, 0.5991, 0.0721]}, {"name": "All Thumbs", "at": [0.0822, 0.3528, 0.144, 0.1379]}, {"name": "RoughCut", "at": [0.3127, 0.3528, 0.144, 0.1379]}, {"name": "Weather", "at": [0.5433, 0.3528, 0.144, 0.1379]}, {"name": "The Keep", "at": [0.7738, 0.3528, 0.144, 0.1379]}, {"name": "Pocket Shark", "at": [0.0822, 0.5072, 0.144, 0.1379]}, {"name": "Knight School", "at": [0.3127, 0.5072, 0.144, 0.1379]}, {"name": "LiftSafe", "at": [0.5433, 0.5072, 0.144, 0.1379]}, {"name": "Nazca", "at": [0.7738, 0.5072, 0.144, 0.1379]}, {"name": "Learn", "at": [0.0822, 0.6616, 0.144, 0.1379]}, {"name": "Make", "at": [0.3127, 0.6616, 0.144, 0.1379]}, {"name": "Tools", "at": [0.5433, 0.6616, 0.144, 0.1379]}, {"name": "Play", "at": [0.7738, 0.6616, 0.144, 0.1379]}], "clock": {"x": 0.0722, "y": 0.0352, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "3:50"}, "foot": {"x": 0.5, "y": 0.9664, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.34 \u00b7 Dec 31"}, "wide": 360, "tall": 610, "id": "360x610", "wall": "home-wall-360x610.webp?v=1.5", "front": "home-front-360x610.webp?v=1.5"}, {"flip": [0.8133, 0.1597, 0.1227, 0.1131], "icons": [{"name": "Pitch me one", "at": [0.1511, 0.2651, 0.5751, 0.0803]}, {"name": "All Thumbs", "at": [0.0909, 0.3819, 0.1242, 0.1439]}, {"name": "RoughCut", "at": [0.3222, 0.3819, 0.1242, 0.1439]}, {"name": "Weather", "at": [0.5535, 0.3819, 0.1242, 0.1439]}, {"name": "The Keep", "at": [0.7849, 0.3819, 0.1242, 0.1439]}, {"name": "Pocket Shark", "at": [0.0909, 0.5338, 0.1242, 0.1439]}, {"name": "Knight School", "at": [0.3222, 0.5338, 0.1242, 0.1439]}, {"name": "LiftSafe", "at": [0.5535, 0.5338, 0.1242, 0.1439]}, {"name": "Nazca", "at": [0.7849, 0.5338, 0.1242, 0.1439]}, {"name": "Learn", "at": [0.0909, 0.6857, 0.1242, 0.1465]}, {"name": "Make", "at": [0.3222, 0.6857, 0.1242, 0.1465]}, {"name": "Tools", "at": [0.5535, 0.6857, 0.1242, 0.1465]}, {"name": "Play", "at": [0.7849, 0.6857, 0.1242, 0.1465]}], "clock": {"x": 0.0693, "y": 0.0392, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "3:50"}, "foot": {"x": 0.5, "y": 0.9626, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.34 \u00b7 Dec 31"}, "wide": 375, "tall": 548, "id": "375x548", "wall": "home-wall-375x548.webp?v=1.5", "front": "home-front-375x548.webp?v=1.5"}, {"flip": [0.8205, 0.1381, 0.1179, 0.0934], "icons": [{"name": "Pitch me one", "at": [0.1645, 0.2276, 0.553, 0.0663]}, {"name": "All Thumbs", "at": [0.0796, 0.3458, 0.1447, 0.1336]}, {"name": "RoughCut", "at": [0.3116, 0.3458, 0.1447, 0.1336]}, {"name": "Weather", "at": [0.5437, 0.3458, 0.1447, 0.1336]}, {"name": "The Keep", "at": [0.7757, 0.3458, 0.1447, 0.1336]}, {"name": "Pocket Shark", "at": [0.0796, 0.5075, 0.1447, 0.1336]}, {"name": "Knight School", "at": [0.3116, 0.5075, 0.1447, 0.1336]}, {"name": "LiftSafe", "at": [0.5437, 0.5075, 0.1447, 0.1336]}, {"name": "Nazca", "at": [0.7757, 0.5075, 0.1447, 0.1336]}, {"name": "Learn", "at": [0.0796, 0.6691, 0.1447, 0.1336]}, {"name": "Make", "at": [0.3116, 0.6691, 0.1447, 0.1336]}, {"name": "Tools", "at": [0.5437, 0.6691, 0.1447, 0.1336]}, {"name": "Play", "at": [0.7757, 0.6691, 0.1447, 0.1336]}], "clock": {"x": 0.0667, "y": 0.0324, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "3:51"}, "foot": {"x": 0.5, "y": 0.9691, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.34 \u00b7 Dec 31"}, "wide": 390, "tall": 664, "id": "390x664", "wall": "home-wall-390x664.webp?v=1.5", "front": "home-front-390x664.webp?v=1.5"}, {"flip": [0.8301, 0.1324, 0.1117, 0.0838], "icons": [{"name": "Pitch me one", "at": [0.1824, 0.2179, 0.5235, 0.0595]}, {"name": "All Thumbs", "at": [0.0741, 0.3416, 0.1526, 0.1286]}, {"name": "RoughCut", "at": [0.3072, 0.3416, 0.1526, 0.1286]}, {"name": "Weather", "at": [0.5402, 0.3416, 0.1526, 0.1286]}, {"name": "The Keep", "at": [0.7732, 0.3416, 0.1526, 0.1286]}, {"name": "Pocket Shark", "at": [0.0741, 0.5103, 0.1526, 0.1286]}, {"name": "Knight School", "at": [0.3072, 0.5103, 0.1526, 0.1286]}, {"name": "LiftSafe", "at": [0.5402, 0.5103, 0.1526, 0.1286]}, {"name": "Nazca", "at": [0.7732, 0.5103, 0.1526, 0.1286]}, {"name": "Learn", "at": [0.0741, 0.6791, 0.1526, 0.1286]}, {"name": "Make", "at": [0.3072, 0.6791, 0.1526, 0.1286]}, {"name": "Tools", "at": [0.5402, 0.6791, 0.1526, 0.1286]}, {"name": "Play", "at": [0.7732, 0.6791, 0.1526, 0.1286]}], "clock": {"x": 0.0631, "y": 0.0291, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "3:51"}, "foot": {"x": 0.5, "y": 0.9723, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.34 \u00b7 Dec 31"}, "wide": 412, "tall": 740, "id": "412x740", "wall": "home-wall-412x740.webp?v=1.5", "front": "home-front-412x740.webp?v=1.5"}, {"flip": [0.8301, 0.1223, 0.1117, 0.0747], "icons": [{"name": "Pitch me one", "at": [0.1824, 0.2011, 0.5235, 0.053]}, {"name": "All Thumbs", "at": [0.0649, 0.3315, 0.1712, 0.1239]}, {"name": "RoughCut", "at": [0.2979, 0.3315, 0.1712, 0.1239]}, {"name": "Weather", "at": [0.5309, 0.3315, 0.1712, 0.1239]}, {"name": "The Keep", "at": [0.7639, 0.3315, 0.1712, 0.1239]}, {"name": "Pocket Shark", "at": [0.0649, 0.5091, 0.1712, 0.1239]}, {"name": "Knight School", "at": [0.2979, 0.5091, 0.1712, 0.1239]}, {"name": "LiftSafe", "at": [0.5309, 0.5091, 0.1712, 0.1239]}, {"name": "Nazca", "at": [0.7639, 0.5091, 0.1712, 0.1239]}, {"name": "Learn", "at": [0.0649, 0.6867, 0.1712, 0.1239]}, {"name": "Make", "at": [0.2979, 0.6867, 0.1712, 0.1239]}, {"name": "Tools", "at": [0.5309, 0.6867, 0.1712, 0.1239]}, {"name": "Play", "at": [0.7639, 0.6867, 0.1712, 0.1239]}], "clock": {"x": 0.0631, "y": 0.0259, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "3:51"}, "foot": {"x": 0.5, "y": 0.9753, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.34 \u00b7 Dec 31"}, "wide": 412, "tall": 830, "id": "412x830", "wall": "home-wall-412x830.webp?v=1.5", "front": "home-front-412x830.webp?v=1.5"}, {"flip": [0.8301, 0.1114, 0.1117, 0.0678], "icons": [{"name": "Pitch me one", "at": [0.1824, 0.1835, 0.5235, 0.0481]}, {"name": "All Thumbs", "at": [0.0607, 0.3224, 0.1796, 0.1162]}, {"name": "RoughCut", "at": [0.2937, 0.3224, 0.1796, 0.1162]}, {"name": "Weather", "at": [0.5267, 0.3224, 0.1796, 0.1162]}, {"name": "The Keep", "at": [0.7597, 0.3224, 0.1796, 0.1162]}, {"name": "Pocket Shark", "at": [0.0607, 0.5072, 0.1796, 0.1162]}, {"name": "Knight School", "at": [0.2937, 0.5072, 0.1796, 0.1162]}, {"name": "LiftSafe", "at": [0.5267, 0.5072, 0.1796, 0.1162]}, {"name": "Nazca", "at": [0.7597, 0.5072, 0.1796, 0.1162]}, {"name": "Learn", "at": [0.0607, 0.692, 0.1796, 0.1162]}, {"name": "Make", "at": [0.2937, 0.692, 0.1796, 0.1162]}, {"name": "Tools", "at": [0.5267, 0.692, 0.1796, 0.1162]}, {"name": "Play", "at": [0.7597, 0.692, 0.1796, 0.1162]}], "clock": {"x": 0.0631, "y": 0.0235, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "3:51"}, "foot": {"x": 0.5, "y": 0.9776, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.34 \u00b7 Dec 31"}, "wide": 412, "tall": 915, "id": "412x915", "wall": "home-wall-412x915.webp?v=1.5", "front": "home-front-412x915.webp?v=1.5"}, {"flip": [0.8128, 0.1355, 0.123, 0.0827], "icons": [{"name": "Pitch me one", "at": [0.1502, 0.2234, 0.5767, 0.0587]}, {"name": "All Thumbs", "at": [0.0541, 0.3373, 0.1979, 0.1417]}, {"name": "RoughCut", "at": [0.2854, 0.3373, 0.1979, 0.1417]}, {"name": "Weather", "at": [0.5167, 0.3373, 0.1979, 0.1417]}, {"name": "The Keep", "at": [0.748, 0.3373, 0.1979, 0.1417]}, {"name": "Pocket Shark", "at": [0.0541, 0.5093, 0.1979, 0.1417]}, {"name": "Knight School", "at": [0.2854, 0.5093, 0.1979, 0.1417]}, {"name": "LiftSafe", "at": [0.5167, 0.5093, 0.1979, 0.1417]}, {"name": "Nazca", "at": [0.748, 0.5093, 0.1979, 0.1417]}, {"name": "Learn", "at": [0.0541, 0.6813, 0.1979, 0.1417]}, {"name": "Make", "at": [0.2854, 0.6813, 0.1979, 0.1417]}, {"name": "Tools", "at": [0.5167, 0.6813, 0.1979, 0.1417]}, {"name": "Play", "at": [0.748, 0.6813, 0.1979, 0.1417]}], "clock": {"x": 0.0695, "y": 0.0287, "align": "left", "weight": "700", "size": 15, "family": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Roboto, system-ui, sans-serif", "color": "rgb(235, 237, 239)", "spacing": 0, "text": "3:51"}, "foot": {"x": 0.5, "y": 0.9727, "align": "center", "weight": "400", "size": 10, "family": "\"JetBrains Mono\", monospace", "color": "rgba(199, 204, 212, 0.55)", "spacing": 0, "text": "made on a phone like this one \u00b7 v8.34 \u00b7 Dec 31"}, "wide": 374, "tall": 750, "id": "374x750", "wall": "home-wall-374x750.webp?v=1.5", "front": "home-front-374x750.webp?v=1.5"}];                 /* the real home screen at seven screen shapes: {wide, tall, wall, front, flip, icons}. wall is the lit background alone */
+var PICTURES={"records": {"crew": [0.4930555555555556, 0.6155606407322655, 0.15873015873015872, 0.37986270022883295], "across": 12, "rows": 3, "frames": 28, "panes": [], "room": "room-records.webp?v=1.5", "strip": "crew-records.webp?v=1.5"}, "arcade": {"crew": [0.22791293213828426, 0.5681381957773513, 0.5441741357234315, 0.42226487523992323], "across": 2, "rows": 14, "frames": 28, "panes": [], "room": "room-arcade.webp?v=1.5", "strip": "crew-arcade.webp?v=1.5"}, "tools": {"crew": [0.44174135723431496, 0.5067178502879078, 0.11267605633802817, 0.4779270633397313], "across": 11, "rows": 3, "frames": 28, "panes": [{"at": [0.6491754053709726, 0.23165606542480682, 0.2216320308368737, 0.3833484779645616], "x": 3.05, "y": 1.85, "w": 2.6, "h": 1.5}], "room": "room-tools.webp?v=1.5", "strip": "crew-tools.webp?v=1.5"}, "breakroom": {"crew": [0.23572170301142265, 0.42070484581497797, 0.3572170301142264, 0.5616740088105727], "across": 5, "rows": 6, "frames": 28, "panes": [], "room": "room-breakroom.webp?v=1.5", "strip": "crew-breakroom.webp?v=1.5"}, "screening": {"crew": [0.09141583054626533, 0.43392070484581496, 0.5462653288740246, 0.5286343612334802], "across": 4, "rows": 7, "frames": 28, "panes": [{"at": [0.6113845839810322, 0.22124413145539912, 0.25247172369033977, 0.34037558685446], "x": 1.6, "y": 1.72, "w": 1.7, "h": 1.16}], "room": "room-screening.webp?v=1.5", "strip": "crew-screening.webp?v=1.5"}, "classroom": {"crew": [0.4048165137614679, 0.5893223819301848, 0.2190366972477064, 0.33059548254620125], "across": 10, "rows": 3, "frames": 28, "panes": [{"at": [0.644181807270386, 0.2541282175813502, 0.20597401038626578, 0.38246721709567755], "x": 1.62, "y": 1.65, "w": 1.35, "h": 1.4}], "room": "room-classroom.webp?v=1.5", "strip": "crew-classroom.webp?v=1.5"}, "mail": {"crew": [0.09433962264150944, 0.5088105726872246, 0.7838765008576329, 0.44713656387665196], "across": 4, "rows": 7, "frames": 28, "panes": [{"at": [0.618820412469097, 0.22711267605633811, 0.22850079320980193, 0.35211267605633795], "x": 1.02, "y": 1.68, "w": 1, "h": 1.2}], "room": "room-mail.webp?v=1.5", "strip": "crew-mail.webp?v=1.5"}, "office": {"crew": [0.07716049382716049, 0.40969162995594716, 0.25308641975308643, 0.5616740088105727], "across": 12, "rows": 3, "frames": 28, "panes": [{"at": [0.6562409436040109, 0.2359154929577465, 0.20969179273169877, 0.3814553990610329], "x": 1.27, "y": 1.6, "w": 1.02, "h": 1.3}], "room": "room-office.webp?v=1.5", "strip": "crew-office.webp?v=1.5"}, "studio": {"crew": [0.3219584569732938, 0.6201232032854209, 0.1661721068249258, 0.3347022587268994], "across": 17, "rows": 2, "frames": 28, "panes": [{"at": [0.6480459421833364, 0.24046867411364725, 0.21713404853556004, 0.4371053909664887], "x": 1.3, "y": 1.6, "w": 1.1, "h": 1.6}], "room": "room-studio.webp?v=1.5", "strip": "crew-studio.webp?v=1.5"}, "door": {"crew": [0.32342007434944237, 0.4233409610983982, 0.5111524163568774, 0.5652173913043478], "across": 7, "rows": 4, "frames": 28, "panes": [], "room": "room-door.webp?v=1.5", "strip": "crew-door.webp?v=1.5"}};           /* every room, pictured straight on: {room, crew, at, across, rows, frames, panes} */
 var FLIP_MS=1900,BACK_MS=1000;
 var LOOK_FOV=26,FIT_MARGIN=1.13;       /* the camera's angle, and the room left around the whole phone */
 var THIN=.2;                           /* how deep the phone is while it is only a phone. It deepens into a dollhouse as it turns */
@@ -6574,7 +7032,7 @@ function turnFrame(id,seconds,frames){var into=turnClock(id,seconds);return into
 
 /* ============ sound: off until the visitor switches it on, and never saved ============ */
 /* The bots' own sounds, each lined up with the move it belongs to (routines.js). The whole building is far off and muffled; a room is right there. */
-var SOUND={"src": "sounds.mp3?v=1.4", "clips": {"archivist-drop": [0.5, 0.15], "archivist-pull": [0.8, 0.53], "archivist-slide": [1.48, 0.55], "archivist-talk-a": [2.18, 0.76], "archivist-talk-b": [3.09, 0.86], "artist-dab": [4.1, 0.1], "artist-swish": [4.35, 0.4], "artist-talk-a": [4.9, 0.8], "artist-talk-b": [5.85, 0.62], "breaker-smash": [6.62, 0.8], "breaker-swipe": [7.57, 0.17], "breaker-talk-a": [7.89, 0.34], "breaker-talk-b": [8.38, 0.94], "breaker-tap-1": [9.47, 0.05], "breaker-tap-2": [9.67, 0.05], "breaker-tap-3": [9.87, 0.05], "breaker-turn": [10.07, 0.74], "breaker-windup": [10.96, 0.98], "builder-hammer": [12.09, 0.4], "builder-talk-a": [12.64, 0.45], "builder-talk-b": [13.24, 0.64], "builder-version-up": [14.03, 0.9], "builder-visor-down": [15.08, 0.23], "builder-visor-up": [15.46, 0.27], "builder-weld": [15.88, 1.8], "camera-clap": [17.83, 0.248], "camera-lamp": [18.228, 0.05], "camera-raise": [18.428, 0.35], "camera-rolling": [18.9279, 3.4744], "camera-talk-a": [22.5524, 0.52], "camera-talk-b": [23.2224, 0.33], "courier-bell": [23.7024, 0.8], "courier-paper": [24.6524, 0.37], "courier-post": [25.1724, 0.22], "courier-talk-a": [25.5424, 0.36], "courier-talk-b": [26.0524, 0.28], "editor-film": [26.4824, 0.529], "editor-snip": [27.1614, 0.17], "editor-talk-a": [27.4814, 0.32], "editor-talk-b": [27.9514, 0.345], "gatekeeper-buzz": [28.4463, 0.24], "gatekeeper-gate-down": [28.8363, 1.09], "gatekeeper-gate-up": [30.0763, 0.8], "gatekeeper-pass": [31.0263, 0.6], "gatekeeper-talk-a": [31.7763, 0.49], "gatekeeper-talk-b": [32.4163, 0.36], "opponent-lift": [32.9263, 0.14], "opponent-place": [33.2163, 0.25], "opponent-talk-a": [33.6163, 0.64], "opponent-talk-b": [34.4063, 0.58], "planner-paper": [35.1363, 0.48], "planner-pencil": [35.7663, 1.7], "planner-talk-a": [37.6163, 0.42], "planner-talk-b": [38.1863, 0.58], "reviewer-button": [38.9163, 0.53], "reviewer-check": [39.5963, 0.105], "reviewer-lens-in": [39.8513, 0.32], "reviewer-lens-out": [40.3213, 0.42], "reviewer-scan": [40.8913, 1.05], "reviewer-scribble": [42.0913, 1.6559], "reviewer-stamp": [43.8972, 0.5], "reviewer-talk-a": [44.5472, 0.62], "reviewer-talk-b": [45.3172, 0.42], "scout-page": [45.8872, 0.43], "scout-spyglass-in": [46.4672, 0.52], "scout-spyglass-out": [47.1372, 0.97], "scout-talk-a": [48.2572, 0.5], "scout-talk-b": [48.9072, 0.56], "teacher-talk-a": [49.6172, 0.72], "teacher-talk-b": [50.4872, 0.85], "teacher-tap": [51.4872, 0.07], "tester-button-1": [51.7072, 0.055], "tester-button-2": [51.9122, 0.055], "tester-game-blip": [52.1172, 0.07], "tester-game-coin": [52.3372, 0.3], "tester-talk-a": [52.7872, 0.29], "tester-talk-b": [53.2272, 0.4], "tester-win": [53.7772, 0.57]}};               /* {src, clips: name to [start, length]}, both in seconds after the click that opens the file */
+var SOUND={"src": "sounds.mp3?v=1.5", "clips": {"archivist-drop": [0.5, 0.15], "archivist-pull": [0.8, 0.53], "archivist-slide": [1.48, 0.55], "archivist-talk-a": [2.18, 0.76], "archivist-talk-b": [3.09, 0.86], "artist-dab": [4.1, 0.1], "artist-swish": [4.35, 0.4], "artist-talk-a": [4.9, 0.8], "artist-talk-b": [5.85, 0.62], "breaker-smash": [6.62, 0.8], "breaker-swipe": [7.57, 0.17], "breaker-talk-a": [7.89, 0.34], "breaker-talk-b": [8.38, 0.94], "breaker-tap-1": [9.47, 0.05], "breaker-tap-2": [9.67, 0.05], "breaker-tap-3": [9.87, 0.05], "breaker-turn": [10.07, 0.74], "breaker-windup": [10.96, 0.98], "builder-hammer": [12.09, 0.4], "builder-talk-a": [12.64, 0.45], "builder-talk-b": [13.24, 0.64], "builder-version-up": [14.03, 0.9], "builder-visor-down": [15.08, 0.23], "builder-visor-up": [15.46, 0.27], "builder-weld": [15.88, 1.8], "camera-clap": [17.83, 0.248], "camera-lamp": [18.228, 0.05], "camera-raise": [18.428, 0.35], "camera-rolling": [18.9279, 3.4744], "camera-talk-a": [22.5524, 0.52], "camera-talk-b": [23.2224, 0.33], "courier-bell": [23.7024, 0.8], "courier-paper": [24.6524, 0.37], "courier-post": [25.1724, 0.22], "courier-talk-a": [25.5424, 0.36], "courier-talk-b": [26.0524, 0.28], "editor-film": [26.4824, 0.529], "editor-snip": [27.1614, 0.17], "editor-talk-a": [27.4814, 0.32], "editor-talk-b": [27.9514, 0.345], "gatekeeper-buzz": [28.4463, 0.24], "gatekeeper-gate-down": [28.8363, 1.09], "gatekeeper-gate-up": [30.0763, 0.8], "gatekeeper-pass": [31.0263, 0.6], "gatekeeper-talk-a": [31.7763, 0.49], "gatekeeper-talk-b": [32.4163, 0.36], "opponent-lift": [32.9263, 0.14], "opponent-place": [33.2163, 0.25], "opponent-talk-a": [33.6163, 0.64], "opponent-talk-b": [34.4063, 0.58], "planner-paper": [35.1363, 0.48], "planner-pencil": [35.7663, 1.7], "planner-talk-a": [37.6163, 0.42], "planner-talk-b": [38.1863, 0.58], "reviewer-button": [38.9163, 0.53], "reviewer-check": [39.5963, 0.105], "reviewer-lens-in": [39.8513, 0.32], "reviewer-lens-out": [40.3213, 0.42], "reviewer-scan": [40.8913, 1.05], "reviewer-scribble": [42.0913, 1.6559], "reviewer-stamp": [43.8972, 0.5], "reviewer-talk-a": [44.5472, 0.62], "reviewer-talk-b": [45.3172, 0.42], "scout-page": [45.8872, 0.43], "scout-spyglass-in": [46.4672, 0.52], "scout-spyglass-out": [47.1372, 0.97], "scout-talk-a": [48.2572, 0.5], "scout-talk-b": [48.9072, 0.56], "teacher-talk-a": [49.6172, 0.72], "teacher-talk-b": [50.4872, 0.85], "teacher-tap": [51.4872, 0.07], "tester-button-1": [51.7072, 0.055], "tester-button-2": [51.9122, 0.055], "tester-game-blip": [52.1172, 0.07], "tester-game-coin": [52.3372, 0.3], "tester-talk-a": [52.7872, 0.29], "tester-talk-b": [53.2272, 0.4], "tester-win": [53.7772, 0.57]}};               /* {src, clips: name to [start, length]}, both in seconds after the click that opens the file */
 var SOUND_AHEAD=.4,SOUND_LATE=.06;     /* how far ahead cues are handed to the phone, and how late one may be before it is skipped */
 var NEAR_LOUD=.68,FAR_LOUD=.24,FAR_DULL=750,FADE_S=.12;
 var CLICK_WITHIN=.4;                   /* the click that marks the start of the file is somewhere in this much of it */
@@ -6646,7 +7104,7 @@ function wireSound(){
 
 var LIVE=true;                /* false in the phone test file, true on the site */
 var HOME_URL=LIVE?'../':'https://motbuchanan.com/';   /* the home screen, where a build's card lives */
-var ICON_SHEET={"src": "icons.webp?v=1.4", "size": 144, "across": 6};          /* on the site the 31 icons come as one picture: {src, size, across}. The test file carries them inside APPS */
+var ICON_SHEET={"src": "icons.webp?v=1.5", "size": 144, "across": 6};          /* on the site the 31 icons come as one picture: {src, size, across}. The test file carries them inside APPS */
 var BOTS={"planner": ["The planner", "Asks one question at a time, then writes the brief."], "builder": ["The builder", "Builds it from the brief. Every touch of the file bumps the version."], "artist": ["The artist", "Paints it. The one you make things with."], "breaker": ["The breaker", "Taps, turns, swipes and mashes every build until something gives."], "reviewer": ["The reviewer", "Watches the breaker, scans the build, then stamps it. Never touches it."], "tester": ["The play-tester", "Plays games through on its own and sets the times to beat."], "opponent": ["The opponent", "The one you play against."], "camera": ["The camera", "Films every video we make: trailers, shorts, demos."], "editor": ["The editor", "Watches every cut first and sorts what it finds."], "gatekeeper": ["The gatekeeper", "Checks every upload at the door. Five checks, and one fail gets a red X."], "courier": ["The courier", "Brings pitches in, sends posts out, and routes everything else by its stamp."], "archivist": ["The archivist", "Writes the handoff and keeps a page on every app."], "teacher": ["The teacher", "The one you learn from."], "scout": ["The scout", "Goes out and looks things up. Brings back research, and rules on what gives a machine away."]};                    /* the name and the job a tap on a bot shows: id to [name, job] */
 var LEAN_MS=720,FADE_AT=.62;           /* how long the camera takes to reach a room, and how far along it is when the live room fades in */
 
@@ -6669,7 +7127,7 @@ var ROUTES=[                           /* from, to, color. Anything that does no
 var TRAIL_GLOW=.5,TRAIL_WIDE=1.4,DOT_GLOW=.85,DOT_HALO=7,DOT_SIZE=2.16;   /* the live site's own line and dot, a touch quieter because these lines run straight */
 var WHITE_DOWN=.45;                                                    /* white adds up far brighter than a color does, so an unstamped packet is turned down */
 var FILE_COUNT=8,FILE_SPEED=.00105,TRAIL=13;      /* steps of the grid in a millisecond, and steps of line left behind */
-var GLASS_BRIGHT=1.55,VIEW_EVERY=2,VIEW_SHARP=2;                        /* seen from a lit room, the screen's glow is lifted a little; drawn on every second frame */
+var GLASS_BRIGHT=1.55,VIEW_EVERY=2,VIEW_SHARP=2,PANE_SHARP=3;                        /* seen from a lit room, the screen's glow is lifted a little; drawn on every second frame */
 var home=null,wallPic=null,files=[],panes=[],stepFiles=0,lastFiles=0,viewTurn=0;
 var frontView=makeView(),backView=makeView();
 function makeView(){var c=document.createElement('canvas'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;return {canvas:c,g:c.getContext('2d'),tex:t};}
@@ -6713,6 +7171,16 @@ function fileSpot(f,at){var k=clamp(at,0,f.path.length-1),i=Math.min(f.path.leng
 /* ---------- drawing the two views ---------- */
 function loadWall(h){var img=new Image();img.onload=function(){if(home===h)wallPic=img;};img.src=h.wall;files=[];
   [frontView,backView].forEach(function(v){v.canvas.width=h.wide*VIEW_SHARP;v.canvas.height=h.tall*VIEW_SHARP;v.tex.dispose();});}
+var paneView={canvas:document.createElement('canvas'),g:null,on:false,x:0,y:0};      /* inside a room: only the piece of the screen its windows show */
+function aimPaneView(x,y,w,h){
+  /* as shares of the whole home screen */
+  paneView.x=x*home.wide;paneView.y=y*home.tall;paneView.canvas.width=Math.max(2,Math.round(w*home.wide*PANE_SHARP));paneView.canvas.height=Math.max(2,Math.round(h*home.tall*PANE_SHARP));
+  paneView.g=paneView.canvas.getContext('2d');paneView.on=true;
+}
+function drawPaneView(){
+  if(!wallPic||!home)return;
+  drawView({g:paneView.g,sharp:PANE_SHARP,x:paneView.x,y:paneView.y},drawPaper);
+}
 function drawOutside(){
   if(!wallPic)return;
   if(!stepFiles&&viewTurn++%VIEW_EVERY)return;
@@ -6722,12 +7190,12 @@ function drawOutside(){
 }
 function showWall(){var c=$('wall'),v=frontView.canvas;if(c.width!==v.width||c.height!==v.height){c.width=v.width;c.height=v.height;}c.getContext('2d').drawImage(v,0,0);}
 function drawView(view,drawFile){
-  var g=view.g;g.setTransform(VIEW_SHARP,0,0,VIEW_SHARP,0,0);g.globalCompositeOperation='source-over';g.drawImage(wallPic,0,0,home.wide,home.tall);
+  var g=view.g,k=view.sharp||VIEW_SHARP;g.setTransform(k,0,0,k,-(view.x||0)*k,-(view.y||0)*k);g.globalCompositeOperation='source-over';g.drawImage(wallPic,0,0,home.wide,home.tall);
   drawGrid(g);g.globalCompositeOperation='lighter';
   files.forEach(function(f){drawTrail(g,f);});
   if(drawFile===drawPaper)g.globalCompositeOperation='source-over';
   files.forEach(function(f){if(f.at<f.path.length-1)drawFile(g,f,fileSpot(f,f.at));});
-  view.tex.needsUpdate=true;
+  if(view.tex)view.tex.needsUpdate=true;
 }
 function drawGrid(g){
   g.strokeStyle=GRID_LINE;g.lineWidth=1;g.beginPath();
@@ -6915,14 +7383,17 @@ function lightRooms(){
   });
 }
 function drawFrame(){
-  if(focus2.live){INSIDE.frame(now()/1000);moveFiles();drawOutside();if(focus2.solid)return;}
+  if(focus2.live){moveFiles();INSIDE.frame(now()/1000);if(focus2.solid)return;drawOutside();return drawBehind();}
+  moveFiles();drawOutside();drawBehind();
+}
+function drawBehind(){
+  /* the phone and its building */
   stepRun();showFront();
   setPose(state.run&&state.run.to===1?toss(state.u):turnOver(state.u));
   if(state.u>=1)setPose(pose({pull:1,yaw:Math.PI+Math.sin(now()*.0005)*.05*(1-focus2.k),deep:1}));
   lightRooms();if(state.u>.3)moveCrews();
   stepLean();
   $('home').style.visibility=$('soundBtn').style.visibility=state.u>=1?'visible':'hidden';if($('mbVer'))$('mbVer').style.visibility=state.u>=1?'visible':'hidden';
-  moveFiles();drawOutside();
   renderer.render(scene,camera);
 }
 
@@ -7043,10 +7514,16 @@ function wireBar(){
   window.addEventListener('popstate',function(e){backTo(e.state);});window.addEventListener('resize',measureView);
   window.addEventListener('keydown',function(e){if(e.key==='Escape'&&state.u>=1)stepBack();});            /* Esc steps out the same way the Back button does */
 }
-var counted={frames:0,at:0};
+var counted={frames:0,at:0,low:0,all:[],room:''};
 function countSpeed(){
-  counted.frames++;var t=performance.now();if(t-counted.at<1000)return;
-  $('stamp').textContent='test '+document.querySelector('meta[name=build]').content+' · '+Math.round(counted.frames*1000/(t-counted.at))+' frames a second'+(focus2.ready?' · built '+(focus2.ms/1000).toFixed(1)+' s':'');
+  /* the test line: speed now, and the lowest and the usual since stepping into this room, so a dip that came and went can still be read */
+  var room=focus2.live&&focus2.solid?focus2.room.id:'',t=performance.now();
+  if(room!==counted.room||t-counted.at>3000){counted={frames:0,at:t,low:0,all:[],room:room};return;}
+  counted.frames++;if(t-counted.at<1000)return;
+  var speed=Math.round(counted.frames*1000/(t-counted.at));counted.all.push(speed);if(counted.all.length>120)counted.all.shift();
+  counted.low=counted.low?Math.min(counted.low,speed):speed;
+  var usual=counted.all.slice().sort(function(a,b){return a-b;})[Math.floor(counted.all.length/2)];
+  $('stamp').textContent=document.querySelector('meta[name=build]').content+' · now '+speed+' · usual '+usual+' · lowest '+counted.low+(room?' · sharpness '+INSIDE.sharpness().toFixed(1):'');
   counted.frames=0;counted.at=t;
 }
 function loop(){
