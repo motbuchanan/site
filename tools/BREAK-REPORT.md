@@ -1,2786 +1,3573 @@
 # Break report: motbuchanan.com monthly sweep
-Tuesday, December 1 2026 · 82 pages tested (site 58, Game Shelf 24) · phone, iPad, storage blocked, landscape, fit check at 320/360/412/landscape
+Friday, January 1 2027 · 93 pages tested (site 57, other repos 3, Game Shelf 33) · phone, iPad, storage blocked, landscape, fit check at 320/360/412/landscape, version badge tapped online and offline
 
-Mot, here is what needs fixing, worst first. Nothing was changed in any repo; this is report only.
+Mot, here is what needs fixing, worst first. Nothing was changed in any repo and nothing was committed or pushed. This is a report only.
 
-> Update, Dec 1 2026 (same day): all 25 Breaks below were fixed in the batch that ships with home v8.01 (site), the Game Shelf fixes (Stick v0.6.1, Daycare v0.5.1, Coloring Book v0.12.1, Haunt Inc v4.11), Spectra v2.4 and RoughCut v0.50. The fix pass also found three more cache wipers the reviewers had cleared (Brew Deck, Gather, Reframe service workers); those are fixed too. Every touched app now has the shared tap-to-check version badge. The Fix and Improve lists are still open.
+> Update, Jan 1 2027 (same day): all 8 Breaks below are fixed in the batch that ships with home v8.34 (site: Knight School v1.2.7; RoughCut v0.51 in its own repo; Game Shelf: Bloodstream v1.2, Creature Home v0.4.1, Creature Lab v1.0.1, Clump 1.2.1, Smash 0.3.2, Dollhouse v0.1.1 with autosave). The fix review also found the same Pass and Play bug in the Game Shelf copy of Knight School; that is fixed too. Each fix was checked directly (Pass and Play stays two people; the four shelf badges say "Could not check" offline with the shelf worker installed; Bloodstream shows an Update prompt instead of reloading; a Dollhouse edit survives leaving by the Shelf link). The Fix and Improve lists are still open.
+
+The December fix batch held. All 25 Breaks from Dec 1 are fixed, random tapping logged 0 crashes on all 93 pages, the fit check printed 0 lines, and the version badge tap-to-check went from 0 of 55 badges to 62 of 91. What is left is mostly in the family Game Shelf, plus one real game bug in Knight School.
 
 ## Ranked list
 
 ### Breaks (someone gets stuck, loses something, or is told something false)
-1. Home screen: Settings > Software Update always says "This phone is up to date." It is fixed text and never checks. index.html:721 (rule 4c f).
-2. Rookery: its service worker deletes every cache on motbuchanan.com that is not its own, so each Rookery update wipes the offline copies of Brew Deck, Gather, Reframe, Side Boss and the rest. rookery/sw.js:19. Fix: only delete names starting with rookery-.
-3. Side Boss: "Update now" (hardRefresh) deletes every cache on the site, same damage as above. sideboss/index.html:955.
-4. Spectra: service worker deletes every cache on motbuchanan.github.io, wiping Field Journal, RoughCut and Game Shelf offline copies. spectra/sw.js:19-20.
-5. RoughCut: same delete-everything service worker. roughcut/sw.js:59.
-6. Stick (Game Shelf): same; each Stick update wipes the shelf's offline copy (gameshelf-v79), Measure Up and Nazca. gameshelf/stick/sw.js:4.
-7. HARP: the songs panel has no opening div, so every Full-mode tab tap and every Train "Go" crashes; Listen (mic tuner, Bend Trainer) can never open and the Jam groove keeps playing on other tabs. Song controls also leak into Simple mode. harp.html:353 (missing `<div id="songsPanel" ...>`), crash at :831.
-8. Chess (public shelf): with storage blocked (private mode) the board never appears and no button works. Unguarded localStorage at chess.html:421-422 (also :429-439, :731-743).
-9. Code Breaker (public shelf): Play solo throws on every tap (render reads P.B.name with no second player) and the game never reaches its result screen or Play again. codebreaker.html:255, :287.
-10. The Upcard: the update check never checks r.ok, so a 404 or error page says "You have the newest version". upcard.html:806-808 (rule 4c d).
-11. Pocket Shark: the launch version check can finish after a game has started and then silently reloads, losing the game. Also string compare. pocketshark/index.html:3562-3573 (rule 4c e).
-12. Daycare (Game Shelf): same launch reload with no time limit; a slow connection can reload in the middle of Day 1 and lose it. gameshelf/daycare.html:1320-1328.
-13. RoughCut: ffmpeg-audio.js is loaded at start but missing from the sw.js precache list, so the first offline launch after an install or update fails. roughcut/sw.js precache list, export.js:102.
-14. LiftSafe: if the trainee name is left blank, completion says "Saved to this iPad" but archiveRecord() skips it; the record is gone when the next trainee starts. liftsafe.html:384, :1651.
-15. Five Letters (site, still open from October): sideways, the guess rows sit on the top key row and cover T Y U I. fiveletters.html:47 (use minmax(0,1fr)) and the landscape rule at :135.
-16. Five Letters (site, new): every toast is invisible (JS adds "on", CSS only styles #toast.show), so players never see "The word was X" or why a guess was rejected. fiveletters.html:86 vs :324.
-17. Jigsaw (site): rotating the phone or any resize mid-puzzle rebuilds it from scratch and scatters every placed piece. jigsaw.html:588-591.
-18. Hearts, Spades, Euchre (public shelf): a quick double tap on the last card of a trick plays a fifth card and breaks the scoring. hearts.html:150, spades.html:132, euchre.html:192.
-19. Rummy and Tonk (public shelf): discarding your last card does not end the round, though the rules say it wins. rummy.html:270, tonk.html:282.
-20. Tonk (public shelf): in landscape the rules sheet is cut off and "Got it" cannot be reached (the .ov sheet has no overflow-y).
-21. Go Fish (public shelf): there is no computer player; a solo player is told "Pass to Computer" and has to play both hands. gofish.html:184.
-22. Spectra: with storage blocked, a fixed banner with no close button covers Guide, Import and Export, while telling the user to "Use Export". spectra/index.html:170-172, :566-571.
-23. Stick (Game Shelf): Today card 3 "Play it with a song" leaves the Beat menu blank and Play crashes ("reading 'beats'"). stick/index.html:634, :659, :814.
-24. Coloring Book (Game Shelf): the Shelf link, "New from photos", "New from camera" and "Open gallery" throw away a coloring in progress with no save or warning. coloringbook.html:153, :1277.
-25. Haunt Inc (Game Shelf): in phone landscape the Site/Staff/HQ/Wall tab bar is off screen and HAUNT is cut off. hauntinc/index.html:27, :150, :170.
+1. Knight School: Pass and Play turns into a game against the computer once a computer level has ever been picked (this session or a past one). Player 2 never gets a turn and the message says "Computer holds Black (L4)". start() writes ks_bot_level "0" to storage but never resets the live botLevel. knightschool.html:280-281 (botLevel read once at :920). Fix: call `window.__chess.level(0); LS.set("ks_bot_level",0);` in start(). Proof: knightschool-passplay-vs-computer.png.
+2. RoughCut: when a new service worker takes over while you are off the editor screen, the app reloads without asking. The worker precaches several MB first, so the reload can land well after launch, for example in the middle of Open file or naming a project. app.js:21-24. Fix: always use the "Update ready · tap" path the editor already has (app.js:25-26). Was a Fix last month; it is a Break under the mid-session reload rule.
+3. Dollhouse (Game Shelf, Kathy's game): a household is only kept when the save icon is tapped. The Shelf link, closing the app or a reload throws away everything since the last save, with no warning. dollhouse.html:177, :780-789 (saveCurrent only runs from #saveBtn at :931). Fix: save quietly on every change, or at least on pagehide/visibilitychange and before the Shelf link.
+4. Bloodstream (Game Shelf): tapping the version badge reloads the page 0.9 s after it sees any different build text. No Update button, text compare (it would "update" to an older copy), and the current trip is never saved, so oxygen, coins and position are lost. bloodstream.html:1396-1413. Fix: swap in the shared Version check v1 block with a save hook.
+5. Creature Home (Game Shelf): offline, the badge says "You have the newest version" without checking. It fetches the page with no ?vc=, so the shelf's service worker answers from its cache with the same build. creature-home.html:735-740, gameshelf/sw.js:52-57. Fix: fetch location.pathname+'?vc='+Date.now(), or use the v1 block.
+6. Creature Lab (Game Shelf): same false "newest" offline. creature-lab.html:1133-1138.
+7. Clump (Game Shelf): same false "newest" offline; its check uses ?_= and the shelf worker only passes ?vc= through. clump.html:4576. Fix: change "?_=" to "?vc=".
+8. Smash (Game Shelf, rageroom/): same false "newest" offline; fetches location.pathname with no ?vc=. rageroom/index.html:309-328 (fetch at :312).
+
+Spot-checked myself: Break 1 in a browser (screenshot in the zip), and the gameshelf/sw.js fetch handler behind Breaks 5 to 8 (network first, falls back to the cached page offline, only ?vc= skips it).
 
 ### Fix
-- Version badges: no app passes tap-to-check (0 of 55 badges). 51 only toast, alert or do nothing; Side Boss, All Thumbs, The Upcard and Field Journal are partial. See the Version check section.
-- Game Shelf: the Nov 13 "Version check v1" blocks are not in the live repo. The shelf badge says v79 and sw.js is gameshelf-v79, but no file contains "Version check v1" or any ?vc= fetch (later uploads such as Daycare on Nov 21 are there), so the Nov 13 version-check files look like they were never uploaded or got replaced. The badge-number check against the block's regex could not be done.
-- Service workers that would answer a ?vc= check from cache when offline (a future check would say "latest" from a stale copy, 4c h): gameshelf/sw.js:47-56, Nazca sw.js:7-9, Two Cans sw.js:20-23, Reframe sw.js:38-40, Brew Deck sw.js:60-75, rpg/sw.js:82-89. Add a network-only path for ?vc= before adding the checks.
-- Service workers that save every check URL so the cache grows: Pocket Shark (about 1 MB per launch, sw.js:22-35), Civic Compass (sw.js:11), Side Boss (sw.js:33-40), rpg (sw.js:82-89).
-- String compares instead of number compares in existing checks: Light Scout :1701, Civic Compass :2216, All Thumbs :487, Field Journal, Spectra :1212, Side Boss :968, Oops Lab :1568, Daycare, Pocket Shark.
-- The Keep: badge tap only toasts even though a working KeepUpdate.check() is already in the page. thekeep/index.html:8346. Oops Lab has the same gap (:764).
-- Home card footer says "nothing leaves your device" but GoatCounter (gc.zgo.at) counts views, card opens and shares. index.html:650, :465, :1084. The Privacy page does disclose it; fix the footer wording.
-- Google Fonts: Spectra (index.html:17, and sw.js:28-37 caches them); Game Shelf creature-guide.html:15-17 (opened inside Daycare).
-- Home card status out of step with the app: LiftSafe says v3.0.5 (app v3.1.0), Upcard v0.7.1 (v0.7.2), Field Journal v5.4 (v5.5), RoughCut v0.32 (v0.49, and its files list names ffmpeg/ffmpeg-core.wasm, which is only there as .gz), All Thumbs "10 of 10 chapters" (hub shows 16), Gather "four themes" (six). Civic Compass, Sudoku, Brick Breaker and the shelf have no version in their status.
-- Site and Game Shelf copies have drifted: Jigsaw (site v1.2 · Oct 24, shelf v1.1 · Oct 25), Five Letters (site v1.2.1, shelf v1.2 and no badge), Two Cans (site v0.17, shelf v0.19).
-- Em dashes in visible text: Brew Deck (over 300), Rookery (title, :332, :817), Star Stuff (6), RoughCut toasts (4), Two Cans shelf copy (6), and 17 public shelf games (chess 26, shutbox 13, backgammon 10 including the title, and the rest).
-- No version badge: all 24 public shelf games, Bloom, Marble Arcade, Game Shelf Five Letters. Badges with no date: Civic Compass, Reframe, family shelf v79, Astro Merge, Pigment (shelf), Jigsaw (shelf), Haunt Inc, Thumb Stack.
-- SHARP: drill timers fire after leaving (sharp.html:467), and Listen playback cannot be cancelled, so it keeps lighting keys in the Woodshed and gives away answers (:320-325).
-- Sudoku: in phone landscape the board shrinks to about 50px (sudoku.html:35); with storage blocked, solving the Daily throws and "Daily solved!" never shows (:378).
-- Knight School: the vs Computer sheet is taller than a landscape phone and cannot scroll (knightschool.html:46); with storage blocked, finished lessons get no checkmark (:1247-1248).
-- Brick Breaker and Bloom: rotating mid-game rebuilds the wall (brickbreak.html:359) or wipes the plant (lab/bloom.html:93-94).
-- RoughCut: when a new worker takes over off the editor screen, the app reloads without asking (app.js:21-24).
-- Card table bugs: blackjack pays a blackjack twice if Stand is tapped in the 500ms window (blackjack.html:198) and Cash out works mid-hand (:175); poker skips your bet when the bot checks first (poker.html:262); Hold'em's "Your best" hand is wrong on flop and turn and the bot plays on it (holdem.html:81); gin gives the bot an extra move if New game is tapped on its turn (gin.html:266); Rummy's bot card row is 34px too wide on a phone (rummy.html:19); Shut the Box's score and Rules row is unreachable in landscape (shutbox.html:10); rules sheets in seven card games cannot scroll.
-- Game rules text disagrees with the game: checkers (no pass-and-play or level choice), backgammon (doubling cube), snakes (overshoot), war, Go Fish card on cards.html ("the bot remembers").
-- Game Shelf layout: Puff's control bar runs off the bottom of a 412x915 phone (puff/index.html:57); Marble Helpers' picture box collapses in landscape (marble-explainer.html:26-58); Measure Up's Elly button sits over dialogs (measureup/index.html:552) and an unused measureup-sw.js would wipe every cache if ever registered; Astro Merge's hint covers the guide (astromerge.html:128); Bloodstream's coach pill runs off the right edge (bloodstream.html:63, :79); Nazca on the shelf has no Shelf button (nazca/index.html:251-258).
-- Family shelf: the "Shelf updated" prompt only fires when sw.js changes, and CACHE is bumped only when the precache list changes, so ordinary index.html edits never prompt an installed copy (gameshelf/sw.js:5-6).
-- Build Log's newest entry is Nov 12 while home is at v8.00 · Nov 30.
-- Small tap targets throughout (most badges about 18 to 23px tall; Home links on the public games about 30px; Brew Deck SKIP INTRO 74x17; Spectra Skip the tour 82x16; Side Boss Restore a backup 115x20).
+Version checking
+- 20 badges still do not check when tapped (toast, alert, or nothing): site cards.html and boardgames.html hubs, and on the Game Shelf the shelf index, Astro Merge, Bot Lab, Buzz, Critter Garden, Jigsaw, Marble Helpers, Bag of Marbles, Measure Up, Nazca, Noodle, Oops Lab (has a checker, badge only toasts), Pigment, Puff, Heroes of Millbrook, RPS, Star Stuff, Thumb Stack. Shelf Dollhouse and Five Letters have no badge at all.
+- Own checkers that reload by themselves with no Update button and compare text: Weather (weather.html:2520-2526), Camera (camera.html:1691-1705), Field Journal (index.html:1225-1235), The Watch (watch.html:2188-2210), Creature Home and Creature Lab (launch reload has no time limit or save). Each also fetches without ?vc=. Smallest fix for all of them: the shared v1 block.
+- Smash and The Watch: the launch reload has no state or time guard, so a slow connection can reload mid-round. rageroom/index.html:296-309, watch.html:2201-2210. Clump: tapping the menu version mid-room reloads at once (clump.html:4576).
+- No save hook on Update, so tapping Update when the auto prompt appears mid-game loses it: Pocket Shark (index.html:4420), Brew Deck brew run (index.html:2262-2264, 5671), Star Stuff (:2816), Knight School (:1498), Spectra capture (index.html:1240), Daycare day (daycare.html:1339), Coloring Book (:1297), and the public shelf board and card games. Add VC_CFG.save where the app has state worth keeping.
+- The Keep: if a refresh did not land, a badge tap says "You have the newest" though the live page is newer (the `v===updTried()` check). thekeep/index.html:8601, :8351.
+- Checks only at load, never on return to the front: Light Scout (auto:false, own launch check is a text compare with ?cb=, lightscout/index.html:1719-1731), All Thumbs hub and all 17 chapters (auto:false), Weather, Field Journal.
+- Shelf index: the "Shelf updated" prompt still only fires when sw.js changes (gameshelf/index.html:957, sw.js:5-6). Shelf badge single tap does nothing (:1157-1160).
+- Service workers that would answer a check from cache: Measure Up shelf sw.js is cache-first with no ?vc= pass-through (sw.js:10-18); shelf Nazca (nazca/sw.js:6-9); Heroes of Millbrook stores every ?vc= response and answers offline with ignoreSearch (rpg/sw.js:77-95); Stick is cache-first for the page, so after Update the next launch can reopen the old page (stick/sw.js:6).
+- The Version check v1 reference block (Nov 13) is in only 5 Game Shelf apps (Coloring Book, Daycare, Haunt Inc, Stick, Two Cans). The shelf itself is at v88 · Dec 24, past v79, but the other badge apps never got the block.
+
+Game logic (public shelf games on the site)
+- Win tally always 0 · 0: reads "checkers_games" but writes "gnl_checkers_games". Same key mismatch in Chinese Checkers, Mancala, Backgammon, Dominoes (checkers.html:195 vs :328, chinese.html:225 vs :304, mancala.html:224 vs :314, backgammon.html:443 vs :308, dominoes.html:227 vs :292). Likely shared by other games using the same shim.
+- New game tapped during a pending timer leaks the old move into the new game: Code Breaker ("Cracked in null!", :299-302), Mancala (50 stones, :252-262), Snakes (starts on square 6, :248), Shut the Box (:282), Gin (bot moves on new hand, :300), Old Maid (:220-230), War (:188-198), Backgammon (:278-279, and a null error every frame at :295), Dominoes (:280).
+- Chess: after a drag move the next tap is swallowed (chess.html:511, :602); two-player mode calls Black "Computer" (:143, :779).
+- Chinese Checkers can never end if the opponent leaves a marble in its home point (chinese.html:298).
+- Hold'em: a fast double tap on Check/Call also checks the next street (holdem.html:155, :189); a 0-chip bot folds; Rules sheet cannot scroll (:38). Poker: double tap on Draw lands on Check (:223); calling a short bot bet still costs 10 (:259); Rules sheet cut off in landscape (:44).
+- Spades: "Bid 0 (nil)" is scored as a plain zero bid (spades.html:229, :196); a shadowed `var over` disables the game-over guard (:170).
+- Euchre says "You picked up the 2♦" (rankStr(upcard.s) should be .r, euchre.html:144). Grammar: "You has White" (chess :783), "You's round" (shutbox :238), "You keeps jumping" (checkers :318), "You draws" (gofish :236), "You’s turn" (oldmaid :204).
+- Ultimate Tic Tac Toe: in phone landscape the cells shrink to about 7px (uttt.html:212); rules say a full board is a draw, code gives it to whoever took more boards (:282 vs :253).
+- Dominoes pass and play shows the next hand face up while the other player still holds the phone (:245-247). Rummy's bot row still runs 34px off a phone (rummy.html:20). Trick cards cover seat labels in Hearts, Spades, Euchre.
+- Version badge only inside the Rules sheet in Euchre, Hearts, Hold'em, Poker, Rummy, Spades, Tonk.
+
+Other apps
+- Home card Reframe says v1.8.4; the app is v1.8.3 · Dec 4 everywhere and no v1.8.4 exists (index.html:1006). Either the Reframe upload is missing or the card was bumped by mistake. 13 of 32 cards still show no version (Civic Compass, Knight School, All Thumbs, Pigment, Star Stuff, Production Triangle, Brick Breaker, Sudoku, Game Shelf, Jigsaw, Five Letters, Build Log, Bloom).
+- Paper Wing: service worker cache is paperwing-v0.3.1, app is v0.3.2 · Dec 9 (paperwing-sw.js:1-2); it still caches error responses as the offline page (:12).
+- Google Fonts: Spectra (index.html:17, cached by sw.js:31-40) and the shelf Creature Maker inside Daycare (creature-guide.html:15-17).
+- Buzz and RPS (Game Shelf, new, not linked from the shelf) connect to a separate Firebase project, buzz-836cf, not buchanan-gameshelf. Buzz offline: Join does nothing and says nothing; landscape cuts off the title and scores; "reset game" wipes both seats with no confirm.
+- Two Cans (shelf) loads push-key.js, which is not in the repo: 404 on every load, and offline the worker answers it with index.html (twocans/index.html:511). Site copy v0.22 is behind the shelf's v0.23.
+- Drifted copies (site newer than shelf, or numbers running backwards): Jigsaw (site v1.2.3, shelf v1.1), Five Letters (v1.2.4 vs v1.2), Pigment (v1.5.5 vs v1.2), Nazca (v0.20.4 vs v0.20), Star Stuff (site v6.1.6 Dec 9, shelf v6.3 Oct 25: a number compare would call the older shelf copy newer).
+- SHARP: "Show me" has no lock guard, so a quick second tap replaces the next question (sharp.html:487). HARP: switching to Simple leaves the mic on with no Stop button (harp.html:1057-1062). Bloom: auto-replant timer wipes a plant started by hand within 2.6 s (lab/bloom.html:273). Jigsaw: Quit drops a half-done puzzle with no confirm (:581).
+- Rookery and War: with storage blocked, data silently vanishes on close (rookery/index.html:440-443; war.html:170). Knight School: Pass and Play names and Stats have no in-memory copy.
+- Dollhouse: no version badge, Add a pet sheet cuts off Bunny in landscape (:829), sheets have no Close button. Puff: control bar still clipped on a 412x915 phone, Shelf button unreachable (puff/index.html:57). Marble Helpers: picture box collapses to 2px in landscape (marble-explainer.html:31-40). Astro Merge: hint sits over dialogs (:128). Bloodstream: coach pill still runs off the right edge (:63, :79). Measure Up: Elly and Home buttons over dialogs (:552, :557). Shelf Nazca: still no Shelf button.
+- The public shelf bookcase (shelf.html) animates 12 dust specks in a blurred beam forever, so the page repaints every frame (shelf.html:40-46, :468-475). Likely why it froze the test browser again.
+- RoughCut: home card files list links ffmpeg/ffmpeg-core.wasm, only the .gz exists; 4 em dashes in toasts (app.js:55, ui.js:1717, :1722, :1876); badge fallback text says v0.49 · Oct 29 (index.html:20).
+- Upcard: dead `var VER="0.7.1 · Oct 24"` and a badge toast handler still in the page (upcard.html:300, :702).
+- Tap targets under 44px: most badges are 24 to 36px tall (Brick Breaker, Sudoku, Bloom at 24; public shelf games 36, the Dec 9 size pass skipped .vbadge); Reframe "Report it" 44x12 and "?" 26x28; Spectra Skip the tour 82x16 and badge 107x12; Civic Compass calendar button 30x30; Brick Breaker mute 26 wide; Code Breaker color buttons 38px; shelf index badge 96x22; Haunt Inc Manage 172x25; Dollhouse Shelf link 31px.
 
 ### Improve
-- The site shelf (shelf.html) runs its lamp animation every frame forever and restyles the whole bookcase while it swings (shelf.html:395-418); stopping the loop at rest would save battery. It froze the test browser (see Could not test).
-- Fixed version badges sit over content on phones in several apps (Knight School, Star Stuff, Production Triangle, Pocket Shark's Install button, Measure Up's district bar).
-- Sound in Rummy, Tonk, Poker, Hold'em and Euchre is created before any tap and never resumed, so it probably never plays (code read; no audio on the test machine).
-- Fit check printed 0 lines on every page; the cut-offs above came from screenshots, because the checker only looks sideways, not off the bottom.
+- The card-game deck-box intro still plays on every open (cardintro.js:10 set to "always").
+- Fixed badges still sit over content on phones in Light Scout (covers "midnight" in landscape), Pigment, Production Triangle, Build Log, Pocket Shark (Ruth's card in landscape), Measure Up.
+- Dead "vX loaded" badge handlers with old numbers left behind in Pigment (:1794), Star Stuff (:2605), Production Triangle (:695).
+- Fit check printed 0 lines on all 93 pages; the layout items above came from screenshots and direct renders, because the checker only reads the page as it loads.
 
 ## Version check
-55 apps show a version badge. 0 pass tap-to-check, 4 are partial, 51 do not check. Every site app on the Nov 13 auto-checker list still behaves as noted; Pocket Shark's silent reload can now land mid-game (Break 11). Auto-checkers not on that list: All Thumbs, Field Journal, Spectra, RoughCut, Oops Lab, Daycare, the family shelf index and Heroes of Millbrook. The Upcard and All Thumbs now have partial tap-to-check alongside Side Boss.
+91 apps show a version badge (or, for home, a Software Update page). 62 pass tap-to-check, 9 partly check, 20 do not check. Home Settings > Software Update does a real live check with a number compare (rule f passes). Changes since Nov 13: Rookery, The Keep and Civic Compass keep their own auto checkers and now also tap to check; Pocket Shark's launch reload is now guarded so it cannot land mid-game; Light Scout still reloads silently at launch only; Nazca moved onto the v1 block with its old reopen toast left in; Side Boss moved onto the v1 block. Every v1 block's regex reads the same number the badge shows (no mismatches found).
 
 | App | Badge taps to check | Checks on its own (how) | Tells user how |
 |---|---|---|---|
-| Home screen (v8.00) | no (taps feed the Developer mode gag; Software Update shows fixed 'up to date') | none | none |
-| Light Scout | no (toast) | on load, once (silent buster) | silent reload at launch |
-| Rookery | no (info toast) | 2.5 s after load, on return, on reconnect, every 30 min | update bar with button |
-| Civic Compass | no (toast) | 3 s after load, on return, every 5 min | toast with Refresh button |
-| Pocket Shark | no (toast) | on load (string compare) | silent reload, can land mid-game |
-| The Brew Deck | no (toast) | none (new build arrives on next online open) | none |
-| Side Boss | partial (Checking card, version.json, string compare) | none | prompt with button, after a tap only |
-| Gather | no (toast) | none | none |
-| The Keep | no (toast, though KeepUpdate.check() exists) | 30 s after load, every 10 min, on return | prompt with refresh button, saves first |
-| Knight School | no (toast) | none | none |
-| All Thumbs | partial (live fetch, ?nc=, string compare) | on load | prompt bar |
-| Pigment (site) | no (toast) | none | none |
-| Reframe | no (toast) | none | none |
-| Star Stuff (site) | no (toast) | none | none |
-| Production Triangle | no (toast) | none | none |
-| LiftSafe | no (toast) | none | none |
-| Brick Breaker | no (toast) | none | none |
-| SHARP | no (toast) | none | none |
-| HARP | no (toast) | none | none |
-| Nazca (site) | no (toast) | SW update event | toast 'reopen', no button |
-| The Upcard | partial (live fetch, number compare, false 'newest' on a failed response) | none | toast, then reload with no button |
-| Sudoku | no (toast) | none | none |
-| Game Shelf (site shelf.html) | no (toast) | none | none |
-| Jigsaw (site) | no (toast) | none | none |
-| Five Letters (site) | no (badge hidden in Settings; toast never shows) | none | none |
-| Build Log | no (toast) | none | none |
-| Two Cans (site) | no (toast) | SW update event, no prompt | none |
-| Paper Wing | no (toast) | SW update event, no prompt | none |
+| Home screen (v8.33) | yes (Software Update page and big number) | 4 s after open, on return | prompt with Update |
+| Weather | partial (text compare, reloads by itself) | once at launch | toast, then silent reload |
+| Light Scout | yes | once at launch only (text compare) | silent reload at launch |
+| Rookery | yes | 2.5 s after load, on return, on reconnect, every 30 min | update bar with button |
+| Civic Compass | yes | 3 s after open, on return, every 5 min | toast with Refresh |
+| Pocket Shark | yes | at launch (guarded), 4 s after open, on return | prompt with Update, guarded launch reload |
+| The Brew Deck | yes | 4 s after open, on return | prompt with Update |
+| Side Boss | yes | 4 s after open, on return | prompt with Update |
+| Gather | yes | 4 s after open, on return | prompt with Update |
+| The Keep | yes (own checker) | 30 s after open, every 10 min, on return | refresh card, saves first |
+| Knight School | yes | 4 s after open, on return | prompt with Update |
+| All Thumbs (hub + 17 chapters) | yes | once at load | bar to tap |
+| Pigment | yes | 4 s after open, on return | prompt with Update |
+| Reframe | yes | 4 s after open, on return | prompt with Update |
+| Star Stuff | yes | 4 s after open, on return | prompt with Update |
+| Production Triangle | yes | 4 s after open, on return | prompt with Update |
+| LiftSafe | yes | 4 s after open, on return | prompt with Update |
+| Brick Breaker | yes | 4 s after open, on return | prompt with Update |
+| SHARP | yes | 4 s after open, on return | prompt with Update |
+| HARP | yes | 4 s after open, on return | prompt with Update |
+| Nazca | yes | 4 s after open, on return, SW update | prompt with Update (plus old reopen toast) |
+| The Upcard | yes | 4 s after open, on return | prompt with Update |
+| Sudoku | yes | 4 s after open, on return | prompt with Update |
+| Game Shelf (shelf.html) | yes | 4 s after open, on return | prompt with Update |
+| Jigsaw | yes | 4 s after open, on return | prompt with Update |
+| Five Letters | yes (badge only inside Settings) | 4 s after open, on return | prompt with Update |
+| Build Log | yes | 4 s after open, on return | prompt with Update |
+| Bloom | yes | 4 s after open, on return | prompt with Update |
+| Two Cans (site) | yes | 4 s after open, on return | prompt with Update |
+| Paper Wing | yes | 4 s after open, on return | prompt with Update |
+| Camera | partial (text compare, reloads by itself) | once at launch | toast, then silent reload |
+| The Brief | yes | 4 s after open, on return | prompt with Update, saves draft |
+| The Department | yes | 4 s after open, on return | prompt with Update |
+| The Watch | partial (text compare, reloads by itself) | once at launch, no guard | toast, then silent reload |
 | Card games hub (cards.html) | no (toast) | none | none |
 | Board games hub (boardgames.html) | no (toast) | none | none |
-| Field Journal | partial (Checking, then latest; newer reloads with no button; string compare) | on load, once per session | silent reload at launch |
-| RoughCut | no (toast) | SW update at launch + controllerchange | silent reload on Projects screen, badge prompt in editor |
-| Spectra | no (toast) | on load, once per session (string compare; throws with storage blocked) | silent reload at launch |
-| Family shelf index (v79) | no (single tap nothing, double tap share QR) | SW update on focus and return (only sees sw.js changes) | prompt with Refresh pill |
+| 24 public shelf games (backgammon to war) | yes (7 card games only from inside Rules) | 4 s after open, on return | prompt with Update |
+| Field Journal | partial (text compare, reloads by itself) | once per session at launch | toast, silent reload |
+| Spectra | yes | 4 s after open, on return, guarded launch reload | prompt with Update |
+| RoughCut | yes | 4 s after open, on return, SW update at launch | prompt; silent reload on Projects screen (Break 2) |
+| Family shelf index (v88) | no (tap nothing, double tap QR) | SW update on focus and return (sees sw.js changes only) | "Shelf updated" pill |
 | Astro Merge | no (toast) | none | none |
-| Bloodstream | no (toast) | none | none |
+| Bloodstream | partial (reloads by itself, Break 4) | none | toast, then reload |
 | Bot Lab | no (toast) | none | none |
-| Coloring Book | no (toast) | none | none |
+| Buzz | no (status line) | none | none |
+| Clump | partial (false latest offline, Break 7) | at launch, guarded | toast or silent reload at launch |
+| Coloring Book | yes | 4 s after open, on return | prompt with Update |
+| Creature Home | partial (false latest offline, Break 5) | once at launch | toast, silent reload |
+| Creature Lab | partial (false latest offline, Break 6) | once at launch | toast, silent reload |
 | Critter Garden | no (toast) | none | none |
-| Daycare | no (toast) | on load (string compare) | silent reload, can land mid-day |
-| Haunt Inc | no (toast) | none | none |
+| Daycare | yes | 4 s after open, on return, guarded launch reload | prompt with Update |
+| Haunt Inc | yes (saves first) | 4 s after open, on return | prompt with Update |
 | Jigsaw (shelf) | no (alert) | none | none |
 | Marble Helpers | no (alert) | none | none |
 | Bag of Marbles | no (alert) | none | none |
 | Measure Up | no (toast) | browser sw.js re-check only (cache-first) | none |
-| Nazca (shelf) | no (toast) | SW update event | toast 'reopen', no button |
+| Nazca (shelf) | no (toast) | SW updatefound | toast "reopen", no button |
 | Noodle | no (toast; hold opens diagnostics) | none | none |
-| Oops Lab | no (toast, though a checker exists) | 1.5 s after load, every 5 min, on return (?check=, string compare) | silent reload at launch, then banner with Update now |
+| Oops Lab | no (toast, though a checker exists) | 1.5 s after load, every 5 min, on return (?check=, text compare) | silent reload at launch, then Update now banner |
 | Pigment (shelf) | no (toast) | none | none |
-| Puff Collection | no (hint 'loaded') | none | none |
+| Puff Collection | no (hint line) | none | none |
+| Smash (rageroom) | partial (false latest offline, Break 8) | at launch, no guard | toast, then silent reload |
+| Heroes of Millbrook (rpg) | no (toast) | SW update at load | prompt pill |
+| RPS | no (hidden status line) | none | none |
 | Star Stuff (shelf) | no (toast) | none | none |
-| Stick | no (toast) | none (cache-first SW) | none |
-| Thumb Stack | no (tap toggles the date) | none | none |
-| Two Cans (shelf) | no (toast) | none | none |
-| Heroes of Millbrook (rpg) | no (toast) | SW update event | prompt with button |
+| Stick | yes | 4 s after open, on return | prompt with Update |
+| Thumb Stack | no (toggles date) | none | none |
+| Two Cans (shelf) | yes | 4 s after open, on return | prompt with Update |
+| Dollhouse, Five Letters (shelf) | no badge | none | none |
 
-## Fixed since last report (Oct 23 2026 sample sweep, 5 apps)
-- Knight School: storage-blocked crash fixed (safe LS helper), badge bumped to v1.2.2 · Nov 27, Woodshop label no longer cut off.
-- Home screen: version split fixed; footer, Settings badge, About and Software Update all say v8.00.
-- Gather: badge and sw.js cache now agree (v0.8.1 · Oct 24).
-- Pocket Shark: about.html has no em dashes; sw.js lists all 10 portraits and 6 rooms.
-- Google Fonts: gone from every site app. Still in Spectra (another repo) and the shelf's Creature Maker.
-- Five Letters: a won daily now survives storage being blocked.
-- Still open: Five Letters landscape overlap (Break 15), and its badge exists only inside Settings with an Oct 24 date.
-- There was no November report in the repo to compare against.
+## Fixed since last report (Dec 1 2026)
+- All 25 Breaks from Dec 1: Software Update now really checks; the five cache wipers (Rookery, Side Boss, Spectra, RoughCut, Stick) only delete their own caches; HARP's missing songs panel; Chess in private mode; solo Code Breaker; Upcard's false "newest"; Pocket Shark and Daycare mid-game reloads; RoughCut precaches ffmpeg-audio.js; LiftSafe requires a name; Five Letters landscape and toasts; Jigsaw keeps pieces on rotate; Hearts/Spades/Euchre double tap; Rummy and Tonk go out on discard; Tonk rules in landscape; Go Fish has a computer player; Spectra's storage banner closes; Stick's Today card 3; Coloring Book keeps work; Haunt Inc landscape.
+- Version badges: 62 now tap to check (was 0). Every site app except Weather, Camera, The Watch and the two hubs runs the v1 block, and every site service worker passes ?vc= straight to the network.
+- Em dashes gone from Brew Deck, Rookery, Star Stuff, the 24 public shelf games and Two Cans shelf; Home and Rules pills 44px; Side Boss restore link 44px.
+- Home card statuses now match LiftSafe, Upcard, Field Journal, RoughCut, Gather (six themes), Two Cans. Build Log is current through Dec 31.
+- Also fixed: Sudoku landscape and storage-blocked Daily; Knight School landscape sheet and storage-blocked checkmarks; Brick Breaker and Bloom keep their state on rotate; SHARP timers and Listen cancel; Blackjack double pay and mid-hand Cash out; Shut the Box landscape footer; Snakes overshoot rules text.
+- Still open from Dec 1: the Fix items above marked with the same files (Spectra Google Fonts, Creature Maker Google Fonts, shelf prompt only on sw.js changes, drifted copies, chess "Computer" for Black, grammar lines, Puff control bar, Marble Helpers landscape, Astro Merge hint, Bloodstream coach pill, shelf Nazca Shelf button, Measure Up overlaps, small badges).
 
 ## Could not test
-- site shelf.html and the family shelf index (gameshelf/index.html): random tapping froze the test browser on three tries each (once with navigation blocked), so no tap report. No crash was logged and reviewers found no infinite loop in the code; on a machine with no GPU the nonstop animation is the likely cause. Both pages were reviewed from source and the load screenshot. Worth a quick look on a real phone.
-- RoughCut: the test browser has no AAC encoder, so every run stopped at "This browser can't run RoughCut". The editor was reviewed from source only.
-- Pocket Shark iPad run: inconclusive at 6.3 seconds per tap (no GPU). Phone and storage-blocked runs counted.
-- Landscape inside Hearts, Poker, Old Maid, Build Log and Marble Arcade: the tester had tapped Home first, so those landscape shots show another page.
-- Jigsaw puzzle play (both copies): the tester cannot feed it a photo; play logic was read from source.
-- Sound, camera, mic and GPU: none on the test machine.
-- Not on a home screen tile, so not tested: site/measureup, hiddenboard, camera.html, elly, field-journal-mot, the app/ pages, All Thumbs chapter pages (links checked only), and the roughly 65 Game Shelf games without a version badge.
-- Game Shelf pages were tested with all outside network blocked, so Firebase sync could not be exercised (on purpose).
+- Tester froze partway on this machine (idle browser, no error, no loop found in the code; reviewers re-ran the same taps by hand with no hang): Civic Compass and All Thumbs first runs, Brief, site shelf, site home (both retries), cards hub, War and Hearts storage-blocked runs, Game Shelf index, Coloring Book, Creature Home, Creature Lab, Dollhouse, Five Letters, Marble Helpers, Oops Lab, Puff, RPS, Thumb Stack. Those sessions were covered by code reads and short direct Playwright checks instead.
+- No GPU, so tap tests inconclusive: Pocket Shark (phone 5.0 s per tap, iPad 29.8; storage-blocked run did not finish), The Department (5.1 and 10.7), The Watch (8 to 10). Reviewed from code and screenshots.
+- RoughCut editor: the test browser has no AAC encoder, so the editor was reviewed from code only.
+- Jigsaw puzzle play and LiftSafe course: the tester cannot load a photo or type a name; reviewers drove both by script.
+- Breaks 3 to 8 are from code reads, not a live run with the shelf worker installed; the sw.js behaviour behind 5 to 8 was checked line by line.
+- Sound, camera, mic and GPU: none on the test machine. Game Shelf pages ran with all outside network blocked, so Firebase sync was not exercised (on purpose).
+- Not on a home tile, so not tested: site measureup/, hiddenboard/, elly/, field-journal-mot/, lab/ pieces other than Bloom, the app/ pages, All Thumbs chapter pages (badges and links checked only), the Game Shelf's Arcade proof page, and roughly 55 Game Shelf games with no version badge.
 
 # Per-app reviews
 
-<!-- home -->
 ## Home break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+Note: the tap test hung twice and a first run stopped when a random tap opened a trailer full screen (phone-2-after.png shows the RoughCut trailer in full screen). Only phone-1 and phone-2 exist, no report.json. Findings come from reading index.html plus those shots.
 
 ### Breaks (a real person gets stuck or loses something)
-- Software Update always says "This phone is up to date." It is fixed HTML and no code ever replaces it or fetches the live page, so it would still say this when a newer build is live (contract 4c item f, rated Break). Where: index.html:721 (only other mention is the CSS at :217). Fix: on opening the update page, fetch `index.html?vc=`+Date.now() with cache:'no-store', read the footer or #verNum2 version from the live copy, compare as numbers, then show "You have the latest (v8.00 · Nov 30)", "New version vX is ready" with a Refresh button, or "Can't check right now" on failure.
+None found.
 
 ### Fix (real defect, not blocking)
-- Version badges do not check for updates. Tapping #verNum or #verNum2 only counts toward the 7-tap Developer mode gag ("3 steps from Developer mode"). #updBadge opens the update page, which has the fixed line above. Where: index.html:976-982. Fix: keep the gag on #verNum (About) and make #verNum2 (Software Update) run the live check.
-- The app card sheet footer says "nothing leaves your device", but every page view and card open is counted by GoatCounter (gc.zgo.at script, motbuchanan.goatcounter.com endpoint). The Privacy page is honest about it; the footer is not. Where: index.html:650 (footer), :465 (script), :1084 and :1088 (card and share events). Fix: change the footer to something like "runs in your browser · no ads, no cookies · anonymous visit counts".
-- APPINFO status out of date for LiftSafe: card says "v3.0.5, complete", app badge is v3.1.0 · Nov 3. Where: index.html:1011 (liftsafe.html entry) vs liftsafe.html badge. Fix: set status to "v3.1.0, complete".
-- APPINFO status out of date for Upcard: card says "v0.7.1, complete", app badge is v0.7.2 · Nov 28 (the home changelog at :989 even mentions v0.7.2). Where: index.html:1011 (upcard.html entry) vs upcard.html badge. Fix: set status to "v0.7.2, complete".
+- Reframe card says a version the app does not have. APPINFO status is "v1.8.4, eight packs"; the app's badge, meta build and VC_CFG all say v1.8.3 · Dec 4, and no v1.8.4 file exists anywhere. Where: index.html:1006 (reframe/ entry) vs reframe/index.html:5. Fix: set the status to "v1.8.3, eight packs", or upload the v1.8.4 build if it exists.
+- 13 of 32 cards still have no version in their status, so they cannot be checked against the badge: Civic Compass (CC 1.4.4), Knight School (v1.2.6), All Thumbs (v1.31.3), Pigment (v1.5.5), Star Stuff (v6.1.6), Production Triangle (v10.2.3), Brick Breaker (v1.3.2), Sudoku (v2.4.2), Game Shelf (v0.4.2), Jigsaw (v1.2.3), Five Letters (v1.2.4), Build Log (v1.26), Bloom (v1.2.1). Where: index.html:1006. Fix: put the badge number at the front of each status, like the other 19 cards.
 
 ### Improve (polish or feel)
-- If the share sheet and clipboard are both unavailable, "Share it" goes to app/<slug> and leaves the phone, losing your spot. Where: index.html:1091. Fix: show the link in a small box to copy, and don't navigate away.
-- APPINFO has a "Build Log" entry (buildlog.html) but there is no tile for it and no app/build-log.html share page. Nothing visible breaks today, but if a tile is ever added its Share link will 404. Where: index.html:1011.
+- APPINFO still has a Build Log entry with no tile and no app/build-log.html share page. Nothing breaks today; a tile added later would get a 404 Share link. Where: index.html:1006.
+- The Two Cans card says v0.22 (matches the site copy), but the Game Shelf copy is v0.23 · Dec 29, so the two copies have drifted again.
+- A tall trailer opens straight into full screen on Play (index.html:1044). That is on purpose, but the card has no hint that it will go full screen.
 
 ### Not a problem (checked and cleared, one line each)
-- Four version places match: footer tagline v8.00 · Nov 30 (:617), #updBadge v8.00 (:672), #verNum 8.00 (:714), #verNum2 v8.00 (:720). Last month's 7.52 vs 7.51 split is fixed.
-- The extra "v7.99" and "v0.7.2" the tester picked up are changelog lines (:989), not badges.
-- Console error and failed request (404 /app/all-thumbs during "Share it"): the share link has no .html, which the test server does not resolve but GitHub Pages does; app/all-thumbs.html exists. All 30 grid apps with a card have a matching app/ page.
-- Fit check: 0 problems across 55 site pages.
-- Storage: localStorage is wrapped in try/catch with an in-memory fallback (:816, :847-848); the no-storage run loaded and worked with no errors.
-- No em dashes in the page. No Google Fonts link. No horizontal overflow on phone, iPad or landscape. No tiny tap targets.
-- No sound on its own: card videos are muted autoplay previews.
-- Pull-to-refresh reload (:1336) only happens when the user pulls; no service worker on the home page.
-- Spot-checked APPINFO status against each app's own badge, all match: Rookery v1.14, Pocket Shark v1.3.4, Side Boss v0.8, Gather v0.8.1, The Keep v0.56.2, Nazca v0.20, Light Scout v0.7.3, Two Cans v0.17, Paper Wing v0.3, Reframe v1.8, SHARP and HARP v0.3.1, Brewdeck 6.1, Field Journal v5.4.
+- Four version places match: footer v8.33 · Dec 31 (:614), #updBadge v8.33 (:670), About 8.33 (:712), Software Update v8.33 (:718); meta build (:5) and VC_CFG (:1599) say v8.33 · Dec 31.
+- Settings > Software Update now runs a real check: runUpdCheck (:844-851) fetches the live page through VC.live (?vc=, no-store), compares numbers, offers "Update now", and says "Can't check right now" on failure. Last month's fixed "up to date" line is gone.
+- The version block (:1600 on) is byte-for-byte the reference block; its regex reads v8.33 · Dec 31, the same as the footer.
+- 19 cards with a version in the status all match their app badge (Weather v0.9, Field Journal v5.6, Light Scout, Rookery, Pocket Shark, Brew Deck, RoughCut v0.50, Side Boss, Gather, The Keep v0.56.3, LiftSafe, SHARP, HARP, Nazca, Upcard, Spectra v2.4, Two Cans, Paper Wing).
+- Privacy wording: the card footer now says "your app data stays on your device" (:648), which is true. Settings > Privacy (:761) names GoatCounter, what it counts and that The Brief text is never sent.
+- Flip button: links to department/ (exists, with department.js and three.min.js), 46x62 px, plain link with scripts off, falls back to the page itself if the frame has not loaded in 15 s, and will not steal the screen if a card or app was opened while loading (:1155-1235).
+- Fullscreen: only the trailer Play button asks for it, after a tap; the test tool got stuck there, a phone user exits with the system control.
+- Every tile has a card or opens directly (camera.html is the dock camera, handled at :1020). All 31 named cards have an app/ share page.
+- No service worker on the home page; pull-to-refresh reload (:1339) only on a user pull.
+- Storage wrapped with a memory fallback; no em dashes; fonts from fonts/fonts.css.
 
 ### Version check
-Badge taps to check: no (#verNum and #verNum2 taps count toward the Developer mode gag; #updBadge opens a page with a fixed "up to date" line) / Checks on its own: none / Tells user how: none
+Software Update and its big number tap to check: yes. The About number keeps the 7-tap Developer gag. Checks on its own 4 s after opening and on return (10 min gap); tells the user with the shared prompt and an Update button.
 
 ### External hosts
-- gc.zgo.at (GoatCounter count.js) plus motbuchanan.goatcounter.com (the counts): anonymous visit and event counts (:465). Disclosed on the Privacy page, but the card footer says nothing leaves your device.
-- motbuchanan.github.io: Field Journal, RoughCut and Spectra open from that host inside a frame (:505, :527, :528), and their icons and sizes load from there.
-- github.com: only through the "See the code" and GitHub links the user taps.
+- gc.zgo.at and motbuchanan.goatcounter.com (anonymous counts, disclosed in Settings > Privacy).
+- motbuchanan.github.io for Field Journal, RoughCut and Spectra frames and icons.
+- github.com only through links the user taps.
 
-<!-- lightscout -->
+### Since last month
+- Fixed: Software Update fixed "up to date" line (now a real check).
+- Fixed: #verNum2 now runs the check instead of the Developer gag.
+- Fixed: footer "nothing leaves your device" wording.
+- Fixed: LiftSafe and Upcard card versions (now v3.1.4 and v0.7.4, both match).
+- Still open: Build Log entry with no tile or share page.
+- Still open: cards with no version in the status (Civic Compass, Sudoku, Brick Breaker, shelf and more).
+- New: Reframe card ahead of the app (v1.8.4 vs v1.8.3).
+
+## Weather break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+None found. No crashes, console errors, missing files or sideways scroll in any run. iPad ran at 3.7 s per tap (no GPU), under the 5 s line, so the tap test counts.
+
+### Fix (real defect, not blocking)
+- Tapping the badge compares builds as text, not numbers. Any difference, including an older copy from a stale server edge, says "Newer build found" and reloads. The launch check has the same test.
+  Where: weather.html:2523 and 2534
+  Fix: split both builds into numbers and act only when the live one is higher (copy newer() from the Version check v1 block).
+- When the badge finds a newer build it reloads by itself 700 ms later. There is no "New version vY is ready" message with an Update button, and it never calls registration.update() or waits for the worker to swap. Nothing is lost (place and unit are saved), but it breaks the contract.
+  Where: weather.html:2520 to 2526
+  Fix: swap the custom checker for the Version check v1 block with VC_CFG={v:BUILD,badge:"#mbVer"}, or show the message with an Update button and only reload when it is tapped.
+- If the page fetch works but the build line is missing (a captive portal or error page answering with 200), it says "You have the newest version." That is a false "latest".
+  Where: weather.html:2508 and 2524
+  Fix: treat a missing build as a failed check and show "Can't check right now".
+- The check fetches location.pathname with no ?vc= cache breaker, so a cached copy at the server edge can answer.
+  Where: weather.html:2512
+  Fix: fetch location.pathname + "?vc=" + Date.now() with cache:"no-store". The worker already passes any non-listed URL straight to the network.
+- It checks on its own only once at launch. Coming back to the app (visibilitychange) and a long open session never check again.
+  Where: weather.html:2528 (bustStaleCopy only), 2549 (onVisibilityChange has no check)
+  Fix: a quiet check a few seconds after opening and on return to the front that shows the Update message when newer, as the v1 block does.
+
+### Improve (polish or feel)
+- The check has no timeout. On a stalled connection the "Checking" toast fades after 2.6 s and nothing follows. Add an 8 s abort and say "Can't check right now". weather.html:2512
+- The launch reload fires whenever its fetch returns, which on a slow line can be after the user has started dragging the sky. Skip it if the fetch takes longer than a couple of seconds. weather.html:2533
+
+### Not a problem (checked and cleared, one line each)
+- Version agrees: meta build v0.9 · Dec 27 2026, badge v0.9 · Dec 27, worker cache weather-v0.9, home APPINFO "v0.9, installable".
+- Badge is 107x32 with an invisible ::after that brings the tap area to 48 px tall (line 191).
+- Worker deletes only weather- caches and lets the version check and forecast calls go to the network untouched.
+- localStorage read and write are in try/catch with an in-memory copy (lines 1029 to 1044); the launch-loop guard also works with storage blocked (?v= check, line 2531).
+- Offline tap says "Could not check. No connection.", never a false latest.
+- Fonts from the site's fonts/ folder. No em dashes. No sound code.
+- "Could not reach the weather service" in the screenshots is the blocked hosts on the test machine.
+- Portrait and landscape screenshots: nothing cut off, badge clear of controls.
+
+### Version check
+Badge taps to check: partial (checks, but text compare, no Update button, reloads itself) / Checks on its own: once at launch, silent one-time reload / Tells user how: toast then automatic reload.
+
+### External hosts
+- api.open-meteo.com (forecast) and api.weather.gov (US alerts, town names): on open, for the saved place or Akron.
+- geocoding-api.open-meteo.com: only when the user searches a place.
+- All three are disclosed in the app's fine print and in the home page Settings > Privacy. Location is only read on tap and rounded first.
+
+### Since last month
+New app, no entry in the Dec 1 report.
+
 ## Light Scout break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
-None found. No crashes, no console errors, no sideways scroll in any run. Fit check: 0 problems.
+None found. No crashes, console errors, missing files or sideways scroll. Fit check 0 problems.
 
 ### Fix (real defect, not blocking)
-- Tapping the version badge only toasts "v0.7.3 loaded". It never checks for a newer version (4c a/b/d).
-  Where: lightscout/index.html:1681
-  Fix: on tap show "Checking...", fetch location.pathname + '?vc=' + Date.now() with cache:'no-store', read meta name="build", compare by number, then show "You have the latest (v0.7.3 · Nov 8)", "New version vY is ready" with an Update button, or "Can't check right now" on failure.
-- The launch check compares builds with string inequality (m[1] !== BUILD), so an older copy served by a stale CDN edge also triggers the silent reload.
-  Where: lightscout/index.html:1701
-  Fix: split on dots and reload only when the live number is higher. Use ?vc= instead of ?cb= to match the house pattern.
+- The launch check still compares builds as text (m[1] !== BUILD) and still uses ?cb=. An older copy from a stale server edge triggers a silent reload onto the older number.
+  Where: lightscout/index.html:1719 to 1724
+  Fix: reload only when the live number is higher (window.VC.newer(m[1], BUILD)) and use ?vc=.
+- VC_CFG has auto:false, so the v1 block never checks on its own, and the app's own check runs only once at launch. Coming back to the app never checks.
+  Where: lightscout/index.html:1731
+  Fix: drop auto:false (let the block check 4 s after opening and on return to the front), or keep the launch reload and add a visibilitychange check that calls VC.check quietly.
 
 ### Improve (polish or feel)
-- The badge is fixed to the bottom right and sits on top of page text on iPad and phone ("sun, 27° up" is covered in the no-storage shot). Give the page bottom padding equal to the badge height. lightscout/index.html:47
-- Badge is 110x23 px, small for a tap target once it does something. Pad it to at least 44 px tall.
-- Rapid tapping selects the whole page in blue (no-storage-2 screenshot). Add user-select:none on the control bars and time strip.
+- The badge is fixed bottom right and still sits on page content. In landscape it covers the "midnight" label under the time strip; in portrait it sits on the key text. Give the page bottom padding the height of the badge. lightscout/index.html:47
+- Badge tap area is 32 px plus an 8 px ::before, about 40 px. Mot's standard is 44. lightscout/index.html:321
+- Leaflet and OpenStreetMap attribution links are 11 px tall (tiny_tap_targets). They are library credits; padding them would help.
+- The home page Settings > Privacy names only Weather as talking to outside services. Light Scout loads map tiles from OpenStreetMap and Esri on its own. Add a line there.
 
 ### Not a problem (checked and cleared, one line each)
-- Version agrees everywhere: badge v0.7.3 · Nov 8, meta build 0.7.3, home APPINFO status "v0.7.3".
-- No service worker, so no cache name to check and 4c h does not apply.
-- Fonts come from ../fonts/fonts.css; Leaflet is local. No Google Fonts.
-- localStorage is probed and wrapped (lines 693 to 698); storage-blocked run shows a clear banner and keeps working.
-- No em dashes in visible text. Nothing plays sound.
-- "Map pictures did not load" message is the blocked tile hosts on the test machine, not a bug.
-- 4c e: the only reload is a one-time silent reload at launch (lines 1696 to 1706), guarded by sessionStorage so it cannot loop. Spot and settings are saved to storage and the hash is carried over, so nothing is lost. Allowed.
-- gc.zgo.at in the report came from the home page after the test tapped "home", not from Light Scout.
+- Version agrees: meta build 0.7.6 · Dec 9, badge v0.7.6 · Dec 9, VC_CFG, home APPINFO "v0.7.6".
+- Badge tap runs the standard v1 block (identical to brickbreak): online "You have the latest (0.7.6 · Dec 9)", offline "Can't check right now".
+- The regex reads 0.7.6 from meta build, the same number the badge shows.
+- No service worker, so no cache name to check; Update falls back to a reload.
+- localStorage probed and wrapped (lines 705 to 710); storage-blocked run keeps working with a banner.
+- sessionStorage in the launch check sits inside the promise chain, so blocked storage just skips the reload, no loop.
+- Fonts from ../fonts, Leaflet local. No em dashes. No sound.
+- "Left the app" lines are the home link and the attribution links; chrome-error pages are blocked hosts.
+- gc.zgo.at came from the home page after the test tapped home.
 
 ### Version check
-Badge taps to check: no (tap toasts "v0.7.3 loaded") / Checks on its own: on load only, one fetch of its own page with ?cb= and no-store / Tells user how: silent reload at launch, no prompt; never checks again on focus or timer.
+Badge taps to check: yes (v1 block) / Checks on its own: once at launch, fetch with ?cb= and text compare / Tells user how: silent one-time reload at launch; nothing on return to the front.
 
 ### External hosts
-- tile.openstreetmap.org: street map tiles, loaded on its own as soon as the map shows (line 649).
-- server.arcgisonline.com: satellite tiles, loaded on its own when Satellite is on (line 650).
-- nominatim.openstreetmap.org: place search, only when the user taps Find (line 1234). The typed place name is sent.
-- www.openstreetmap.org, leafletjs.com: attribution and "fix the map" links, only on tap.
+- tile.openstreetmap.org: street tiles, on its own when the map shows (line 661).
+- server.arcgisonline.com: satellite tiles, on its own when Satellite is on (line 662).
+- nominatim.openstreetmap.org: place search, only on Find (line 1256). The typed place is sent.
+- www.openstreetmap.org, leafletjs.com: links, only on tap.
 
-<!-- rookery -->
+### Since last month
+- Fixed: badge tap now checks for a newer version (v1 block).
+- Still open: launch check compares as text and uses ?cb=.
+- Still open: badge sits over page content.
+- Partly fixed: badge grew from 23 px to about 40 px tall, still under 44.
+- Not rechecked in screenshots: text selection on rapid taps.
+
 ## Rookery break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
-None found. No crashes, no console errors, no sideways scroll. Fit check: 0 problems.
+None found. No crashes, console errors, missing files or sideways scroll. Fit check 0 problems.
 
 ### Fix (real defect, not blocking)
-- The service worker deletes every cache on motbuchanan.com that is not its own, including other apps' offline copies (Civic Compass, any other app with a worker).
-  Where: rookery/sw.js:19
-  Fix: filter to its own prefix, k.indexOf('rookery-') === 0 && k !== CACHE, the way civic-compass/sw.js:5 does.
-- Tapping the version badge only toasts "Rookery v1.14 · Beauty of Birds tracker · Nov 10 2026". It does not check (4c a).
-  Where: rookery/index.html:896
-  Fix: on tap show "Checking...", call the existing check (window.__rookeryCheckForUpdate) and report "You have the latest (v1.14 · Nov 10)", the update bar, or "Can't check right now" when the fetch fails or the browser is offline.
-- Em dashes in visible text: the page title "Rookery [em dash] Beauty of Birds Tracker" (tab and saved bookmark name), the "not ornaments" section note (line 332, flagged by the test in all runs), and the Mark sold sheet (line 817).
-  Where: rookery/index.html:6, 332, 817
-  Fix: replace with a colon, comma or hyphen.
+- With storage blocked the app says nothing. A collector can check off birds, set doubles and log money, and it all vanishes on close.
+  Where: rookery/index.html:440 to 443 (saveState falls back to mem silently)
+  Fix: when the save throws, show a one-line notice with a Backup button, like Light Scout and Gather do.
 
 ### Improve (polish or feel)
-- With storage blocked the app works but says nothing, so a collector can check off birds and lose them on close. Show a one-line notice when saveState falls back to memory (line 429), like Light Scout does.
-- With storage blocked the welcome guide never shows, because the guard at line 1009 throws and the catch skips it. Show it when storage is unavailable.
-- Badge is 88x18 px and the eBay/sold links are 14 px tall. Pad to at least 44 px tall.
-- Rapid tapping selects text across the Money tab (no-storage-2). Add user-select:none on cards and buttons.
+- With storage blocked the welcome guide never shows: localStorage.getItem throws inside the try and the catch skips showGuide. rookery/index.html:1021 to 1023. Show the guide when storage is unavailable.
+- Bird name links are 27 px tall and eBay / sold links 27 to 28 px (tiny_tap_targets). rookery/index.html:168. Pad to 44 px.
+- Badge is 95x32, under 44 px. rookery/index.html:168
 
 ### Not a problem (checked and cleared, one line each)
-- Version agrees: badge v1.14 · Nov 10, SW cache rookery-v1.14, home APPINFO "v1.14, installable".
-- Confirmed Nov 13 note: checks 2.5 s after load, on return to the front (15 s throttle), when the connection comes back, and every 30 minutes (lines 964 to 968), compares numbers properly (newer(), line 935), and shows the update bar.
-- 4c e: only reloads when the user taps Update (line 959). State is saved on every change (saveState, line 427), so nothing is lost.
-- 4c c: Update calls registration.update() then reloads; the worker skipWaiting()s on install and pages are network-first with no-store, so the reload lands on the new build.
-- 4c h: the check fetches './', which the worker sends to network first with no-store (sw.js:32 to 44); cache is only used offline. A ?vc= URL would take the same path. Passes.
-- localStorage reads and writes are in try/catch with an in-memory fallback.
-- No Google Fonts, no external scripts. Nothing plays sound.
-- The "opened a new tab" lines are the bird name, eBay and sold links (target=_blank), expected.
+- Version agrees: meta build v1.15.3 · Dec 9, badge, VC_CFG, worker cache rookery-v1.15.3, home APPINFO "v1.15.3, installable".
+- Badge tap runs the standard v1 block: online "You have the latest (v1.15.3 · Dec 9)", offline "Can't check right now".
+- Both readers agree: the block reads meta build, the app's own check reads the badge text; same number.
+- Own check (auto:false on the block): 2.5 s after load, on return to front (15 s throttle), on reconnect, every 30 min; compares numbers; shows the update bar; reload only on tap (lines 941 to 982).
+- Update: worker skipWaiting()s on install and answers SKIP_WAITING; pages are network-first with no-store, so the reload lands the new build. State is saved on every change.
+- Worker now deletes only rookery- caches (sw.js:20) and lets ?vc= go to the network (sw.js:31).
+- No em dashes in visible text (title now uses a colon). No Google Fonts, no sound.
+- New-tab lines are the Google and eBay links, expected.
 
 ### Version check
-Badge taps to check: no (tap shows an info toast) / Checks on its own: on load +2.5 s, on return to front, on reconnect, every 30 min, plus registration.update() / Tells user how: update bar with "Rookery vX is ready. Tap to update" button.
+Badge taps to check: yes (v1 block) / Checks on its own: 2.5 s after load, on return to front, on reconnect, every 30 min / Tells user how: update bar with "Rookery vX is ready. Tap to update".
 
 ### External hosts
-Nothing is contacted on its own. Only on tap:
-- www.google.com: bird name lookup link (line 513).
-- www.ebay.com: eBay and sold-listing search links (lines 519, 524).
+Nothing on its own. Only on tap: www.google.com (bird lookup), www.ebay.com (for sale and sold searches).
 
-<!-- civic-compass -->
+### Since last month
+- Fixed: worker no longer deletes other apps' caches.
+- Fixed: badge tap now checks for a newer version.
+- Fixed: em dashes in the title and notes are gone.
+- Still open: no notice when storage is blocked (moved up to Fix, data loss is silent).
+- Still open: welcome guide skipped with storage blocked.
+- Partly fixed: tap targets grew (badge 18 to 32 px, links 14 to 27 px), still under 44.
+
 ## Civic Compass break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+Runs finished (158, 52 and 37 steps) with no crashes, console errors or failed requests. The freeze noted on the machine did not stop these sessions from reporting.
 
 ### Breaks (a real person gets stuck or loses something)
-None found. No crashes, no console errors, no sideways scroll. Fit check: 0 problems.
+None found.
 
 ### Fix (real defect, not blocking)
-- Badge shows "CC 1.4" with no date (Mot's rule: number AND date). The test could not even read it as a version.
-  Where: civic-compass/index.html:2235 (strips the date from the meta build)
-  Fix: show "CC 1.4 · Nov 3" instead of only the part before the first dot.
-- Tapping the badge only toasts "Civic Compass CC 1.4 · Nov 3 2026". It does not check (4c a).
-  Where: civic-compass/index.html:777
-  Fix: on tap show "Checking...", run checkForUpdate with a callback, and report "You have the latest", the Refresh prompt, or "Can't check right now" on failure.
-- The update check compares the whole build string with !== (4c b), so any text change in the meta (date fix, typo) prompts, and an older live copy also prompts.
-  Where: civic-compass/index.html:2216
-  Fix: pull the number after "CC " and prompt only when the live number is higher.
-- The service worker stores every GET it sees, including each update check URL (index.html?_=timestamp). With a check every 5 minutes and on every return, the cache grows without limit.
-  Where: civic-compass/sw.js:11
-  Fix: skip caching when the URL has a query string (or strip it), and only put same-origin, res.ok responses. Let ?vc= / ?_= requests go to network with no cache write.
-- Home screen APPINFO status for this app is "Installable, works offline" with no version, so it cannot agree with the badge.
-  Where: index.html APPINFO "civic-compass/" entry
-  Fix: make it "CC 1.4, installable, works offline".
+- Home screen card still has no version: APPINFO status is "Installable, works offline" while the app is CC 1.4.4 · Dec 8. Where: index.html:1006 (civic-compass/ entry). Fix: "CC 1.4.4, installable, works offline".
+- Election Day card's calendar button is 30x30 px (report.json tiny_tap_targets). Where: civic-compass/index.html:860 (padding:4px on the .editpen button). Fix: min-width and min-height 44px.
+- The version badge is 122x32 px, under Mot's 44. Fix: min-height:44px on .mb-ver.
 
 ### Improve (polish or feel)
-- The fixed badge sits over the Election Day card's calendar button on phone (phone-2 screenshot). Move it above the tab bar gap or give the list bottom padding. index.html:319
-- The Refresh prompt shares the single #toast element (line 1606), so any other toast within the 60 s replaces it and the prompt is lost until the next check.
-- The worker caches nothing at install, so "works offline" only holds after a second visit. Precache ./ and index.html in install.
-- Badge 58x23 px, Dismiss 23x20 px, calendar 30x30 px: pad to 44 px.
-- Source comment still says CC 1.3 (line 538); harmless but confusing.
+- The app's own auto check (index.html:2216-2233) reloads with a plain location.reload() from a 60 s toast. It works because the worker is network-first, but it skips the contract's registration.update, skipWaiting and "close and reopen" note. Consider calling VC.update(latest) from the Refresh button instead.
+- The worker caches nothing at install, so "works offline" only holds from the second visit. Precache ./ in the install step. Where: sw.js:2.
+- The worker stores any GET response, including 404s. Where: sw.js:13. Fix: only put when r.ok.
+- The Refresh prompt shares the single #toast, so any other toast in the next 60 s replaces it (index.html:1613).
+- Source comment still says CC 1.3 · Nov 3 (index.html:545).
 
 ### Not a problem (checked and cleared, one line each)
-- Confirmed Nov 13 note: toast "Updated info is ready" with a Refresh button, 3 s after load, on every return to front, and every 5 minutes (lines 2223 to 2226).
-- 4c e: reload only on Refresh tap; check is skipped while a canvass session is running (line 2217). Entries are saved as they are made.
-- 4c h: the worker is network-first for everything, so the ?_= check reaches the network; cache is only the offline fallback.
-- SW deletes only civic-compass-* caches and its name civic-compass-cc1.4 matches the badge.
-- Storage wrapped with an in-memory fallback (lines 545 to 550); storage-blocked run works.
-- Fonts from ../fonts/fonts.css. No em dashes. Nothing plays sound. The confirm and name prompts are user-triggered.
-- gc.zgo.at came from the home page after the test tapped "home".
+- The service worker does let ?vc= through: sw.js:10 returns early for vc, nc, cb, check, upd and _ query strings, so checks always go to the network and are never stored.
+- sw cache name civic-compass-cc1.4.4 matches the badge; activate deletes only civic-compass-* caches.
+- Badge shows number and date (CC 1.4.4 · Dec 8). Version block regex reads CC 1.4.4 · Dec 8 2026, same number.
+- vcheck: tap online "You have the latest (CC 1.4.4 · Dec 8 2026)", offline "Can't check right now".
+- Own check compares numbers through VC.newer now, skips while a canvass session is running, and only reloads on a tap.
+- Storage wrapped with an in-memory fallback; storage-blocked run clean.
+- Key dates roll forward: Election Day Tue Nov 2 2027 showing 305 days.
+- No em dashes, fonts from ../fonts/fonts.css, no sound.
 
 ### Version check
-Badge taps to check: no (tap toasts the build string) / Checks on its own: 3 s after load, on return to front, every 5 min / Tells user how: toast with Refresh button (60 s).
+Badge taps to check: yes (shared block). Checks on its own 3 s after opening, on return to the front and every 5 min (own checker, number compare); tells the user with a toast and Refresh button.
 
 ### External hosts
-None are contacted on their own (the no-storage run made zero outside requests). All are plain links opened only when the user taps them: www.akronohio.gov, www.cityofcf.com, www.stowohio.gov, co.summitoh.net, council.summitoh.net, vote.summitoh.net, governor.ohio.gov, ohiosenate.gov, ohiohouse.gov, www.husted.senate.gov, www.moreno.senate.gov, sykes.house.gov (Reps "Website", lines 586 to 626), voterlookup.ohiosos.gov (voting plan, line 1647), www.voteohio.gov and motbuchanan.com (About, lines 2155 to 2157).
+None on their own. gc.zgo.at in the phone run came from the home page after the tester tapped "home". Government sites (akronohio.gov, summitoh.net, ohiosos.gov and others) open only when the user taps a link.
 
-<!-- pocketshark -->
+### Since last month
+- Fixed: badge shows a date.
+- Fixed: badge taps to check (was a toast).
+- Fixed: number compare instead of string compare.
+- Fixed: worker no longer stores every check URL (?_= and ?vc= pass straight through).
+- Still open: home card status has no version.
+- Still open: calendar button and badge under 44 px.
+- Still open: nothing precached at install; Refresh prompt shares the toast; CC 1.3 comment.
+
 ## Pocket Shark break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
-Note: the iPad tap run was inconclusive (6.3 s per tap on a machine with no GPU; the load screenshot timed out). Phone (3.6 s/tap) and no-storage (3.6 s/tap) runs counted. For the iPad I relied on reading the code and the after-tap screenshot, which looks right. No crashes, console errors, missing files or sideways scroll in any run.
+Test note: the phone run was 5.0 s per tap (borderline, 14 steps, no crashes or console errors). The iPad run was 29.8 s per tap, so that tap test is INCONCLUSIVE (no GPU). The storage-blocked run never finished (timed out at 300 s with no report). For iPad and storage blocked I read the code instead.
 
 ### Breaks (a real person gets stuck or loses something)
 None found.
 
 ### Fix (real defect, not blocking)
-- Tapping the version badge only shows "v1.3.4 loaded". It never checks for a newer version (4a fails). Where: index.html:3410. Fix: on tap, show "Checking...", fetch location.pathname+'?vc='+Date.now() with cache:'no-store', read meta name="build", compare the numbers, then show "You have the latest (v1.3.4 · Oct 25)", "New version vY is ready" with an Update button, or "Can't check right now".
-- Every launch's version check adds a full copy of the 0.95 MB page to the offline cache. The ?cb= fetch is not an HTML navigation, so sw.js handles it as an asset, misses the cache, and then stores the response under its one-time URL. Copies keep piling up until the next version bump. Where: index.html:3565, sw.js:22-35. Fix: in sw.js, when url.searchParams has cb or vc, use e.respondWith(fetch(req,{cache:'no-store'})) and never cache it. This also meets 4h.
-- The launch reload is not limited to launch. The stale-cache guard calls location.replace() whenever the 0.95 MB fetch finishes. On a slow connection that can be after the player has racked a game, and games in progress are not saved (only cfg, story, career and seenIntro are). It also compares with !== rather than by number. Where: index.html:3562-3573. Fix: reload only while G.phase==='menu' and only when the live number is higher. Otherwise show the Update prompt.
-- The fixed version badge sits on top of the right end of the "Install Pocket Shark" button in phone portrait. In landscape it covers Ruth Castellanos's card. Seen in phone-1-load, phone-3-landscape and no-storage screenshots. Where: index.html:161 (.mb-ver position:fixed bottom-right). Fix: give the menu panel bottom padding of about 56px, or put the badge in the menu flow under the Settings/About row.
+- The update prompt can show up in the middle of a rack, and tapping Update throws the game away. The automatic check runs 4 s after opening and every time the app comes back to the front, whatever G.phase is. VC_CFG has no save hook, and games in progress are never saved (only cfg, story, career and seenIntro are). Where: index.html:4420 (VC_CFG), :4459-4471 (update), :4496-4497 (auto). Fix: while G.phase is not 'menu', hold the prompt until the player is back on the menu. Or add `save:` to VC_CFG and word the prompt "Update after this rack".
 
 ### Improve (polish or feel)
-- No check on return to the front or a few seconds after opening (4g). Add a check on visibilitychange that prompts only when the live version is newer.
-- about.html's changelog stops at v1.3.3, and its badge says "updated Oct 24, 2026" while the app is v1.3.4 · Oct 25 (about.html:99, 161). Add the v1.3.4 line.
+- In phone landscape the version badge still sits on the right end of Ruth Castellanos's card (phone-3-landscape). The Dec 8 fix only moves it in portrait. Where: index.html:161 and :334. Fix: apply the top placement in landscape too, or pad the menu's bottom edge.
+- The badge is 110x32 px (the ::before extension takes the tap area to about 40 px), under Mot's 44 px rule. Where: index.html:161, :334. Fix: min-height:44px.
+- about.html's changelog still stops at v1.3.3 and says "updated Oct 24, 2026", while the app is v1.3.8 · Dec 9. Where: about.html:99, :161. Fix: add the v1.3.4 to v1.3.8 lines and bump the date.
+- sw.js has the version-check bypass twice (lines 21 and 25). It does no harm, but delete one.
 
 ### Not a problem (checked and cleared, one line each)
-- Last month's sw.js offline list was missing four portraits. Fixed: all 10 faces (dot, benny, mari, hank, ruth, silas, charlie, dontae, yuki, vince) and all 6 rooms are now listed (sw.js:4-6).
-- Last month's em dashes in about.html are fixed: 0 em dash characters in about.html or index.html.
-- Version agrees everywhere: badge, meta build, BUILD const, SW cache pocketshark-v1.3.4, and APPINFO status "v1.3.4, installable".
-- Storage: the store wrapper uses try/catch with an in-memory fallback (index.html:1406-1407). The no-storage run played normally, and the sessionStorage use in the guard fails quietly.
-- The service worker deletes only pocketshark-* caches other than its own.
-- Sound: AudioContext is created only after a shot is played (index.html:1690). Nothing plays on its own.
-- Fonts come from ../fonts/fonts.css. No Google Fonts.
-- Fit check: site.txt reports 0 problems across 55 pages. Nothing listed for this page.
-- Tap targets: none flagged as too small on phone.
+- Launch reload is now safe: it runs only from the menu, only within 6 s of opening, only onto a higher number, once per version (index.html:3583).
+- The tap check passed the harness online ("You have the latest (v1.3.8 · Dec 9)") and offline ("Can't check right now").
+- The regex reads meta build "v1.3.8 · Dec 9", which matches the badge, VC_CFG, the SW cache name pocketshark-v1.3.8 and APPINFO "v1.3.8, installable".
+- The service worker lets ?vc= and ?cb= go straight to the network and deletes only old pocketshark-* caches.
+- Storage: the store wrapper keeps an in-memory copy (index.html:1418-1419). The sessionStorage call in the launch guard sits inside try.
+- Sound: the AudioContext is created only after a shot. Nothing plays on its own.
+- Fonts come from ../fonts/. 0 em dashes in index.html, about.html and sw.js.
+- In phone portrait the badge now sits at the top right, clear of the Install button (phone-1-load).
 
 ### Version check
-Badge taps to check: no (a tap toasts "v1.3.4 loaded") / Checks on its own: on load only (stale-cache fetch of ?cb=, string compare) / Tells user how: silent reload (location.replace, once per version per session). Nov 13 note confirmed, but the reload can land mid-game.
+Badge taps to check: yes (Version check v1) / Checks on its own: at launch, 4 s after opening and on return to the front / Tells user how: prompt with an Update button, plus a guarded one-time silent reload at launch.
 
 ### External hosts
-None contacted. motbuchanan.com appears only in og/twitter meta tags in about.html, and a three.js docs URL appears only inside a console warning string. Shark Eyes uses the camera on the device only.
+None contacted in any run. motbuchanan.com appears only in the about.html meta tags.
 
-<!-- brewdeck -->
+### Since last month
+- Fixed: the badge now taps to check (v1 block, index.html:4420).
+- Fixed: the launch check can no longer reload mid-game, and it compares numbers (index.html:3579-3586).
+- Fixed: check URLs are no longer cached by the SW (sw.js:21, 25).
+- Fixed: checks on return to the front.
+- Fixed: the badge no longer covers the Install button in portrait.
+- Still open: the badge covers a player card in landscape.
+- Still open: the about.html changelog and date.
+
 ## The Brew Deck break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
-None found. No crashes, console errors, missing files or overflow in any run; storage-blocked run still navigates and plays.
+None found. No crashes, console errors, missing files or overflow. Abandon run asks first.
 
 ### Fix (real defect, not blocking)
-- Em dashes all over visible text. The safety article title reads "Brewing Safety [em dash] Real Risks" and the random-tap run caught 5 in one screen. The file has 235 literal em dashes plus 77 written as [em dash].
-  Where: brewdeck/index.html:3548 (title), the Academy and help bodies around 4630-4645, and many others.
-  Fix: replace every em dash in user-facing strings with a comma, colon or period (a scripted find-and-replace on both forms, then reread the safety text).
-- Version badge tap only shows a toast "The Brew Deck v6.1 · OCT 24 2026". No live check, no update path (4c fails).
-  Where: brewdeck/index.html:1263 (onclick) and 2460-2466 (showVersionToast).
-  Fix: replace showVersionToast with the standard check: fetch location.pathname+'?vc='+Date.now() with cache:'no-store', read APP_VERSION from the live copy, compare numerically, show Checking / latest / Update button / Can't check right now.
-- The in-app help promises "Tap the version badge ... to confirm which build you are running", which is all it does; once 4c is added, update that line.
-  Where: brewdeck/index.html:4639.
-- Service worker answers every same-origin GET cache-first and stores the result. Once a ?vc= check exists, every check URL would be saved into the cache (a new entry per tap), and the check is not explicitly network-only (4h).
-  Where: brewdeck/sw.js:60-75.
-  Fix: at the top of the fetch handler, `if (url.searchParams.has('vc')) { e.respondWith(fetch(e.request,{cache:'no-store'})); return; }`.
-- "SKIP INTRO" on the welcome card is a 74x17px tap target.
-  Where: onboarding card built at brewdeck/index.html:2943.
-  Fix: give the skip button min-height:44px and padding 12px 20px.
+- A brew run in progress is not saved, and the update prompt can pop up mid-run (the block checks 4 s after opening and on return to the front). Tapping Update reloads and the run is gone, with no warning. save() stores XP, runs and batches, but not state.sim, and VC_CFG has no save hook.
+  Where: brewdeck/index.html:2262 to 2264 (save skips sim), 5671 (VC_CFG)
+  Fix: save state.sim in save() and restore it on load, or set VC_CFG.save / wrap Update so it confirms "This ends your brew run" while state.sim.phase is not 'pick'.
 
 ### Improve (polish or feel)
-- The version stamp is a decorative SVG with no visible "tap me" cue; once it checks for updates, a small "Tap to check for updates" caption under it would help.
+- Help text still says "Tap the version badge ... to confirm which build you are running". It now checks for updates; say so. brewdeck/index.html:4652
+- showVersionToast() is dead code now that the stamp runs the check. Delete it. brewdeck/index.html:2473
+- The stamp has no visible "tap to check" cue. A small caption under it would help.
 
 ### Not a problem (checked and cleared, one line each)
-- Fit check: no lines for this page (0 problems across 55 pages).
-- Badge shows number and real date (6.1, OCT 24 2026); APP_VERSION, SW cache brewdeck-v6.1 and home APPINFO "v6.1" all agree.
-- localStorage reads and writes are in try/catch with in-memory state (index.html:2235-2251, 2955-2958).
-- SW deletes only caches not equal to its own name; cache name matches version.
-- Fonts load from ../fonts/fonts.css, no Google Fonts.
-- No audio anywhere; nothing plays on its own.
-- Abandon run asks for confirmation before losing progress.
-- Phone, iPad and landscape screenshots: nothing cut off, no horizontal scroll.
+- Version agrees: meta build v6.2.5 · Dec 9 2026, APP_VERSION 6.2.5, stamp, VC_CFG, worker cache brewdeck-v6.2.5, home APPINFO "v6.2.5, installable".
+- Stamp tap runs the standard v1 block: online "You have the latest (v6.2.5 · Dec 9 2026)", offline "Can't check right now". Stamp is 147x147.
+- Regex reads 6.2.5 from meta build, same as the stamp.
+- Worker lets ?vc= (and cb, nc and others) go to the network unstored, deletes only brewdeck- caches, answers SKIP_WAITING.
+- No em dashes left anywhere in the file (235 last month).
+- "Skip intro" is now min-height 44 px (line 1202).
+- localStorage read and write in try/catch (lines 2248 to 2264). Fonts local, no sound.
+- Phone, iPad, landscape: nothing cut off.
 
 ### Version check
-Badge taps to check: no (tap shows a "v6.1 · OCT 24 2026" toast) / Checks on its own: none (SW install uses skipWaiting, navigations are network-first, so a new build lands on the next online open) / Tells user how: none
+Badge taps to check: yes (v1 block on the stamp) / Checks on its own: 4 s after opening and on return to the front / Tells user how: toast with Update button.
 
 ### External hosts
-None. No external requests in any run; fonts and icons are local.
+None. No external requests in any run.
 
-<!-- sideboss -->
+### Since last month
+- Fixed: em dashes removed.
+- Fixed: stamp tap now checks for a newer version.
+- Fixed: worker no longer caches version-check requests.
+- Fixed: "Skip intro" tap target.
+- Still open: help line about the version badge (now Improve).
+- Still open: no visible tap cue on the stamp.
+
 ## Side Boss break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
-None found. No crashes, console errors, missing files or overflow; backup and restore both ask before replacing data.
+None found. No crashes, console errors, missing files or overflow. Backup restore and Start over both ask first.
 
 ### Fix (real defect, not blocking)
-- Update check compares versions as text, not numbers, and reads a separate file instead of the live page. `j.v!==VER` says "Version X is available" for ANY difference, including an older version.json (if index.html is bumped to 0.9 and version.json is forgotten, every user is offered "Version 0.8 is available"). version.json is a second place to bump that can drift from VER.
-  Where: sideboss/index.html:968-970, sideboss/version.json.
-  Fix: fetch location.pathname+'?vc='+Date.now() with cache:'no-store', pull `var VER="..."` from the text, and only offer an update when parseFloat-style segment compare says live > VER. Then version.json can go.
-- "Update now" (the Refresh button) runs hardRefresh(): it deletes EVERY Cache Storage cache on the origin, then reloads. That wipes the offline copies of every other motbuchanan.com app (Brew Deck, Gather, Reframe, home screen) too. It never calls registration.update(), never tells a waiting worker to skipWaiting, and never waits for controllerchange.
-  Where: sideboss/index.html:955.
-  Fix: `navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).then(...)`; post skipWaiting to r.waiting, reload on controllerchange; if nothing swaps, delete only keys starting with "sideboss-" and reload; say "close the app fully and reopen" as a fallback.
-- No check on its own. An installed copy only learns about updates if the user happens to tap the badge (4g).
-  Where: sideboss/index.html:952-976 (no load or visibilitychange hook).
-  Fix: run the same check quietly ~4 s after load and on visibilitychange to visible; show the card only when live is newer.
-- The service worker caches every version check. version.json?ts=... is a new URL each tap, misses the cache, goes to network (good) but is then stored, so each tap adds a cache entry that is never used (4h partial).
-  Where: sideboss/sw.js:33-40.
-  Fix: before the stale-while-revalidate branch, `if(url.searchParams.has("vc")||url.searchParams.has("ts")){ e.respondWith(fetch(req,{cache:"no-store"})); return; }`.
-- "Restore a backup" link on the title screen is a 115x20px tap target.
-  Where: sideboss/index.html:224.
-  Fix: give .olink padding 12px 16px and min-height 44px.
+- The version badge is a 142x25 px span, far under the 44 px standard, and it is the only way to check by hand.
+  Where: sideboss/index.html:29 (header .ver) and 305
+  Fix: give header .ver min-height:44px with display:inline-flex;align-items:center, or an invisible ::after like weather.html:191.
 
 ### Improve (polish or feel)
-- "You are on the latest version." could name the build ("You have the latest (v0.8 · Sep 29 2026)") to match the contract wording; the card already shows v0.8 and the date above it.
-- Fast repeated taps select page text (blue highlight in the storage-blocked screenshot). Add user-select:none to buttons and headings.
-- Failure text "Update check needs the live site." is honest but "Can't check right now" is the agreed wording.
+- The badge is a span with no role or tabindex (VC_CFG badge:null, so the block does not add them). A keyboard user cannot reach it. Make it a button. sideboss/index.html:305
+- version.json is no longer read but is still shipped and precached (sw.js:3), a second version to forget. Drop it from the folder and the worker list.
+- var BUILD still says "Dec 4 2026" while the build is Dec 9. It is unused; delete it. sideboss/index.html:448
 
 ### Not a problem (checked and cleared, one line each)
-- Fit check: no lines for this page (0 problems across 55 pages).
-- Badge "v0.8 · Sep 29 2026", VER/BUILD_DATE, SW cache sideboss-v0.8, version.json 0.8 / 2026-09-29 and home APPINFO "v0.8" all agree.
-- Failed or slow fetch (2.5 s timeout) never claims up to date; it shows "Update check needs the live site." (4d pass).
-- No reload without the user tapping (Update now, or Start over after a confirm); state is saved on every change (4e pass).
-- localStorage wrapped in try/catch with in-memory S (index.html:510-511, 978, 987).
-- SW deletes only caches not named sideboss-v0.8; no em dashes; no Google Fonts; no sound.
+- Version agrees: meta build v0.8.4 · Dec 9 2026, badge, VER 0.8.4 / 2026-12-09, VC_CFG, worker cache sideboss-v0.8.4, version.json, home APPINFO "v0.8.4, installable".
+- How the badge checks: the page-wide click handler sends #verBadge taps to versionTap() (line 957), which opens the version card, shows "Checking for updates...", calls VC.live() (fetch ?vc= no-store, meta build regex) and compares with VC.newer.
+- Card says "You have the latest (v0.8.4 · Dec 9 2026)", "New version vY is ready." with Update now, or "Can't check right now" offline. Never a false latest.
+- Update now calls VC.update (registration.update, SKIP_WAITING, reload on controllerchange, close-and-reopen note) and no longer wipes other apps' caches (line 968).
+- Checks on its own: VC_CFG has no auto:false, so the block checks 4 s after opening and on return to the front, and shows its Update toast only when newer.
+- Worker lets ?vc= (and ts) go to the network unstored, deletes only sideboss- caches.
+- "Restore a backup" is now 123x44.
+- localStorage wrapped with in-memory S (lines 523, 524). No em dashes, no Google Fonts, no sound.
 
 ### Version check
-Badge taps to check: partial (tap opens a card with "Checking for updates...", then "You are on the latest version." or "Version X is available." with an Update now button; reads version.json with no-store and compares by string inequality; Update now wipes all origin caches and reloads, no registration.update) / Checks on its own: none (SW skipWaiting on install plus no-store network-first page loads a new build on the next online open) / Tells user how: prompt with button, only after a manual tap
+Badge taps to check: yes (own card driven by the v1 block) / Checks on its own: 4 s after opening and on return to the front / Tells user how: toast with Update button.
 
 ### External hosts
-None. Only its own version.json is fetched.
+None. Only its own page is fetched for the version check.
 
-<!-- gather -->
+### Since last month
+- Fixed: compares by number and reads the live page, not version.json.
+- Fixed: Update no longer deletes every cache on the site; uses registration.update and controllerchange.
+- Fixed: checks on its own after opening and on return.
+- Fixed: worker no longer stores version-check requests.
+- Fixed: "Restore a backup" is 44 px tall.
+- Fixed: wording now "You have the latest (...)" and "Can't check right now".
+
 ## Gather break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
-None found. No crashes, console errors, missing files or overflow; storage-blocked run shows a clear warning with a Save backup button.
+None found. No crashes, console errors, missing files or overflow. Storage-blocked run shows the warning with Save backup.
 
 ### Fix (real defect, not blocking)
-- Version badge tap only toasts "v0.8.1 loaded" (seen in the phone screenshot). No live check, no update path (4c fails).
-  Where: gather/index.html:1731.
-  Fix: replace the toast with the standard check: fetch location.pathname+'?vc='+Date.now() with cache:'no-store', read VERSION from the live copy, compare numerically, show Checking / latest / Update button / Can't check right now.
-- Home screen card and the app disagree on themes: APPINFO status says "v0.8.1, four themes, one device", the About sheet says "Six themes", and the code defines six.
-  Where: /home/claude/site/index.html:1011 (APPINFO gather/ status) vs gather/index.html:1640.
-  Fix: change the APPINFO status to "v0.8.1, six themes, one device".
-- Badge date has no year ("v0.8.1 · Oct 24").
-  Where: gather/index.html:420 and 432.
-  Fix: make VERSION "v0.8.1 · Oct 24 2026" (the badge has room at 10px mono).
+None confirmed.
 
 ### Improve (polish or feel)
-- "+ New" (66x30), "About Gather" (81x30) and the occasion chip (146x31) are under 44px tall. Bump min-height to 44px.
-- With storage blocked on the web copy itself, "Open the web copy" just opens the same blocked page in a new tab. Show that button only when the page is opened from a file (storageOK true, not hosted).
-  Where: gather/index.html:717.
-- navigator.serviceWorker.register("sw.js") has no .catch, so a failed register would log an unhandled rejection. Add .catch(function(){}).
-  Where: gather/index.html:1740.
+- Badge date still has no year ("v0.8.4 · Dec 9"). It is a real date, so no longer a Fix, but "Dec 9 2026" reads clearer across a year change. gather/index.html:5, 433, 445, 1756
+- Badge tap area is 32 px plus an 8 px ::before, about 40 px. gather/index.html:303
+- With storage blocked on the hosted site, "Open the web copy" opens the same blocked page in a new tab. Show it only for the downloaded-file case (storageOK true). gather/index.html:730
+- navigator.serviceWorker.register("sw.js") has no .catch; the try does not catch a rejected promise. Add .catch(function(){}). gather/index.html:1753
+- The vcheck harness saw the badge at 0x0 on load: the first-visit About sheet hides it (line 235). Expected, just noting why.
 
 ### Not a problem (checked and cleared, one line each)
-- Fit check: no lines for this page (0 problems across 55 pages).
-- VERSION const, badge, SW cache gather-v0.8.1 and home APPINFO "v0.8.1" agree.
-- localStorage guarded with a probe, try/catch and in-memory fallback (index.html:570-574, 616); warning banner appears when blocked.
-- SW deletes only caches not equal to its own; network-first for everything, so a future ?vc= request already goes to the network first (it is still written to cache; skip caching when the URL has vc).
-- Canvas animation pauses when the tab is hidden (index.html:662); honours reduced motion.
-- No em dashes, fonts from ../fonts, no sound.
-- Landscape phone: badge sits right of content and does not cover controls.
+- Version agrees: meta build v0.8.4 · Dec 9, VERSION, badge, VC_CFG, worker cache gather-v0.8.4, home APPINFO "v0.8.4, six themes, one device".
+- Badge tap runs the standard v1 block: online "You have the latest (v0.8.4 · Dec 9)", offline "Can't check right now".
+- Checks on its own 4 s after opening and on return to the front (no auto:false); Update waits for the tap; state saves on every change (line 587).
+- Worker lets ?vc= go to the network, deletes only gather- caches, network-first.
+- localStorage probed, wrapped, in-memory fallback (lines 583 to 587, 629).
+- "+ New", "About Gather" and the occasion chip no longer show as tiny targets; screenshot shows them large.
+- Canvas pauses when hidden. No em dashes, fonts from ../fonts, no sound.
+- Portrait and landscape: badge clears the tab bar (bottom 76 px) and content.
 
 ### Version check
-Badge taps to check: no (tap toasts "v0.8.1 loaded") / Checks on its own: none (SW skipWaiting on install plus network-first fetch loads a new build on the next online open) / Tells user how: none
+Badge taps to check: yes (v1 block) / Checks on its own: 4 s after opening and on return to the front / Tells user how: toast with Update button.
 
 ### External hosts
-None contacted. One outbound link: "Open the web copy" points to https://motbuchanan.com/gather/ (the site's own domain), shown only in the storage warning.
+None contacted. One link, "Open the web copy" to motbuchanan.com/gather/, shown only in the storage warning.
 
-<!-- thekeep -->
+### Since last month
+- Fixed: badge tap now checks for a newer version.
+- Fixed: home APPINFO now says six themes.
+- Fixed: small tap targets on + New, About Gather, occasion chip.
+- Still open: badge date has no year (downgraded to Improve).
+- Still open: "Open the web copy" shown on the hosted page.
+- Still open: service worker register has no .catch.
+
 ## The Keep break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
-All three runs moved at normal speed (no slow-tap flag), so the tap test counts. No crashes, console errors, missing files or sideways scroll.
+All three runs moved at normal speed (phone 1.25 s per tap; iPad and storage blocked not slow), so the tap test counts. No crashes, console errors, missing files or sideways scroll.
 
 ### Breaks (a real person gets stuck or loses something)
 None found.
 
 ### Fix (real defect, not blocking)
-- Tapping the version badge toasts "v0.56.2 · Nov 27 loaded · seed ... " and never checks for a newer version (4a fails), even though a working checker (updCheck) is already in the page. Where: index.html:8346. Fix: on tap, show "Checking...", then call window.KeepUpdate.check(). Show "You have the latest (v0.56.2 · Nov 27)" when it returns false and the nudge when true, and add a "Can't check right now" message when the fetch fails. Today updCheck swallows the failure (index.html:8598).
-- The version badge is a tiny tap target: 122x23 px (report.json, phone). Where: index.html:32 (.mb-ver has no min-height). Fix: add min-height:44px (or 32px plus padding) as Pocket Shark does.
+- The badge can say "You have the newest" when it is not true. Say someone taps refresh, the newer build does not come through (a stale copy somewhere), and the old page reloads. updCheck then returns false for that version, because it matches keep_upd_tried, and the badge shows "You have the newest (v0.56.3)" while the live page is newer. Where: index.html:8601 (the v===updTried() check), shown at :8351. Fix: return a separate value in that case and show "vY is out but did not load. Close the app fully and open it again."
 
 ### Improve (polish or feel)
-- In both phone-2-after and phone-3-landscape the whole HUD is invisible (no compass, journal, menu or badge). This is most likely "hide the buttons" film mode (index.html:8753, CSS line 29), which hides #bar and the menu button too. The toast says the menu is top right, but nothing is visible there. Fix: keep the menu button at low opacity in film mode, or end film mode on a long press anywhere.
-- The first automatic check runs 30 s after opening (index.html:8606). 4g asks for "a few seconds". Consider 5 s.
-- keep-about.html says "updated Nov 22, 2026" while the build is Nov 27 (keep-about.html:80).
+- The badge pill is 116x23 px (flagged in report.json). The ::after inset of -9px takes the tap area to about 134x41, just under 44. Where: index.html:32-33. Fix: inset:-11px or min-height:44px.
+- The first automatic check comes 30 s after opening; the contract says a few seconds. Where: index.html:8611. Fix: 5000.
+- keep-about.html still says "updated Nov 22, 2026", but the build is v0.56.3 · Dec 4. Where: keep-about.html:80.
+- In phone landscape, the "Pick any, or none. Your parents keep the keep there." line on "Who are you?" sits under the faded edge of the Back/Begin bar (phone-3-landscape). It can still be read, but add bottom padding equal to the bar height.
 
 ### Not a problem (checked and cleared, one line each)
-- Nov 13 note confirmed: it checks the live page 30 s after opening, every 10 min while visible, and on return to the front (index.html:8606-8608). It reads meta keep-version by number (verNum), with a unique ?check= query and cache:'no-store'.
-- No mid-session reload without asking. A nudge appears with "refresh" and "not now", waits while a chat or card is open, and saves the journal before location.replace (index.html:8599-8603). The only other reload is after the user loads a backup (index.html:8551).
-- The service worker is a deliberate self-removing cleanup. It deletes only /thekeep/ entries from the stray ravenmarrow-* caches, then unregisters. The page itself registers no worker, so there is no cache name to match.
-- Version agrees: meta keep-version, VERSION, VER_SHORT, badge, top CHANGELOG entry, and APPINFO "v0.56.2, develops live".
-- Storage: every localStorage read and write is inside try/catch, and the no-storage run played normally.
-- Sound is off until tapped. It comes back on only if you turned it on last time, and only on your next tap (index.html:8827-8838).
-- 0 em dash characters in index.html, keep-about.html, or any render/village js file.
-- Fonts come from ../fonts/fonts.css. No Google Fonts. All files the page uses (views/*.jpg, view-deep.jpg, render-*.js) are present.
-- Fit check: site.txt reports 0 problems across 55 pages.
+- A badge tap now shows "Checking for a newer Keep..." and then "You have the newest (v0.56.3 · Dec 4)", the refresh card, or "Can't check right now" when offline (index.html:8347-8351).
+- It reads meta keep-version by number (verNum), with a fresh ?check= address and cache:'no-store' (index.html:8590-8601).
+- No reload without asking. The refresh card waits while a chat or card is open, and saves the journal before reloading (index.html:8602-8608).
+- There is no worker to update: the page registers none, and sw.js only cleans up and unregisters itself. Nothing intercepts ?check=.
+- Version agrees: meta keep-version, the badge, and APPINFO "v0.56.3, develops live".
+- Storage: all reads and writes are in try/catch, and the storage-blocked run played normally.
+- Sound is generated in code and starts off. The runs tapped sound off/on with no errors.
+- Fonts come from ../fonts/. 0 em dashes in index.html, keep-about.html, render-*.js and village-iso.js.
+- The film-mode HUD problem from last month did not show up this month (phone-2-after is on the intro card).
 
 ### Version check
-Badge taps to check: no (a tap toasts "vX loaded" plus seed info) / Checks on its own: 30 s after load, every 10 min, and on return to the front (reads meta keep-version, number compare) / Tells user how: prompt with a refresh button, saving first.
+Badge taps to check: yes (its own KeepUpdate checker, meets the contract apart from the Fix above) / Checks on its own: 30 s after opening, every 10 min, and on return to the front / Tells user how: refresh card with "refresh" and "not now", saving first.
 
 ### External hosts
-None contacted. motbuchanan.com appears only in meta/link tags.
+None contacted. motbuchanan.com appears only in meta and link tags.
 
-<!-- knightschool -->
+### Since last month
+- Fixed: a badge tap now runs KeepUpdate.check(), with Checking, latest and "Can't check right now" messages.
+- Fixed: the check failure is no longer swallowed (it returns null).
+- Still open: the badge tap target is just under 44 px (better than 122x23).
+- Still open: the 30 s first check.
+- Still open: the keep-about.html date.
+
 ## Knight School break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
-None found. No crashes, console errors or missing files in any run, including storage blocked.
+- Pass and Play turns into a game against the computer if a level was ever picked. Two friends start Pass and Play, White moves, and the computer answers for Black at the saved level, so player 2 never gets a turn. The message even says "Computer holds Black (L4)". Confirmed in a browser: ks_bot_level=4 saved, reload, Pass and Play, Start, e2-e4, the computer replied. Where: knightschool.html:280-281 (start() writes "0" straight to localStorage but never resets the live botLevel, which was read once at :920). Fix: in start() replace the localStorage line with `window.__chess.level(0); LS.set("ks_bot_level",0);` (or set botLevel=0 and call lvLabel() in the newGame callback at :1450 when the pair is two people).
 
 ### Fix (real defect, not blocking)
-- Phone landscape: the "vs Computer" level sheet is taller than the screen. The title is cut off at the top and the "Two players (off)" button is cut off at the bottom, and the sheet cannot scroll. Picking a level still closes it, so nobody is stuck, but two player mode is unreachable from this sheet in landscape. Where: knightschool.html:46 (.ov is position:fixed, justify-content:center, no overflow). Fix: add `overflow-y:auto` to .ov and use `justify-content:safe center` (or a top margin:auto wrapper) so tall sheets scroll instead of clipping.
-- Badge tap only toasts "v1.2.2 loaded". No live check. Where: knightschool.html:1478. Fix: replace with the standard tap-to-check (fetch own URL with ?vc=Date.now(), cache:'no-store', compare by number, "Can't check right now" on failure).
-- Storage blocked: finished lessons do not get their checkmark even within the same session, because Learn progress reads and writes localStorage directly with no memory copy. Same for the pass and play pair and game records. Where: knightschool.html:1247-1248 (also 228, 263, 273). Fix: route these through the existing LS wrapper at line 881, which already keeps an in-memory fallback.
+- Storage blocked: Pass and Play names and Stats records still read and write localStorage directly with no memory copy, so Stats shows "No finished games yet" even right after a game, and names reset. Where: knightschool.html:245, 280, 290-291, 317. Fix: route these through the LS wrapper at :898 (it already keeps an in-memory copy).
+- Update mid-game throws away the current game. The auto check can pop "New version is ready" during play (4 s after opening, or on return to the app) and Update reloads with no save and no warning. Where: knightschool.html:1498 (VC_CFG has no save). Fix: add "Your current game will end" to the prompt for this app, or save the position (FEN) in a VC_CFG save function and restore it on load.
 
 ### Improve (polish or feel)
-- Text inside overlays gets selected (blue highlight) on quick double taps, seen in phone-2 and landscape shots. Fix: `.ov{user-select:none;-webkit-user-select:none}`.
-- Version badge is 116x23px, below a comfortable tap size. Add vertical padding or a larger invisible hit area.
-- Finish labels (Clean, Satin, Woodshop) are .72rem, about 11.5px. Readable but small for a kid. knightschool.html:1416.
+- Text inside the vs Computer sheet still turns blue-selected on quick taps (phone-2, landscape shots). Only buttons have user-select:none (:71). Fix: add `.ov{user-select:none;-webkit-user-select:none}` at :47.
+- Rules text reads "vs Computer: levels 1, 10" and "Coach, how to use it", leftovers from swapping out dashes; "1, 10" reads as two levels. Where: knightschool.html:1471, 1473. Fix: "levels 1 to 10", "Coach: how to use it".
+- Stats puts player names into innerHTML without escaping (:317 onward). Only affects your own device, but a name with < in it breaks the Stats sheet. Fix: escape names or build rows with textContent.
+- Version badge hit area is about 40px tall (32px plus the ::before extension). Mot's standard is 44px. Where: :165. Fix: min-height:44px.
 
 ### Not a problem (checked and cleared, one line each)
-- Last month's storage crash: FIXED. Every localStorage call is now inside try/catch and the storage blocked run opened Learn and played with zero errors.
-- Last month's stale v1.1 Sep 21 badge: FIXED. Badge, toast and the in-code comment all say v1.2.2 · Nov 27; no Sep 21 or v1.1 left in the file.
-- Last month's cut-off Woodshop label: FIXED. Finish buttons are now width:auto with min-width 76px (line 68), so "Woodshop" fits.
-- Sound: Web Audio only starts on a tap and mute is respected (lines 332-403); nothing plays on its own.
-- No em dashes in source or visible text.
-- No horizontal overflow at phone, iPad or landscape. Fit check: 0 problems.
-- Fonts load from fonts/fonts.css. No Google Fonts.
-- No service worker, so no cache rules apply.
+- No crashes, console errors or missing files in phone, iPad or storage blocked runs; 0 tiny tap targets.
+- Landscape vs Computer sheet now scrolls (overflow-y:auto plus flex-start under 520px tall, :47-48).
+- Learn checkmarks now survive storage blocked within a session (LEARN_MEM at :1266-1267).
+- No em dashes in source or visible text. Fonts from fonts/fonts.css, no Google Fonts.
+- Sound only after a tap; mute respected. No service worker.
+- Badge v1.2.6 · Dec 9 matches meta build and VC_CFG. Home card status has no version number, so nothing to mismatch.
 
 ### Version check
-Badge taps to check: no (tap toasts "v1.2.2 loaded") / Checks on its own: none / Tells user how: none
+Badge taps to check: yes (standard v1 block, online "You have the latest", offline "Can't check right now") / Checks on its own: 4 s after opening and on return to the front, at most every 10 min / Tells user how: prompt with Update and Later.
 
 ### External hosts
-None. The page contacts no outside host.
+None. Only its own page is fetched for the version check.
 
-<!-- allthumbs -->
+### Since last month
+- Fixed: landscape vs Computer sheet cut off and unscrollable.
+- Fixed: badge tap only toasted; now a real check.
+- Fixed: Learn checkmarks lost with storage blocked.
+- Still open: pair names and Stats records with storage blocked (:245, :290).
+- Still open: blue text selection in overlays; badge under 44px.
+
 ## All Thumbs break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+Runs finished (156, 51 and 40 steps) with no crashes, console errors, failed requests or tiny tap targets. Chapter pages were read, not tap tested.
 
 ### Breaks (a real person gets stuck or loses something)
-None found. No crashes, console errors or missing files in any run.
+None found.
 
 ### Fix (real defect, not blocking)
-- Version compare uses string inequality, not number. If a cached or stale copy is served, an OLDER live build would be offered as "Newer version is up". Where: allthumbs/index.html:487 (`live !== VERSION`). Fix: parse the numbers out of both strings and only show the bar when live is greater.
-- Check fetch uses ?nc= instead of the contract's ?vc=, and a tap shows no "Checking..." state. Where: allthumbs/index.html:485. Fix: rename the param to vc and toast "Checking..." before the fetch.
-- No re-check on return to the front. visibilitychange only re-renders progress. Where: allthumbs/index.html:501. Fix: call checkUpdate(false) in that handler too.
-- Home screen card is out of date. APPINFO status says "10 of 10 chapters built" and its files list stops at shelf-dissected, but the hub shows 16 chapters plus the editing course. Where: /home/claude/site/index.html:1011 (allthumbs/ entry). Fix: update status to match (for example "16 chapters built") and add the six newer chapter files.
+- The hub and all 17 chapter pages never re-check on return to the front. They set auto:false on the shared block and run their own check only once at load. Someone who keeps a chapter open in a tab all week never hears about a new build until they reload. Where: allthumbs/index.html:509 and :513 (visibilitychange only re-renders progress); each chapter's own check() is called once, for example git-basics.html:1571. Fix: drop auto:false from VC_CFG so the shared block checks on return, or call checkUpdate(false) in the visibilitychange handler.
 
 ### Improve (polish or feel)
-- On phone the fixed version badge sits on top of the chapter card's bottom right corner, next to the Start button (phone-1). Add bottom padding to the page equal to the badge height.
-- The "you have the newest" toast overlaps the badge on phone (phone-2). Raise the toast a little.
-- The editing course chapter links to ../roughcut/, which is not in this repo. It works only because RoughCut is published under the same domain; the home screen links the github.io address instead. Where: allthumbs/edit-cut.html:265. Consider using one address in both places.
+- The own load-time check still uses ?nc= rather than ?vc= (index.html:497, chapters like git-basics.html:1567). Harmless with no service worker, but one name everywhere is easier to keep straight.
+- On phone the "You have the latest" box sits over the chapter card's Start button until OK is tapped (phone-2-after.png). It is the shared box; fine, but the OK is the only way out.
+- The own update bar loads the new copy with location.replace and no "close and reopen" note. Chapter quiz progress is in storage so nothing is lost.
 
 ### Not a problem (checked and cleared, one line each)
-- All 16 chapter links and edit-cut.html exist; every local href and src in the hub and chapter pages resolves (only ../roughcut/ is outside this repo, see above).
-- Storage: progress reads are in try/catch and the hub never writes; storage blocked run showed 0% everywhere with no errors.
-- Failed or offline fetch says "could not check right now", never a false up to date.
-- Update only happens when the user taps the bar; no silent reload.
-- No em dashes. No horizontal overflow. Fit check: 0 problems.
-- Fonts from ../fonts/fonts.css. No sound.
+- Badge tap runs the shared check (the block's capture listener stops the old checkUpdate(true)); vcheck online "You have the latest (v1.31.3 · Dec 9)", offline "Can't check right now".
+- Own auto check now compares numbers through VC.newer, not string inequality.
+- Every chapter has the v1 block; each badge matches its meta build and VC_CFG (actions v0.5.2, agents v0.4.2, api v0.4.2, break v0.4.2, browser v3.3.2, computer v3.4.2, data v0.4.2, debug v0.4.2, edit-cut v0.4.3, firebase v0.6.2, git v3.3.3, hosting v1.0.2, internet v3.3.3, linux v3.3.4, models v0.4.2, python v3.4.2, shelf-dissected v0.4.2), all with a date.
+- Every local link and image in the hub and chapters resolves; chapter Back links go to index.html.
+- Editing course now links https://motbuchanan.github.io/roughcut/ (edit-cut.html:272), the same address as the home screen.
+- Home card says "16 chapters built, still growing"; the hub shows 16 chapters, matching.
+- Storage reads in try/catch; storage-blocked run shows 0% everywhere with no errors.
+- No em dashes, no Google Fonts, no service worker, no sound.
 
 ### Version check
-Badge taps to check: partial (real live fetch with no-store, but ?nc= not ?vc=, no "Checking..." step, string compare) / Checks on its own: on load only / Tells user how: prompt bar with tap to load
+Badge taps to check: yes (hub and chapters). Checks on its own: once at load (own checker, number compare), not on return. Tells the user with a "Newer version is up" bar, tap to load.
 
 ### External hosts
-None contacted at runtime. The canonical link names motbuchanan.com but is not fetched.
+None contacted at runtime. RoughCut (motbuchanan.github.io) only through a link the user taps.
 
-<!-- pigment -->
+### Since last month
+- Fixed: string compare (now VC.newer).
+- Fixed: tap shows "Checking..." and uses ?vc= through the shared block.
+- Fixed: home card chapter count.
+- Fixed: editing course RoughCut address.
+- Still open: no re-check on return to the front.
+
 ## Pigment break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
-None found. No crashes, console errors or missing files in any run.
+None found. No crashes, console errors, missing files or overflow in any run.
 
 ### Fix (real defect, not blocking)
-- Badge tap only toasts "v1.5.2 loaded". No live check. Where: pigment.html:1788. Fix: add the standard tap-to-check against the page's own URL with ?vc= and cache:'no-store', comparing by number.
+None confirmed.
 
 ### Improve (polish or feel)
-- The fixed version badge covers the right end of "Surprise me" on the Wheel tab and the contrast results on Tools (phone-1, phone-2). Raise it above the tab bar's content or add bottom padding to the scroll area.
-- Color blind lens chips scroll sideways with the scrollbar hidden, so "Blue weak" looks cut off on phone (phone-2). Add a fade at the right edge or let the chips wrap. pigment.html:102.
-- Badge is 116x23px, a small tap target.
-- Storage blocked shows the 4 step intro every launch. Expected, but fine to note.
+- The fixed badge still covers the right end of the last sticker row on Mine (phone-2) and sits on content in landscape (phone-3). Where: pigment.html:51 (bottom 78px). Fix: add bottom padding to the scroll area equal to badge height plus 8px.
+- Old badge handler still says "v1.5.5 loaded" (pigment.html:1794). It never shows because the check block stops the click first, but it is dead code. Fix: delete the line.
+- Landscape phone: header plus tab bar take almost half the height, leaving a short strip for content (phone-3). Fix: shrink header padding under 520px tall.
+- Color blind lens chips scroll sideways with a hidden scrollbar and no edge fade, so the last chip looks cut off. Where: pigment.html:103-104. Fix: mask-image fade at the right edge, or flex-wrap.
+- Badge hit area about 40px tall; standard is 44px. Where: :265.
 
 ### Not a problem (checked and cleared, one line each)
-- Storage: one in-memory object with guarded load and save (lines 1325-1333); storage blocked run worked.
-- Sound is off until the user turns it on (line 1938); speech only on a tap.
-- Photo, file save and share failures show a friendly toast instead of throwing.
-- No em dashes. No horizontal overflow in any run. Fit check: 0 problems.
+- Storage: one in-memory object with guarded load and save (:1335-1337); storage blocked run worked, 0 errors.
+- Sound is off until the user turns it on; speech only on a tap (:1552, :1979).
+- 0 tiny tap targets; chips are min-height 44px.
+- No em dashes. No horizontal overflow at any size. Fit check 0 problems.
 - Fonts from fonts/fonts.css. No service worker.
-- Badge, VERSION const and toast all agree on v1.5.2 · Oct 24.
+- Badge v1.5.5 · Dec 8 matches meta build, VERSION const and VC_CFG. Home card "Complete, ideas queued" has no number to mismatch.
 
 ### Version check
-Badge taps to check: no (tap toasts "v1.5.2 loaded") / Checks on its own: none / Tells user how: none
+Badge taps to check: yes (standard v1 block, online "latest", offline "Can't check right now") / Checks on its own: 4 s after opening and on return to the front / Tells user how: prompt with Update and Later.
 
 ### External hosts
 None.
 
-<!-- reframe -->
+### Since last month
+- Fixed: badge tap only toasted; now a real check.
+- Still open: badge covers content near the tab bar.
+- Still open: lens chips look cut off with no fade.
+- Still open: badge tap area under 44px.
+
 ## Reframe break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
 None found. No crashes, console errors, missing files or overflow; works with storage blocked.
 
 ### Fix (real defect, not blocking)
-- Version badge shows only "v1.8", no date. The date appears only inside the tap toast.
-  Where: reframe/index.html:151 (badge), 225 (footer "Reframe v1.8").
-  Fix: badge text "v1.8 · Nov 10 2026" (or "v1.8 · Nov 10" with the year in the footer).
-- Badge tap only toasts "Reframe v1.8 · on-device · Nov 10 2026". No live check, no update path (4c fails).
-  Where: reframe/index.html:1262.
-  Fix: replace the toast with the standard check: fetch location.pathname+'?vc='+Date.now() with cache:'no-store', read the version from the live copy, compare numerically, show Checking / latest / Update button / Can't check right now.
-- Service worker sends non-navigation requests cache-first. A future ?vc= fetch has no text/html accept header, so it falls into that branch; it would miss and go to network only because the URL is unique. Make it explicit (4h).
-  Where: reframe/sw.js:38-40.
-  Fix: `if(new URL(req.url).searchParams.has('vc')){ e.respondWith(fetch(req,{cache:'no-store'})); return; }` at the top of the fetch handler.
-- Small tap targets: "Report it" link 44x12px, help "?" button 26x28px, pack button 57x28px, issues chip 71x32px.
-  Where: reframe/index.html:226 (Report it), 151 (header buttons), .badge style at 44.
-  Fix: give header chips and the report link min-height:44px and padding to match.
+- Home card and detail page say v1.8.4, but the live app is v1.8.3 · Dec 4 everywhere (badge, footer, meta build, VC_CFG, SW cache reframe-v1_8_3). Either a v1.8.4 build never got uploaded, or the card was bumped by mistake. Where: index.html:1006 (APPINFO "reframe/" status "v1.8.4, eight packs") and app/reframe.html:70. Fix: if v1.8.4 exists, upload reframe/index.html and sw.js; if not, set both to "v1.8.3, eight packs".
+- Small tap targets still under 44px: "Report it" link 44x12px, help "?" 26x28px, pack button 57x28px, issues chip 71x32px, version badge 88x28px. Where: reframe/index.html:45 (.badge style), 152 (header chips), 227 (Report it). Fix: min-height:44px on .badge and the report link, with padding to match.
 
 ### Improve (polish or feel)
-- Tour step 2 ("The instant read") talks about the reading-level chip, but on the storage-blocked phone run the page is scrolled to the review list and the chip is off screen. Scroll the chip into view when that step opens.
-- SW comment says "Bump CACHE on every reframe.html change"; the file is index.html. Update the comment.
+- The tour card stays open behind the pack picker when "Change field pack" is tapped mid-tour (phone-3-landscape shows both). Fix: end or hide the tour when the pack sheet opens.
+- SW comment still says "Bump CACHE on every reframe.html change"; the file is index.html. Where: reframe/sw.js:2.
+- The SW fetch handler checks for ?vc= twice (sw.js:27 and :30). Harmless; drop one.
+- After Update, the reload URL (?v=1.8.x) gets stored as a new cache entry by the network-first page branch, so old copies pile up inside the current cache until the next version. Fix: store the page under './index.html' instead of req.
+- Home and detail page say "one file", but Reframe is a folder with a service worker, manifest and icons. Also APPINFO files lists only index.html.
 
 ### Not a problem (checked and cleared, one line each)
-- Fit check: no lines for this page (0 problems across 55 pages).
-- Badge "v1.8", footer, SW cache reframe-v1_8 and home APPINFO "v1.8" agree on the number.
-- localStorage wrapped in a try/catch store helper (index.html:832-833); app runs normally with storage blocked.
-- SW deletes only caches not equal to its own; page requests are network-first.
-- No em dashes; system fonts only (no Google Fonts, no font files needed); no sound.
-- Landscape and iPad layouts: nothing cut off.
+- Storage: store helper in try/catch (:833-834); values are read once at launch and held in variables, so the app works for the whole session with storage blocked (the welcome shows each launch).
+- SW deletes only caches starting with reframe- that are not its own; cache name matches v1.8.3.
+- SW lets ?vc= requests go straight to the network (sw.js:27, 30).
+- SW skipWaiting on install with clients.claim, but the page only reloads from the Update button; no mid-session reload.
+- No em dashes; system fonts only, no Google Fonts; no sound.
+- Landscape and iPad: nothing cut off; fit check 0 problems.
 
 ### Version check
-Badge taps to check: no (tap toasts "Reframe v1.8 · on-device · Nov 10 2026") / Checks on its own: none (SW skipWaiting on install plus network-first pages load a new build on the next online open) / Tells user how: none
+Badge taps to check: yes (standard v1 block on #badge, online "latest", offline "Can't check right now") / Checks on its own: 4 s after opening and on return to the front / Tells user how: prompt with Update and Later; Update runs registration.update, SKIP_WAITING, reload on controllerchange.
 
 ### External hosts
-None contacted. The "Report it" link and one other link open a mailto: to the builds address (index.html:226, 1284); nothing is sent unless the user sends the email.
+None contacted. "Report it" and one other link open a mailto: to the builds address; nothing is sent unless the user sends it.
 
-<!-- starstuff -->
+### Since last month
+- Fixed: badge had no date (now v1.8.3 · Dec 4).
+- Fixed: badge tap only toasted; now a real check with update path.
+- Fixed: SW now lets ?vc= go to the network.
+- Still open: small tap targets (Report it, ?, pack, issues chip, badge).
+- Still open: SW comment names reframe.html.
+- New: home card says v1.8.4, app is v1.8.3.
+
 ## Star Stuff break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
 None found. No crashes, console errors or missing files in any run.
 
 ### Fix (real defect, not blocking)
-- Em dashes in visible text. The storage blocked run caught "Need ★ 1500 to unlock [em dash] you have ★ 0". Six strings use [em dash]: starstuff.html:658 (Summon), 1986 (Nova armed), 1992 (Surge extended), 2385 (Launch help), 2668 and 2684 (Need stars toasts). Fix: replace each with a comma, colon or period.
-- VERSION constant is stale and disagrees with the badge: `var VERSION = "v6.1.1 · Sep 21"` while the badge says v6.1.2 · Oct 24. It is unused today but will mislead any version check built on it. Where: starstuff.html:292. Fix: set it to the badge value and have the badge read from it.
-- Badge tap only toasts "v6.1.2 loaded". No live check. Where: starstuff.html:2592. Fix: add the standard tap-to-check with ?vc= and cache:'no-store'.
+- Update mid-run drops the current run. The auto check can pop "New version is ready" 4 s after opening or on return to the app, and Update reloads without banking the run in progress (only stars, upgrades and skins are in the save). Where: starstuff.html:2816 (VC_CFG has no save). Fix: add a VC_CFG save that banks the current run's stars (or pauses and warns "your current run will end").
 
 ### Improve (polish or feel)
-- Menu text gets selected (blue highlight) on quick taps (no-storage-2). Fix: user-select:none on the menu and shop screens.
-- On phone the badge sits right against the shop's CLOSE button (phone-2). Give the shop footer room or move the badge while a sheet is open.
-- Badge is 116x23px, a small tap target.
+- Menu and shop text still gets blue-selected on quick taps (phone-2, landscape). No user-select rule in the file. Fix: `body{-webkit-user-select:none;user-select:none}` (inputs excepted).
+- Old badge handler still toasts "v6.1.3 loaded", a stale number. It never shows because the check block stops the click first, but delete it. Where: starstuff.html:2605.
+- On phone the badge sits right beside the shop's CLOSE button (phone-2). Where: :20. Fix: lift the badge while a sheet is open, as Pigment does.
+- Badge hit area about 40px tall; standard is 44px. Where: :162.
 
 ### Not a problem (checked and cleared, one line each)
-- Storage: sget and sset wrap localStorage in try/catch with an in-memory copy (lines 296-297); storage blocked run played and opened the shop.
-- Audio context is only created on a tap; nothing plays before the user interacts.
-- No horizontal overflow at phone, iPad or landscape. Fit check: 0 problems.
-- Fonts from fonts/fonts.css. No service worker in this copy.
-
-### Version check
-Badge taps to check: no (tap toasts "v6.1.2 loaded") / Checks on its own: none / Tells user how: none
-
-### External hosts
-None.
-
-<!-- production-triangle -->
-## Production Triangle break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None found. No crashes, console errors or missing files in any run.
-
-### Fix (real defect, not blocking)
-- Badge tap only toasts "v10.2 loaded". No live check. Where: production-triangle.html:682. Fix: add the standard tap-to-check with ?vc= and cache:'no-store', comparing by number.
-
-### Improve (polish or feel)
-- Headline and cards get selected (blue highlight) when tapped or dragged near (phone-2, landscape, no-storage-2). Fix: user-select:none on the hero and the readout cards.
-- On phone the fixed badge covers the end of the verdict line ("Nothing's great.") and later the section heading (phone-1, no-storage-2). Add bottom padding or shrink the badge.
-- Badge is 110x23px, a small tap target.
-
-### Not a problem (checked and cleared, one line each)
-- The 28px "Priority balance" puck flagged as tiny is fine: tapping anywhere in the triangle moves the point (line 521), and the puck has keyboard support.
-- No localStorage at all, so storage blocked has nothing to break.
-- No sound. No em dashes. No horizontal overflow. Fit check: 0 problems.
+- Storage: sget and sset in try/catch with an in-memory copy (:309-310); storage blocked run played and opened the shop.
+- Audio context is created only from a tap; nothing plays on its own.
+- Shop buttons correctly disable when stars are short (renderShop, :2078).
+- No em dashes anywhere in source (last month's six are gone).
+- VERSION const now matches the badge (v6.1.6 · Dec 9, :305), as do meta build and VC_CFG.
+- No horizontal overflow at phone, iPad or landscape; 0 tiny tap targets; fit check 0 problems.
 - Fonts from fonts/fonts.css. No service worker.
-- Badge, VERSION const and toast agree on v10.2 · Oct 24; APPINFO status "Complete" is consistent.
+- Home card "Playable, still growing" has no number to mismatch.
 
 ### Version check
-Badge taps to check: no (tap toasts "v10.2 loaded") / Checks on its own: none / Tells user how: none
+Badge taps to check: yes (standard v1 block, online "latest", offline "Can't check right now") / Checks on its own: 4 s after opening and on return to the front / Tells user how: prompt with Update and Later.
 
 ### External hosts
 None.
 
-<!-- liftsafe -->
+### Since last month
+- Fixed: em dashes in six strings.
+- Fixed: stale VERSION const.
+- Fixed: badge tap only toasted; now a real check.
+- Still open: blue text selection on menu and shop.
+- Still open: badge crowds the shop CLOSE button; badge under 44px.
+
+## Production Triangle break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+None found. No crashes, console errors or missing files in any run.
+
+### Fix (real defect, not blocking)
+None confirmed.
+
+### Improve (polish or feel)
+- At the start point the three numbers read 33, 33, 33 right above "One fixed budget of 100" (phone-1). Each share is rounded on its own. Where: production-triangle.html:516. Fix: round two and set the third to 100 minus the others (give the remainder to the largest).
+- The fixed badge still covers the end of the verdict line "Nothing's great." on phone load (phone-1). Where: :220. Fix: add bottom padding to the page equal to the badge height.
+- Old badge handler still toasts "v10.2.3 loaded" (:695). It never shows because the check block stops the click first; delete it.
+- Headline and cards can still be blue-selected by taps and drags. No user-select rule. Fix: user-select:none on .hero and the readout cards.
+- Badge hit area about 40px tall; standard is 44px. Where: :247.
+
+### Not a problem (checked and cleared, one line each)
+- The 28px "Priority balance" puck flagged as tiny is fine: tapping anywhere in the triangle moves the point, and it has keyboard support.
+- No localStorage at all, so storage blocked has nothing to break; no state to lose on Update.
+- No sound. No em dashes. No horizontal overflow; fit check 0 problems.
+- Fonts from fonts/fonts.css. No service worker.
+- Badge v10.2.3 · Dec 9 matches meta build, VERSION const and VC_CFG; home card "Complete" has no number to mismatch.
+
+### Version check
+Badge taps to check: yes (standard v1 block, online "latest", offline "Can't check right now") / Checks on its own: 4 s after opening and on return to the front / Tells user how: prompt with Update and Later.
+
+### External hosts
+None.
+
+### Since last month
+- Fixed: badge tap only toasted; now a real check.
+- Still open: badge covers the verdict line on phone.
+- Still open: text selection on hero and cards; badge under 44px.
+
 ## LiftSafe break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None confirmed.
-
-### Fix (real defect, not blocking)
-- A trainee who leaves the name blank finishes the course, sees "Training complete. Saved to this iPad", but no record is saved: archiveRecord() quietly returns when there is no name. When the trainer then starts a new trainee, that completion is gone. Where: liftsafe.html:384 (guard), 1651 (toast), 1906 (name taken without a check). Fix: in confirmSelect() require a name (`if(!store.name){toast('Enter your name first');return;}`), or save the record as "Trainee" and only show the toast when it was saved.
-- Home card status says "v3.0.5, complete" but the badge says v3.1.0. Where: index.html APPINFO "liftsafe.html". Fix: set status to v3.1.0.
-- Version badge only toasts "v3.1.0 loaded". Where: liftsafe.html:1914. Fix: shared tap-to-check block.
-
-### Improve (polish or feel)
-- The pallet jack (walkie) quiz still asks "Before you drive a forklift onto a trailer..." (no-storage-2-after.png). Word it per truck or say "truck".
-- The fixed version badge sits on top of the Training Deck card title and its DONE tag on phone (phone-2-after.png). Add bottom padding to the page or hide the badge while scrolling.
-- iPad quiz: "Next question" sits off to the right in the footer with an empty left half (ipad-2-after.png).
-- The "v3.1.0 loaded" toast lands over the hero art and the warning box (phone-2, phone-3).
-- Field labels are 14px tall tap rows; fine because the inputs below them are big.
-
-### Not a problem (checked and cleared, one line each)
-- Storage load is wrapped in try/catch with a default object; save() in try/catch; no-storage run worked through the quiz.
-- No uncaught errors in any run.
-- No em dashes in visible text (the "-" in copy is a plain hyphen); fonts from fonts/fonts.css.
-- No service worker (registration removed at liftsafe.html:1917); no sound.
-- Portrait, landscape and iPad lay out without overflow; fit check 0 problems.
-- Only part of this 156KB file was read line by line (storage, setup, completion, version); the rest relied on the three runs.
-
-### Version check
-Badge taps to check: no (toasts "v3.1.0 loaded") / Checks on its own: none / Tells user how: none
-
-### External hosts
-None.
-
-<!-- brickbreak -->
-## Brick Breaker break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None confirmed.
-
-### Fix (real defect, not blocking)
-- Turning the phone mid-game rebuilds the whole brick wall and resets the paddle, so any bricks you broke come back and a "wide" power-up is lost. The resize handler calls layout() and makeBricks() every time. Compare phone-2-after.png (wall half cleared) with phone-3-landscape.png (full wall). Where: brickbreak.html:359. Fix: on resize, scale existing bricks and the paddle to the new size instead of rebuilding; only call makeBricks() in reset().
-- Home card status is "Playable" with no version to match v1.2. Where: index.html APPINFO "brickbreak.html".
-- Version badge only toasts "v1.2 loaded". Where: brickbreak.html:365. Fix: shared tap-to-check block.
-
-### Improve (polish or feel)
-- Page title is "Mot Buchanan", not the game name. Where: brickbreak.html:6.
-- The "v1.2 loaded" toast appears right over the paddle mid-game (phone-2-after.png). Move it up or out of the play area.
-- On phone "say hi" wraps to two lines and crowds the badge (phone-2, no-storage-2). Tap target is 29x23.
-- Mute button is 26x28 on phone.
-- With storage blocked the game-over text still says "Your best score is saved right on this device".
-- No pause when the app goes to the background; the frame cap keeps the ball from jumping, but the game does not wait for you.
-
-### Not a problem (checked and cleared, one line each)
-- Best score read/write both in try/catch; no-storage run played fine.
-- Sound only after the first tap; mute works.
-- No em dashes; no uncaught errors; no overflow in any run; fit check 0 problems.
-- No Google Fonts link (uses system fonts).
-
-### Version check
-Badge taps to check: no (toasts "v1.2 loaded") / Checks on its own: none / Tells user how: none
-
-### External hosts
-None contacted. The "say hi" link is a mailto (brickbreak.html:86) that only opens the mail app when tapped.
-
-<!-- sharp -->
-## SHARP break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None confirmed.
-
-### Fix (real defect, not blocking)
-- Leaving a Woodshed drill while its answer feedback is still on screen throws "Cannot set properties of null (setting 'locked')". Every feedback step schedules `setTimeout(function(){drill.locked=false;nextRound();},...)`, and tapping Play (or Back) sets `drill=null` before the timer fires. The phone run hit it after a wrong answer in Name That Note and then tapping Play within 1.2 s. A real player will hit this often (wrong answer, then leave), but the error is harmless: the drill is gone, nothing locks, and Play works. One side effect: if they reopen a drill within that window, the old timer unlocks the new drill and skips its first question.
-  Where: sharp.html:467 (also 413, 415, 463, 464, 466, 473 to 478); drill cleared at 399 (closeDrill) and 502 (setView play).
-  Fix: grab the drill when the timer is set and check it when it fires: `var d=drill; setTimeout(function(){ if(drill!==d)return; d.locked=false; nextRound(); },1200);` (or just `if(!drill)return;` first).
-- Listen playback cannot be stopped. listen() runs a 560 ms step chain with no cancel: picking "Free play" mid-song throws (song becomes null, then `song.steps` is read); switching to Woodshed keeps playing notes and lighting keys on the drill keyboard (in key drills that shows the answer); mashing Listen starts several overlapping playbacks (the iPad run mashed it 4x). Where: sharp.html:320 to 325. Fix: keep a `listenRun` counter, bump it in listen(), setFree(), selectSong(), startPractice() and setView(), and have step() return when its counter is stale.
-- Version badge only toasts "SHARP v0.3.1 · Oct 24"; no update check. Where: sharp.html:551. Fix: shared tap-to-check block.
-
-### Improve (polish or feel)
-- Black keys are 29px wide on phone (A#, C#, D#, F#, G#). That is tight for kids; widen the black keys a little or show fewer keys on narrow screens.
-- In phone landscape the keyboard starts below the fold, so you scroll to reach it (phone-3-landscape.png). Shrink the header and cue card when the screen is short.
-- iPad: rapid taps leave blue text selection on the hint text (ipad-2-after.png). Add `user-select:none` to the app chrome.
-
-### Not a problem (checked and cleared, one line each)
-- lsGet/lsSet in try/catch; no-storage run clean, settings just reset.
-- No em dashes; fonts from fonts/fonts.css; no page overflow; fit check 0 problems.
-- Audio starts only on a key or button tap.
-- Home card status "v0.3.1, songbook growing" matches the badge.
-
-### Version check
-Badge taps to check: no (toasts "SHARP v0.3.1 · Oct 24") / Checks on its own: none / Tells user how: none
-
-### External hosts
-None.
-
-<!-- harp -->
-## HARP break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- In Full mode every tab tap (Train, Jam, Songs, Free, Listen) and every Train path "Go" button throws "Cannot read properties of null (reading 'style')". The page has no element with id songsPanel, so the panel loop dies on the third panel. Results a player hits: the Listen tab never opens (the screen goes empty under the tabs), so the mic tuner, Bend Trainer and "check with my real harp" are unreachable; Go buttons for "One clean note", "First bend", "Cryin' bend" just blank the Train panel; leaving Jam does not stop the backing groove, it keeps playing on other tabs until you go back to Jam and press Stop. Seen in the iPad run (Listen highlighted, no Listen panel, ipad-2-after.png).
-  Where: harp.html:353 (the songs block starts with no opening div; its stray closing div is at 362), crash at harp.html:831 (`PANELS[k].style`), PANELS built at 828, songsPanel looked up at 564.
-  Fix: add `<div id="songsPanel" class="panel" style="display:none">` right before `<div class="songlist" id="songList">` at line 353. Also guard the loop: `if(PANELS[k]) PANELS[k].style.display=...`.
-
-### Fix (real defect, not blocking)
-- Same missing wrapper makes the full song list, tab strip, Play it / Practice / Reset and the mic checkbox show in Simple mode under the beginner panel, so beginners see the advanced controls (phone-1-load.png, ipad-1-load.png). The `body.simple #songsPanel` hide rule at harp.html:225 has nothing to hide. Same one-line fix as above.
-- With a saved level of "full", boot calls setLevel('full') which throws in setMode, so the last boot line (wizard check) never runs and state.mode is never set to train. Where: harp.html:1046 and 1126. Fixed by the same change.
-- Version badge only toasts "HARP v0.3.1 · Oct 24"; no update check. Where: harp.html:1129. Fix: replace with the shared tap-to-check block (fetch own URL with ?vc=, no-store, compare numbers).
-
-### Improve (polish or feel)
-- In phone landscape the walkthrough card covers the whole harp and half the badge (phone-3-landscape.png). Cap its height or dock it to one side in landscape.
-- Small targets on phone: bend up/down arrows 27x66, Simple/Full chips 31px tall, the mic checkbox 16px.
-- Badge is a div with an inline onclick; make it a button.
-
-### Not a problem (checked and cleared, one line each)
-- Storage: gGet/gSet and loadProg/saveProg are in try/catch; no-storage run had no errors, only the walkthrough reappears each visit.
-- No em dashes; fonts load from fonts/fonts.css.
-- No sound plays on its own; groove and mic start only from buttons.
-- No page overflow at 320px or iPad; fit check reports 0 problems for site pages.
-- Home card status "v0.3.1, songbook growing" matches the badge.
-
-### Version check
-Badge taps to check: no (toasts "HARP v0.3.1 · Oct 24") / Checks on its own: none / Tells user how: none
-
-### External hosts
-None.
-
-<!-- nazca -->
-## Nazca break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-All runs moved at normal speed (150 taps on phone). No crashes, console errors, missing files or sideways scroll.
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
 None found.
 
 ### Fix (real defect, not blocking)
-- Tapping the version badge only toasts "Nazca v0.20 · Oct 25" and never checks for a newer version (4a fails). Where: index.html:1344. Fix: on tap, show "Checking...", fetch location.pathname+'?vc='+Date.now() with cache:'no-store', pull const VERSION from the text, and compare by number. Then show latest, or "New version is ready" with an Update button that calls reg.update() and reloads on controllerchange, or "Can't check right now".
-- The badge is a span, not a button: about 20 px tall, and keyboard and screen readers cannot reach it. Where: index.html:253, CSS line 29. Fix: make it a button with min-height 32 to 44 px.
-- sw.js answers every same-origin GET network-first, but when offline it falls back to the cache, and then to index.html. Any future ?vc= check would get the cached old page back and wrongly say "up to date" (4d, 4h). Where: sw.js:8. Fix: when the URL has vc, return fetch(e.request,{cache:'no-store'}) with no cache fallback and no cache.put.
+None confirmed.
 
 ### Improve (polish or feel)
-- The "Nazca" title is colored #141a22 (index.html:48), so it disappears on dark paper (ipad-2-after shows only the badge). Use var(--ink) or follow the paper's brightness.
-- Top pills are 36 px tall (index.html:43). Bump to 44 px for fingers.
-- The tour card text can be selected by a long press or double tap ("Brushes that live" shows highlighted in no-storage-2-after). Add user-select:none to the tour card.
-- "Real-world scale" and the hidden-note tool use the browser's prompt() box (index.html:783 and the scale handler). It works, but it looks out of place. Consider an in-app sheet.
+- The pallet jack and reach truck quizzes still ask "Before you drive a forklift onto a trailer..." because every truck gets the same base questions. Where: liftsafe.html:1540, 1607. Fix: say "truck" in that question, or move it into the counterbalance TYPE_QUIZ sets.
+- With storage blocked, finishing still toasts "Training complete. Saved to this iPad" although save() failed silently. Rare (private mode), but the toast is not true then. Where: :395, :1664. Fix: have save() return true or false and pick the toast from that.
+- Field labels "YOUR NAME" and "YOUR TRUCK" are 14px tall tap rows (tester flagged). Fine in practice because the input and truck cards below are big.
+- Badge hit area about 40px tall; standard is 44px. Where: :292.
 
 ### Not a problem (checked and cleared, one line each)
-- Nov 13 note confirmed: the only update path is the service worker updatefound event, which shows the toast "Nazca updated. Reopen to get the new version." (index.html:1514). There is no controllerchange reload, so nothing reloads mid-session.
-- Version agrees: badge, VERSION const, SW cache nazca-v0.20, and APPINFO "v0.20, one roadmap phase left".
-- The service worker deletes only nazca-* caches other than its own.
-- Storage: the wrapper uses try/catch with an in-memory fallback (index.html:405-406). IndexedDB is wrapped in try. The no-storage run drew normally.
-- No sound code at all.
-- 0 em dash characters. System fonts only, so no Google Fonts.
-- Portrait, landscape and iPad layouts fit. The toolbar and tour card are fully visible in all screenshots.
-- Fit check: site.txt reports 0 problems across 55 pages.
+- Tap test note: all three runs stayed on the setup screen because the random tapper cannot type a name and the app now requires one. I filled the name and ran 120 random taps on the course with storage normal and blocked: no errors besides the test's file:// version fetch.
+- Blank name: confirmSelect() now refuses to start without a name (:1918), and the finish toast tells the trainer to add a name if it is missing (:1664).
+- Storage load in try/catch with a default object (:389-394); save() in try/catch.
+- No em dashes (copy uses plain hyphens); fonts from fonts/fonts.css.
+- No service worker (registration removed, :1933); no sound.
+- Portrait, landscape and iPad lay out without overflow; fit check 0 problems.
+- Badge v3.1.4 · Dec 9 matches meta build, VC_CFG and the home card "v3.1.4, complete".
 
 ### Version check
-Badge taps to check: no (a tap toasts "Nazca v0.20 · Oct 25") / Checks on its own: SW update event only (browser re-checks sw.js on launch) / Tells user how: toast saying to reopen, no button.
+Badge taps to check: yes (standard v1 block, online "latest", offline "Can't check right now") / Checks on its own: 4 s after opening and on return to the front / Tells user how: prompt with Update and Later.
 
 ### External hosts
-None contacted. motbuchanan.com appears only in a meta tag.
+None.
 
-<!-- upcard -->
+### Since last month
+- Fixed: blank-name trainee finished with a false "Saved" and no record.
+- Fixed: home card version out of step (now v3.1.4 on both).
+- Fixed: badge tap only toasted; now a real check.
+- Still open: "forklift onto a trailer" question on every truck.
+
+## Brick Breaker break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None confirmed. All three runs: no errors, no overflow, no missing files.
+
+### Fix (real defect, not blocking)
+- Home card status still says "Playable" with no version to match the badge v1.3.2. Where: site/index.html APPINFO "brickbreak.html". Fix: set status to "v1.3.2, playable".
+- Tap targets under 44px on phone: version badge 110x24 (the Dec 8 style sets min-height back to 24), "say hi" 25 wide, mute button 26 wide. Where: brickbreak.html:54 (a11y-dec8 second .mb-ver rule), :24 (.mute padding). Fix: drop the `min-height:24px` override so the 32px rule wins, and give #mute `min-width:44px`.
+
+### Improve (polish or feel)
+- Page title is still "Mot Buchanan", not the game name. Where: brickbreak.html:7. Fix: `<title>Brick Breaker</title>`.
+- "say hi" still wraps to two lines on phone and sits tight against the badge (phone-2-after.png). Add `white-space:nowrap` to `.foot a`.
+- With storage blocked the game-over text still says "Your best score is saved right on this device". Where: brickbreak.html:235. Show a different line when the setItem catch fires.
+- No pause when the app goes to the background; the game keeps running (the 100 ms frame cap stops the ball teleporting, but you can lose a ball while away). Add a visibilitychange pause.
+- Laser bolts in flight are not scaled on rotate (balls, bricks, drops are). Harmless, they leave the screen in a second.
+
+### Not a problem (checked and cleared, one line each)
+- Rotating mid-game now keeps the chipped wall: the resize handler scales bricks, paddle, balls and drops (brickbreak.html:372-381); phone-3-landscape.png shows the partial wall.
+- Best score read and write both in try/catch; no-storage run played fine.
+- Sound only after a tap (actx on pointerdown); mute works; nothing plays on its own.
+- No em dashes; system and site fonts only; no overflow at any size; fit check 0 problems.
+- No service worker, so no cache rules to check.
+- Version agrees: meta build, VC_CFG, badge all v1.3.2 · Dec 9; the default regex reads the same number.
+
+### Version check
+Badge taps to check: yes (reference Version check v1 block; online said "You have the latest (v1.3.2 · Dec 9)", offline said "Can't check right now") / checks on its own: 4 s after opening and on return to the front (10 min throttle) / tells user how: prompt with Update button.
+
+### External hosts
+None contacted. "say hi" is a mailto link that only opens the mail app when tapped.
+
+### Since last month
+- Fixed: rotating rebuilt the wall (now scales in place).
+- Fixed: badge only toasted; now full tap-to-check.
+- Fixed: toast over the paddle (the old "v1.2 loaded" toast is gone).
+- Partly fixed: mute is 44px tall now but still 26px wide; "say hi" is 44 tall but 25 wide.
+- Still open: home card status has no version.
+- Still open: page title, "saved on this device" text with storage blocked, no background pause, "say hi" wrapping.
+
+## SHARP break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None confirmed. No errors in any run.
+
+### Fix (real defect, not blocking)
+- "Show me" in a Woodshed drill has no lock check, so tapping it right after an answer (or tapping it twice) runs two timer chains at once. The pending nextRound from the answer fires in the middle of the demo, a new question appears while the demo notes play, then the demo's own nextRound replaces that question before the kid answers. Where: sharp.html:487 (showMe, no `if(drill.locked)return;`) and the judge/drillHit timers at :428-430 and in drillHit. Fix: start showMe with `if(!drill||drill.locked)return; newGen();` so any pending feedback timer is cancelled before the demo runs.
+
+### Improve (polish or feel)
+- Black keys still 29px wide on phone (A#, C#, D#, F#, G#; report tiny_tap_targets). Tight for kids; widen them a little or show fewer keys on narrow screens.
+- Phone landscape: the keyboard starts near the bottom edge, so you scroll to reach most of it (phone-3-landscape.png). Shrink the header and cue card when the screen is short.
+- Rapid taps still leave blue text selection on the chips, cue letter and hint text (phone-3-landscape.png, "Full", "C", "?"). Add `user-select:none` to the app chrome (only the badge has it now).
+
+### Not a problem (checked and cleared, one line each)
+- Drill timers after leaving: fixed with a generation counter; later() ignores stale timers and closeDrill/setView bump it (sharp.html:253, 414, 513).
+- Listen playback: same counter, so Free play, a new song, Practice or Woodshed stop it, and mashing Listen restarts instead of stacking (sharp.html:335).
+- lsGet/lsSet in try/catch; no-storage run clean, settings just reset and the walkthrough shows again.
+- Audio starts only from a key or button tap.
+- No em dashes; fonts from fonts/fonts.css; no overflow; fit check 0 problems.
+- No service worker.
+- Home card status "v0.3.5, songbook growing" matches the badge; meta build, VC_CFG and badge agree.
+
+### Version check
+Badge taps to check: yes (reference block; online "You have the latest (v0.3.5 · Dec 9)", offline "Can't check right now") / checks on its own: 4 s after opening and on return to the front / tells user how: prompt with Update button.
+
+### External hosts
+None.
+
+### Since last month
+- Fixed: drill timers firing after leaving (the "locked of null" error).
+- Fixed: Listen could not be stopped and kept lighting answers in the Woodshed.
+- Fixed: badge only toasted; now full tap-to-check.
+- Still open: 29px black keys, keyboard below the fold in phone landscape, text selection on rapid taps.
+
+## HARP break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None confirmed. No errors in any run; Train, Jam, Songs, Free and Listen all switch.
+
+### Fix (real defect, not blocking)
+- The mic keeps listening after you switch to Simple mode, and Simple hides the Listen panel, so there is no Stop button on screen. The phone's mic indicator stays on until you go back to Full, open Listen and tap Stop, or close the app. Where: harp.html:1057-1062 (setLevel 'simple' stops the groove and songs but not the mic). Fix: call `if(micOn) stopMic();` in the simple branch of setLevel.
+
+### Improve (polish or feel)
+- Bend up/down arrows are 27x66 on phone (report tiny_tap_targets). Widen to 44.
+- Rapid taps leave blue text selection on the Train path cards and Go buttons (phone-2-after.png). Add `user-select:none` to the panels.
+- The fixed version badge sits on top of content: over hole 10 in phone landscape (phone-3-landscape.png) and beside the Go button in portrait. Add bottom padding to the page so content can scroll clear of it.
+- Phone landscape: only the blow row fits; draw holes need a scroll. Shrink the header rows when the screen is short.
+
+### Not a problem (checked and cleared, one line each)
+- songsPanel wrapper is back (harp.html:367), so Full-mode tabs, Go buttons and Listen work, and advanced controls hide in Simple (ipad and phone screenshots).
+- PANELS loop is guarded (`if(PANELS[k])`, harp.html:846) and leaving Jam stops the groove.
+- Saved level "full" boots cleanly now; setMode no longer throws.
+- Mic left on when moving between Full tabs is on purpose: the Songs "check with my real harp" option uses it.
+- Storage: gGet/gSet and loadProg/saveProg in try/catch with an in-memory copy; no-storage run clean.
+- No sound on its own; groove and mic only start from buttons.
+- No em dashes; fonts from fonts/fonts.css; no overflow; fit check 0 problems. No service worker.
+- Home card status "v0.3.4, songbook growing" matches; meta build, VC_CFG and badge agree.
+
+### Version check
+Badge taps to check: yes (reference block; online "You have the latest (v0.3.4 · Dec 9)", offline "Can't check right now") / checks on its own: 4 s after opening and on return to the front / tells user how: prompt with Update button.
+
+### External hosts
+None.
+
+### Since last month
+- Fixed: missing songsPanel div that crashed every Full-mode tab (last month's Break).
+- Fixed: advanced song controls showing in Simple mode.
+- Fixed: boot throwing with a saved "full" level.
+- Fixed: badge only toasted; now full tap-to-check.
+- Still open: small bend arrows; walkthrough/badge crowding in phone landscape (badge still overlaps content); badge is still a div, though the check block now gives it role=button and tabindex.
+
+## Nazca break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None confirmed. No errors, missing files or overflow in any run.
+
+### Fix (real defect, not blocking)
+- None confirmed this month.
+
+### Improve (polish or feel)
+- Two update messages can show at once. The old service worker listener still toasts "Nazca updated. Reopen to get the new version." (no button), and it also fires while the new Update button is running. Where: nazca/index.html:1531. Fix: remove the toast from the updatefound handler; the version check prompt covers it.
+- The "Nazca" title is still #141a22 and disappears on dark paper or dark strokes; the dark "Fit" pill also vanishes against black ink (phone-2-after.png). Where: nazca/index.html:49, :43. Add a light pill background or text-shadow.
+- Top pills 36px and the badge 32px tall (index.html:43, :190). Mot's standard is 44.
+- Real-world scale, hidden notes, portals, layer and keyframe names still use the browser prompt() box (index.html:800, 802, 827, 1174, 1223). Works, looks out of place.
+- A failed autosave still only logs to the console. Toast once when it fails.
+- The old badge click handler (toast "Nazca v...") is still wired at index.html:1361; the check block blocks it, so it is dead code. Remove it.
+
+### Not a problem (checked and cleared, one line each)
+- sw.js now lets ?vc= (and nc, cb, check, upd) go straight to the network, never cached (sw.js:7).
+- Cache name nazca-v0.20.4 matches the badge; activate deletes only nazca-* caches other than its own.
+- Install calls skipWaiting, so the Update button's controllerchange reload lands; nothing reloads mid-session without a tap (the check block only adds controllerchange inside update()).
+- Drawings autosave to IndexedDB on every change and when the app is hidden, so tapping Update does not lose work.
+- Settings wrapper has try/catch with an in-memory fallback (index.html:422-423); no-storage run drew normally.
+- No sound code. 0 em dashes. System fonts, no Google Fonts.
+- Portrait, landscape and iPad layouts fit (phone-3-landscape.png shows the full toolbar).
+- Home card status "v0.20.4, one roadmap phase left" matches; meta build, VERSION, VC_CFG and badge agree.
+
+### Version check
+Badge taps to check: yes (reference block; online "You have the latest (v0.20.4 · Dec 9)", offline "Can't check right now") / checks on its own: 4 s after opening and on return to the front, plus the browser's own sw.js check / tells user how: prompt with Update button (plus a leftover "reopen" toast on SW update).
+
+### External hosts
+None contacted. motbuchanan.com appears only in og meta tags.
+
+### Since last month
+- Fixed: badge only toasted; now full tap-to-check.
+- Fixed: sw.js would answer a ?vc= check from cache when offline.
+- Partly fixed: badge is still a span but now 32px tall with role=button and tabindex.
+- Still open: dark title on dark paper, 36px pills, prompt() boxes, silent autosave failure, "reopen" toast with no button (now redundant).
+
 ## The Upcard break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
-- None confirmed.
+- None confirmed. No errors in any run.
 
 ### Fix (real defect, not blocking)
-- Tap-to-check can say "You have the newest version" without really knowing. It never checks r.ok, so a 404 or error page (no badge in it) gives an empty live version and falls through to "newest". Where: upcard.html:806 to 808. Fix: `if(!r.ok) throw 0;` and treat a missing live version as "Can't check right now".
-- The check uses ?nc= rather than the contract's ?vc=, the "newest" message does not name the version and date, and a newer build reloads right away ("Updating to vX") with no Update button. Where: upcard.html:806 to 807. Fix: show "New version vY is ready" with an Update button, use ?vc=.
-- Home card status says "v0.7.1, complete" but the badge says v0.7.2. Where: index.html APPINFO "upcard.html".
+- An old badge handler with a stale version is still in the code: `var VER="0.7.1 · Oct 24"` and a click listener that toasts "The Upcard v0.7.1 · Oct 24". In Chromium the check block's capture listener stops it (the vcheck tap shows only the check result), but in a browser that runs same-element listeners in the order added, a tap would also show the wrong version. Where: upcard.html:300 and :702. Fix: delete both lines.
 
 ### Improve (polish or feel)
-- Phone landscape: chips and Deal are below the fold, so every hand needs a scroll (phone-3-landscape.png). Shrink the empty felt area when the screen is short.
-- Bankroll ($500) and Cash out sit flush against the table edges with no inner padding (phone-2, ipad-2).
-- Version badge is 90x13px on phone. Make the tap area taller.
-- Large empty felt area between YOU and the chips on phone and iPad.
+- Phone landscape: at the table the chips, clear/max and Deal sit below the fold (chips at y=457, Deal at 561 on a 360px-tall screen; checked with a 740x360 repro). Every hand needs a scroll. Shrink the empty felt between DEALER and YOU when the screen is short.
+- Bankroll ($500) and Cash out still sit flush on the felt edges with no inner padding.
+- Rapid taps can select text; the page has no `user-select:none` anywhere.
+- Tapping Update mid-session drops that session's win/loss stats (the bankroll is safe, it only changes at settle). Add `save` to VC_CFG that stores the session.
 
 ### Not a problem (checked and cleared, one line each)
-- Storage: window.localStorage access wrapped with an in-memory fallback object (upcard.html:295), lget/lset in try/catch; no-storage run worked.
-- "Not enough bankroll" toast correctly blocks over-betting (ipad-2-after.png).
-- No uncaught errors in any run; no em dashes; fonts from fonts/fonts.css; fit check 0 problems.
+- Storage: localStorage access wrapped with an in-memory fallback (upcard.html:301), lget/lset/ldel in try/catch; no-storage run worked.
+- Mid-hand reload loses no money: bets are only taken at settlement.
+- "Tap again to erase everything" needs two taps before wiping stats.
+- No em dashes; fonts from fonts/fonts.css; no overflow; fit check 0 problems.
 - No service worker; nothing plays sound on its own.
+- Home card status "v0.7.4, complete" matches the badge; meta build, VC_CFG and badge agree.
 
 ### Version check
-Badge taps to check: partial (shows "Checking for an update", fetches own page no-store, compares numbers, then reloads straight to a newer build or says "You have the newest version"; a failed server response gives a false "newest") / Checks on its own: none / Tells user how: toast, then reload with no button
+Badge taps to check: yes (reference block replaced the old ?nc= checker; online "You have the latest (v0.7.4 · Dec 8)", offline "Can't check right now") / checks on its own: 4 s after opening and on return to the front / tells user how: prompt with Update button.
 
 ### External hosts
 None.
 
-<!-- sudoku -->
+### Since last month
+- Fixed: false "newest version" on a failed response (no r.ok check).
+- Fixed: ?nc= instead of ?vc=, no Update button, reload straight to a newer build.
+- Fixed: home card status out of step (now v0.7.4).
+- Fixed: badge tap area (now 32px tall, was 13px).
+- Still open: chips and Deal below the fold in phone landscape, bankroll and Cash out flush to the edges, empty felt area.
+
 ## Sudoku break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None confirmed. No errors in any run.
+
+### Fix (real defect, not blocking)
+- Home card status still "Rebuilt, playable" with no version to match v2.4.2, and its files list still names sudoku.js, which sudoku.html never loads (it is the old fixed puzzle list). Where: site/index.html APPINFO "sudoku.html". Fix: status "v2.4.2, playable", files ["sudoku.html"], and delete sudoku.js from the repo.
+- Version badge is 110x24 on phone (report tiny_tap_targets). Where: sudoku.html:26 and the Dec 8 style at :107. Fix: min-height 44px like the other controls.
+
+### Improve (polish or feel)
+- Rapid taps still leave blue text selection on the number pad, tools and message line (phone-2-after.png). Add `user-select:none` to #pad, #tools, #msg (only the board has it).
+- Large empty bands above and below the board on phone portrait (phone-2-after.png). Let the board grow into that space.
+- The timer still counts while the app is in the background (elapsed comes from Date.now() minus start). Stop on visibilitychange hidden, resume on visible.
+
+### Not a problem (checked and cleared, one line each)
+- Phone landscape now puts the pad and tools beside a 344px board (740x360 repro); playable.
+- Storage blocked: load/store fall back to an in-memory copy (sudoku.html:237-239); finishing the Daily no longer throws, the streak line uses the local value (:407).
+- The game saves after each move, so tapping Update keeps the current puzzle.
+- "home" link leaves to index.html on purpose (data-selfback on the home card).
+- Beeps only on taps; nothing plays on its own.
+- No em dashes; fonts from fonts/fonts.css; no overflow; fit check 0 problems. No service worker.
+- Meta build, VC_CFG and badge all v2.4.2 · Dec 9.
+
+### Version check
+Badge taps to check: yes (reference block; online "You have the latest (v2.4.2 · Dec 9)", offline "Can't check right now") / checks on its own: 4 s after opening and on return to the front / tells user how: prompt with Update button.
+
+### External hosts
+- Sudoku itself contacts none. The gc.zgo.at (GoatCounter) in the phone and iPad runs came from index.html after the test tapped "home"; that is the home page's disclosed counter.
+
+### Since last month
+- Fixed: phone landscape shrank the board to about 50px.
+- Fixed: Daily solve threw with storage blocked.
+- Fixed: no in-memory storage fallback.
+- Fixed: badge only toasted; now full tap-to-check.
+- Still open: home card status has no version; sudoku.js still listed and still in the repo.
+- Still open: text selection on rapid taps, empty bands, timer runs in the background.
+
+## Game Shelf (site shelf.html) break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+Note: the tap run hung again after 62 steps (it had opened and returned from several games) and left only phone-1-load.png, no report.json. Findings are from reading shelf.html and that shot, which renders cleanly.
+
+### Breaks (a real person gets stuck or loses something)
+None found.
+
+### Fix (real defect, not blocking)
+- The dust in the lamp beam never stops. The lamp loop now sleeps when the swing dies out (good, shelf.html:431), but the 12 motes run an endless CSS animation inside a blurred cone that is screen-blended over the whole bookcase, so the page still repaints that layer every frame for as long as it is open. This is the most likely cause of the test browser freezing (no GPU) and costs battery on older phones. Where: shelf.html:40-46 (.beam mix-blend-mode, .cone filter:blur, .mote animation infinite) and :468-475. Fix: pause the motes when the lamp sleeps (toggle a class that sets animation-play-state:paused), and bake the blur into the cone gradient instead of using filter:blur.
+- Three controls are under Mot's 44 px: the version badge (#ver min-height 32px, shelf.html:214), the home link (about 30 px, padding 7px 13px, :153-155) and the sheet close buttons (34x34, :173). Fix: min-height:44px on all three (and width:44px on .close).
+
+### Improve (polish or feel)
+- The Card Games pile opens a sheet of 13 decks but nothing on the site links to cards.html or boardgames.html, so those two hub pages are orphans. Link them or retire them.
+- The home screen card status is "Playable, box art in progress" with no version; make it "v0.4.2, box art in progress" so it can be checked against the badge.
+- The old toast handler on the badge (shelf.html:397) is dead code now that the version block handles the tap; remove it.
+
+### Not a problem (checked and cleared, one line each)
+- Lamp loop: sleeps once the swing is under about half a degree for 6 s, wakes on any touch; breeze amplitude (about 0.2 degree) is below the sleep line, so it does fall asleep.
+- No JS infinite loop: label font fitting stops at 12 passes (:344); drag angle, release speed and frame time are clamped.
+- All 11 board game and 13 card game files exist.
+- Box tap navigates after 300 ms; sheets close on backdrop, close button, Escape and pageshow.
+- Home link steps out of the site frame with history.back, or goes to index.html on its own.
+- Version block is byte-for-byte the reference; regex reads v0.4.2 · Dec 9, same as the badge. vcheck: online "You have the latest (v0.4.2 · Dec 9)", offline "Can't check right now".
+- No storage use, no service worker, no Google Fonts, no em dashes, no sound.
+
+### Version check
+Badge taps to check: yes. Checks on its own 4 s after opening and on return to the front; tells the user with the shared prompt and Update button.
+
+### External hosts
+None (only the SVG xmlns string).
+
+### Since last month
+- Fixed: badge now taps to check (was a toast).
+- Fixed: lamp loop stops at rest (Dec 4).
+- Still open: beam blur, screen blend and endless dust still repaint every frame.
+- Still open: no version in the home card status.
+- Still open: Card Games pile never links to cards.html.
+
+## Jigsaw break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Runs: 174 phone taps, 58 iPad, 39 storage blocked. 0 crashes, 0 console errors, 0 missing files, no sideways scroll. The robot cannot feed a photo to the file picker, so I ran puzzle play myself in a quick Playwright check (generated test image, 12 pieces, 2 hints, then rotated to landscape).
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- The Quit button is 38px tall, under the 44px standard, and it drops a half-done puzzle with one tap and no question. Where: jigsaw.html:170 (inline min-height:38px), jigsaw.html:581 (handler). Fix: set min-height:44px, and if S.placed>0 and the puzzle is not finished, ask "Quit this puzzle?" first (the Game Shelf copy already does this).
+
+### Improve (polish or feel)
+- A dragged piece can be dropped past the edge of the board and vanish until Shuffle. Where: jigsaw.html:396-401 (onMove). Clamp p.x to 0..S.W-p.w and p.y to 0..S.H-p.h.
+- Picking "Draw it" without drawing shows a straight line on the chip but cuts Classic pieces. Where: jigsaw.html:239-242 (profileFor falls back to classic) vs :533 (chip falls back to simple). Fall back to PROFILES.simple in both.
+- `user-scalable=no` blocks pinch zoom. Where: jigsaw.html:6.
+- "Save picture" (keep in library) and "Save the picture" (download) are near twins. Where: jigsaw.html:161, :176. Rename to "Keep in library" and "Download".
+- In landscape the badge sits on the corner of the Saved Pictures box (phone-3-landscape.png). Add bottom padding to the start screen.
+- The home card status says "Complete" with no number (site/index.html APPINFO "jigsaw.html"). Consider "v1.2.3, complete" so it can be checked against the badge.
+
+### Not a problem (checked and cleared, one line each)
+- Rotating mid-puzzle keeps progress: 2 / 12 before and after the turn in my check (buildPuzzle(true), jigsaw.html:615-620, :272-344).
+- Photos go to IndexedDB with a .catch on every call and a friendly message (jigsaw.html:196-230, :457, :466). Storage-blocked run loaded fine.
+- Badge shows number and date, v1.2.3 · Dec 9, matching meta build and VC_CFG; 110x32px plus an 8px invisible hit strip.
+- Fonts from fonts/fonts.css; no sound; no em dashes; no service worker.
+- Phone, landscape and iPad start screens fit (phone-2-after.png, phone-3-landscape.png).
+- gc.zgo.at in report.json came from the Back home link landing on index.html.
+
+### Version check
+Badge taps to check: yes (standard v1 block, tap_online "You have the latest", tap_offline "Can't check right now") / Checks on its own: 4s after opening and on return to the front / Tells user how: prompt with Update button.
+
+### External hosts
+None from the page.
+
+### Since last month
+- Fixed: rotating mid-puzzle wiped the puzzle (now keeps placed pieces).
+- Fixed: badge had no tap-to-check (now the v1 block).
+- Fixed: badge tap target (32px plus hit strip; tester no longer flags it).
+- Still open: Quit has no confirm (now listed as a Fix with the 38px size).
+- Still open: pieces can be dropped off the board; user-scalable=no; Draw it fallback; Save button names.
+- Still open: the Game Shelf copy (gameshelf/jigsaw.html, VERSION v1.1 · Oct 25) has drifted from this v1.2.3 copy.
+
+## Five Letters break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Runs: 153 phone taps, 51 iPad, 38 storage blocked. 0 crashes, 0 console errors, 0 missing files, no sideways scroll.
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- The version badge is still only inside the Settings sheet, so the main screen shows no version (the tester found none in all three runs; badge size 0x0 at load). Where: fiveletters.html:223. Fix: move #bVer to the main screen (under the keyboard or in the top bar) so the number, date and tap-to-check are visible.
+- The badge is 32px tall, under the 44px standard. Where: fiveletters.html:153 (.ver min-height:32px). Fix: min-height:44px.
+- With the first-run tutorial open, a physical keyboard still types into the grid behind it. Where: fiveletters.html:571-572 checks Help, Stats and Settings but not shTut. Fix: add `||$("shTut").classList.contains("on")` to that check.
+
+### Improve (polish or feel)
+- Fast taps still select key letters (blue highlight on Q and W in phone-3-landscape.png). Add `user-select:none;-webkit-user-select:none` to `.key` and `.cell`.
+- Tapping Practice mid-game throws away a Practice game in progress with no warning. Where: fiveletters.html:533-534 (newGame). Ask first when the current Practice game has guesses.
+- On iPad the grid is capped at 340px and floats in empty space. Where: fiveletters.html:47. Allow about 420px on tall screens.
+- sget reads localStorage before memory (fiveletters.html:246), so if a write ever fails while reads work (storage full) it returns the old value. Read MEM first when it has the key.
+
+### Not a problem (checked and cleared, one line each)
+- Landscape: board on the left, keyboard on the right, nothing covers the keys (phone-3-landscape.png; fiveletters.html:140-152).
+- Toasts now show: the CSS and the code both use `.show` (fiveletters.html:87, :348), so "The word was ..." appears on a loss.
+- Storage: sset writes memory first, then tries localStorage (fiveletters.html:246-247); storage-blocked run played.
+- Badge text, meta build and VC_CFG all read v1.2.4 · Dec 9.
+- Fonts from fonts/fonts.css; no sound; no em dashes; no service worker.
+- gc.zgo.at came from the Home link landing on index.html.
+
+### Version check
+Badge taps to check: yes, but the badge is hidden in Settings (v1 block works: tap_online "You have the latest", tap_offline "Can't check right now") / Checks on its own: 4s after opening and on return to the front / Tells user how: prompt with Update button.
+
+### External hosts
+None from the page.
+
+### Since last month
+- Fixed: landscape grid covered the keyboard (now side by side).
+- Fixed: every toast was invisible.
+- Fixed: badge tap-to-check (v1 block), and the version is bumped to v1.2.4 · Dec 9.
+- Still open: badge only inside Settings.
+- Still open: tutorial sheet lets the physical keyboard type.
+- Still open: key text selection on fast taps; iPad grid cap; Practice restart with no warning.
+- Still open: the Game Shelf copy (gameshelf/fiveletters.html, v1.2 · Oct 25) has drifted from this v1.2.4 copy.
+
+## Build Log break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Runs: 187 phone taps, 65 iPad, 47 storage blocked (the retry; seconds_per_tap 0.56, conclusive). 0 crashes, 0 console errors, 0 missing files, no sideways scroll.
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- None confirmed.
+
+### Improve (polish or feel)
+- The fixed badge still sits on top of card text while scrolling (phone-1-load.png, bottom right, over the Dec 27 entry). Add about 56px of bottom padding to .wrap (buildlog.html:22) or give the badge a solid background.
+- The badge is 32px tall plus an 8px invisible hit strip (buildlog.html:41). Going to a real 44px would match the rest of the site.
+- The home card status is "Ongoing" with no number (site/index.html APPINFO "buildlog.html"). Consider "v1.26, ongoing".
+
+### Not a problem (checked and cleared, one line each)
+- The log is current: newest entry Dec 31 matches the home screen's v8.33 · Dec 31, and the footer says log r36 · Dec 31 (buildlog.html:60, :64).
+- Badge, meta build and VC_CFG all read v1.26 · Dec 31.
+- No storage used, so the storage-blocked run is the same as normal.
+- Entries are fixed text in the page; no outside input reaches innerHTML.
+- Home link is 44px (a11y-dec9 block).
+- Fonts from fonts/fonts.css; no sound; no em dashes; no service worker.
+- gc.zgo.at came from the home link landing on index.html.
+
+### Version check
+Badge taps to check: yes (v1 block, tap_online "You have the latest", tap_offline "Can't check right now") / Checks on its own: 4s after opening and on return to the front / Tells user how: prompt with Update button.
+
+### External hosts
+None from the page.
+
+### Since last month
+- Fixed: log out of date (now through Dec 31).
+- Fixed: badge tap-to-check (v1 block).
+- Fixed: badge tap target (32px plus hit strip; tester no longer flags it).
+- Still open: badge overlaps card text while scrolling.
+
+## Bloom break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Runs: 150 phone taps, 50 iPad, 37 storage blocked. 0 crashes, 0 console errors, 0 missing files, no sideways scroll.
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- A plant you start by hand can be wiped a moment later by the old auto-replant timer. When a plant finishes, a 2.6 second replant timer starts; plant() never cancels it, and turning auto-replant off does not cancel it either. So tapping the canvas (or grow, or a preset) in that window starts your plant, then it is cleared and replaced by a centered one. Where: lab/bloom.html:273 (timer), :129 (plant), :287 (auto toggle). Fix: add `clearTimeout(window._rp);` as the first line of plant() and in the auto-replant click handler.
+- No way home when the page is opened on its own. app/bloom.html:71 links straight to ../lab/bloom.html, which has no home or back link. Fix: add the shared "← home" link (href ../index.html) in .top.
+- The version badge is a small tap target, 111x24px (padding 2px 8px). Where: lab/bloom.html:93 (inline style on #mbVer). Fix: min-height:44px with padding 0 14px and inline-flex centering.
+
+### Improve (polish or feel)
+- Fast taps still select button text (no user-select rule anywhere in the file). Add `user-select:none;-webkit-user-select:none` to `.bar button` and the chip buttons.
+- The starting spread angle in code (26 degrees, lab/bloom.html:97) still does not match the slider (30, :64). Make them the same.
+- The home card status "Live in the lab" has no number to check against the badge (site/index.html APPINFO "lab/bloom.html"). Consider "v1.2.1, live in the lab".
+
+### Not a problem (checked and cleared, one line each)
+- Turning the phone keeps the plant: resize() copies the old picture and draws it back scaled (lab/bloom.html:102-106); landscape shows the plants (phone-3-landscape.png).
+- Chips and bar buttons now reach 44px (a11y-dec9 style block); the tester lists no tiny targets.
+- No storage used, so the storage-blocked run is the same as normal.
+- Save frame is a local canvas download; nothing uploads.
+- Badge, meta build and VC_CFG all read v1.2.1 · Dec 9.
+- No web fonts, no sound, no em dashes, no service worker.
+
+### Version check
+Badge taps to check: yes (v1 block, tap_online "You have the latest", tap_offline "Can't check right now") / Checks on its own: 4s after opening and on return to the front / Tells user how: prompt with Update button.
+
+### External hosts
+None.
+
+### Since last month
+- Fixed: no version badge (now a footer button with the v1 check).
+- Fixed: turning the phone wiped the plant.
+- Fixed: 31px chips (now 44px).
+- Still open: no home link when opened directly.
+- Still open: text selection on fast taps; 26 vs 30 degree mismatch.
+- New: auto-replant timer can wipe a plant started by hand.
+
+## Two Cans break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Runs: 150 phone taps, 50 iPad, 37 storage blocked. 0 crashes, 0 console errors, 0 missing files, no sideways scroll. The site copy runs practice only (DEMO = true, twocans/index.html:575), so it contacted nothing.
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- None confirmed in the site copy.
+
+### Improve (polish or feel)
+- Fast taps select button text all over the drawing screen (phone-3-landscape.png shows Cancel, Send and every tool highlighted). Add `user-select:none;-webkit-user-select:none` to buttons and the tool rows; keep `user-select:text` only on message bubbles (twocans/index.html:77).
+- The new-message chime is on by default (twocans/index.html:549, `store.get('tc.sound', true)`). It only plays after a first tap and has an off switch, but for a kid's device consider defaulting it off.
+- Update calls no save hook (VC_CFG has no `save`), so a practice chat is lost on Update. Fine for practice; add `save` when the real copy keeps unsent drafts.
+
+### Not a problem (checked and cleared, one line each)
+- Storage: get prefers memory, set clears memory only after a good write (twocans/index.html:505-506), so stale reads are gone. Storage-blocked run worked.
+- Service worker: cache twocans-v0.22 matches the badge; deletes only twocans- caches; ?vc= requests skip the worker (twocans/sw.js:2, :8, :13); every CORE file exists.
+- Badge v0.22 / Dec 22, meta build, VC_CFG and APPINFO "v0.22, practice version" all agree.
+- Landscape drawing screen now puts the tools beside the canvas (phone-3-landscape.png).
+- The error-screen "Try the practice version" is now a big button (twocans/index.html:350).
+- The online reload at :2420 only runs on the "could not reach the message service" screen, never mid-chat.
+- No em dashes in the site copy; no sound on its own.
+
+### Version check
+Badge taps to check: yes (v1 block, tap_online "You have the latest", tap_offline "Can't check right now"; badge lives in the chat header, so it was 0x0 on the login screen at load) / Checks on its own: 4s after opening and on return to the front / Tells user how: prompt with Update button (worker also skipWaiting on install).
+
+### External hosts
+None in the site copy (CSP connect-src 'self'). The Game Shelf copy talks to www.gstatic.com, identitytoolkit, securetoken and firestore.googleapis.com and two-cans-7f3a5.web.app, as a real messenger does.
+
+## Drift: Game Shelf copy
+- gameshelf/twocans is v0.23 · Dec 29 (site is v0.22 · Dec 22): adds alerts, a tip bar, a "new home" move screen, and DEMO is now `?demo` only.
+- The shelf copy loads push-key.js (gameshelf/twocans/index.html:511), which is not in the repo; setup.sh writes it only for the Firebase host. On GitHub Pages this is a 404 on every load (handled: PUSH_KEY falls back to ''). Harmless, but drop the tag there or ship an empty file.
+- Decide whether the site copy should get v0.23's practice-side changes so the numbers stop drifting.
+
+### Since last month
+- Fixed: badge tap-to-check (v1 block).
+- Fixed: service worker answering ?vc= from cache.
+- Fixed: storage fallback reading stale data.
+- Fixed: APPINFO status now matches (v0.22).
+- Fixed: em dashes in game text; small practice link; cramped landscape drawing area.
+- Still open: chime on by default (Improve).
+
+## Paper Wing break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Runs: 150 phone taps, 50 iPad, 37 storage blocked. 0 crashes, 0 console errors, 0 missing files, no sideways scroll.
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- The service worker cache name does not match the version. The cache is paperwing-v0.3.1 and its comment still says "v0.3 · Nov 8", while the badge, meta build, VC_CFG and APPINFO all say v0.3.2 · Dec 9. Where: paperwing-sw.js:1-2. Fix: set `const CACHE='paperwing-v0.3.2';` and fix the comment; bump it with every badge change.
+- The service worker still stores the page even when the server answers with an error, so a failed load during a deploy becomes the offline copy. Where: paperwing-sw.js:12. Fix: only `c.put` when `res.ok`.
+- The version badge is a small tap target, 101x27px (report.json tiny_tap_targets). Where: paperwing.html:33 (#ver padding 5px 10px). Fix: min-height:44px with inline-flex centering.
+
+### Improve (polish or feel)
+- Fast taps select page text (last month's screenshots). Add `user-select:none` to the tab bar, filter chips and plane cards.
+- The old toast handler on the badge (paperwing.html:225) is now dead code, because the v1 block catches the tap first. Remove it so only one thing owns the badge.
+- In landscape the update card sits over the middle tab (phone-3-landscape.png). It closes with OK, so this is cosmetic.
+
+### Not a problem (checked and cleared, one line each)
+- Flight log storage: localStorage in try/catch with an in-memory copy (paperwing.html:227-228); storage-blocked run logged and browsed.
+- ?vc= checks reach the network: they are not navigations, and the cache-first branch only matches the plain URL, so a ?vc= request misses the cache and fetches; offline it fails into "Can't check right now" (vcheck tap_offline).
+- The worker deletes only paperwing- caches and only touches files starting with "paperwing".
+- Install calls skipWaiting, so the Update button's reload lands on the new build.
+- Portrait, landscape and iPad fit; the fixed tab bar stays reachable.
+- No web fonts, no sound, no em dashes.
+
+### Version check
+Badge taps to check: yes (v1 block, tap_online "You have the latest", tap_offline "Can't check right now") / Checks on its own: 4s after opening and on return to the front / Tells user how: prompt with Update button.
+
+### External hosts
+None.
+
+### Since last month
+- Fixed: badge tap-to-check (v1 block).
+- Still open: badge tap target (was 90x27, now 101x27).
+- Still open: worker caches error responses.
+- Still open: text selection on fast taps.
+- New: cache name (v0.3.1) lags the badge (v0.3.2).
+
+## Camera (MOT-1 Cam) break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Runs: 158 phone taps, 52 iPad, 38 storage blocked. 0 crashes, 0 console errors, 0 missing files, no sideways scroll. The test machine has no camera, so every run showed the "No camera? No problem." screen; shooting and filters are checked from source. This page is a home-screen dock tile (site/index.html:594) with no APPINFO card, so there is no card status to compare.
 
 ### Breaks (a real person gets stuck or loses something)
 - None confirmed.
 
 ### Fix (real defect, not blocking)
-- Phone landscape shrinks the board to a tiny 3x2 cell window (phone-3-landscape.png). You cannot play until you turn the phone back. Board size is `min(94vw, calc(100svh - 340px), 460px)`, and on a 390px-tall screen that is about 50px. Where: sudoku.html:35. Fix: add a landscape layout (`@media (orientation:landscape) and (max-height:500px)`) that puts the pad and tools beside the board and sizes the board from height minus the top bar only.
-- With storage blocked, finishing the Daily throws and the "Daily solved!" screen never appears. win() reads `load().daily.streak`, and load() returns {} when storage fails. Where: sudoku.html:378. Fix: use the local value: `streakLine=" Daily streak: "+(ds.streak||1)+"."`.
-- No in-memory fallback for storage: store() fails silently, so with storage blocked nothing (current game, streak) survives a reload. Where: sudoku.html:209 to 210. Fix: keep a `mem` object that load/store fall back to.
-- Version badge only toasts "v2.3 loaded". Where: sudoku.html:398. Fix: shared tap-to-check block.
-- Home card status "Rebuilt, playable" has no version number to match v2.3. Where: index.html APPINFO "sudoku.html".
+- The badge tap reloads the page on its own with no Update button. If the live build text differs, it toasts "Newer build found. Loading it." and reloads 700ms later, so a photo or card not yet saved is lost. Where: camera.html:1691-1698. Fix: switch to the standard v1 block (VC_CFG {v:BUILD, badge:"#mbVer"}), which shows "New version ... is ready" with Update and Later.
+- It compares builds as text, not by number, so any change in the date text, or an older cached copy, counts as "newer" and reloads. Where: camera.html:1694 (`deployed === BUILD`), :1702. Fix: compare the numbers (the v1 block's newer()).
+- A page with no readable version says "You have the newest version." That happens when the fetch returns a page without the meta tag, such as a wifi login page. Where: camera.html:1694 (`!deployed`). Fix: treat a missing version as "Can't check right now."
+- The launch check can reload mid-use. bustStaleCopy fetches with no time limit, and if the answer comes late the reload lands after the user has opened a photo. Where: camera.html:1700-1705, called at :1756. Fix: skip the reload if more than about 3 seconds have passed or if a photo or shot is open; otherwise offer the update prompt.
+- No check when the app comes back to the front, and the check fetch has no ?vc= and no timeout. Where: camera.html:1682, :1739-1742 (visibility only restarts the camera). Fix: the v1 block covers all three.
 
 ### Improve (polish or feel)
-- sudoku.js (an old fixed puzzle list) is not loaded by sudoku.html at all; the rebuilt page makes its own puzzles. It is only listed in the index.html APPINFO "files". Delete it or drop it from that list.
-- Rapid taps leave blue text selection on the number pad and tools (phone-2-after.png, phone-3-landscape.png). Add `user-select:none` to #pad, #tools, #msg.
-- Large empty bands above and below the board on phone and iPad (phone-2-after.png, ipad-2-after.png). Let the board grow into that space.
-- Expert (and Sunday's Daily, which uses Expert) builds the puzzle on the main thread; on slow phones the page may freeze briefly after "Making a puzzle...".
-- The timer counts time while the app is in the background.
+- Fast taps select text all over the page (phone-2-after.png and phone-3-landscape.png show the title, badge, buttons and the camera message highlighted). Add `user-select:none;-webkit-user-select:none` to body controls.
+- In landscape the "Nothing to shoot yet" toast runs into the effects panel (phone-3-landscape.png). Center it over the viewfinder column.
+- Give Camera an APPINFO card (what, why, status with the version) like every other tile.
 
 ### Not a problem (checked and cleared, one line each)
-- Every load/store is in try/catch; the no-storage run played normally.
-- "home" link leaves to index.html on purpose (that is where the report saw gc.zgo.at, see below).
-- No em dashes; fonts from fonts/fonts.css; no horizontal overflow; fit check 0 problems.
-- Beeps only on taps; nothing plays on its own.
+- Storage: stolen looks load and save in try/catch and the in-memory list keeps working (camera.html:888-895); storage-blocked run loaded.
+- Badge shows v2.2 · Dec 29, 44px tall (camera.html:33, :236); the number matches meta build.
+- Camera is released when the page hides and on pagehide (camera.html:1739-1746).
+- Home link goes to the site root, or back in the phone frame (camera.html:1711-1715).
+- No service worker; fonts are local; no sound; no em dashes.
+- gc.zgo.at came from the home link landing on index.html.
 
 ### Version check
-Badge taps to check: no (toasts "v2.3 loaded") / Checks on its own: none / Tells user how: none
+Badge taps to check: partial (own checker: "Checking", then reloads by itself on any text difference, no Update button; offline says "Could not check. No connection.") / Checks on its own: at launch only, silent reload / Tells user how: silent reload (launch) or toast then reload (tap).
 
 ### External hosts
-- Sudoku itself contacts none. The report's gc.zgo.at (GoatCounter analytics) came from index.html:465 after the test tapped "home"; that belongs to the home page, not this app.
+None from the page (canonical and og:image URLs are metadata, not requests).
 
-<!-- shelf -->
-## Game Shelf break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-Note: the random-tap run hung the test browser for 13 minutes and was killed. No report.json; stdout.txt is empty; only phone-1-load.png exists. Findings are from reading shelf.html and that screenshot.
+### Since last month
+- Not reviewed last month (new this sweep).
+
+## The Brief break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+Note: the tap run hung at step 11 (tapping the answer box) and left only phone-1-load.png and no report.json. To make up for it I read all of brief.html and ran one short Playwright pass at 640x360 and 320x568: typed a problem, went through all nine questions to the finished brief. No errors, no sideways scroll, the finish panel scrolls and its buttons are reachable in landscape.
 
 ### Breaks (a real person gets stuck or loses something)
-- Likely cause of the hang: the lamp's animation loop never stops and drives very expensive repaints. There is no infinite JS loop (see Not a problem), so the freeze is rendering cost.
-  - step() calls requestAnimationFrame forever, and a built-in "breeze" keeps the lamp moving even at rest, so pose() rewrites the transform on #fixture and #beam every frame. Where: shelf.html:409-418 (step) and shelf.html:403-408 (pose).
-  - #beam holds a 520x1100px cone with filter:blur(10px) and mix-blend-mode:screen, plus 12 endlessly animated dust motes. A moving blended, blurred layer forces the whole bookcase under it to be re-blended every frame. Where: shelf.html:39-45.
-  - During a swing, light() sets --hx, --hy and --gl on #case (and --wx on #room) almost every frame. These are inherited custom properties, so every frame restyles the whole case: 11 boxes with preserve-3d, perspective, blurred back shadows, soft-light noise textures, and about 230KB of inline SVG art. Where: shelf.html:395-402, used at shelf.html:64, 91-92.
-  - Random tapping lands on the lamp's grab area and keeps re-kicking the swing (each tap adds 1.25 to the swing speed). On a machine with no GPU each frame takes a very long time, and the test tool waits for frames before every tap and screenshot, so it never catches up. On older phones the same loop means battery drain and janky scrolling.
-  - Smallest fix: stop the loop when the lamp is at rest (drop the breeze, or stop when |om|<0.001 and |th|<0.002; restart on push), skip pose() when the angle has not changed, pause on document.hidden, set the light variables on .shadowmap/.warm/.glint directly instead of on #case, and drop the blur and screen blend on the cone (bake the softness into the gradient).
+None found.
 
 ### Fix (real defect, not blocking)
-- Version badge only toasts "v0.3 · Sep 23 · loaded". No live check. Where: shelf.html:384. Fix: the shared tap-to-check block (fetch shelf.html?vc=Date.now(), cache:'no-store', read VERSION, compare numbers, "Can't check right now" on failure).
-- Home screen app card status for shelf.html is "Playable, box art in progress" with no version, so it cannot be checked against the badge. Where: index.html APPINFO["shelf.html"].status. Fix: add the version to the status.
+None found.
 
 ### Improve (polish or feel)
-- The Card Games pile opens a sheet of 13 decks but never links to cards.html, so the hub page and its own badge are only reachable by URL. Either link it or retire it.
-- Re-run the break test after the lamp fix so this page gets real phone, iPad, storage-blocked and landscape results.
+- The example answer sits in the box as placeholder text in full-strength grey, so on a phone it can read as an answer already filled in (phone-1-load.png). Where: brief.html:274. Fix: start the placeholder with "e.g." or dim it more.
+- The version badge text is 10 px (brief.html:47). The tap area is 44 px tall, but the number is hard to read.
+- savePicture calls document.fonts.ready with no check; a very old browser would throw instead of showing the "Copy the words instead" note. Where: brief.html:468.
 
 ### Not a problem (checked and cleared, one line each)
-- The only while loop (label font fitting) stops after 12 passes. Where: shelf.html:331.
-- No recursion, no alert/confirm/prompt, no blocking modal; both sheets close on backdrop, the close button, Escape and pageshow.
-- Lamp math is bounded: drag angle clamped to ±0.95, release speed clamped to ±3.2, frame time capped at 33ms, plaque width guarded against 0.
-- Box tap navigates after 300ms; the pile only toggles a class and opens the sheet.
-- All 11 board game files and all 13 card game files on the shelf exist.
-- No storage use, no service worker, no Google Fonts; no em dashes in visible text.
-- phone-1-load.png renders cleanly: lamp, plaque, three shelves, Card Games pile and footer all fit.
+- Problem is required: Next or any jump with no problem returns to question 1 with a clear note (:362-369); other questions can be skipped.
+- Draft saves on every keystroke, with a memory copy when storage is blocked (:178-184); a stored draft with no problem reopens on question 1.
+- Old "ideaDraft" from the short form is carried over, then removed on Start over (:196, :424).
+- Sample view cannot be edited and "Start mine" returns to your own answers untouched.
+- Email opens a mailto with subject and body; the note tells the user to press send and gives the address if nothing opened (:386).
+- Copy falls back to a clear message when the clipboard is blocked (:463).
+- Version block is byte-for-byte the reference; VC_CFG.save saves the draft before an update; regex reads v1.0 · Dec 28 2026, the badge shows v1.0 · Dec 28 (same number).
+- vcheck: tap online said "You have the latest (v1.0 · Dec 28 2026)", offline said "Can't check right now".
+- Tap targets: home 44, badge 44, chips 44, Next 48, text links 44 px.
+- No em dashes; fonts from fonts/fonts.css; no service worker; no sound.
 
 ### Version check
-Badge taps to check: no (tap toasts "v0.3 · Sep 23 · loaded") / Checks on its own: none / Tells user how: none. No service worker.
+Badge taps to check: yes. Checks on its own 4 s after opening and on return to the front (10 min gap); tells the user with the shared prompt and Update button (draft saved first).
 
 ### External hosts
-- None (only the SVG xmlns string).
+- gc.zgo.at and motbuchanan.goatcounter.com: counts that the Brief was emailed, copied or saved, never the text (:20-29). Disclosed on the home page Privacy screen.
+- mailto: motbuchanan.builds@gmail.com opens the user's own mail app only when they tap.
 
-<!-- jigsaw -->
-## Jigsaw break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+### Since last month
+- New app (v1.0 · Dec 28), no earlier report.
+
+## The Department break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Test note: the phone run was 5.12 s per tap and the iPad run 10.66 s per tap, so both tap tests are INCONCLUSIVE (no GPU). The storage-blocked run (3.73 s per tap, 19 steps) counts: no crashes, console errors, missing files or overflow. It left once, to the home screen, through a home link, which is normal. This is new since last month, so there is no earlier report for it. department.js is a 500 KB built file, so I read the parts for the version check, sound, storage and hosts, not every line.
 
 ### Breaks (a real person gets stuck or loses something)
-- Turning the phone mid-puzzle wipes the puzzle. Any window resize while playing calls buildPuzzle(), which cuts brand new pieces with new random tab directions, sets placed back to 0 and scatters everything. Rotating a phone, an iPad split view, or a browser bar resize all throw away every placed piece. Where: jigsaw.html:588-591 (resize handler), jigsaw.html:284-285 and :315-316 (new random edges, `S.placed=0`, `scatter()`). The test never got past the file picker, so this comes from reading the code, not from a screenshot. Fix: keep hEdge/vEdge on S and only build them on a new puzzle. On resize, save each piece's placed flag and its x/W, y/H, rebuild at the new size, then put the saved positions back instead of scattering.
+None found.
 
 ### Fix (real defect, not blocking)
-- Badge has no tap-to-check: a tap only toasts "v1.2 loaded". Where: jigsaw.html:580. Fix: add the standard version check (fetch jigsaw.html?vc=Date.now() with no-store, read VERSION, compare numbers, "Can't check right now" on failure).
-- The badge is a small tap target, 103x23px (report.json). Where: jigsaw.html:29. Fix: add padding so it is at least 44px tall.
+None found.
 
 ### Improve (polish or feel)
-- Quit (38px tall) drops the puzzle with one tap and no confirm. Where: jigsaw.html:554. Ask first if any pieces are placed.
-- A dragged piece can be dropped past the board edge and disappear behind overflow:hidden until Shuffle. Where: jigsaw.html:369-374. Clamp p.x/p.y to the board in onMove.
-- `user-scalable=no` blocks pinch zoom for people who need it. Where: jigsaw.html:5.
-- While playing, the badge floats over the bottom right of the board (jigsaw.html:30).
+- In phone portrait the Tool room framing shows mostly blank wall. The pegboard of app icons and the bot are off the left edge (phone-2-after), though landscape shows them well (phone-3-landscape). This may be the camera caught mid-move on a slow machine. Check on a real phone, and if it holds, pull the portrait camera back or aim it at the pegboard.
+- The update prompt sits over the Sound and "Turn it back" buttons in portrait while it is open (phone-2-after). It closes with OK, so this is minor.
 
 ### Not a problem (checked and cleared, one line each)
-- Photos go to IndexedDB inside a promise, and any failure shows "Saved pictures are unavailable on this device." (jigsaw.html:186-205, :430). Storage-blocked run loaded fine.
-- Portrait, landscape and iPad start screens fit with no sideways scroll (phone-3-landscape.png, ipad-2-after.png).
-- No crashes, console errors or missing files; no em dashes; fonts are local; no sound.
-- Zero-size board is retried rather than crashing (jigsaw.html:259-260).
-- Fit check: no lines for this page.
+- report.json flags the badge as 103x24 px, but its ::after (inset -12px -8px) makes the tap area about 119x48 px (index.html:74-75).
+- Sound stays off until the Sound button is tapped, is never saved, and suspends when the page is hidden. sounds.mp3 is fetched only on that first tap (department.js:6577-6636).
+- The screening-room film is muted before play() (department.js:437), so nothing is heard on its own.
+- No localStorage or sessionStorage at all, so blocked storage cannot break it.
+- No service worker, so there are no caches to manage.
+- Version agrees: meta build "v1.3 · Dec 31 2026", VC_CFG, badge "v1.3 · Dec 31". The harness tap got "You have the latest" online and "Can't check right now" offline.
+- The automatic check runs only when the page is not framed (auto: parent===window), so the home screen's frame does not double-check.
+- Fonts come from ../fonts/. 0 em dashes in index.html and department.js.
+- source.zip (4 MB) in the folder is the stated build source (department.js:1), and nothing loads it.
 
 ### Version check
-Badge taps to check: no (toast "v1.2 loaded") / Checks on its own: none / Tells user how: none
+Badge taps to check: yes (Version check v1) / Checks on its own: 4 s after opening and on return to the front, when opened on its own / Tells user how: prompt with an Update button.
 
 ### External hosts
-None from the page. gc.zgo.at appeared only after the test tapped Back home onto index.html.
+gc.zgo.at (GoatCounter count.js, index.html:21). It is disclosed in Settings > Privacy on the home page. count.js does not count inside a frame, as the page comment says. Nothing else.
 
-<!-- fiveletters -->
-## Five Letters break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+### Since last month
+New page, first review.
+
+## The Watch break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Test note: phone 10.0, iPad 9.6 and storage blocked 8.2 s per tap, so all three tap tests are INCONCLUSIVE (no GPU). This review is a code read plus screenshots. No crashes, console errors or missing files in any run. The storage-blocked run left once through the "home" link, which is normal. This is new since last month.
 
 ### Breaks (a real person gets stuck or loses something)
-- STILL OPEN from last month: turned sideways, the letter grid still covers the keyboard. phone-3-landscape.png shows the sixth row of tiles sitting on the top key row, so T Y U I are covered, and the typed row covers the Today/Practice buttons. Where: fiveletters.html:47 (`.row` uses `repeat(5,1fr)`, and a 1fr column will not shrink below its letter), fiveletters.html:48 (cell letters stay 28px), fiveletters.html:135 (the landscape rule makes #grid about 98px wide, but once letters are typed the 28px letters push every row out to about 180px wide and 215px tall in a slot about 120px tall). The old 180px floor at :46 no longer applies sideways; the min-width now comes from :47. Fix: change :47 to `repeat(5,minmax(0,1fr))`, add `grid-template-columns:minmax(0,1fr)` to #grid, and in the :135 landscape rule add `.cell{font-size:clamp(11px,4svh,20px)}`. Better: in short landscape put the grid on the left and the keyboard on the right.
-- Every toast is invisible, so a player who loses never sees the answer ("The word was ..."), and a rejected guess only shakes with no reason given. Where: fiveletters.html:324 adds class "on" but the CSS at fiveletters.html:86 only styles `#toast.show`. Fix: change `#toast.show` to `#toast.on` at :86 (one word).
+None found.
 
 ### Fix (real defect, not blocking)
-- Version badge: partly fixed. A badge now exists (v1.2.1 · Oct 24) but only inside the Settings sheet, so on screen there is still no version (the test found none in every run). Its date, Oct 24, is older than last month's "no badge" finding, so it was not bumped when it was added (or it was always buried there). Tapping it only toasts "loaded", and that toast is invisible (see above). Where: fiveletters.html:199, :219, :518. Fix: show the badge on the main screen (top bar or under the keyboard), bump the version and date, and add the tap-to-check.
-- The tutorial sheet does not block the physical keyboard, so typing behind it fills the grid. Where: fiveletters.html:547-548 checks Help, Stats and Settings but not shTut. Fix: add `$("shTut").classList.contains("on")` to that check.
+- The launch version check can reload the page after the visitor has started. jumpToNewerBuild reloads whenever its 150 KB fetch finishes, with no time limit and no check of what is on screen. On a slow connection that can land after parts have been taken off, and the pulled parts are lost (only the look picks are saved). It also compares strings (build !== BUILD), so an older copy from a cache would "update" backwards. Where: watch.html:2201-2210. Fix: reload only within about 5 s of opening, only when nothing has been pulled, and only when the live number is higher. Otherwise show the badge prompt.
+- A badge tap does not meet the contract. It fetches the page with no ?vc= (watch.html:2188) and compares strings (:2197). When it finds a difference it reloads by itself 0.7 s later, with no Update button (:2197). If the fetched page has no build tag it says "You have the newest version" (:2198). Fix: fetch location.pathname+'?vc='+Date.now(), compare numbers, and show "New version vY is ready" with an Update button. Treat a missing tag as "Can't check right now". The easiest route is to drop in the Version check v1 block with VC_CFG={v:BUILD,badge:'#mbVer'}.
 
 ### Improve (polish or feel)
-- Fast taps select key letters (blue highlight on Q, W, P in phone-2-after.png and no-storage-2-after.png). Add `user-select:none;-webkit-user-select:none` to `.key` and `.cell`.
-- On iPad the grid is capped at 340px and floats in a lot of empty space (ipad-2-after.png). Allow up to about 420px when the screen is tall.
+- There is no automatic check a few seconds after opening or on return to the front, only the launch reload. The v1 block above adds both.
+- The badge pill is 103x23 px. Its ::after (inset -10px -8px) takes the tap area to about 119x43, just under 44 (watch.html:69-72). Use inset:-11px -8px.
+- The toast puts frame rate and detail level on the end of the update messages ("Drawing 14 frames a second..."). That is fine for Mot, but to a visitor it reads like debug text. Consider showing it only on a long press.
 
 ### Not a problem (checked and cleared, one line each)
-- STORAGE BLOCKED DROPPING A WON DAILY: FIXED. sset writes to memory first, then tries localStorage (fiveletters.html:222-223), and saveDaily/recordResult go through it, so a daily won with storage blocked stays solved and counted for the session. Losing it after a reload is expected with storage blocked.
-- No crashes, console errors or missing files in any run; no sideways scroll; no em dashes.
-- Fonts load from fonts/fonts.css, not Google Fonts.
-- No sounds anywhere.
-- Fit check: no lines for this page.
+- Storage: reads and writes are in try/catch (watch.html:1814, 1816, 2203, 2207), so blocked storage only loses the saved look.
+- Sound: the ticking is off until "Ticking is off" is tapped. The AudioContext is made on that tap (watch.html:1778-1800).
+- Offline tap says "Could not check. No connection." It never claims to be the latest.
+- No service worker covers watch.html (weather-sw and paperwing-sw are scoped to their own pages).
+- Fonts come from fonts/. 0 em dashes. Portrait and landscape both lay out cleanly (phone-1-load, phone-3-landscape).
+- Version: meta build "v0.4 · Dec 29 2026", and the badge shows "v0.4 · Dec 29".
 
 ### Version check
-Badge taps to check: no (hidden in Settings; a tap tries to toast "v1.2.1 · Oct 24 loaded", which never appears) / Checks on its own: none / Tells user how: none
+Badge taps to check: partial (it checks, but compares strings, skips ?vc=, and reloads by itself with no Update button) / Checks on its own: at launch only (silent reload, no time guard) / Tells user how: toast, then a silent reload.
 
 ### External hosts
-None from the page itself. gc.zgo.at (visit counter) appeared only after the test tapped Home and landed on index.html.
+None contacted. motbuchanan.com appears only in the canonical link.
 
-<!-- buildlog -->
-## Build Log break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+### Since last month
+New page, first review.
+
+## Card Games hub (cards.html) break report
+Tested Jan 1 2027 · phone, iPad, storage blocked (partial), landscape
+Note: the no-storage session froze after its load shot (only no-storage-1-load.png). The page uses no storage at all, so that session would behave like the others.
 
 ### Breaks (a real person gets stuck or loses something)
-- None found.
+None found.
 
 ### Fix (real defect, not blocking)
-- The log is out of date. The page says "updated every time something ships", but the newest entry is Nov 12, while the home screen the test landed on shows v8.00 · Nov 30. Where: buildlog.html:46 (footer claim), buildlog.html:52 (newest entry). Fix: add entries for what shipped Nov 13 to Nov 30, bump the badge and the "log r22" footer.
-- Badge has no tap-to-check: a tap only toasts "v1.12 loaded". Where: buildlog.html:122. Fix: add the standard ?vc= version check.
-- The badge is a small tap target, 110x23px (report.json). Where: buildlog.html:19. Fix: pad it to at least 44px tall.
+- The version badge does not check. Tapping it only shows "v1.2 loaded"; there is no VC_CFG or v1 block. Where: cards.html:100. Fix: add the shared Version check v1 block with VC_CFG {v:"v1.2 · Oct 24", badge:"#mbVer"} and a matching meta build line, and drop the toast handler.
+- The badge is 103x23 px (report.json tiny_tap_targets). Where: cards.html:19 (.mb-ver padding 4px 9px). Fix: min-height:44px.
 
 ### Improve (polish or feel)
-- The fixed badge sits on top of card text while scrolling (phone-1-load.png, bottom right). Add about 50px of bottom padding to .wrap or give the badge a solid background.
+- The fixed badge sits over the bottom-right game card (phone-1-load.png, over Go Fish). Give .wrap about 60px bottom padding.
+- Nothing links to this page (shelf.html opens its own card sheet; index.html has no card). Link it or retire it.
+- Unused "coming soon" CSS (.sec, .soonwrap, .chip) can go. Where: cards.html:35-39.
 
 ### Not a problem (checked and cleared, one line each)
-- No storage used at all, so the storage-blocked run is the same as normal.
-- No crashes, console errors or missing files; no sideways scroll; no em dashes; fonts are local; no sound.
-- Entries are static text written into innerHTML; no outside input reaches them.
-- Landscape: phone-3-landscape.png shows the home screen, because the test had tapped home before rotating, so this page was not captured sideways. It is a single centered column (max 520px), so landscape is low risk.
-- Fit check: no lines for this page.
+- Go Fish copy "The bot remembers what you ask for" is now true: gofish.html has a computer seat with memory (gofish.html:195-210).
+- All 13 game links exist and open.
+- No console errors or failed requests on phone or iPad; no sideways scroll; landscape fits.
+- No storage, no sound, no em dashes, fonts from fonts/fonts.css.
+- "nothing leaves your device": this page contacts nothing; gc.zgo.at came from index.html after the tester tapped home.
 
 ### Version check
-Badge taps to check: no (toast "v1.12 loaded") / Checks on its own: none / Tells user how: none
+Badge taps to check: no (toast "v1.2 loaded"). Checks on its own: none. Tells the user: none. No service worker.
 
 ### External hosts
-None from the page. gc.zgo.at appeared only after the test tapped home onto index.html.
+None from this page.
 
-<!-- bloom -->
-## Bloom break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+### Since last month
+- Fixed: Go Fish bot claim (Go Fish now has a bot).
+- Still open: badge has no tap-to-check.
+- Still open: badge 103x23 px and over the last card.
+- Still open: no page links to the hub; unused CSS.
+
+## Board Games hub (boardgames.html) break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+All three sessions reported (215, 78 and 61 steps), no errors.
 
 ### Breaks (a real person gets stuck or loses something)
-- None found.
+None found.
 
 ### Fix (real defect, not blocking)
-- No version badge, only plain footer text ("bloom generator v1.1 · Oct 25") that cannot be tapped. Where: lab/bloom.html:85. Fix: add the standard badge button with tap-to-check.
-- No way home when opened directly. The "Open" link on app/bloom.html (lines 71 and 76) goes straight to ../lab/bloom.html, which has no home or back link. Inside the home screen's player the player bar covers this. Fix: add the shared "← home" link in .top.
-- Turning the phone wipes the plant. resize() fills the canvas black and nothing replants, so landscape shows an empty black box (phone-3-landscape.png) until auto-replant fires, and stays empty if auto-replant is off. Where: lab/bloom.html:93-94 (resize function and listener). Fix: call plant(W()/2,H()*1.02) at the end of resize() when the size really changed.
+- The version badge does not check. Tapping it only shows "v1.2 loaded"; there is no VC_CFG or v1 block. Where: boardgames.html:83. Fix: add the shared Version check v1 block with VC_CFG {v:"v1.2 · Oct 24", badge:"#mbVer"} and a meta build line, and drop the toast handler.
+- The badge is 103x23 px (report.json). Where: boardgames.html:20 (.mb-ver padding 4px 9px). Fix: min-height:44px.
 
 ### Improve (polish or feel)
-- Flower shape and placement chips are 31px tall (report.json lists 9). Where: lab/bloom.html:32. Raise the padding to about 12px so they reach 44px.
-- Fast taps select button text (blue highlight on cherry and fern in phone-2-after.png). Add `user-select:none` to `.bar button` and the chip buttons.
-- The starting spread angle in code (26 degrees, lab/bloom.html:89) does not match the slider (30). Make them the same.
+- Nothing links to this page; shelf.html and index.html go straight to chess.html and checkers.html. Link it or retire it.
 
 ### Not a problem (checked and cleared, one line each)
-- No storage used, so the storage-blocked run is the same as normal.
-- No crashes, console errors or missing files; no sideways scroll; no em dashes; no web fonts; no sound.
-- Save frame is a local download from the canvas; nothing is uploaded.
-- Fit check: no lines for this page.
+- "Play the computer or pass the phone" is now true for both games: checkers.html has vs Computer and pass-and-play (checkers.html:54, :123).
+- Chess and Checkers links exist; the storage-blocked run tapped into both with no errors this month.
+- No sideways scroll, landscape fits, fonts from fonts/fonts.css, no storage, no sound, no em dashes.
+- "Nothing leaves your device": the page itself contacts nothing; gc.zgo.at came from index.html after tapping home.
 
 ### Version check
-No badge (footer text only; tap does nothing).
+Badge taps to check: no (toast "v1.2 loaded"). Checks on its own: none. Tells the user: none.
 
 ### External hosts
-None.
+None from this page.
 
-<!-- twocans -->
-## Two Cans break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+### Since last month
+- Fixed: Checkers pass-and-play claim (Checkers now has both modes).
+- Fixed: the Chess crash with storage blocked no longer shows in this run.
+- Still open: badge has no tap-to-check.
+- Still open: badge 103x23 px.
+- Still open: no page links to the hub.
 
-### Breaks (a real person gets stuck or loses something)
-- None found. The live copy runs as the practice version (DEMO = true, twocans/index.html:520).
-
-### Fix (real defect, not blocking)
-- Badge has no tap-to-check: a tap only toasts "Two Cans v0.17 · Nov 10". Where: twocans/index.html:490. Fix: add the standard version check, and with Update call registration.update(), then reload on controllerchange.
-- The service worker would answer a future ?vc= check from cache when offline. Its offline fallback returns the cached index.html for any request, so a version check would read the old copy and say "up to date" instead of "Can't check right now". It also stores every ?vc= response in the cache. Where: twocans/sw.js:20-23. Fix: at the top of the fetch handler, `if (url.searchParams.has('vc')) return;`.
-- Storage fallback can read stale data. store.set only writes memory when localStorage throws, and store.get only reads memory when localStorage throws, so if reading works but writing fails (storage full from voice clips), new messages are kept in memory but the next get returns the old saved copy. Where: twocans/index.html:457-458. Fix: always write mem[k] in set, and in get prefer mem[k] when it is set.
-
-### Improve (polish or feel)
-- Sideways with the emoji panel open, the conversation shrinks to a thin strip (phone-3-landscape.png). Cap the panel at about 45% of the height in landscape.
-- New-message chime is on by default. It needs a tap first and has an off switch (index.html:497-516, :901), but consider defaulting it off for a kid's device.
-
-### Not a problem (checked and cleared, one line each)
-- Service worker cache name twocans-v0.17 matches the badge and APPINFO status ("v0.17, practice version"); it deletes only twocans- caches (sw.js:2, :8).
-- Storage-blocked run worked: login, chat, emoji, games (no-storage-2-after.png).
-- "I could not use the microphone" toast is the test machine having no mic, not a bug.
-- No crashes, console errors or missing files; no sideways scroll; no em dashes.
-- Fit check: no lines for this page.
-
-### Version check
-Badge taps to check: no (toast "Two Cans v0.17 · Nov 10") / Checks on its own: SW update event only (install calls skipWaiting and clients.claim, but the page never reloads or prompts, so the new code arrives on the next full open) / Tells user how: none
-
-### External hosts
-None in practice mode. With a real config (DEMO false) it loads the Firebase SDK from www.gstatic.com (index.html:585) and talks to Firebase Auth and Firestore (Google). That is expected for a messenger but should be stated on the app card.
-
-<!-- paperwing -->
-## Paper Wing break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None found.
-
-### Fix (real defect, not blocking)
-- Badge has no tap-to-check: a tap only toasts "Paper Wing v0.3 · Nov 8". Where: paperwing.html:217. Fix: add the standard ?vc= check, and on Update call registration.update(), skipWaiting the waiting worker, and reload on controllerchange (or say to close and reopen the installed app).
-- The badge is a small tap target, 90x27px (report.json). Where: paperwing.html:32. Fix: raise padding to reach 44px tall.
-- The service worker caches the page even when the server returns an error, so a failed load during a deploy becomes the offline copy. Where: paperwing-sw.js:12. Fix: only `c.put` when `res.ok`.
-
-### Improve (polish or feel)
-- Fast taps select page text (big blue highlights in phone-3-landscape.png and no-storage-2-after.png). Add `user-select:none` to the tab bar, filter chips and plane cards.
-- Icons and the manifest are served cache-first and never refreshed until the cache name changes (paperwing-sw.js:15). Fine while the name is bumped with every change; just keep doing that.
-
-### Not a problem (checked and cleared, one line each)
-- Flight log storage: localStorage in try/catch with an in-memory copy (paperwing.html:218-220); storage-blocked run logged and browsed fine.
-- Service worker cache paperwing-v0.3 matches the badge and APPINFO ("v0.3, installable"); it deletes only paperwing- caches; a ?vc= request would not match the cache and goes to the network (paperwing-sw.js:15).
-- Portrait, landscape and iPad layouts fit; the fixed tab bar stays reachable (phone-3-landscape.png).
-- No crashes, console errors or missing files; no em dashes; no web fonts; no sound.
-- Fit check: no lines for this page.
-
-### Version check
-Badge taps to check: no (toast "Paper Wing v0.3 · Nov 8") / Checks on its own: SW update event only (skipWaiting and clients.claim on install, no prompt or reload) / Tells user how: none
-
-### External hosts
-None.
-
-<!-- field-journal -->
-## Field Journal break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None found in this app. Watch out: the Spectra and RoughCut service workers delete every cache on the shared motbuchanan.github.io origin, including Field Journal's shell and pack caches. After someone opens either of those apps online, an installed Field Journal can open blank with no signal. The fix belongs in those repos (spectra/sw.js:19-20, roughcut/sw.js:59). Field Journal's own worker is correct.
-
-### Fix (real defect, not blocking)
-- The home screen app card is out of date. The APPINFO status says "v5.4, installable..." but the app is v5.5. Where: /home/claude/site/index.html:1011 (field-journal entry). Fix: change it to "v5.5, installable. Ohio now, seven more US regions on the way."
-- Badge check is partial. A tap shows "Checking for an update..." and then "You have the newest version, v5.5 · Dec 1". When a newer build is live it skips the "New version vY is ready" step with an Update button: it toasts "Updating to..." and reloads 600ms later. It compares by string (m[1] === VERSION) and fetches location.pathname with no ?vc=. Where: index.html:1221-1235. Fix: fetch location.pathname+'?vc='+Date.now() with cache:'no-store', compare the numbers, and show the version plus an Update button. Have Update call reg.update(), post skipWaiting to a waiting worker, and reload on controllerchange.
-- There is no automatic check on return to the app. The only automatic check is the once-per-session launch buster (index.html:1248-1255, also a string compare). Fix: also run the quiet check a few seconds after open and on visibilitychange to visible, and prompt only when the live number is higher.
-
-### Improve (polish or feel)
-- With storage blocked the app works, but it never says sightings will vanish when the tab closes. Every write goes silently to memory (index.html:730-743). Show a one-line notice like Spectra's, pointing to Export my list.
-- The fixed version badge sits on top of the last line of text until you scroll (phone-1-load.png, phone-2-after.png). Body and detail padding let you scroll past it (index.html:282, :244), so nothing is unreachable. The badge is 32px tall (index.html:379-391). Raise min-height to 44px.
-- The worker caches every ?v= reload URL as a separate entry in the shell cache (sw.js network-first branch). Harmless, but the cache grows a little with each update. Strip the search before cache.put.
-
-### Not a problem (checked and cleared, one line each)
-- Storage: store/recall wrap localStorage in try/catch with a memory fallback (index.html:728-743). No-storage run: 0 errors, Export downloads a backup.
-- Photos use IndexedDB with a memory fallback (index.html:830+).
-- Fonts are self-hosted woff2 via fonts.css. No Google Fonts.
-- The service worker deletes only caches starting with field-journal- (sw.js activate), and its cache version v5.5 matches the badge, the VERSION const and meta build.
-- Notes save on every keystroke (index.html:635), so a tap-triggered update reload loses nothing.
-- Offline: a tap says "No connection, could not check". A failed fetch says "Could not check right now". Never a false "up to date".
-- The em dashes in the source are all in comments. None are visible.
-- No sound. No horizontal overflow on phone, iPad or landscape. No tiny tap targets flagged.
-- Fit check: 0 problems (ext.txt).
-
-### Version check
-Badge taps to check: partial (Checking..., then "You have the newest version, v5.5 · Dec 1". If newer, it reloads straight away with no Update button. String compare, no ?vc=) / Checks on its own: on load, once per session (silent buster), no focus or return check / Tells user how: toast after a tap, silent reload at launch.
-
-### External hosts
-- None. All requests stay on the app's own origin. No external hosts were seen in any run.
-
-<!-- roughcut -->
-## RoughCut break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-Note: the test browser (headless Linux Chromium) cannot encode AAC, so every run stopped at the "This browser can't run RoughCut" gate. The breaker could only tap the badge. The editor itself was reviewed from source only.
-
-### Breaks (a real person gets stuck or loses something)
-- The installed app can open dead offline after a first install or an update. ui.js:27 statically imports export.js, and export.js:102 statically imports ffmpeg-audio.js. But ffmpeg-audio.js is not in the precache list (sw.js CORE). On first visit the page fetches it before the worker controls the page, so it is never cached. After an update the new cache starts without it and the old caches are deleted. If the next launch has no signal, that import fails, the whole module graph fails, and app.js never runs. Fix: add 'ffmpeg-audio.js' to CORE. Also add the ffmpeg/ files if audio muxing should work offline.
-- The service worker deletes every other app's cache on the shared origin. Field Journal, Spectra and Game Shelf all live on motbuchanan.github.io, so their offline copies are wiped each time RoughCut's worker activates. Where: sw.js:59 (keys.filter(k => k !== CACHE)). Fix: keys.filter(k => k.startsWith('roughcut-') && k !== CACHE).
-
-### Fix (real defect, not blocking)
-- The home screen app card is badly stale. The APPINFO status says "v0.32, installable" but the app is v0.49 · Oct 29. Its files list also links ffmpeg/ffmpeg-core.wasm, which does not exist (the repo ships ffmpeg-core.wasm.gz), so that link 404s. Where: /home/claude/site/index.html:1011 (roughcut entry). Fix: set the status to "v0.49, installable" and change the file link to ffmpeg/ffmpeg-core.wasm.gz.
-- Badge has no tap-to-check. Tapping "v0.49 · Oct 29" only toasts "RoughCut v0.49 · Oct 29". Where: ui.js:2023. Fix: on tap, fetch 'index.html?vc='+Date.now() with cache:'no-store', read the VERSION out of the live copy (or add a meta name="build"), compare numbers, and offer Update. Update should call reg.update(), skipWaiting, then reload on controllerchange. Offline should show "Can't check right now".
-- The app can reload without asking. When a new worker takes over and the user is not in the editor, it reloads right away (app.js:21-24). The new worker installs several MB of precache after reg.update() at launch, so the reload can land well after launch, for example mid-way through "Open file..." on the Projects screen. Fix: always use the badge "Update ready · tap" path (app.js:25-26), or reload silently only within the first few seconds after launch.
-- Em dashes in visible toasts: app.js:55 ("Open from the Pages URL [em dash] file:// ..."), ui.js:1717 ("Failed: name [em dash] ..."), ui.js:1722 ("Imported N files [em dash] tap to add..."), ui.js:1876 ("No audio [em dash] ..."). Fix: use a colon, comma or middle dot.
-- The badge tap target is 107 by 31px, and only 11px text in the editor. Where: app.css:71-74, :457. Fix: min-height:44px.
-
-### Improve (polish or feel)
-- The gate text says it "needs Chrome or Edge on Android, Windows, or macOS" (media.js checkCapability, ui showCapabilityFail). The home card says it works "on Android and iPhone alike". Make the two agree with what is actually supported.
-- Navigation is served cache-first (sw.js navigate branch), so installed users only move to a new build after the worker updates. That is fine with the reg.update() at launch, but it makes a real tap-to-check more important.
-
-### Not a problem (checked and cleared, one line each)
-- localStorage goes through a probed wrapper with an in-memory Map fallback (state.js:20-50). No-storage run: 0 errors.
-- The worker serves only from the current cache, never caches.match across versions (sw.js comment and fetch handler).
-- The cache name roughcut-v49 matches the badge v0.49 and VERSION in app.js:9.
-- Fonts (Anton, Bebas Neue, Caveat, Creepster) are self-hosted woff2 and precached. No Google Fonts.
-- The capability gate on the test machine is honest and correct for a browser without AAC. It is not a bug.
-- No sound on load. No horizontal overflow on phone, iPad or landscape.
-- Fit check: 0 problems (ext.txt).
-
-### Version check
-Badge taps to check: no (a tap only toasts "RoughCut v0.49 · Oct 29". The badge becomes "Update ready · tap" only after a new worker has already taken over while editing) / Checks on its own: SW update event (reg.update() at launch, then controllerchange). No ?vc= fetch, no focus check / Tells user how: silent reload on the Projects screen, badge "Update ready · tap" in the editor.
-
-### External hosts
-- huggingface.co (Whisper caption models) and cdn.jsdelivr.net (onnxruntime-web engine). Both are downloaded only after the user opts in, with the size shown. Where: models.js:13-15. Footage is never uploaded. captions-worker.js:37 sets allowRemoteModels=true as a fallback if a model file is missing from storage.
-- Nothing contacted in the test runs (the app never got past the gate).
-
-<!-- spectra -->
-## Spectra break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- Storage warning banner covers Guide, Import and Export, and cannot be closed. The banner says "Use Export to save your work", but it sits on top of the Export button (no-storage-2-after.png). Import and Guide are hidden too. Where: index.html:170-172 (#riskBanner is position:fixed, top:0, z-index:200, no close button even though it reserves 40px of right padding for one), shown by probeStorage at index.html:566-571. Fix: push the page down while the banner shows (add body padding-top equal to the banner height, or make it position:sticky inside #app) and add a close button.
-- The service worker deletes every other app's offline cache on the domain. All the repos share one origin (motbuchanan.github.io), so when Spectra's worker activates it wipes Field Journal's, RoughCut's and Game Shelf's caches. An installed Field Journal then opens blank with no signal until it is opened online again. Where: sw.js:19-20 (keys.filter(k => k !== CACHE)). Fix: filter on the app's own prefix: keys.filter(k => k.startsWith('spectra-') && k !== CACHE).
-
-### Fix (real defect, not blocking)
-- Google Fonts. Fraunces and Hanken Grotesk load from fonts.googleapis.com and fonts.gstatic.com, and the worker caches those responses. Data leaves the device, and on a first offline or blocked load the app falls back to Times (all screenshots show the fallback serif). Where: index.html:17 (@import), sw.js:28-37. Fix: put the woff2 files in the repo with local @font-face rules, add them to SHELL, and delete the googleapis branch in sw.js.
-- 2 uncaught errors with storage blocked are one bug, reported twice by the test harness (pageerror plus its unhandledrejection hook). checkForUpdate reads sessionStorage outside its try block, so the async function rejects and boot never catches it. Where: index.html:1211 (and 1214), called without await at index.html:1230. Effect: only the launch version check is skipped. The app still works: the banner shows, capture, chips and Play note all respond, and sessions stay in memory (no-storage-2-after.png). Fix: wrap lines 1211 and 1214 in try/catch, or move the getItem inside the existing try.
-- Small tap targets. Guide, Import and Export are 55 to 58 by 30px, and "Skip the tour" is 82 by 16px. Where: index.html:41-42 (.iconbtn padding 7px 10px, font 11px), index.html:207 (.ob-skip). Fix: min-height:44px on .iconbtn and padding:12px 16px on .ob-skip.
-- Badge has no tap-to-check. Tapping "Spectra v2.3 · Aug 9" only shows a toast with the same text. Where: index.html:1206. Fix: run a real check on tap (fetch './?vc='+Date.now() with cache:'no-store', compare build numbers, show "Checking...", then "latest", "New version ready" with an Update button, or "Can't check right now").
-- The launch check compares versions by string and fetches without ?vc=. Where: index.html:1212-1214. Fix: fetch './index.html?vc='+Date.now(), parse the number out of the build string, and reload only when the live number is greater.
-
-### Improve (polish or feel)
-- First tour slide: Next sits right of center because Back is visibility:hidden and still takes its space (phone-1-load.png). index.html:1140. Use display:none instead.
-- A random swipe selected all the page text in blue (phone-2-after.png, phone-3-landscape.png). Add user-select:none to header, nav and buttons.
-- no-storage-2-after.png shows "Play note" pushed to the right edge of the preview and clipped, even though .playbtn is centered in CSS (index.html:87). I could not find the cause in source. Check it on a real phone after Save & next.
-- The badge text is 10px at 55% opacity (index.html:174), which is hard to see and hard to hit.
-
-### Not a problem (checked and cleared, one line each)
-- localStorage reads and writes go through try/catch helpers with in-memory fallback (index.html:551-552).
-- Finishing a session with storage blocked auto-exports a file so work is kept (index.html:718).
-- The "Leave this session?" confirm on iPad guards an unsaved capture. That is intended.
-- Notes play only after Start, Save & next or Play note taps. Nothing plays on load.
-- No visible em dashes. No horizontal overflow on phone, iPad or landscape.
-- SW cache name spectra-v2-3 matches the badge v2.3 and the home card status "Live, v2.3".
-- Fit check: 0 problems (ext.txt).
-
-### Version check
-Badge taps to check: no (a tap only toasts "Spectra v2.3 · Aug 9") / Checks on its own: on load only, once per session, fetches ./index.html with no-store but no ?vc=, string compare, skipped and throws with storage blocked / Tells user how: silent reload at launch (location.replace), no prompt.
-
-### External hosts
-- fonts.googleapis.com (CSS) and fonts.gstatic.com (font files), on every load. index.html:17. Remove by self-hosting.
-
-<!-- pub-cards -->
-## Card Games hub break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None found.
-
-### Fix (real defect, not blocking)
-- Go Fish card promises a bot that does not exist. The card says "Got any threes? The bot remembers what you ask for." but gofish.html has no computer player (see pub-gofish review). Where: cards.html:75. Fix: change the copy to "Pass and play. Got any threes?" or add a bot to Go Fish.
-- Version badge only toasts "v1.2 loaded". No live check. Where: cards.html:100. Fix: replace with the shared tap-to-check block (fetch cards.html?vc=Date.now() with cache:'no-store', read the badge, compare numbers, show "You have the latest" / "New version ready" / "Can't check right now").
-- Badge is a small tap target (103x23px). Where: cards.html:19 (.mb-ver padding 4px 9px). Fix: padding 10px 14px or a min-height of 40px.
-
-### Improve (polish or feel)
-- The fixed badge sits on top of the bottom-right game card while scrolling (phone-1 shows it over the Go Fish card). Fix: give .wrap padding-bottom of about 60px so the last row clears it, or move the badge into the top bar.
-- Unused CSS for a "coming soon" section (.sec, .soonwrap, .chip) can go. Where: cards.html:35-39.
-- Cards hub is not listed in index.html APPINFO, so the home screen has no status for it. Fine if it is only reached from the shelf; otherwise add it.
-
-### Not a problem (checked and cleared, one line each)
-- No sideways overflow on phone, iPad or landscape (overflowX 0 everywhere); fit check clean.
-- No console errors, crashes or missing files in any run.
-- No storage use at all, so storage-blocked run behaves the same.
-- No em dashes in this page (the em dash in the no-storage run came from gin.html after the tester tapped through).
-- Fonts load from fonts/fonts.css, not Google Fonts.
-- No sound.
-
-### Version check
-Badge taps to check: no (tap toasts "v1.2 loaded") / Checks on its own: none / Tells user how: none. No service worker.
-
-### External hosts
-- None from this page. gc.zgo.at (GoatCounter) showed up only after the tester tapped "home" into index.html.
-
-<!-- pub-boardgames -->
-## Board Games break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None on this page. The 12 uncaught errors in the storage-blocked run happened after tapping the Chess card, on chess.html, which crashes at chess.html:421 when storage is blocked (see pub-chess/review.md). A player who picks Chess in a private window lands on a dead chess page.
-
-### Fix (real defect, not blocking)
-- Version badge tap only flashes "v1.2 loaded"; it never checks for a newer version. Where: boardgames.html:83. Fix: replace with the tap-to-check block (fetch boardgames.html?vc=Date.now() with cache:'no-store', read the version, compare numbers, show "Checking...", latest, new-version or "Can't check right now").
-- Badge is 103x23px, a small tap target. Where: boardgames.html:20 `.mb-ver{...padding:4px 9px}`. Fix: padding 10px 14px or min-height:44px.
-
-### Improve (polish or feel)
-- Nothing links to this page: shelf.html and index.html go straight to chess.html and checkers.html. Either link it or retire it.
-- Copy says "Play the computer or pass the phone", but Checkers has no pass-and-play option (see pub-checkers/review.md).
-
-### Not a problem (checked and cleared, one line each)
-- 0 errors on phone and iPad, no overflow, landscape fits.
-- Fonts come from fonts/fonts.css (local), no Google Fonts.
-- No storage use, no sound, no em dashes on this page.
-
-### Version check
-Badge taps to check: no (tap toasts "v1.2 loaded") / Checks on its own: none / Tells user how: none
-
-### External hosts
-None from boardgames.html (gc.zgo.at came from navigating to index.html).
-
-<!-- pub-backgammon -->
 ## Backgammon break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+All three sessions reported (155, 51 and 39 steps) with no errors, no tiny tap targets and no em dashes.
 
 ### Breaks (a real person gets stuck or loses something)
-- None found. The no-moves case passes the turn on its own (backgammon.html:265-267).
+None found.
 
 ### Fix (real defect, not blocking)
-- Rules describe a doubling cube and a triple-value backgammon, but the game has neither: no cube button, and only a gammon is detected. Where: backgammon.html:479-481 (Rules), :293 (end of game). Fix: remove those two Rules sections, or build the features.
-- Em dashes in visible text: the opening message "Player 2 won the flip, opening roll" (:205), "doubles!" (:262), "no moves" (:265), the Rules, and the page title (:6). Shared defect, see summary.
-- Home link is 69x30px. Fix: min-height:44px on #bar a.
-- No version badge (Mot's rule).
+- The win tally never counts. The score line under the board always reads "Player 1 0 · 0 Player 2". Finished games are saved by GN.recordGame under "gnl_bg_games", but updateBar reads Store.load(), which reads "bg_games", a key nothing ever writes. Confirmed in a browser: after a win the score still shows 0 · 0 and only gnl_bg_games exists. Where: backgammon.html:443 (reads Store / KEY from :189-191) vs :87 and :308 (writes gnl_ key). Fix: in updateBar use GN.readGames(KEY) instead of Store.load().
+- New game wipes a game in progress with one tap and no question. The New game button sits right next to Roll. Where: backgammon.html:483. Fix: when phase is "move" or "roll" and any checker has moved, ask first (GN.confirmEnd is already in the shim, :89).
+- A stale timer can run into the next game. After "no moves" the turn passes on a 1.1 s timer; if New game is tapped in that window the new game starts at once (pass and play needs no picker) and then the old timer fires endTurn: the flip winner's opening roll is thrown away and the other player is told to roll. Where: backgammon.html:278-279, newGame :202. Fix: keep the timer id and clearTimeout it in newGame, or tag timers with a game counter (gofish.html:195 does this with later()).
+- Tapping New game during the 300 ms checker flight throws "Cannot set properties of null" each frame until it stops, because newGame sets animFly=null while the step loop still writes animFly.k. Nothing is lost, but the console fills with errors. Where: backgammon.html:295 and :206. Fix: in step, return if animFly is null.
 
 ### Improve (polish or feel)
-- Dice are drawn very small in the middle of the board on phone (phone-1-load.png); make them bigger.
+- The win overlay is shown on a 500 ms timer; a New game tap inside that half second gets the old "wins" card laid over the fresh board. Where: backgammon.html:313. Fix: check phase==="over" inside the timer.
+- Saved games have no memory copy when storage is blocked (GN.recordGame, :87), so the (fixed) tally would stay at 0 in private mode. Fine once the tally reads the same store.
+- GN.statsButton is a no-op in the shim (:85), so the stats specials defined at :492-495 never show.
 
 ### Not a problem (checked and cleared, one line each)
-- Storage blocked: 0 errors, Store and TVMODE reads guarded (:179-181).
-- Board fits on phone and iPad, no overflow.
-- Sound only on Roll and moves.
+- Move rules: entering from the bar, blocked points, hitting blots, bearing off exact and from the highest point, must-use-both-dice and the larger-die rule are all right (:221-268).
+- Doubles play four times; "no moves" passes the turn on its own.
+- Rules now say there is no doubling cube, and the end screen only claims a gammon, which the game detects (:491, :305).
+- Title "Backgammon (2 Players)" and the opening message use no em dash now.
+- Home link, Roll and New game are 44 px (a11y-dec9 block, :46); badge 111x36.
+- Storage blocked: Store and TV mode reads guarded; 0 errors.
+- Sound only after Roll and moves.
+- Version block matches the reference; regex reads v1.0.2 · Dec 9, same as the badge. vcheck online "You have the latest", offline "Can't check right now".
 
 ### Version check
-no badge
+Badge taps to check: yes. Checks on its own 4 s after opening and on return; tells the user with the shared prompt and Update button.
 
 ### External hosts
-None from backgammon.html (gc.zgo.at came from navigating to index.html).
+None from backgammon.html (gc.zgo.at came from index.html after tapping Shelf).
 
-<!-- pub-blackjack -->
+### Since last month
+- Fixed: doubling cube and backgammon claims removed from the rules.
+- Fixed: em dashes in title and messages.
+- Fixed: Home link is 44 px.
+- Fixed: version badge added with tap-to-check.
+- Still open: dice drawn small on phone (Improve, not rechecked on a real phone).
+
 ## Blackjack break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
 - None found.
 
 ### Fix (real defect, not blocking)
-- A blackjack hand can be paid twice. When either side is dealt blackjack, the code waits 500ms before settling but leaves phase="player", so Hit and Stand are still live; tapping Stand in that window runs the dealer and settles a second time (chips and hand count added twice). Where: blackjack.html:198. Fix: set phase="dealer" (or busy=true) before the setTimeout.
-- Cash out works mid-hand. The button is enabled whenever a hand has been played, so cashing out after a bet is placed records the run without that bet, and the pending settle then puts the table back into betting under the results sheet. Where: blackjack.html:175. Fix: enable Cash out only when phase==="bet".
-- Em dashes in visible text: "Push [em dash] bet returned." and the rules ("11 or 1 [em dash] whichever helps", "a dealer 6 [em dash] a classic double", "natural blackjack [em dash] it pays 3:2"). Where: blackjack.html:231, 272, 275, 277. Shared with the other cardintro games.
-- Session records have no memory fallback with storage blocked. Where: blackjack.html:104-105. Shared shim.
-- Home pill is 78x31. Where: blackjack.html:13. Shared.
+- None found.
 
 ### Improve (polish or feel)
-- No split or insurance; fine, but the rules could say so.
-- Deck-box intro plays on every open (cardintro.js:10).
-- No version badge.
+- Rules say "Cash out any time", but Cash out only works between hands (correctly, since Dec). Where: blackjack.html:291. Fix: "Cash out between hands to bank the run."
+- When your stack drops below the chip you picked (say you picked 50 and have 30), the bet becomes 30 but no chip is highlighted, so it is not clear what you are betting. Where: blackjack.html:176 and :248. Fix: show the bet amount next to Deal ("Deal 30").
+- No split or insurance. Fine, but the rules could say so.
+- Deck-box intro plays on every open, about 4.8 seconds. Where: cardintro.js:10 PLAY_MODE "always". Fix: "daily".
+- Version badge is 36px tall, under the 44px standard. Where: blackjack.html:67 (.vbadge min-height:36px). Shared by all 13 card games.
 
 ### Not a problem (checked and cleared, one line each)
-- No overflow, crashes, console errors or missing files.
-- Soft ace math, 3:2 payout and dealer stands on 17 read correctly.
-- Shoe rebuilds when under 15 cards.
-- Sound is opt-in and unlocks on tap.
+- Blackjack double pay is gone: phase goes to "dealer" and busy is set before the 500ms wait (:210).
+- Double, Hit and Stand all check phase and busy, so double taps do nothing.
+- Cash out is off unless the table is between hands (:187, :281).
+- Soft aces, 3:2 payout, dealer stands on all 17s, shoe rebuilds under 15 cards.
+- Storage blocked: 0 errors; session records are written but never shown, so nothing visible is lost.
+- No overflow on phone, iPad or landscape; no em dashes; Home pill now 44px (:77).
+- Sound only after taps (sfx.js, off by default until tapped).
 
 ### Version check
-no badge
+Badge taps to check: yes (vcheck: latest and offline messages correct) / Checks on its own: 4s after open and on return to the front / Tells user how: prompt with Update button. No service worker.
 
 ### External hosts
-- None from the game. gc.zgo.at appeared only after the tester tapped Home into index.html.
+- None from the game. gc.zgo.at only after the tester tapped Home into index.html.
 
-<!-- pub-checkers -->
+### Since last month
+- Fixed: blackjack paid twice on a quick Stand.
+- Fixed: Cash out mid-hand.
+- Fixed: em dashes.
+- Fixed: Home pill size.
+- Fixed: no version badge.
+- Still open: no memory fallback for records (harmless here, nothing reads them).
+- Still open: intro on every open.
+
 ## Checkers break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
 - None found.
 
 ### Fix (real defect, not blocking)
-- Turn badge and message read "You's turn" and "You's move". Where: checkers.html:177 and :180 add "'s" to the seat name "You" from the shim (:51). Fix: use "Your turn" / "Your move" when the name is You.
-- The game is always against the computer at Medium. There is no pass-and-play and no level choice, but the Rules (:339 "Easy blunders generously, Medium..., Hard...") and boardgames.html ("or pass the phone") promise both. Where: shim matchStart at :51 always returns You vs Computer at 'medium'. Fix: use the newer shim with the "Who is playing?" picker (as in mancala.html) and add a level choice, or cut the Rules text to match.
-- Em dashes in the Rules text (7, e.g. Goal, Jumping, Kings). Shared defect, see summary.
-- Home link is 74x30px. Where: checkers.html:14. Fix: min-height:44px.
-- No version badge (Mot's rule).
+- The score in the footer never goes up. It always reads "You 0 · 0 Computer" no matter how many games you win. Where: checkers.html:195 counts wins from Store.load(), which reads "checkers_games" (:109), but gameOver saves the result through GN.recordGame (:328), which writes "gnl_checkers_games" (:63). Nothing ever writes to the key the score reads. Fix: in updateBar use `GN.readGames(KEY)` instead of `Store.load()`.
+- Message reads "You keeps jumping" during a chain jump. Where: checkers.html:318. Fix: use "You keep jumping" when the name is You (same idea as poss() at :104).
+- Version badge is 36px tall, under the 44px standard. The Dec 9 tap-size pass skips it on purpose (:43). Where: checkers.html:35 `.vbadge{min-height:36px}`. Fix: min-height:44px.
 
 ### Improve (polish or feel)
-- Home always goes to index.html (or parent back in the iframe), not back to the shelf, unlike the other shelf games that use history.back.
+- Tapping New game while a piece is mid-flight throws an error ("animFly is null") in the old animation. The new game is fine, it just logs an error. Where: checkers.html:308. Fix: at the top of step(), `if(!animFly)return;`.
+- The board repaints every frame for the whole game, even when nobody is touching it (:283-285). That drains the battery on a phone left open. Repaint only while something moves, or slow the glow to a few frames a second.
+- No draw rule, so two kings chasing each other can go on forever. A "no capture in 40 moves is a draw" rule would end it.
+- Home still always goes to index.html, not back to the shelf (:91). The other shelf games go back when they came from the site.
 
 ### Not a problem (checked and cleared, one line each)
-- Storage-blocked run: 0 errors; Store and TVMODE reads are wrapped with an in-memory fallback (:98-100).
-- Board fits on phone, iPad and landscape; no overflow.
-- Computer moves make sound only after the player has moved.
+- Storage blocked: 0 errors; Store and TVMODE reads are guarded (:109-111).
+- Computer turn: the 700ms delayed move rechecks turn and phase (:178), so New game during its think does not make it move on the new board.
+- Forced captures and chain jumps match the Rules; a crowned piece ends its chain (:316).
+- No overflow on phone, iPad or landscape; no tiny tap targets reported.
+- No sound on load; only the win fanfare, after a move.
 
 ### Version check
-no badge
+Badge taps to check: yes (reads meta build, same number as the badge). Checks on its own 4s after opening and on return to the front. Tells the user with a toast and an Update button. Tapping Update mid-game drops the game in progress (no VC_CFG.save); fine since it only happens on tap.
 
 ### External hosts
 None from checkers.html (gc.zgo.at came from navigating to index.html).
 
-<!-- pub-chess -->
+### Since last month
+- Fixed: "You's turn" / "You's move" (poss() at :104).
+- Fixed: Rules now describe the real game (vs the computer at medium, :350).
+- Fixed: em dashes (0 left), Home link 44px, version badge added with tap-to-check.
+- Still open: Home goes to index.html instead of back to the shelf.
+
 ## Chess break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- With storage blocked (private mode, blocked site data) the game never starts: no board, and New game, vs Computer, Coach and Theme do nothing. The 12 uncaught errors in the no-storage run (and the 12 logged under Board Games, which were this page after tapping Chess) are all this one crash. Screenshot no-storage-1-load.png shows the empty page.
-  Where: chess.html:421 `let themeB=localStorage.getItem(...)` runs bare at the top of the main script, so the throw stops everything after it (buildBoard, the button listeners, newGame at :792). Same unguarded calls at :422, :429, :434, :435, :439, :731, :737, :743.
-  Fix: add `const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};` above :421 and route those nine calls through it (same pattern as lsGet/lsSet in cardintro.js:14-15).
-
-### Fix (real defect, not blocking)
-- Opening message reads "You has White, your move." Where: chess.html:770 uses the shim name "You" (chess.html:132). Fix: say "You have White" when the name is You, or name the seat "White".
-- In two-player mode (vs Computer: Off, the default) Black is still labelled "Computer" in the turn badge and win screen. Where: chess.html:132 always hands back a seat named Computer; :766 copies it. Fix: name Black "Black" (or "Player 2") when botLevel is 0.
-- Em dashes in visible text: opening message, coach lines, level picker text and every Rules section (26 in the file, e.g. :112, :115, :698, :770, :774-786). Shared with the other games, see summary. Fix: swap for commas, periods or colons.
-- Home link is 78x31px, under the 44px minimum. Where: chess.html:9 `#bar a{...padding:6px 12px}`. Fix: padding 11px 14px or min-height:44px.
-- No version badge (Mot's rule). Fix: add the shared mb-ver badge with tap-to-check.
-
-### Improve (polish or feel)
-- Coach warning uses the native confirm() box (OK/Cancel); the code that relabels its buttons looks for #gnConf, which does not exist. Where: chess.html:623-627, shim :136. Fix: drop the dead relabel or build a small in-page dialog.
-- Home goes to index.html rather than back to the shelf when chess was opened from shelf.html outside the home iframe (other games use history.back on same-origin referrer). Where: chess.html:160-163.
-- Rules overlay only has a Close button at the very bottom; add one at the top.
-
-### Not a problem (checked and cleared, one line each)
-- Phone, iPad and landscape runs: 0 errors, no horizontal overflow, board fits.
-- No sound on load; sounds only follow taps or the computer's reply.
-- No external hosts from this page (gc.zgo.at in the report came from navigating to index.html).
-- chess-engine.js and sfx.js load fine; sfx.js storage is already guarded.
-
-### Version check
-no badge
-
-### External hosts
-None from chess.html itself.
-
-<!-- pub-chinese -->
-## Chinese Checkers break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
 - None found.
 
 ### Fix (real defect, not blocking)
-- Em dashes in visible text ("Player 1 starts, tap a marble", Rules). Shared defect, see summary.
-- Home link is 69x30px. Fix: min-height:44px on #bar a.
-- No version badge (Mot's rule).
+- After you drag a piece to move it, the next tap on the board is ignored. The next player taps a piece and nothing happens; they have to tap again. Confirmed in a browser: drag e2 to e4, then tap e7 and e5, and Black has not moved; the same two taps again work. Where: chess.html:511 sets suppressClick=true after every drag, expecting a click that never comes (the pointer ends on a different square, so no click reaches a square), and tap() eats the next real tap at :602. Fix: clear it on a timer, `setTimeout(()=>suppressClick=false,0)` right after setting it at :511, or drop the flag and ignore clicks for 300ms after a drag.
+- In two-player mode (vs Computer: Off, the default) Black is called "Computer": the turn badge says Computer and the message says "Computer to move." Confirmed in a browser. Where: shim matchStart always hands back a seat named Computer (chess.html:143), copied at :779. Fix: when botLevel is 0, name the seats White and Black.
+- Opening message reads "You has White: your move." Where: chess.html:783. Fix: "You have White" when the name is You.
+- Version badge is 36px tall, under 44px. Where: chess.html:97. Fix: min-height:44px.
 
 ### Improve (polish or feel)
-- On a phone the holes are about 25px apart, and the tap radius is 4 to 4.5 percent of the board (chinese.html:274-276), roughly 34px across. Raising it to about 6 percent would make small fingers miss less.
+- With Coach on, every move you make freezes the page for about 2 seconds while the blunder check runs, with no message. Where: chess.html:630 (analyze at level 9, msMult 0.6). Fix: show "Coach is looking..." and run it in a setTimeout, as the Hint button does (:716-717).
+- The Coach warning still uses the native confirm() box; the relabel code looks for #gnConf, which does not exist (:638-640). Drop the dead code or build a small in-page dialog.
+- Home still goes to index.html instead of back to the shelf (:173).
 
 ### Not a problem (checked and cleared, one line each)
-- Storage blocked: 0 errors, Store and TVMODE guarded (:183-185).
-- Board fits on phone and iPad, no overflow.
+- Storage blocked: 0 errors, the board loads; LS helper with memory fallback (:433).
+- Computer turn: the bot waits on botBusy and rechecks phase, turn and level (:697-706); Takeback during its think is safe.
+- Takeback vs the computer undoes both moves (:735).
+- Draws (stalemate, repetition, fifty moves, material) come from chess-engine.js status().
+- No overflow on phone, iPad or landscape; no tiny tap targets reported.
 - No sound on load.
 
 ### Version check
-no badge
+Badge taps to check: yes (own copy of the block, only the last line differs; regex reads the same v1.1.2 as the badge). Checks on its own 4s after opening and on return to the front. Tells the user with a toast and Update button. Update mid-game drops the game in progress (no VC_CFG.save).
+
+### External hosts
+None.
+
+### Since last month
+- Fixed: storage-blocked crash (Break 8), board now loads in private mode.
+- Fixed: em dashes, Home link 44px, version badge added.
+- Still open: Black labelled "Computer" in two-player mode; "You has White"; native confirm for Coach; Home to index.html.
+
+## Chinese Checkers break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- The score in the footer never goes up ("Player 1 0 · 0 Player 2" forever). Where: chinese.html:225 counts from Store.load() ("cc_games", :193), but gameOver saves with GN.recordGame (:304) to "gnl_cc_games" (:84). Fix: use `GN.readGames(KEY)` at :225.
+- A player can never win if the other player leaves one marble in their own starting point, because the win needs all ten goal holes filled with your color. Where: chinese.html:298 `goal.every(k=>occ.get(k)===turn)`. A kid who forgets a marble makes the game endless; there is no way out except New game. Fix: count a win when every goal hole is full and at least one of them is yours (the common house rule), and say so in the Rules.
+- Version badge is 36px tall, under 44px. Where: chinese.html:35. Fix: min-height:44px.
+
+### Improve (polish or feel)
+- The board is meant to spin to face the next player, but it snaps instead, because the spin starts its clock at 0 (:233 `})(0)`) so the first real frame is already past the end. Fix: pass performance.now(), as checkers.html:204 does.
+- Holes are still small to hit on a phone: tap radius 4 to 4.5 percent of the board (:284-286). About 6 percent would help small fingers.
+- If a player ever has no legal move there is no pass button. Very rare on this board, but it would soft-lock.
+- New game while a marble is hopping logs an error from the old animation (:293). Fix: `if(!animFly)return;` at the top of step().
+
+### Not a problem (checked and cleared, one line each)
+- Storage blocked: 0 errors, Store and TVMODE guarded (:193-195).
+- Taps are ignored during a hop or spin (:280), so no double moves.
+- Hop chains found by search (:198-206) match the Rules.
+- No overflow on phone, iPad or landscape; no sound on load.
+
+### Version check
+Badge taps to check: yes (meta build matches badge). Checks on its own 4s after opening and on return to the front. Tells the user with a toast and Update button.
 
 ### External hosts
 None from chinese.html (gc.zgo.at came from navigating to index.html).
 
-<!-- pub-codebreaker -->
+### Since last month
+- Fixed: em dashes, Home link 44px, version badge added.
+- Still open: small tap radius on phone.
+
 ## Code Breaker break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
 
 ### Breaks (a real person gets stuck or loses something)
-- Every Play solo game throws on every tap, and the game never ends properly. Cracking the code or using all 10 guesses shows a one-line message, then the board just freezes: no result screen, no confetti, no Play again. The player has to find New game. This is all 20 (phone) and 48 (iPad) uncaught errors; the storage-blocked run picked Pass and play, so it logged none.
-  Where: codebreaker.html:214 sets `P={A:...}` with no B in solo, then render() reads `P.B.name` at :255 (and :254 once a record exists). render() is called after every tap, and endRound() calls render() at :287 before it schedules finishGame(), so the throw cancels the ending.
-  Fix: in render(), when solo, show just the solo line (as shutbox.html:236-238 already does), e.g. `if(solo){score.textContent=P.A.name+" vs the code";}else{...existing lines...}`.
+- None found.
 
 ### Fix (real defect, not blocking)
-- Em dashes in visible text (curtain text :225, :229, messages :284, :295, Rules :320-326). Shared defect, see summary.
-- Home link is 72x31px. Where: codebreaker.html:13 `#bar a{...padding:6px 12px}`. Fix: min-height:44px.
-- No version badge (Mot's rule).
+- Tapping New game right after a round ends (in the 1.4 second pause) lets the old game finish on top of the new one. Confirmed in a browser in solo: crack the code, tap New game, pick Play solo, and the result screen pops up over the fresh game reading "Cracked in null!". In pass and play the old timer starts the old round 2 curtain instead. Where: codebreaker.html:299-302, the setTimeout in endRound is never cancelled. Fix: keep the timer id and clearTimeout it in newGame(), or check a game counter inside the timer.
+- Color buttons are 38px and code slots 40px, under the 44px standard. Where: codebreaker.html:29 (.slot) and :35 (.pal). Fix: 44px each; the row still fits on a 320px phone (6 x 44 plus gaps).
+- Version badge is 36px tall. Where: codebreaker.html:53. Fix: min-height:44px.
 
 ### Improve (polish or feel)
-- In solo, when the code holds, the secret code is never revealed. Show it on the result screen.
-- Palette pegs are 38px and slots 40px (:28, :34). 44px would be easier for kids.
+- In solo, when the code holds, the secret code is still never shown (:306). Show it on the result screen.
 
 ### Not a problem (checked and cleared, one line each)
-- Pass and play works with storage blocked: 0 errors, the shim's storage calls are in try/catch.
-- No overflow on phone, iPad or landscape; the mode picker fits in landscape.
-- No sound on load.
+- Solo now works: render() shows the solo line when there is no second player (:266), 0 errors in all runs.
+- Feedback pegs count correctly, never counting a code peg twice (:213-220).
+- Guess button is disabled until all four slots are filled (:263).
+- Storage blocked: 0 errors.
+- No overflow on phone, iPad or landscape; no sound on load.
 
 ### Version check
-no badge
+Badge taps to check: yes (meta build matches badge v1.1.2). Checks on its own 4s after opening and on return to the front. Tells the user with a toast and Update button.
 
 ### External hosts
 None from codebreaker.html (gc.zgo.at came from navigating to index.html).
 
-<!-- pub-dominoes -->
+### Since last month
+- Fixed: Play solo crash that froze the end of every solo game (Break 9).
+- Fixed: em dashes, Home link 44px, version badge added.
+- Still open: palette and slots under 44px; secret code not revealed when it holds.
+
 ## Dominoes break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None found.
-
-### Fix (real defect, not blocking)
-- Em dashes in visible text ("Player 1 won the flip, opens with any bone", Rules). Shared defect, see summary.
-- Home link is 69x30px. Fix: min-height:44px on #bar a.
-- No version badge (Mot's rule).
-
-### Improve (polish or feel)
-- The "Rules: Draw" toggle chip is small next to the other buttons; make it the same size as New game.
-
-### Not a problem (checked and cleared, one line each)
-- Storage blocked: 0 errors, records guarded (:192-193).
-- Hands and play area fit on phone and iPad, no overflow. The phone-2 and landscape shots show the home page because the tester tapped Shelf; not a game fault.
-- No sound on load.
-
-### Version check
-no badge
-
-### External hosts
-None from dominoes.html (gc.zgo.at came from navigating to index.html).
-
-<!-- pub-dots -->
-## Dots and Boxes break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None found.
-
-### Fix (real defect, not blocking)
-- Em dashes in visible text ("Player 1, your line", "won the flip, tap between two dots", Rules). Shared defect, see summary.
-- Home link is 72x31px. Fix: min-height:44px on #bar a.
-- No version badge (Mot's rule).
-
-### Improve (polish or feel)
-- The score shows twice, at the top and in the footer (ipad-2-after.png). Keep one.
-- On iPad the board uses well under half the screen; let it grow.
-
-### Not a problem (checked and cleared, one line each)
-- Storage blocked: 0 errors; only the guarded shim helpers touch storage.
-- Taps snap to the nearest line (dots.html:224-230), so small lines are still easy to hit.
-- If bot.js fails to load the game says so (:324).
-
-### Version check
-no badge
-
-### External hosts
-None from dots.html (gc.zgo.at came from navigating to index.html).
-
-<!-- pub-euchre -->
-## Euchre break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- Double tap when you play the last card of a trick plays two cards, same as hearts and spades. Where: euchre.html:192 (turn not advanced while the trick waits 750ms) and onCard at euchre.html:282. Fix: in onCard return when trick.length>=need.
-
-### Fix (real defect, not blocking)
-- Wrong card named when you are dealer and pick up: "You picked up the 0♠" (it passes the suit number into rankStr). Where: euchre.html:131. Fix: rankStr(upcard.r).
-- In landscape the trick cards cover the seat labels, so you lose "(called)" and the trick counts (phone-3-landscape shows "N...0✓" and "C...d)"). Fix: keep trick cards clear of the seat labels.
-- Sound probably never plays: the first bot bid beeps 700ms after load, before any tap, creating a suspended AudioContext that is never resumed. Where: euchre.html:60 and passBid. Fix: AC.resume() in beep(). Shared with rummy, tonk, poker, holdem.
-- Rules sheet cannot scroll (.ov). Where: euchre.html:37. Shared.
-- Home and Rules pills are 74x30 and 61x30. Where: euchre.html:13. Shared.
-
-### Improve (polish or feel)
-- iPad table is mostly empty: opponents are text only (ipad-2 from the hub run). Small card-back fans would help.
-- No sound toggle, no version badge.
-
-### Not a problem (checked and cleared, one line each)
-- No overflow, crashes, console errors or missing files.
-- No storage used; storage-blocked run identical.
-- No em dashes.
-- Stick-the-dealer, bowers, going alone and sit-out turn order read correctly.
-
-### Version check
-no badge
-
-### External hosts
-- None from the game. gc.zgo.at appeared only after the tester tapped Home into index.html.
-
-<!-- pub-gin -->
-## Gin Rummy break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None found.
-
-### Fix (real defect, not blocking)
-- Em dashes in visible text: "Your turn [em dash] draw a card." and the rules ("deadwood” [em dash] face cards", "Gin [em dash] a 25-point bonus"), plus "Hand done [em dash] 12 : 30". Where: gin.html:201, 309, 313, 336, 365, 367. Fix: swap for a period, comma or colon. Same rule broken in gofish, oldmaid, war, solitaire, blackjack.
-- New game during the bot's turn gives the bot an extra move. "New game" is always shown, and the pending setTimeout(botTurn) still fires on the new hand; botTurn never checks turn==="B", so the bot draws and discards on your turn (or twice in a row if it goes first). Where: gin.html:266 (button) and gin.html:288 (botTurn). Fix: keep a hand counter and have botTurn return if it changed, or return when turn!=="B".
-- Match history is lost with storage blocked. recordGame/readGames are wrapped in try/catch but have no in-memory fallback. Where: gin.html:96-97. Fix: keep a mem object and read/write it when localStorage throws. Same shim in gofish, oldmaid, war, solitaire, blackjack.
-- Home pill is 78x31. Where: gin.html:13. Fix: 44px tall. Same in the other cardintro games.
-
-### Improve (polish or feel)
-- The deck-box intro (cardintro.js) plays on every open, about 4.5 seconds (PLAY_MODE "always"). The phone-1 screenshot is the intro, not the game. Fix: set PLAY_MODE to "daily" in cardintro.js:10; it already has guarded storage for that.
-- Knock does not let the other side lay off before counting; fine as a house rule, but the rules could say so.
-- No version badge.
-
-### Not a problem (checked and cleared, one line each)
-- No overflow on phone, iPad or landscape; fit check clean.
-- No crashes, console errors or missing files.
-- Rules overlay scrolls and closes in landscape.
-- Sound is off until the player turns it on, mute is stored safely (sfx.js try/catch), and the context unlocks on tap.
-- window.confirm in the shim (gin.html:98) is never called.
-
-### Version check
-no badge
-
-### External hosts
-- None from the game. gc.zgo.at appeared only after the tester tapped Home into index.html.
-
-<!-- pub-gofish -->
-## Go Fish break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- There is no computer player. A solo player is told "Pass to Computer" and then has to play the Computer's hand themselves, face up (ipad-2 and no-storage-2 show the curtain; no-storage-2 shows "Computer" as the current player). The hub card promises "The bot remembers what you ask for." Cause: newGame calls GN.matchStart without opts, so the shim's bot is null, and gofish.html has no bot code at all. Where: gofish.html:184 (matchStart call) and gofish.html:83 (shim). Fix: add a simple bot turn (ask for a rank it holds, prefer ranks the player asked for, as the hub promises), or rename the second seat to "Player 2" and change the hub copy at cards.html:75 to pass-and-play.
-
-### Fix (real defect, not blocking)
-- Em dashes in visible text: "Computer [em dash] 7 cards", "Go Fish [em dash] You draws a card.", "Books so far [em dash] ...", the curtain and all rules sections. Where: gofish.html:162, 191-192, 200, 206, 209, 213, 222, 232-233, 247, 257-263. Fix: use a colon or period. Shared with the other cardintro games.
-- Grammar: "Go Fish [em dash] You draws a card." Where: gofish.html:209. Fix: use "draw" when the name is "You".
-- Match history has no memory fallback with storage blocked. Where: gofish.html:85-86. Shared shim.
-- Home pill is 78x31. Where: gofish.html:9. Shared.
-
-### Improve (polish or feel)
-- Deck-box intro plays on every open (cardintro.js:10 PLAY_MODE "always").
-- No version badge.
-
-### Not a problem (checked and cleared, one line each)
-- No overflow, crashes, console errors or missing files.
-- Books, empty-hand refill and end-of-game logic read correctly.
-- Sound is opt-in and unlocks on tap.
-
-### Version check
-no badge
-
-### External hosts
-- None from the game. gc.zgo.at appeared only after the tester tapped Home into index.html.
-
-<!-- pub-hearts -->
-## Hearts break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- A double tap on your card when you play last in a trick plays two cards. After the 4th card, turn stays on you for 700ms while the trick waits to resolve, and your hand is still tappable, so a second tap pushes a 5th card into the trick. The trick resolves with 5 cards, the bots get scheduled again, and your hand runs out a trick early, ending the hand with wrong points. Where: hearts.html:150 (no turn change or lock when trick.length===4) and onCard. Fix: in onCard return when trick.length>=4 (or set a busy flag until resolveTrick runs). Same defect in spades.html:132 and euchre.html:192.
-
-### Fix (real defect, not blocking)
-- Rules sheet cannot scroll (.ov has no overflow), so on short landscape phones "Got it" can fall off screen. Where: hearts.html:38. Fix: overflow-y:auto and flex-start. Shared with the rummy family.
-- Home and Rules pills are 74x30 and 61x30. Where: hearts.html:13. Fix: 44px tall. Shared.
-
-### Improve (polish or feel)
-- Landscape not really checked: phone-3-landscape shows the site home screen because the tester had tapped Home. Seat labels in the spades/euchre landscape shots are covered by trick cards; the same trick layout is used here.
-- Opponents are only text ("West · 13"); small card-back fans would read better on iPad, where the table is mostly empty.
-- No sound toggle, no version badge.
-
-### Not a problem (checked and cleared, one line each)
-- No overflow, crashes, console errors or missing files.
-- No storage used; storage-blocked run identical.
-- No em dashes.
-- Sound starts only after your first tap (first hand is a pass hand), so the audio context unlocks.
-- 2 of clubs lead, follow suit, hearts-broken and shoot-the-moon logic read correctly.
-
-### Version check
-no badge
-
-### External hosts
-- None from the game. gc.zgo.at appeared only after the tester tapped Home into index.html.
-
-<!-- pub-holdem -->
-## Texas Hold'em break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-Note: the test did not finish for this page. Only phone-1-load.png exists; no report.json, stdout is empty. iPad, storage-blocked and landscape runs are missing. Findings below are from source and that one screenshot. Fit check: site.txt reports 0 problems across 55 pages.
-
-### Breaks (a real person gets stuck or loses something)
-- None found in source.
-
-### Fix (real defect, not blocking)
-- "Your best" hand is wrong on the flop and turn, and the bot plays on the same wrong reading. best7 always removes two cards, so with 5 cards it scores 3-card hands and with 6 cards 4-card hands. eval5 then calls any 3 suited cards a "Flush" and misses pairs (patterns like "21" match nothing). Only the river is right. Where: holdem.html:81 (best7), used at holdem.html:119 and holdem.html:159. Fix: if cards.length===5 return eval5(cards); if 6, try each 5-card subset by removing one card; if 7, remove two.
-- "Bot · in 0" while both players have already posted 10. Where: holdem.html:113 with deal() at holdem.html:32 not adding blinds to youChipsIn/botChipsIn. Fix: add the 10 to both chipsIn counters or label it "this street".
-- Sound probably never plays: deal() beeps at load before any tap; AudioContext never resumed. Where: holdem.html:72 and holdem.html:34. Fix: AC.resume() in beep(). Shared.
-- Rules sheet cannot scroll (.ov). Where: holdem.html:37. Shared.
-- Home and Rules pills are about 74x30 and 61x30. Where: holdem.html:13. Shared.
-
-### Improve (polish or feel)
-- An all-in bot with 0 chips folds when you bet (callOK && botChips>0). Let it check through instead.
-- Re-run the break test for this page once the machine is free.
-
-### Not a problem (checked and cleared, one line each)
-- Load screenshot is clean: cards, pot, Check/Bet buttons all visible.
-- No storage used.
-- No em dashes in source.
-
-### Version check
-no badge
-
-### External hosts
-- None in source.
-
-<!-- pub-mancala -->
-## Mancala break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None found.
-
-### Fix (real defect, not blocking)
-- Em dashes in visible text (opening message "sows first (Kalah rules), tap one of your pits", Rules). Shared defect, see summary.
-- Home link is 69x30px. Fix: min-height:44px on #bar a.
-- No version badge (Mot's rule).
-
-### Improve (polish or feel)
-- Rules say "your store (the big bowl on your right)" (mancala.html:367), but the board is vertical with the stores at top and bottom. Say "the big bowl at your end".
-
-### Not a problem (checked and cleared, one line each)
-- Storage blocked: 0 errors, mode and records guarded (:177-178, :215-216).
-- If bot.js fails to load the game says so instead of hanging (:293).
-- Board fits on phone and iPad; mode picker readable.
-
-### Version check
-no badge
-
-### External hosts
-None from mancala.html (gc.zgo.at came from navigating to index.html).
-
-<!-- pub-oldmaid -->
-## Old Maid break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None found.
-
-### Fix (real defect, not blocking)
-- Em dashes in visible text: "Your turn [em dash] draw a card from Rival.", "Rival drew 9♣ [em dash] made a pair!", end text and rules. Where: oldmaid.html:160, 208, 237, 249, 252. Fix: use a period or comma. Shared with the other cardintro games.
-- Header says "You’s turn" (no-storage-2). Where: oldmaid.html:194. Fix: show "Your turn" when it is the player.
-- Match history has no memory fallback with storage blocked. Where: oldmaid.html:87-88. Shared shim.
-- Home pill is 78x31. Where: oldmaid.html:13. Shared.
-
-### Improve (polish or feel)
-- New game while the bot is about to draw can let the bot draw twice on a new deal where it goes first (old timer plus new one both pass the phase/turn check in botTurn). Low odds; a game counter checked in botTurn fixes it.
-- Deck-box intro plays on every open (cardintro.js:10).
-- Landscape not really checked: phone-3-landscape shows the site home screen because the tester had tapped Home.
-- No version badge.
-
-### Not a problem (checked and cleared, one line each)
-- No overflow, crashes, console errors or missing files.
-- Real bot plays the Rival seat; game ends when one card is left.
-- Sound is opt-in and unlocks on tap.
-
-### Version check
-no badge
-
-### External hosts
-- None from the game. gc.zgo.at appeared only after the tester tapped Home into index.html.
-
-<!-- pub-poker -->
-## Poker break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None found.
-
-### Fix (real defect, not blocking)
-- When the bot acts first and checks, the hand goes straight to showdown; you never get your check-or-bet turn. Where: poker.html:262 (botBet check branch calls showdown) with phase set at poker.html:213. Fix: if the bot checks first, set phase="bet-you" and let you act; only show down after both have checked or a bet is called.
-- Sound probably never plays: deal() beeps at load before any tap and the AudioContext is never resumed. Where: poker.html:89 and deal() at poker.html:299. Fix: AC.resume() in beep(). Shared.
-- Rules sheet cannot scroll (.ov). Where: poker.html:43. Shared with the rummy family.
-- Home and Rules pills are 74x30 and 61x30. Where: poker.html:14. Shared.
-
-### Improve (polish or feel)
-- Landscape not really checked: phone-3-landscape shows the site home screen because the tester had tapped Home.
-- matchEnd() is an empty function; harmless today because award() handles the end, but delete it or wire it.
-- No sound toggle, no version badge.
-
-### Not a problem (checked and cleared, one line each)
-- No overflow, crashes, console errors or missing files.
-- No storage used; storage-blocked run identical.
-- No em dashes.
-- Hand evaluator handles the A-2-3-4-5 wheel and tie breaks.
-- Draw limited to 3 with a toast; buttons re-render so double taps do nothing.
-
-### Version check
-no badge
-
-### External hosts
-- None from the game. gc.zgo.at appeared only after the tester tapped Home into index.html.
-
-<!-- pub-rummy -->
-## Rummy break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- Going out the normal way does not end the round. The rules say "Go out by melding every card and discarding your last one", but discarding your last card just passes the turn and leaves you with an empty hand; the round drags on until the stock runs out. The bot has the same hole. Where: rummy.html:270-274 (playerDiscard calls endTurn with no empty-hand check) and rummy.html:324-325 (bot discard). Fix: after the discard, if hands[0].length===0 call goOut(YOU) (and goOut(BOT) for the bot) before passing the turn. Same defect in tonk.html.
-
-### Fix (real defect, not blocking)
-- Bot card row runs off the screen at load on phones (the 34px overflow). The row is a non-wrapping centered flex line: a "Bot: 10 cards" label plus 10 card backs (34px each) is wider than a 360px phone, so the label is pushed off the left edge (phone-1 shows only card backs, no label) and cards touch the right edge. It clears once the bot has fewer cards. Where: rummy.html:19 (#oppRow) and rummy.html:199-201. Fix: add flex-wrap:wrap or overlap the backs (margin-left:-18px on .card.mini.back after the first), and let the label sit on its own line.
-- Rules sheet cannot scroll. .ov is a fixed, centered flex box with no overflow, so on a short landscape phone or a 320px phone the title and "Got it" can fall off screen with no other way to close. Where: rummy.html:52. Fix: add overflow-y:auto and justify-content:flex-start (or safe center), and let a tap on the dark backdrop close it. Same CSS in tonk, hearts, spades, euchre, poker, holdem.
-- Sound probably never plays. The AudioContext is created by beep("deal") at page load, before any tap, so browsers start it suspended, and the code never calls resume(). Where: rummy.html:103 and the deal() call at rummy.html:367. Fix: in beep(), if(AC.state==="suspended")AC.resume(); and skip the load-time deal beep. Same in tonk, poker, holdem, euchre.
-- Home and Rules pills are small (74x30 and 61x30). Where: rummy.html:15. Fix: padding 11px 14px for a 44px tall target. Same in tonk, hearts, spades, euchre, poker, holdem.
-
-### Improve (polish or feel)
-- Fast taps select text on the rules sheet (no-storage-2 shows the whole card highlighted blue). Fix: user-select:none on body or .ov.
-- No sound toggle, unlike the gin-family games.
-- Bot beeps "meld" every turn it keeps cards, even when it melded nothing. Where: rummy.html:315.
-- No version badge.
-
-### Not a problem (checked and cleared, one line each)
-- No crashes, console errors or missing files in any run.
-- Uses no storage, so the storage-blocked run plays the same.
-- No em dashes; landscape fits.
-- Stock running out ends the round by count, no soft lock.
-
-### Version check
-no badge
-
-### External hosts
-- None from the game. gc.zgo.at appeared only after the tester tapped Home into index.html.
-
-<!-- pub-shutbox -->
-## Shut the Box break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None found.
-
-### Fix (real defect, not blocking)
-- In solo the header reads "You's round". Where: shutbox.html:226 adds "'s round" to the solo name "You". Fix: "Your round" when solo.
-- In phone landscape the second footer row (score, Rules, Sound) is below the bottom edge and cannot be scrolled to, because body has overflow:hidden (shutbox.html:10). See phone-3-landscape.png. New game and Roll are still visible. Fix: let the page scroll in landscape (overflow-y:auto), or put the footer in one row when the screen is short.
-- Rules "One die" says "the button appears" (:322), but there is no button: one die is rolled automatically once 7, 8 and 9 are down (:262). Fix the text.
-- Em dashes in visible text ("Rolled 8, tap tiles", "Lowest leftover wins, go for zero.", Rules). Shared defect, see summary.
-- Home link is 72x31px. Fix: min-height:44px on #bar a.
-- No version badge (Mot's rule).
-
-### Improve (polish or feel)
-- Roll plays the dice sound before checking whether a roll is allowed (:259).
-
-### Not a problem (checked and cleared, one line each)
-- Solo mode handles the missing second player correctly (:236-238), unlike Code Breaker.
-- Storage blocked: 0 errors.
-- Tiles are big and easy to tap on phone.
-
-### Version check
-no badge
-
-### External hosts
-None from shutbox.html (gc.zgo.at came from navigating to index.html).
-
-<!-- pub-snakes -->
-## Snakes & Ladders break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None found.
-
-### Fix (real defect, not blocking)
-- Rules say "Roll too many and you don't move at all this turn" (snakes.html:320), but the game bounces you back from 100 (:255-257, message "too far, bounce back!" at :266). Fix: change the Rules text to describe the bounce, or change the code to stay put.
-- Em dashes in visible text ("Player 1, your roll.", "too far, bounce back", Rules). Shared defect, see summary.
-- Home link is 72x31px. Fix: min-height:44px on #bar a.
-- No version badge (Mot's rule).
-
-### Improve (polish or feel)
-- On iPad the die sits in the far top-right corner, away from the board, and touches the screen edge (ipad-2-after.png). Where: #dieHost at :37 is placed against boardWrap's right edge, not the board's. Put it next to the board or above the Roll button.
-- Roll plays the dice sound before checking whether a roll is allowed (:261), so mashing Roll during a move rattles each time.
-
-### Not a problem (checked and cleared, one line each)
-- Storage blocked: 0 errors.
-- Six-rolls-again and the computer's turn both work (:279-282).
-- Board fits on phone and iPad.
-
-### Version check
-no badge
-
-### External hosts
-None from snakes.html (gc.zgo.at came from navigating to index.html).
-
-<!-- pub-solitaire -->
-## Solitaire break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None found.
-
-### Fix (real defect, not blocking)
-- Em dashes in the rules ("alternating colours [em dash] a red six", "double-tap it [em dash] it flies") and in the stats fallback value. Where: solitaire.html:319, 322, 326-327. Fix: use a period or comma, and "none" for empty stats. Shared with the other cardintro games.
-- Win records have no memory fallback with storage blocked. Where: solitaire.html:91-92. Shared shim.
-- Home pill is 78x31. Where: solitaire.html:13. Shared.
-
-### Improve (polish or feel)
-- No undo and no "no more moves" hint; a stuck deal just sits there until New deal.
-- The timer starts while the deck-box intro is still playing, so the first 4 to 5 seconds count against you. Start GS.start after the intro finishes or on the first move.
-- Deck-box intro plays on every open (cardintro.js:10).
-- No version badge.
-
-### Not a problem (checked and cleared, one line each)
-- No overflow, crashes, console errors or missing files.
-- Rules overlay scrolls and closes in landscape and on iPad.
-- Stock recycle uses a bounded while loop over the waste; no soft lock.
-- Sound is opt-in and unlocks on tap.
-
-### Version check
-no badge
-
-### External hosts
-- None from the game. gc.zgo.at appeared only after the tester tapped Home into index.html.
-
-<!-- pub-spades -->
-## Spades break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- Double tap when you play the 4th card of a trick plays two cards (turn stays on you for 750ms before the trick resolves). The hand then ends a trick early with wrong scores. Where: spades.html:132 and onCard at spades.html:222. Fix: in onCard return when trick.length>=4. Same as hearts and euchre.
-
-### Fix (real defect, not blocking)
-- botPlay declares a local "var over" for its spade list, which hides the global over flag, so the "if(over)return" at the top of botPlay never fires. Where: spades.html:157 (shadows the check at spades.html:136). Fix: rename the local to "overs".
-- In landscape the trick cards sit on top of the seat labels, hiding "North · 12 · 0/2" and the West/East bids (phone-3-landscape). Where: trick position map in render(). Fix: offset trick cards inward from the seat labels or move labels outside the trick area.
-- Rules sheet cannot scroll (.ov). Where: spades.html:35. Shared with the rummy family.
-- Home and Rules pills are 74x30 and 61x30. Where: spades.html:13. Shared.
-
-### Improve (polish or feel)
-- Fast taps select page text (landscape shot shows header text highlighted). Fix: user-select:none.
-- No nil bid; bots bid by a simple estimate. Fine, but the rules could say so.
-- No sound toggle, no version badge.
-
-### Not a problem (checked and cleared, one line each)
-- No overflow, crashes, console errors or missing files.
-- No storage used; storage-blocked run identical.
-- No em dashes.
-- Bid plus/minus and Confirm are big enough (phone-1).
-- Audio starts after the Confirm tap, so it unlocks.
-
-### Version check
-no badge
-
-### External hosts
-- None from the game. gc.zgo.at appeared only after the tester tapped Home into index.html.
-
-<!-- pub-tonk -->
-## Tonk break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- Emptying your hand by discarding your last card does not win. The rules say "Empty your hand to win the round", but playerDiscard just passes the turn; you sit at zero cards until you Drop or the stock runs out. Bot has the same hole. Where: tonk.html:282-286 (playerDiscard then endTurn) and the bot discard near tonk.html:330. Fix: after the discard, if the hand is empty call goOut for that player. Same defect as rummy.html.
-- Rules sheet is cut off in landscape: phone-3-landscape shows the title gone off the top and "Got it" half off the bottom, and the sheet cannot scroll. On a shorter phone the only close button is unreachable. Where: tonk.html:52 (.ov has no overflow). Fix: overflow-y:auto, justify-content:flex-start, and close on backdrop tap. Shared with rummy, hearts, spades, euchre, poker, holdem.
-
-### Fix (real defect, not blocking)
-- Sound probably never plays: AudioContext is created by the deal beep at load, before any tap, and never resumed. Where: tonk.html:104 and deal() at tonk.html:405. Fix: call AC.resume() inside beep() when suspended. Shared with rummy, poker, holdem, euchre.
-- Home and Rules pills are 74x30 and 61x30. Where: tonk.html:15. Fix: 44px tall padding. Shared.
-
-### Improve (polish or feel)
-- Tie on a count goes to you (y<=b) every time. Fine as a house rule, but say so in the rules.
-- Fast taps select text in overlays; add user-select:none.
-- No sound toggle, no version badge.
-
-### Not a problem (checked and cleared, one line each)
-- No overflow on phone, iPad or landscape table; fit check clean.
-- No crashes, console errors or missing files.
-- No storage used; storage-blocked run identical.
-- No em dashes.
-- Bot row is only 5 cards, so the rummy overflow does not happen here.
-- Instant Tonk and double Tonk redeal paths end cleanly.
-
-### Version check
-no badge
-
-### External hosts
-- None from the game. gc.zgo.at appeared only after the tester tapped Home into index.html.
-
-<!-- pub-uttt -->
-## Ultimate Tic-Tac-Toe break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None found. The forced-board highlight matched the last move in every screenshot.
-
-### Fix (real defect, not blocking)
-- Em dashes in visible text ("Player 2, board 6 awaits.", "won the flip, play anywhere", Rules). Shared defect, see summary.
-- Home link is 72x31px. Fix: min-height:44px on #bar a.
-- No version badge (Mot's rule).
-
-### Improve (polish or feel)
-- "Board 6 awaits" uses numbers that appear nowhere on the board. The green outline already shows the board; say "the outlined board".
-
-### Not a problem (checked and cleared, one line each)
-- Storage blocked: 0 errors.
-- Board fits on phone and iPad, no overflow; cells about 30px on phone, acceptable for a 9x9 grid.
-- No sound on load.
-
-### Version check
-no badge
-
-### External hosts
-None from uttt.html (gc.zgo.at came from navigating to index.html).
-
-<!-- pub-war -->
-## War break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- None found.
-
-### Fix (real defect, not blocking)
-- Em dashes in visible text: "You won the flip [em dash] tap Battle!...", "WAR! ... [em dash] three down", "[em dash] won the war!" and every rules section. Where: war.html:150, 175, 184, 207-212. Fix: use a period or colon. Shared with the other cardintro games.
-- The win/loss score line in the footer never moves with storage blocked: it is rebuilt from GN.readGames, which returns [] when storage throws, and recordGame has no memory fallback. Where: war.html:97-98 and refresh() at war.html:156. Fix: in-memory fallback in the shim. Shared shim.
-- End text claims "All 52 cards in N rounds" even when the game stopped at the 200-round cap with both players still holding cards. Where: war.html:186 and war.html:196. Fix: if rounds>=MAXR say "Round limit reached. X leads 30 to 22."
-- Rules say you lose if you cannot fund a war, but the code just burns what you have and fights on. Where: war.html:177 (burn) vs war.html:211 (rule). Fix: change the rule text or end the game there.
-- Home pill is 78x31. Where: war.html:13. Shared.
-
-### Improve (polish or feel)
-- New game during a war animation: the pending fight() timers keep running on the fresh decks and push old table cards into them. Ignore New game while busy.
-- Deck-box intro plays on every open (cardintro.js:10).
-- No version badge.
-
-### Not a problem (checked and cleared, one line each)
-- No overflow, crashes, console errors or missing files.
-- Battle button ignores taps while a round is resolving (busy flag).
-- Sound is opt-in and unlocks on tap.
-
-### Version check
-no badge
-
-### External hosts
-- None from the game. gc.zgo.at appeared only after the tester tapped Home into index.html.
-
-<!-- gs-index -->
-## Game Shelf (family shelf, index.html) break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-Test run note: the random-tap run froze the test browser three times. The only evidence is phone-1-load.png (the "Who owns this device?" first-launch screen, which draws fine). There is no report.json, so iPad, storage-blocked and landscape are untested. Everything below is from source.
-
-Freeze verdict: inconclusive, most likely a test artifact. I found nothing in index.html or gamenight.js that can lock the page:
-- No unbounded loops. The only while loop (gamenight.js:409) is a digit sum that always ends.
-- Per-frame work: the gamepad poll uses requestAnimationFrame only after a controller connects (gamenight.js:1589-1600). The one CSS infinite animation is a small LED pulse on the single "last played" box (index.html:374-376), and it is off under reduced motion.
-- Filters: six small drop-shadow or blur(2px) rules on box art (index.html:78, 107, 138, 246, 292, 311). No backdrop-filter. About 56 inline SVGs. That is heavy on a GPU-less machine but not a lock.
-- Dialogs (sync prompt, confirm, alert at :871-873) are auto-accepted by the runner.
-Likely cause: almost every tap target on this page is a link into another game (about 70, including rpg/ with three.js plus cannon-es, hauntinc/ and marble-arcade). The runner's page.evaluate calls have no timeout and the time budget is only checked between taps (break.py:170-200), so one heavy child game can hang the run. First load also starts a 12.9 MB service worker precache (below). Re-run with in-app links blocked to test the shelf alone.
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed.
-
-### Fix (real defect, not blocking)
-- Tapping the badge does not check for updates. A single tap does nothing; a double tap opens the v59 "Share the Game Shelf" QR card. Where: index.html:1063-1067. Fix: single tap runs the 4c check (fetch index.html?vc=Date.now() with cache:'no-store', read the live badge or a meta build tag, compare numbers, show Checking / latest / Update). Keep the QR on double tap or move it to its own button.
-- Badge has a number but no date ("v79"). Where: index.html:403. Fix: "v79 · Nov 30" (real build date), bumped with every change.
-- Badge is a tiny tap target, about 19px tall (11px text, 3px padding). Where: index.html:403. Fix: min-height:36px and more padding once it becomes the update button.
-- The service worker answers a ?vc= check from cache when offline. The fetch handler strips the query and falls back to the cached copy, so a future version check would read the old badge and could say "up to date". Where: sw.js:47-56. Fix: at the top of the fetch handler, `if(u.searchParams.has('vc'))return;` so it always goes to the network and fails cleanly offline.
-- The automatic update prompt only fires when sw.js itself changes. The file comment says CACHE is bumped only when the precache list changes, so an ordinary index.html edit never shows "Shelf updated". An installed copy left open keeps the old page until it is closed. Where: sw.js:5-6, index.html:863. Fix: bump CACHE with the badge on every deploy, or add the live ?vc= check on open and on focus.
-
-### Improve (polish or feel)
-- First visit precaches 150 files, about 12.9 MB, in the background (sw.js:10-33, 35). On a phone with no wifi that is a big silent download. Consider a smaller core list, with the rest cached as they are played (the network-first handler already does that).
-- Offline, a missing script or image is answered with index.html (sw.js:55). That turns into a confusing parse error instead of a clean failure. Fall back to index.html only for navigations (req.mode==='navigate').
-- The "Shelf updated" pill appears after the new worker has already taken over (skipWaiting plus clients.claim, sw.js:35, 44), so r.waiting is never set and the waiting branch at index.html:863 is dead code. The wording is fine; the dead branch can go.
-
-### Not a problem (checked and cleared, one line each)
-- controllerchange does not reload. It only shows the "Shelf updated" pill with a Refresh button (index.html:862-863). No mid-session reload without asking.
-- Focus and visibilitychange call chk(), which only runs registration.update() (index.html:863). No reload.
-- The other reloads are user-driven: sync passcode (:873) and confirmed Erase stats (:894).
-- SW cache name gameshelf-v79 matches the badge, and activate deletes only old gameshelf-* caches (sw.js:9, 40).
-- All 150 precache files exist, so install will not fail.
-- Storage reads and writes in index.html are inside try/catch (:640, :886-893, :906). setOwner falls back to memory (gamenight.js:511).
-- No em dashes found in index.html. No Google Fonts (fonts come from /fonts/ via sw.js:30-32).
-- Nothing plays sound on load.
-- No "Version check v1" block and no ?vc= fetch anywhere in the repo (grep). The Nov 13 reference implementation never landed here.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for this page.
-- Home screen APPINFO has no card for this family shelf ("shelf.html" is the public shelf), so there is no status to match.
-
-### Version check
-Badge taps to check: no (single tap does nothing; double tap opens the share QR) / Checks on its own: SW registration.update() on focus and on return to the front, plus the browser's own check at load; it only notices sw.js changes / Tells user how: prompt with a Refresh button ("Shelf updated")
-
-### External hosts
-- www.gstatic.com (Firebase SDK) plus Google's Firebase servers, only after the user turns on Household sync or uses online rooms (gamenight.js:1288-1304). Off by default.
-- motbuchanan.com/thekeep: a link only, contacted when tapped (index.html:595).
-- motbuchanan.github.io/gameshelf: the QR and share text only, no request (index.html:1036).
-
-<!-- gs-astromerge -->
-## AstroMerge Realms break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None found. 0 crashes, 0 console errors, 0 overflow in all three runs.
-
-### Fix (real defect, not blocking)
-- Tutorial hint sits on top of the guide window. Reopening the guide with "?" while the "Tap Spawn Egg" hint is up puts the gold hint over the guide text; in phone landscape it covers the middle of the guide copy (phone-3-landscape.png). Where: astromerge.html:128-130 (#hint z-index 55, overlays are z-index 50 at :102). Fix: give #hint a z-index below 50, or hide it while any .overlay has .show.
-- Badge shows no date. It reads "v0.6" only because the code keeps just the first word of CONFIG.version. Where: astromerge.html:2058 (and the stale "v0.1" placeholder at :179). Fix: show the full "v0.6 · Oct 25" (drop the "(leaf)" note) and put the real text in the HTML.
-- Badge tap only toasts "AstroMerge Realms v0.6 · Oct 25 (leaf)". It does not check anything (4c fail, Fix). Where: astromerge.html:2059.
-
-### Improve (polish or feel)
-- Daily quests "View" button is 50x25px on phone. The whole quest bar also opens the list (:2004), so nobody is stuck, but the button itself should be 44px tall. Where: astromerge.html:58, :1981.
-- The "Tap Spawn Egg" hint shows while the welcome guide covers the Spawn Egg button (phone-2-after.png). Show it only after the guide closes.
-
-### Not a problem (checked and cleared, one line each)
-- Storage: load and write are in try/catch with an in-memory copy (astromerge.html:385-406); the storage-blocked run played normally.
-- Saves on hide and before unload (:2105-2106).
-- Sound waits for a tap (Play button unlocks audio, :2069) and has a mute toggle.
-- No em dashes, no Google Fonts, no external requests.
-- iPad and phone portrait layouts fit; landscape has no horizontal scroll.
-- Shelf sw.js (gameshelf-v79) precaches astromerge.html and deletes only old gameshelf-* caches (sw.js:39). Its cache name is a shelf-wide list counter, not this app's version.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for this page.
-
-### Version check
-Badge taps to check: no (tap toasts the version text) / Checks on its own: none / Tells user how: none
-
-### External hosts
-None. The app makes no network calls of its own.
-
-<!-- gs-bloodstream -->
-## Bloodstream break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None found. 0 crashes, 0 console errors, 0 overflow in all three runs.
-
-### Fix (real defect, not blocking)
-- "Tap a glowing organ to travel" coach pill is pushed off the right edge on phone (no-storage-2-after.png shows "Tap a glowing orga"). The bob animation replaces the pill's translateX(-50%) centering with translateY only, so the pill starts at the middle and runs off screen. Where: bloodstream.html:63 (@keyframes bob) used by .coach at :79. Fix: make the keyframes translate(-50%,0) and translate(-50%,-4px), or center .coach with left:0;right:0;margin:auto;width:max-content.
-- Badge tap only toasts the version. Where: bloodstream.html:397. Fix: add the tap-to-check flow (4c a to d).
-
-### Improve (polish or feel)
-- "New journal card" toast lands on top of the Journal button for a moment (no-storage-2-after.png). Move toasts below the header or to the bottom.
-- Body Report date shows as "2026-12-1". Zero-pad or show "Dec 1". Where: bloodstream.html:505.
-
-### Not a problem (checked and cleared, one line each)
-- Storage: load/save in try/catch with an in-memory fallback (bloodstream.html:184-185); the storage-blocked run played normally.
-- Version agrees everywhere: meta build, badge text and VERSION const all read "v0.9 · Nov 12, 2026" (:7, :160, :179).
-- Sound is silent until a tap and has a Sound on/off button (:373-388).
-- No em dashes, no Google Fonts. Layout fits phone, iPad and landscape with no horizontal scroll.
-- Loads gamenight.js, which registers the shared sw.js (gamenight.js:1313). Firebase only loads after the household Sync opt-in and every call is wrapped (gamenight.js:1294-1307, :1432-1452), so offline cannot crash it.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for this page.
-
-### Version check
-Badge taps to check: no (tap toasts "v0.9 · Nov 12, 2026") / Checks on its own: none (the shared SW update is not surfaced) / Tells user how: none
-
-### External hosts
-None by default. Only if this device has turned on household Sync (via gamenight.js): www.gstatic.com (Firebase SDK) and the Firebase/Google APIs it calls (firestore.googleapis.com, identitytoolkit.googleapis.com, securetoken.googleapis.com).
-
-<!-- gs-botlab -->
-## Bot Lab break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None found. 0 crashes, 0 console errors, 0 overflow in all three runs.
-
-### Fix (real defect, not blocking)
-- Badge tap only toasts "Bot Lab v18.3 · Oct 25". Where: botlab.html:1365. The version is also typed twice (:152 and :1365) with no VERSION const, so the two can drift. Fix: one VERSION const that writes the badge, plus the 4c tap-to-check flow.
-
-### Improve (polish or feel)
-- No save when the app is hidden or closed. The world saves every 5 seconds while running (:1210) and on edits, so up to 5 seconds of training is lost. Add save() on visibilitychange (hidden) and pagehide.
-- With storage blocked, save() fails silently (:674-682). The game keeps running from memory, so this is fine for the session, but the 11-step guide reopens on every launch (:1627). Acceptable; noting it.
-- Screenshots end on the welcome guide in every run because random taps rarely hit Next or Skip. The guide is clear and Skip is easy to reach.
-
-### Not a problem (checked and cleared, one line each)
-- Storage reads and writes are all in try/catch (:674-712, :1411, :1627).
-- Guide fits phone portrait, iPad and phone landscape (phone-3-landscape.png).
-- Confirm dialogs guard every wipe or reset action (:1344-1352, :1575).
-- No em dashes, no Google Fonts, no external requests, no sound on its own.
-- The standalone SW was removed (:1660); the shelf sw.js precaches botlab.html.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for this page.
-
-### Version check
-Badge taps to check: no (tap toasts the version text) / Checks on its own: none / Tells user how: none
-
-### External hosts
-None.
-
-<!-- gs-coloringbook -->
-## Coloring Book break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- One tap on "Shelf" throws away a coloring. The Shelf link stays in the header while coloring (ipad-2-after.png). It is a plain link with no unsaved-work check, and the page has no autosave, so a child's work is gone. The menu's "New from photos", "New from camera" and "Open gallery" also replace the page without asking. Where: coloringbook.html:153 (link), :1277 onward (menu items). Only the explicit Save to gallery keeps work (:1176). Fix: track a dirty flag on each stroke. If it is set, Shelf and the New/Open items ask "Save this first?" (or auto-save to the gallery). Also save a draft on pagehide.
-
-### Fix (real defect, not blocking)
-- Badge tap only toasts "v0.12 · Oct 25". Where: coloringbook.html:1227. Fix: add the 4c tap-to-check flow.
-
-### Improve (polish or feel)
-- Fast taps on the How it works sheet select its text in blue (no-storage-2-after.png). Add user-select:none to the overlay sheets.
-- store.get only uses the memory copy when reading throws (:332). If storage reads work but writes fail (quota full), "seen help" flags never stick. Read mem first when it holds the key.
-
-### Not a problem (checked and cleared, one line each)
-- Storage blocked: flags fall back to memory (:332-333) and the gallery's IndexedDB failure returns empty lists instead of crashing (:1136-1166).
-- Version const and badge agree: VERSION "v0.12 · Oct 25" writes the badge (:322, :1228).
-- No em dashes, no Google Fonts, no external requests, no sound.
-- Help sheet and toolbars fit phone portrait, landscape and iPad.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for this page.
-
-### Version check
-Badge taps to check: no (tap toasts the version text) / Checks on its own: none / Tells user how: none
-
-### External hosts
-None. Photos stay on the device (file input and canvas only).
-
-<!-- gs-critter-garden -->
-## Cozy Critter Garden break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None found. 0 crashes, 0 console errors, 0 overflow in all three runs.
-
-### Fix (real defect, not blocking)
-- The version badge is a tiny faint label (0.6em, 75% opacity) tucked in the top-right corner above the coin pill (phone-1-load.png). It is hard to read and too small to tap. Where: critter-garden.html:395-399, :619. Fix: make it a real button at least 32px tall at a readable size, out of the way of the coin pill.
-- Badge tap only toasts "v0.8.2 · Oct 25". Where: critter-garden.html:1740. Fix: add the 4c tap-to-check flow.
-
-### Improve (polish or feel)
-- The merge toast ("seeds grew into a sprout! +28") sits over the bottom nav and hides My Garden and Match while it shows (no-storage-2-after.png, ipad-2-after.png). Taps still pass through (pointer-events:none, :383-393), but raise it above the nav (bottom: nav height plus 12px).
-
-### Not a problem (checked and cleared, one line each)
-- Storage: save and load in try/catch with a memory fallback (critter-garden.html:1053-1061); the storage-blocked run played to Task 2.
-- Fonts come from the site's /fonts/fonts.css (:10), not Google.
-- Registers the shared ./sw.js only on https (:1744-1748); the shelf sw.js precaches this page and deletes only old gameshelf-* caches.
-- Name modal, board and My Garden fit phone, landscape and iPad.
-- No em dashes; sound only after taps.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for this page.
-
-### Version check
-Badge taps to check: no (tap toasts the version text) / Checks on its own: none (registers the SW but ignores its update events) / Tells user how: none
-
-### External hosts
-None.
-
-<!-- gs-daycare -->
-## Creature Daycare break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed.
-
-### Fix (real defect, not blocking)
-- The launch version check can reload in the middle of play. On load the page fetches its own URL (cache no-store), and if the meta build text differs it calls location.replace (daycare.html:1320-1328). The fetch is async with no deadline, so on a slow connection the reload can land after the player has tapped Start Monday, and the in-progress day is lost. It also compares by string inequality, so it would "update" to an older build too. Fix: only reload if the answer arrives within about 2 seconds and the title screen is still showing; otherwise show "New version ready" with an Update button. Compare version numbers, not strings.
-- Badge tap only toasts "Creature Daycare v0.5 · Nov 21 2026". Where: daycare.html:1266. Fix: point the existing fetch logic at a tap-to-check flow (Checking..., latest, Update button, Can't check).
-- Badge is 96x17px with 10px text (tester flagged it). Where: daycare.html:118. Fix: at least 32px tall, 13px text.
-- The Creature Maker (creature-guide.html, opened in the daycare's iframe) loads Google Fonts. This caused the "ERR_FAILED" console error each time Creature Maker opened. Where: creature-guide.html:15-17. Fix: use /fonts/fonts.css (Nunito is already in the site set; add Baloo 2 to /fonts or swap it).
-
-### Improve (polish or feel)
-- In the Creature Maker, the sticky "Add to guide" bar covers the bottom row of chips. Taps aimed at Smile or Wobbly hit Save instead and pop a native alert, "Give your creature at least a name first." (10 alerts in the phone run). Where: creature-guide.html:212 (.save-bar sticky), :1245 (alert). Fix: add bottom padding to the form equal to the bar height, and use an in-page message instead of alert().
-
-### Not a problem (checked and cleared, one line each)
-- Storage: store get/set fall back to memory (daycare.html:645-648); readGuide is wrapped (:727-735). The storage-blocked run played.
-- With storage blocked, the version buster skips its reload because sessionStorage throws (:1325), so it never loops.
-- Meta build, BUILD const and badge text agree: "v0.5 · Nov 21 2026" (:6, :643, :1330).
-- Sign-in sheet and creature card fit phone, landscape and iPad. No em dashes.
-- The no-storage run ended on the shelf index because the tester tapped "Shelf". That is expected.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for this page.
-
-### Version check
-Badge taps to check: no (tap toasts the version text) / Checks on its own: on load only (fetches own page, silent reload if the build text differs) / Tells user how: silent reload, no prompt
-
-### External hosts
-fonts.googleapis.com and fonts.gstatic.com (from creature-guide.html inside the Creature Maker). The daycare page itself contacts nothing outside.
-
-<!-- gs-fiveletters -->
-## Five Letters break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None found. 0 crashes, 0 console errors, 0 overflow in all three runs.
-
-### Fix (real defect, not blocking)
-- No version badge. A VERSION const "v1.2 · Oct 25" exists but nothing shows it (fiveletters.html:148, not referenced anywhere else). Fix: add a badge in #top that VERSION writes, with the 4c tap-to-check flow.
-- Two copies have drifted. The motbuchanan.com copy (/home/claude/site/fiveletters.html:219, :518) is "v1.2.1 · Oct 24" with a badge. This shelf copy says v1.2 but carries a later date (Oct 25) and has no badge. Fix: pick one source of truth, give it one version number, and copy it to both repos.
-
-### Improve (polish or feel)
-- Tapping Today or Practice mid-game starts over with no warning: a Practice game in progress is discarded (:402-403, newGame at :254). Today is safe because it replays saved rows (:264-266). Ask first when a Practice game has guesses.
-
-### Not a problem (checked and cleared, one line each)
-- Storage: sGet/sSet fall back to memory (fiveletters.html:192-193); the storage-blocked run typed and played.
-- Grid sizes itself to the space above the keyboard: phone, iPad and phone landscape all fit with keys fully visible (phone-3-landscape.png).
-- Keys are large (about 40x55px on phone). No em dashes, no Google Fonts, no external requests, no sound.
-- Shelf sw.js precaches fiveletters.html and words.js.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for this page.
-
-### Version check
-no badge (VERSION const exists but is not shown)
-
-### External hosts
-None.
-
-<!-- gs-hauntinc -->
-## Haunt Inc. break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-Run: 153 phone taps, 52 iPad, 38 storage blocked. Zero uncaught errors, zero console errors, no horizontal overflow, no slow taps.
-
-### Breaks (a real person gets stuck or loses something)
-- Phone landscape hides the tab bar and half the HAUNT button. The header and the bottom dock are both fixed-height inside a 100dvh box with overflow hidden. On a phone turned sideways (about 360px tall) they need more room than the screen has, so the room map gets no space, HAUNT is cut off and the Site / Staff / HQ / Wall tabs are off screen with no way to scroll to them (phone-3-landscape.png). Where: hauntinc/index.html:27 (#app height:100dvh; overflow:hidden), :150 (#dock), :170 (.tabs). Fix: add `@media (max-height:500px){#app{height:auto;min-height:100dvh;overflow:visible}}` so the page scrolls in landscape, or hide .pills, .promolabel and #banner at that height so the dock fits.
-
-### Fix (real defect, not blocking)
-- Badge shows no date. It reads "v4.10" only; the date lives in Settings ("v4.10 · Oct 25 2026", :270). Where: hauntinc/index.html:209. Fix: badge text "v4.10 · Oct 25".
-- Badge tap only toasts "Haunt Inc. v4.10 · Oct 25 2026". The version is typed in three places with no const (:209, :270, :890). Where: hauntinc/index.html:890. Fix: one VERSION const that writes all three, plus the 4c tap-to-check flow.
-
-- The room "Manage" button is a tiny tap target: the runner measured 172x25px on the phone. Where: hauntinc/index.html:182 (min-height:24px, padding 5px 2px). Fix: min-height:36px.
-
-### Improve (polish or feel)
-- The room panel's dark backdrop lets the room grid show through behind the upgrade list, so faint "Kitchen", "Parlor" and "Bedroom" labels sit under the text (ipad-2-after.png, no-storage-2-after.png). Where: hauntinc/index.html:185 (background rgba(10,7,14,.96)). Make it fully opaque.
-- Backups rotate on every 3-second autosave (:441-443, :945). b1 to b3 end up only seconds apart, so they protect against a bad write but not against a bad play session. Rotate at most once an hour or once per launch.
-
-### Not a problem (checked and cleared, one line each)
-- Storage: every read and write is in try/catch (:406-444). With storage blocked it plays from memory, and the save guard never overwrites a healthier disk save (:424-435).
-- The only reload is the user-confirmed Franchise action, which saves first (:532). Nothing reloads by itself.
-- Audio starts only on pointerdown (:887) and has a sound toggle (:897).
-- Phone portrait and iPad fit (phone-1/2, ipad-1/2 PNGs; overflowX 0). No em dashes, no Google Fonts.
-- Storage-blocked run played normally: rooms, upgrade panel and "Not enough fear" toast all work (no-storage-2-after.png).
-- "Restore from a code" uses prompt(). The runner accepted it with empty text and nothing broke.
-- The "Shelf" button failures (/gameshelf/, chrome-error page) are a test machine artifact. gameshelf/index.html exists.
-- Subfolder app with no sw.js of its own; the shelf sw.js precaches hauntinc/index.html and all its images.
-- The vscan "reload / uptodate / cantcheck" hints are false positives: no version check text exists in the file.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for this page.
-
-### Version check
-Badge taps to check: no (tap toasts the version text) / Checks on its own: none / Tells user how: none
-
-### External hosts
-None.
-
-<!-- gs-jigsaw -->
-## Jigsaw break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-Run: 174 phone taps, 58 iPad, 41 storage blocked. Zero uncaught errors, zero console errors, no overflow in any size. The robot cannot feed a photo to "Choose a photo" or "Take a picture", so every run stayed on the start screen. Puzzle play itself is still checked from source only.
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed.
-
-### Fix (real defect, not blocking)
-- The badge shows a number but no date. The page shows "v1.1" only, because the date half of VERSION is cut off. Where: jigsaw.html:171. Fix: show the whole VERSION string, for example `$("ver").textContent=VERSION;`.
-- The version badge is a tiny tap target. The runner measured it at 37x26px on the phone. Where: jigsaw.html:22-23. Fix: add min-height:36px and more padding, the way marbles.html .tbtn does it.
-- The badge has no tap-to-check. A tap only pops an alert, "Jigsaw v1.1 · Oct 25 / Pictures and puzzles stay on this device." The runner hit it on every run. Where: jigsaw.html:572. Fix: add a 4c check (the Nov 13 "Version check v1" block is not in the repo, so write it here): fetch jigsaw.html?vc=, cache:'no-store', compare the numbers, offer Update.
-- The shelf copy and the site copy have split apart. The site's jigsaw.html is v1.2 · Oct 24, but this shelf copy is v1.1 · Oct 25: a lower number with a later date. Where: jigsaw.html:170 vs /home/claude/site/jigsaw.html:179. Fix: pick one source of truth and copy it over, or give the shelf copy its own number that is higher than every earlier one.
-
-### Improve (polish or feel)
-- If you pick "Draw it" and never draw, the chip shows a straight line but the puzzle cuts Classic pieces, because profileFor falls back to classic. Where: jigsaw.html:218-219 vs 510. Fix: fall back to PROFILES.simple in profileFor too, or disable Start until a shape is set.
-- Fast taps on the badge stack native alerts: the 4x mash produced four alerts in a row, each one blocking the page until dismissed (report.json dialogs). Once the badge runs a real check, show the result in an in-page toast or card, not alert().
-- Two buttons have almost the same name and do different things: "Save picture" keeps it in the app library, "Save the picture" downloads it. Rename one, for example "Keep in library" vs "Download".
-
-### Not a problem (checked and cleared, one line each)
-- Storage: photos go in IndexedDB, and every call has a .catch with a friendly message (jigsaw.html:176-199, 423, 432).
-- No localStorage use, so there is nothing to guard.
-- No sound at all.
-- No em dashes in visible text.
-- No Google Fonts. It uses system fonts.
-- Rotating mid-puzzle rescales the pieces and keeps progress (jigsaw.html:581-607).
-- Quit asks first when a puzzle is part done (jigsaw.html:546).
-- Phone portrait, phone landscape and iPad all fit with big buttons (phone-1/2, phone-3-landscape, ipad-1/2 PNGs; overflowX 0).
-- Storage blocked: the start screen and the empty Saved Pictures list still load (no-storage-1-load.png).
-- The "Back to the Game Shelf" failures (/gameshelf/index.html, chrome-error page) are a test machine artifact. The link is index.html (jigsaw.html:97) and the file exists. The blank no-storage-2-after.png and its dead_screen flag are that error page, not the app.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for jigsaw.html.
-
-### Version check
-Badge taps to check: no (a tap shows an alert "Jigsaw v1.1 · Oct 25"). Checks on its own: none (the page never registers a service worker. The shelf sw.js gameshelf-v79 is network-first and only controls the page if another shelf page registered it). Tells user how: none.
-
-### External hosts
-None. Everything stays on the device.
-
-<!-- gs-marble-arcade -->
-## Marble Arcade break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed. There were 0 crashes, console errors, missing files or overflow in any run.
-
-### Fix (real defect, not blocking)
-- No version badge on screen. VERSION="v1.8 · Oct 25" is set but nothing reads it, and all three runs report versions: []. Where: marble-arcade.html:295 (the top bar at 140-144 has only Shelf, wordmark and coins). Fix: add a badge button in #top that shows VERSION and taps through to the shared version check.
-
-### Improve (polish or feel)
-- Fast tapping on the collection screen selects text: blue highlight over the marble names and Bench/Play buttons (no-storage-2-after.png). Fix: add `user-select:none;-webkit-user-select:none` to body or .cGrid.
-- The phone portrait and landscape "after" shots show the shelf index, not the app, because the robot kept tapping the Shelf link. So landscape inside the app was not captured. The title-screen layout is all flex/absolute and looks safe in code, but check it by hand.
-- The "tap a marble and pull back" line on the title screen sits under the drifting marbles and is hard to read (phone-1-load.png, ipad-1-load.png). Fix: give #titleCard a soft dark backdrop or keep the marbles out of that band.
-- Design note: Bag of Marbles (marbles.html) shares marbles_bag_v1 and lets you add any marble for free with +, which gets around the coin economy here.
-
-### Not a problem (checked and cleared, one line each)
-- Every localStorage read and write is in try/catch, and the app ran fine with storage blocked (marble-arcade.html:370-383, 892-893, 974-975).
-- No sound. The page has no audio code, and gamenight.js does not autoplay.
-- The tilt sensor asks permission only on a tap (Set level) (marble-arcade.html:1056-1060).
-- No em dashes in visible text.
-- No Google Fonts.
-- Tap targets: the robot found none too small.
-- Back to the Game Shelf works and goes to index.html.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for marble-arcade.html.
-
-### Version check
-No badge. The VERSION const v1.8 exists but is never shown. Checks on its own: none on the page (gamenight.js:1313 registers the shelf sw.js, which is network-first with skipWaiting and has no update prompt). Tells user how: none.
-
-### External hosts
-None in the test. Through gamenight.js the page can load www.gstatic.com (the Firebase SDK, gamenight.js:1290) and then talk to the Firebase/Google sign-in and Firestore services for project buchanan-gameshelf, but only on a device where household sync was turned on with a passcode.
-
-<!-- gs-marble-explainer -->
-## Marble Helpers break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed.
-
-### Fix (real defect, not blocking)
-- The picture box collapses in phone landscape, and the meter shrinks to a hairline. phone-3-landscape.png shows no green stage at all, just a line between the text rows. In phone portrait the stage is squashed too: about 179px tall where its 1.1 aspect asks for about 330px (phone-1-load.png vs ipad-1-load.png). Cause: .stage has overflow:hidden inside a flex column (.screen), so its minimum height becomes 0 and it shrinks to fit. Where: marble-explainer.html:26-28 (.screen) and 38-40 (.stage), 58 (.meter). Fix: add `.screen>*{flex-shrink:0}`. The screen already scrolls (overflow-y:auto).
-- The badge has no tap-to-check. A tap only pops an alert with the version and a blurb. Where: marble-explainer.html:146. Fix: add the shared "Version check v1" block.
-- The version badge is a small tap target: 47x31px according to the robot. Where: marble-explainer.html:22-23. Fix: min-height:40px and padding 10px 14px.
-
-### Improve (polish or feel)
-- "1 high-fives" is bad grammar on the 2 marbles rung (all screenshots). Where: marble-explainer.html (drawLadder, about line 209). Fix: use "high-five" when the count is 1.
-- The page can't be reached. Nothing in the repo links to marble-explainer.html, and it shows up only in the sw.js precache list. Fix: link it from Marble Arcade (for example from the help "?" or the 18-marble cap message).
-- The badge shows only "v1.1". The date appears only after a tap. Show "v1.1 · Oct 25" on the badge itself.
-
-### Not a problem (checked and cleared, one line each)
-- No storage use at all, and the no-storage run matched the normal run.
-- No sound.
-- No em dashes in visible text.
-- No Google Fonts.
-- No crashes, console errors or missing files in any run.
-- The Shelf link works.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for marble-explainer.html (but see the landscape collapse above, found from the screenshots).
-
-### Version check
-Badge taps to check: no (a tap shows an alert "Marble Helpers v1.1 · Oct 25"). Checks on its own: none (there is no registration on the page. The shelf sw.js gameshelf-v79 network-first worker applies only if another page installed it). Tells user how: none.
-
-### External hosts
-None.
-
-<!-- gs-marbles -->
-## Bag of Marbles break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed.
-
-### Fix (real defect, not blocking)
-- The badge has no tap-to-check. A tap only pops an alert with the version and the marble count. Where: marbles.html:493. Fix: add the shared "Version check v1" block.
-- The markup still says v1.0 but the app is v1.5. The button text is hard-coded "v1.0" (marbles.html:79) and the script swaps in "v1.5" from VERSION (marbles.html:118-119). Every run shows v1.5, so v1.5 is what people see, but v1.0 can flash before the script runs, and a live-version check that reads the badge text from the fetched HTML would read v1.0. Fix: set the markup to v1.5 (or leave it empty) and add `<meta name="build" content="v1.5">`.
-
-### Improve (polish or feel)
-- If you remove every marble, the next launch quietly gives you the 14-marble starter bag again, because loadBag treats an empty list as "never saved". Where: marbles.html:217-223. Fix: save a flag once a bag has existed, and only seed when nothing was ever stored.
-- Fast tapping on Collection selects text in blue (phone-2-after.png, phone-3-landscape.png). Fix: `user-select:none` on .cGrid or body.
-- The badge shows only "v1.5". Show "v1.5 · Oct 25" on the badge itself.
-- Free + here adds marbles to the same marbles_bag_v1 that Marble Arcade sells for coins. Decide if that is intended.
-
-### Not a problem (checked and cleared, one line each)
-- localStorage reads and writes are wrapped in try/catch, the bag lives in memory, and the no-storage run worked (marbles.html:217, 225).
-- No sound.
-- No em dashes in visible text.
-- No Google Fonts.
-- The collection list scrolls in landscape (#collectWrap overflow-y:auto, marbles.html:58).
-- Controls wrap on narrow phones (flex-wrap, marbles.html:47).
-- The +/- buttons are 36px and the robot flagged no tiny targets.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for marbles.html.
-
-### Version check
-Badge taps to check: no (a tap shows an alert "Bag of Marbles v1.5 · Oct 25 / N marbles in your bag"). Visible badge: v1.5, which matches VERSION. The v1.0 in the markup is overwritten at load. Checks on its own: none. Tells user how: none.
-
-### External hosts
-None.
-
-<!-- gs-measureup -->
-## Measure Up break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed.
-
-### Fix (real defect, not blocking)
-- The floating Elly button sits on top of open dialogs and covers their text. In phone-2-after.png it hides the end of "Call the vote" in the How the City works box. Cause: #ellyBtn and #homeBtn are z-index:150 but .modal is z-index:50. Where: measureup/index.html:552, 557 vs 173. Fix: hide #ellyBtn and #homeBtn while .modal is open, or raise .modal to z-index:200.
-- The version badge covers the bottom district bar and other content: it overlaps "HEALTH RO..." and "Roadhouse Night" (ipad-2-after.png, no-storage-2-after.png). Where: measureup/index.html:184-187. Fix: lift it above the bar on map screens, or move it into the top chrome.
-- The badge has no tap-to-check. A tap only toasts the version. Where: measureup/index.html:1272. Fix: add the shared "Version check v1" block.
-- The service worker is cache-first, so a new upload stays invisible until the browser re-fetches sw.js. Then the new worker takes over silently and the open copy stays old with no message. Where: measureup/sw.js:11-19. Fix: switch to network-first for navigations (like the shelf and Nazca), and let ?vc= requests skip the cache and the cache.put.
-
-### Improve (polish or feel)
-- An old service worker file, measureup-sw.js, is still in the folder. Its activate step deletes EVERY cache on the origin except its own (`k!==CACHE`), including gameshelf-v79 and Nazca's cache. Nothing registers it today. Where: measureup/measureup-sw.js:7. Fix: delete the file so it can never be registered by mistake.
-- The badge is a div, not a button, and about 25px tall, so it is hard to hit and screen readers can't reach it (measureup/index.html:931).
-
-### Not a problem (checked and cleared, one line each)
-- Save data: load() and save() are in try/catch, S stays in memory, and the no-storage run worked (measureup/index.html:960-981).
-- Badge, VERSION and SW cache name agree: v1.67 · Nov 4 = 'v1.67 · Nov 4' = measureup-v1-67 (index.html:931, 938, sw.js:1).
-- The SW deletes only its own old measureup-* caches (sw.js:8).
-- All 40 em dashes are in code comments, not visible text.
-- No Google Fonts.
-- No crashes, console errors or missing files in any run.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for measureup/index.html.
-
-### Version check
-Badge taps to check: no (a tap toasts "v1.67 · Nov 4 · Measure Up"). Checks on its own: only the browser's normal sw.js re-check on navigation (measureup/sw.js is cache-first with skipWaiting and clients.claim, registered at index.html:4709-4710 on https or localhost). Tells user how: none (no updatefound or controllerchange handler, no prompt).
-
-### External hosts
-None. The www.w3.org string is an SVG namespace and is never fetched.
-
-<!-- gs-nazca -->
-## Nazca break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed. See the first Fix: in an installed shelf on iPhone it can come close to stranding the player.
-
-### Fix (real defect, not blocking)
-- There is no way back to the Game Shelf. Every other shelf app has a Shelf button, but Nazca's top bar has only the title, version, depth, Fit and File. Opened from the installed shelf (gameshelf/index.html:627), a home-screen player on iPhone has no browser back button. Where: nazca/index.html:251-258. Fix: add the standard gsShelfBtn link to ../index.html at the start of #top (it needs pointer-events:auto, since #top is pointer-events:none).
-- The version badge is a span about 18px tall, which is hard to tap. Where: nazca/index.html:29, 253. Fix: make it a button with min-height:36px.
-- The badge has no tap-to-check. A tap only toasts "Nazca v0.20 · Oct 25". Where: nazca/index.html:1344. Fix: add the shared "Version check v1" block.
-- When the worker updates, the toast says to reopen but offers no button. Offline, a future ?vc= request would get the cached index.html back and could report "up to date". Where: nazca/index.html:1514, nazca/sw.js:7-9. Fix: in sw.js, let URLs with vc= go to the network only. Turn the toast into a prompt with an Update button that reloads.
-
-### Improve (polish or feel)
-- The "Nazca" title is dark ink (#141a22) and vanishes once the canvas is dark (ipad-2-after.png, after the robot used Fill). Where: nazca/index.html:48. Fix: add a light text-shadow or a pill background like #ver has.
-- When the robot tapped fast, the intro card title got selected in blue (no-storage-2-after.png). Fix: user-select:none on the intro card.
-- A failed autosave only logs to the console. Fix: toast "Could not save on this device" once when autosave fails (nazca/index.html:1261).
-
-### Not a problem (checked and cleared, one line each)
-- Settings use a localStorage wrapper with an in-memory fallback (nazca/index.html:405-406). Drawings go in IndexedDB inside try/catch.
-- Badge, VERSION and SW cache agree: v0.20 · Oct 25 = shelfnazca-v0.20 (index.html:253, 395, sw.js:2).
-- The SW deletes only shelfnazca-* and the old nazca-v0.19 caches.
-- No sound on its own.
-- No em dashes.
-- No Google Fonts.
-- Prompts for notes, layer names and scale run only on a tap (the iPad run caught the scale prompt).
-- No crashes or overflow in any run.
-- The shelf copy is byte-for-byte the same as the site copy, and the home APPINFO status "v0.20" matches.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for nazca/index.html.
-
-### Version check
-Badge taps to check: no (a tap toasts "Nazca v0.20 · Oct 25"). Checks on its own: SW updatefound event on https only, when the browser re-checks sw.js on navigation. Tells user how: toast "Nazca updated. Reopen to get the new version." with no button.
-
-### External hosts
-None at runtime. The og:image meta tag points to motbuchanan.com, but only link-preview services read it.
-
-<!-- gs-noodle -->
-## Noodle break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed.
-
-### Fix (real defect, not blocking)
-- The "Simple" level button is a small tap target: 90x31px according to the robot. Where: noodle.html:118-120 (.pill padding 7px 13px), button at 554. Fix: give .pill min-height:40px, or at least .pill.lvl.
-- The badge has no tap-to-check. A tap toasts "Noodle build v12.4 · Oct 25 · hold for diagnostics", and holding it opens diagnostics. Where: noodle.html:2872-2880. Fix: keep the hold-for-diagnostics, and make a short tap run the shared "Version check v1" block.
-
-### Improve (polish or feel)
-- The install manifest is built at runtime as a blob: URL with start_url '.'. Relative URLs in a blob manifest don't resolve against the page, so "Add to Home Screen" may open the wrong address or not offer install at all. It also pins orientation:'portrait', even though the app works in landscape (phone-3-landscape.png). Where: noodle.html:2860-2866. Fix: ship a real noodle.webmanifest file with an absolute start_url and orientation "any".
-- On the Write tab, the 16-step piano grid runs past the right edge on a phone (phone-2-after.png, last column clipped). Check that it scrolls sideways on purpose, or fit the cells to the width.
-
-### Not a problem (checked and cleared, one line each)
-- Every localStorage call is in try/catch with defaults (noodle.html:1360, 1509-1510, 1607, 1835, 1841, 1930). The no-storage run made beats normally.
-- Audio starts only on a tap: startAudio is called from user handlers, never at boot (noodle.html:1884). No autoplay.
-- The work autosaves when the page is hidden (noodle.html:2995), and Shelf stops the audio before leaving (shelfbtn handler).
-- Fonts come from the site's /fonts/fonts.css, not Google (noodle.html:11).
-- No em dashes in visible text.
-- No crashes, console errors or missing files in any run.
-- Landscape fits with no overflow.
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for noodle.html.
-
-### Version check
-Badge taps to check: no (a tap toasts "Noodle build v12.4 · Oct 25 · hold for diagnostics", and holding opens diagnostics). The visible badge v12.4 · Oct 25 matches BUILD (noodle.html:905). Checks on its own: none (no service worker registration on the page, only the visibilitychange autosave). Tells user how: none.
-
-### External hosts
-None. The www.w3.org string is an SVG namespace.
-
-<!-- gs-oopslab -->
-## Oops Lab break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed.
-
-### Fix (real defect, not blocking)
-- Badge tap only toasts "Oops Lab v0.9 · Nov 13"; it does not check for an update, even though the page already has a working checker. Where: oopslab.html:764. Fix: make the tap call the existing checkUpdate with a visible "Checking...", "You have the latest (v0.9 · Nov 13)", or "Can't check right now" result.
-- The existing checker compares builds with string inequality and swallows failures silently (no "Can't check right now"). Where: oopslab.html:1568, 1574. Fix: compare parseFloat values and only prompt when live is higher; show a message on catch when the user asked.
-
-### Improve (polish or feel)
-- Version badge is small (85x27 on phone). Where: oopslab.html badge #ver. Fix: min-height 44px.
-- The page font is written as one quoted name "Trebuchet MS, Verdana, sans-serif", which matches no font, so it falls back to Verdana while the canvas uses Trebuchet. Where: oopslab.html:13. Fix: `font-family:"Trebuchet MS",Verdana,system-ui,sans-serif`.
-
-### Not a problem (checked and cleared, one line each)
-- Storage blocked: load/save in try/catch with in-memory copy (oopslab.html:263-264); sessionStorage use inside the checker is inside a promise with .catch, so it cannot crash.
-- No uncaught errors or console errors in any run.
-- No sideways overflow on phone, iPad or landscape; landscape header and Today's Experiments fit.
-- No em dash characters in visible text.
-- No sound on its own.
-- Badge "v0.9 · Nov 13" matches meta build 0.9 (oopslab.html:6) and VERSION/VDATE (oopslab.html:257).
-- Uses the shelf worker (gameshelf-v79), which only deletes gameshelf-* caches. Not on the home screen APPINFO list.
-- Fit check: shelf.txt reports 0 problems across 24 pages; no line for this page.
-
-### Version check
-Badge taps to check: no (tap toasts "Oops Lab v0.9 · Nov 13") / Checks on its own: yes, 1.5 s after load, every 5 minutes, and on return to the front, by fetching its own page with ?check= and cache:'no-store' and reading meta build (oopslab.html:1566-1577) / Tells user how: a one-time silent reload at launch onto a newer build, then a banner with an "Update now" button.
-This is not the "Version check v1" block (none exists in the repo). It uses ?check= rather than ?vc=, no registration.update() (the shelf worker is network-first, so the reload still gets the new file), and the shelf worker answers it from cache when offline (sw.js:55), which here just means no prompt.
-
-### External hosts
-None (only its own page for the version check, which is allowed).
-
-<!-- gs-pigment -->
-## Pigment break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed.
-
-### Fix (real defect, not blocking)
-- The badge shows "v1.2" with no date. VERSION holds "v1.2 · Oct 25" but the boot code keeps only the first word. Where: pigment.html:1634. Fix: `$("ver").textContent=VERSION;` (the badge has room, or shorten to "v1.2 · Oct 25" at 12px).
-- Badge tap toasts "Pigment v1.2 · 463 named colors" and does not check for updates. Where: pigment.html:1633. Fix: add the tap-to-check flow (see Version check).
-
-### Improve (polish or feel)
-- The no-storage run stayed on the first "Find a color" walkthrough card; the code is fine (pigment.html:1773-1777 advances and hides it), random taps just missed Next. Nothing to fix.
-
-### Not a problem (checked and cleared, one line each)
-- Storage blocked: store wrapper in try/catch with in-memory `mem` (pigment.html:1200-1207); app works, no errors.
-- No sideways overflow on phone, iPad or landscape; landscape color card modal fits.
-- No em dash characters in visible text.
-- Sound starts off (setSound(!!mem.sound), pigment.html:1783); blips only after the user turns it on.
-- Fonts are system stacks; no Google Fonts link.
-- Uses the shelf worker (gameshelf-v79), which only deletes gameshelf-* caches.
-- Home screen APPINFO status is "Complete, ideas queued" (site/index.html:1011), no version number to compare.
-- Fit check: shelf.txt reports 0 problems across 24 pages; no line for this page.
-
-### Version check
-Badge taps to check: no (tap toasts "Pigment v1.2 · 463 named colors") / Checks on its own: none / Tells user how: none.
-No "Version check v1" block, no meta build, no ?vc= fetch. Badge text "v1.2" agrees with the number in VERSION but drops its date.
-
-### External hosts
-None.
-
-<!-- gs-puff -->
-## Puff Collection break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed.
-
-### Fix (real defect, not blocking)
-- On a 412x915 phone in portrait the control bar runs off the bottom of the screen. The middle column (GUARD, DROP, Map, Book, Pause, Shelf, version badge) stacks one per line and is taller than the bar, so the grid row grows and the page clips it: the JUMP button's lower edge, the down arrow, the Shelf button and the version badge are cut off or hidden (phone-1-load and the no-storage shots). JUMP is still tappable and Pause still has "Back to shelf", so nobody is stuck, but the badge cannot be reached on a phone.
-  Where: puff/index.html:57 (portrait bar height 27vh), puff/index.html:168-178 (.mid holds two rows of buttons), puff/index.html:45 (.meta wraps).
-  Fix: in the portrait rule put the five small buttons in one wrapping row (`.meta{flex-wrap:wrap;max-width:100%}` with smaller padding) or move Map/Book/Shelf/version into the Pause menu, and give #bar `grid-template-rows:100%` so it can never grow past the screen.
-
-### Improve (polish or feel)
-- Badge tap only shows "Puff Collection v1.2.2 loaded, Oct 25 2026" as a hint line. Fine as a label, but see Version check.
-
-### Not a problem (checked and cleared, one line each)
-- Storage blocked: settings read/write in try/catch, in-memory defaults kept (puff/index.html:254-257); no errors.
-- No sideways overflow on any run; landscape fits, World Map scrolls.
-- No em dash characters in visible text.
-- Fonts come from /fonts/fonts.css (puff/index.html:15), not Google Fonts.
-- No sound on its own (no audio code at load).
-- Badge "v1.2.2 · Oct 25" matches VERSION "v1.2.2" and STAMP "Oct 25 2026" (puff/index.html:246) and the loaded hint.
-- No own service worker; the shelf worker (gameshelf-v79) precaches puff/ and only deletes gameshelf-* caches.
-- Fit check: shelf.txt reports 0 problems across 24 pages; no line for this page (that check only looks sideways, it missed the bottom clipping).
-
-### Version check
-Badge taps to check: no (tap shows a "v1.2.2 loaded" hint, puff/index.html:2343) / Checks on its own: none (the visibilitychange listener only clears held keys) / Tells user how: none.
-No "Version check v1" block and no ?vc= fetch. The shelf worker is network-first, but when offline it answers any URL from cache with the query stripped (sw.js:55), so a future ?vc= check offline would get the cached copy instead of failing; h needs a `if(u.searchParams.has('vc'))return;` line in sw.js.
-
-### External hosts
-None.
-
-<!-- gs-starstuff -->
-## Star Stuff break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed.
-
-### Fix (real defect, not blocking)
-- Badge tap toasts "Star Stuff v6.3 · Oct 25" and does not check for updates. Where: starstuff.html:2591. Fix: add the tap-to-check flow (see Version check).
-
-### Improve (polish or feel)
-- The version badge is a 10px pill with 3px padding, about 18px tall, in the bottom right corner. Where: starstuff.html:142. Fix: raise padding so the tap area is at least 44px tall (it can stay visually small).
-- On the phone menu the skin row runs past the right edge; it is a sideways scroller and the page itself does not overflow, but there is no hint that more skins are there. Where: menu skin row. Fix: a fade on the right edge.
-
-### Not a problem (checked and cleared, one line each)
-- Storage blocked: sget/sset in try/catch with an in-memory map (starstuff.html:295-296); no errors.
-- No sideways page overflow on phone, iPad or landscape; landscape Star Shop fits with Close visible.
-- No em dash characters in visible text.
-- No sound on its own.
-- Badge "v6.3 · Oct 25" (starstuff.html:285) matches VERSION (starstuff.html:291).
-- Uses the shelf worker (gameshelf-v79), which only deletes gameshelf-* caches.
-- Home screen APPINFO status is "Playable, still growing" (site/index.html:1011), no version number to compare.
-- Fit check: shelf.txt reports 0 problems across 24 pages; no line for this page.
-
-### Version check
-Badge taps to check: no (tap toasts "Star Stuff v6.3 · Oct 25") / Checks on its own: none / Tells user how: none.
-No "Version check v1" block, no meta build, no ?vc= fetch.
-
-### External hosts
-None.
-
-<!-- gs-stick -->
-## Stick break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-- Today step 3 "Play it with a song" leads to a Play button that does nothing. Tapping the card opens Play-Along with the Beat menu blank, and Play then throws "Cannot read properties of undefined (reading 'beats')" (seen twice in the phone run; the phone screenshot shows the empty Beat menu). Today always picks a book beat (Drum Beat 1 to 6, group "sheet"), but the Play-Along Beat menu only lists the "beats" group, so setting it to t7..t12 leaves it empty. The kid gets no message and the daily practice can never finish this way.
-  Where: stick/index.html:634 (fillSongPats lists only g==='beats'), stick/index.html:814 (sets songPat to beat.id), stick/index.html:659 (uses pat without a check), stick/index.html:811 (pickToday picks sheet tracks 7 to 12).
-  Fix: list the book beats too: `BEATS.filter(p=>p.g==='beats'||p.g==='sheet')` in fillSongPats, and at the top of the Play handler add `if(!pat){toast('Pick a beat first');return;}`.
-
-### Fix (real defect, not blocking)
-- Stick's service worker deletes every other cache on the site when it activates, including the shelf's gameshelf-v79 offline copy, Measure Up, Nazca and the rest. Each Stick update wipes offline play for the whole shelf. The site changelog says apps were changed to stop doing this; Stick still does.
-  Where: stick/sw.js:4 (`ks.filter(k=>k!==CACHE)`).
-  Fix: `ks.filter(k=>k.startsWith('stick-')&&k!==CACHE)`.
-- The service worker is cache-first, so a new index.html never reaches anyone unless sw.js is also changed, and even then the first open after an update still shows the old copy (no reload or prompt).
-  Where: stick/sw.js:5.
-  Fix: make the page request network-first like the shelf and Two Cans workers, keeping the cache as the offline fallback.
-
-### Improve (polish or feel)
-- Tempo box and its label are small on phones (about 64x31 and 109x31). Where: stick/index.html Tempo field in the top bar. Fix: min-height 44px.
-- The shelf worker precaches stick/ but not the five count-*.wav files; Stick's own worker covers them, so this only matters if Stick's worker never installs. Where: sw.js:28.
-
-### Not a problem (checked and cleared, one line each)
-- Storage blocked: load/save are in try/catch with an in-memory copy (stick/index.html:309-311); no errors in that run.
-- No sideways overflow on phone, iPad or landscape; landscape Play-Along fits.
-- No em dash characters in visible text.
-- Sound only starts from taps; leaving the app stops everything (stick/index.html:837).
-- Fit check: shelf.txt reports 0 problems across 24 pages; no line for this page.
-- Badge "v0.6 · Nov 12" matches VER (stick/index.html:303) and the cache name stick-v0-6.
-
-### Version check
-Badge taps to check: no (tap toasts "STICK v0.6 · Nov 12", stick/index.html:306) / Checks on its own: none (only a cache-first SW install) / Tells user how: none.
-No "Version check v1" block and no ?vc= fetch. Stick's cache-first worker would not answer a ?vc= URL from cache (query differs), so h would hold once a check exists.
-
-### External hosts
-None. Everything is local (wav files, speech voices, inline icons).
-
-<!-- gs-thumbstack -->
-## Thumbstack break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed.
-
-### Fix (real defect, not blocking)
-- The badge shows only "v1.9"; the date appears only after you tap it, and tapping again hides it. Mot's rule is number and date on the badge. Where: thumbstack.html:176 and thumbstack.html:969-971. Fix: start the badge as "v1.9 · Oct 25" and drop the toggle.
-- Badge tap toggles the label and does not check for updates. Where: thumbstack.html:969. Fix: add the tap-to-check flow (see Version check).
-
-### Improve (polish or feel)
-- The player chip in the top bar is an empty button about 15x8 until a player is picked. Where: thumbstack.html:176 (#who), filled at thumbstack.html:1019. Fix: hide it until it has a name, or give it a min size.
-- "Shelf" link is 72x31 on phone. Fix: min-height 44px.
-- Bought palettes and pucks are not kept in memory when storage is blocked (they reset to the defaults if cosLoad runs again); coins do have a memory copy. Where: thumbstack.html:518-530. Minor.
-
-### Not a problem (checked and cleared, one line each)
-- Storage blocked: every read and write is in try/catch (thumbstack.html:518-530, 657-658); no errors.
-- No sideways overflow on phone, iPad or landscape; landscape How to play scrolls.
-- No em dash characters in visible text.
-- No sound on its own; Sound is a button.
-- The iPad run ended on the Game Shelf welcome screen because a tap followed the Shelf link, as expected.
-- Uses the shelf worker (gameshelf-v79), which only deletes gameshelf-* caches.
-- Fit check: shelf.txt reports 0 problems across 24 pages; no line for this page.
-
-### Version check
-Badge taps to check: no (tap toggles "v1.9" and "v1.9 · Oct 25 2026") / Checks on its own: none / Tells user how: none.
-No "Version check v1" block, no VERSION const, no meta build, no ?vc= fetch.
-
-### External hosts
-None by default. The shared gamenight.js can load the Firebase SDK from www.gstatic.com and talk to the buchanan-gameshelf Firebase project (firestore.googleapis.com, identitytoolkit.googleapis.com, securetoken.googleapis.com), but only after a family turns on household sync or online play (gamenight.js:1285-1306). The test runs contacted nothing.
-
-<!-- gs-twocans -->
-## Two Cans break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-### Breaks (a real person gets stuck or loses something)
-None confirmed. (The "Could not reach the message service" screen is the blocked Firebase host on the test machine.)
-
-### Fix (real defect, not blocking)
-- Em dash characters (U+2014) in visible game text: the Guess Who win line, the Checkmate win lines, the checkers and chess "You play ... tap a piece" hints, the Guess Who confirm button, the wrong-guess chat message, and the "in check" hint.
-  Where: twocans/index.html:1408, 1411, 1604, 1774, 1783, 1980.
-  Fix: replace each with a colon, comma or period (for example "Checkmate! You win!").
-- The home screen card status says "v0.17, practice version" but the app is v0.19. Where: site/index.html:1011 (APPINFO "twocans/" status). Fix: change it to v0.19.
-- When the message service cannot load, the only way forward is "Try the practice version", a 16px text link about 22px tall. Where: twocans/index.html:312 with .link at twocans/index.html:47. Fix: make it a full button at least 44px tall.
-- Badge tap toasts "Two Cans v0.19 · Oct 27 2026" and does not check for updates. Where: twocans/index.html:491. Fix: add the tap-to-check flow (see Version check).
-
-### Improve (polish or feel)
-- The error screen footer prints raw debug text ("last: import-app · stopped: Failed to fetch dynamically imported module: https://www.gst..."), cut off mid-word. Fine for Mot, confusing for a kid. Where: showDiag, twocans/index.html:472-479. Fix: show only the version, and the details behind a tap.
-- In phone landscape the drawing area is only about 135px tall. Fix: shrink the tool rows or put them beside the canvas in landscape.
-
-### Not a problem (checked and cleared, one line each)
-- Storage blocked: store.get/set in try/catch with an in-memory map (twocans/index.html:458-459); no errors beyond the blocked SDK.
-- No sideways overflow on phone, iPad or landscape.
-- No sound on its own (voice notes play from taps, twocans/index.html:791).
-- Service worker cache twocans-v0.19 matches the badge, deletes only twocans-* caches and leaves other hosts alone (twocans/sw.js).
-- Badge "v0.19 · Oct 27" matches VERSION and VDATE (twocans/index.html:450-451).
-- Fit check: shelf.txt reports 0 problems across 24 pages; no line for this page.
-
-### Version check
-Badge taps to check: no (tap toasts "Two Cans v0.19 · Oct 27 2026") / Checks on its own: none (the service worker registers and installs, but the page never listens for updates; the visibilitychange listener only marks messages seen) / Tells user how: none.
-No "Version check v1" block, no ?vc= fetch. Its worker is network-first and would let a ?vc= request through online, but answers it from cache when offline (twocans/sw.js:23).
-
-### External hosts
-- www.gstatic.com: the Firebase SDK (app, auth, firestore modules), twocans/index.html:587-590. This was the blocked request in every run.
-- Firebase for project two-cans-7f3a5 once the SDK loads: identitytoolkit.googleapis.com and securetoken.googleapis.com (login), firestore.googleapis.com (messages), config in twocans/config.js. This is the app's purpose (a messenger), but it is the one app in this set that sends data off the device.
-
-<!-- gs-rpg -->
-## Heroes of Millbrook (rpg/) break report
-Tested Dec 1 2026 · phone, iPad, storage blocked, landscape
-
-The run is conclusive: 80 phone taps, 40 iPad, 30 storage blocked. seconds_per_tap_if_slow is null in all three runs, so nothing hit the time budget. Zero uncaught errors, zero console errors, zero failed requests, no overflow, no dead screen. The three.js dice tray drew and rolled on the GPU-less machine (no-storage-2-after.png shows a d100 roll and the "Fail" card).
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+All three sessions reported (164, 51 and 41 steps) with no errors, no tiny tap targets and no em dashes.
 
 ### Breaks (a real person gets stuck or loses something)
 None found.
 
 ### Fix (real defect, not blocking)
-- Tapping the badge only toasts "Heroes of Millbrook v1.7.0, built Nov 12 2026" (seen in phone-2-after.png and phone-3-landscape.png). It never checks for a newer version. Where: rpg/ui.js:262. Fix: replace it with the 4c flow: fetch index.html?vc=Date.now() with cache:'no-store', read VERSION from the live config.js or a meta build tag, compare numbers, show Checking / "You have the latest (v1.7.0 · Nov 12 2026)" / "New version vY is ready" with Update, and "Can't check right now" on failure.
-- No check on its own beyond the browser's update of sw.js at load. Nothing runs on focus or return to the front. Where: rpg/ui.js:329-337. Fix: on visibilitychange (visible) and a few seconds after load, call registration.update() and run the same live check.
-- Offline, the service worker answers a ?vc= request from cache (ignoreSearch:true), which would make a future check report the cached version as "latest". Online, every ?vc= response is also stored under its own URL, so the cache grows by one entry per check. Where: rpg/sw.js:82-89. Fix: at the top of the fetch handler, return early (no respondWith) when the URL has a vc parameter.
+- The win tally never counts. The line reads "Player 1 0 · 0 Player 2" forever. Games are saved under "gnl_dom_games" by GN.recordGame, but updateBar reads Store.load(), which reads "dom_games". Confirmed in a browser after a finished game. Where: dominoes.html:227 (Store, KEY :200-203) vs :105 and :292. Fix: use GN.readGames(KEY) in updateBar.
+- In pass and play, each player sees the other's hand. As soon as a bone is played, the next player's hand turns face up on the same screen while the first player is still holding the phone (handTop and handBot both sit on one screen, phone-1-load.png). Where: dominoes.html:245-247 (reveal = whoever's turn it is). Fix: after each play show a short "Pass to Player 2, tap when ready" cover and keep both hands face down until it is tapped.
+- New game throws away a game in progress with one tap and no question. Where: dominoes.html:305. Fix: ask first when any bone has been played (GN.confirmEnd is in the shim, :107).
+- A stale timer can run into the next game. A pass hands over on a 900 ms timer; tap New game in that window and the new game starts, then the old nextTurn fires and flips the turn away from the flip winner. Where: dominoes.html:280, newGame :212. Fix: clear the timer in newGame or tag it with a game counter.
 
 ### Improve (polish or feel)
-- The update pill reloads straight away (rpg/ui.js:283). Story progress is saved at checkpoints (story.js has 13 save.write() calls), but combat.js and board.js never save, so tapping the pill mid-fight drops that fight. Call save.write() first, and hide or delay the pill while the battle screen is showing.
-- The SW "version" message is compared with string inequality (rpg/ui.js:334). Compare numbers so a downgrade or a reordered string never prompts.
+- "Play it on which end?" has no way back. A player who taps a bone that fits both ends must play it. Where: dominoes.html:71, :263-267. Fix: add a Cancel button that hides endOv and clears pendingBone.
+- "Rules: Draw" looks like a toggle chip but is a plain span that does nothing. Where: dominoes.html:69. Fix: style it as a label, or remove it since Rules already explains drawing.
+- The win overlay shows on a 500 ms timer even if New game was tapped inside that time. Where: dominoes.html:298. Fix: check phase==="over" inside the timer.
 
 ### Not a problem (checked and cleared, one line each)
-- Badge has number and real date ("v1.7.0 · Nov 12 2026"), written from config.js VERSION and BUILD_DATE (ui.js:342). It matches sw.js VERSION 1.7.0 and cache rpg-v1.7.0.
-- SW activate deletes only old rpg-v* caches (sw.js:71-73). All 55 precache files exist and every .js file is listed.
-- No reload without asking: controllerchange only shows the "New version ready. Tap to refresh." pill (ui.js:332).
-- Storage: config.js store wraps every read and write in try/catch with an in-memory map. The storage-blocked run played normally.
-- Sound uses Web Audio and only unlocks on a press (ui.js:265-270). Nothing plays on its own, and there is a sound toggle.
-- Badge tap target is 32px min-height (game.css:40). The tiny-target list is empty.
-- Phone portrait, phone landscape and iPad all fit (overflowX 0 everywhere). In landscape the nav moves into the header row.
-- No em dashes in index.html, the CSS or any game script. Fonts are system stacks (game.css:14-15), not Google Fonts.
-- three.module.min.js and cannon-es.js ship locally, not from a CDN.
-- The family shelf links here as "Heroes of Millbrook" (gameshelf/index.html:632).
-- Fit check: shelf.txt reports 0 problems across 24 pages and has no line for this page.
+- Matching and orientation are right: a bone joins only a matching open end and is turned to fit (:207-208, :254-258); doubles sit crosswise.
+- Draw only shows when nothing fits and the boneyard has bones; passes only when it is empty; two passes in a row ends a blocked game on lowest pips, with a tie handled (:275-286).
+- Empty hand ends the game as "Domino!".
+- Home link and buttons are 44 px (a11y-dec9, :61); badge 108x36.
+- Storage blocked: reads guarded; 0 errors.
+- No sound on load.
+- Version block matches the reference; regex reads v1.0.1 · Dec 9, same as the badge. vcheck online "You have the latest", offline "Can't check right now".
 
 ### Version check
-Badge taps to check: no (tap toasts "Heroes of Millbrook v1.7.0, built Nov 12 2026") / Checks on its own: SW update event only (browser checks sw.js at load; nothing on focus or a timer) / Tells user how: prompt with a button ("New version ready. Tap to refresh." on controllerchange or a SW version message)
+Badge taps to check: yes. Checks on its own 4 s after opening and on return; tells the user with the shared prompt and Update button.
 
 ### External hosts
-None. The report lists no external requests, and the source has no remote URLs outside the bundled libraries.
+None from dominoes.html (gc.zgo.at came from index.html after tapping Shelf).
+
+### Since last month
+- Fixed: em dashes in messages and Rules.
+- Fixed: Home link is 44 px.
+- Fixed: version badge added with tap-to-check.
+- Still open: the "Rules: Draw" chip (it is also not a real control).
+
+## Dots and Boxes break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- Version badge is 36px tall, under 44px. Where: dots.html:34. Fix: min-height:44px.
+
+### Improve (polish or feel)
+- Claimed boxes show the first letter of the name, so in pass and play both players' boxes say "P" (Player 1, Player 2). Only the color tells them apart. Where: dots.html:216 `pc.name[0]`. Fix: show "1" and "2" (or the seat colors' initials).
+- The score still shows twice, at the top (box counts) and in the footer (games won).
+- In phone landscape the board stays at least 300px (:194), so the message and buttons sit below the fold; the page scrolls (media query), so it works, but a side-by-side layout would fit.
+
+### Not a problem (checked and cleared, one line each)
+- Computer turn: the 600ms delayed move rechecks phase and turn (:337); taps are blocked on its turn (:270).
+- Completing a box gives another turn, for people and the computer (:281-285).
+- 25 boxes means no ties; the tie text is unused but harmless.
+- Taps snap to the nearest open line (:236-243).
+- Storage blocked: 0 errors; if bot.js fails the game says so (:336).
+- No tiny tap targets reported; no sound on load.
+
+### Version check
+Badge taps to check: yes (meta build matches badge). Checks on its own 4s after opening and on return to the front. Tells the user with a toast and Update button.
+
+### External hosts
+None from dots.html (gc.zgo.at came from navigating to index.html).
+
+### Since last month
+- Fixed: em dashes, Home link 44px, version badge added.
+- Still open: score shown twice; board still capped at 440px on iPad.
+
+## Euchre break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- Wrong card named when you are the dealer and trump is ordered up: "You picked up the 2♦. Discard a card." There is no 2 in a euchre deck (phone-2-after.png shows it). Where: euchre.html:144 passes the suit into rankStr. Fix: rankStr(upcard.r).
+- Trick cards cover the seat labels, so you lose "North · 5 (called)" and West's trick count. Seen in a 740x360 landscape check and the same layout in portrait. Where: euchre.html:273 (trick positions sit on the seat spots at :19). Fix: push trick cards toward the middle (for example top:22% for North, left/right 90px for West/East) so labels stay clear.
+- The version badge lives only inside the Rules sheet, so it is invisible during play (vcheck: badge_visible false). Where: euchre.html:69. Fix: put the badge in the top bar or under the hand.
+
+### Improve (polish or feel)
+- Opponents are text only; small card-back fans would help on iPad.
+- No sound toggle.
+- Badge is 36px tall, under 44px.
+
+### Not a problem (checked and cleared, one line each)
+- Double tap on the last card of a trick is blocked now (:298).
+- Sound resumes on first tap (:73 and :309), and the load-time bot beep stays silent until you tap.
+- Rules sheet scrolls in landscape ("Got it" reachable in phone-3-landscape.png).
+- Stick the dealer, bowers, going alone, sit-out turn order and 1/2/4 point scoring read correctly.
+- Bid and alone buttons are rebuilt on every tap, so double taps cannot act twice.
+- No storage used; storage-blocked run identical. No em dashes; Home and Rules now 44px.
+
+### Version check
+Badge taps to check: yes, but only from inside Rules / Checks on its own: 4s after open and on return / Tells user how: prompt with Update button. No service worker.
+
+### External hosts
+- None from the game. gc.zgo.at only after Home into index.html.
+
+### Since last month
+- Fixed: double tap played two cards.
+- Fixed: sound never played.
+- Fixed: Rules sheet could not scroll.
+- Fixed: small Home and Rules pills.
+- Still open: "picked up the 2♦" wrong card name.
+- Still open: trick cards cover seat labels.
+
+## Gin Rummy break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- New game during the Computer's turn still gives it a move on the new hand. New game is always shown; the pending setTimeout(botTurn) fires on the fresh deal, and botTurn only checks phase!=="over", so the Computer draws and discards on your turn (or twice if it goes first). The same leak hits the 700ms knock timer (endHand scores the new hand) and the 1100ms wash redeal. Where: gin.html:278 (button), :300 (botTurn guard), :318, :326. Fix: keep a hand counter, capture it when each timer is set, and return if it changed; also return from botTurn when turn!=="B".
+
+### Improve (polish or feel)
+- Knock does not let the other side lay off before counting; say so in the rules.
+- After the Computer's turn leaves 2 or fewer stock cards, the wash fires 500ms later even if you already drew. Harmless, but the hand vanishes mid-turn. Where: gin.html:322-324.
+- Deck-box intro on every open (cardintro.js:10).
+- Badge is 36px tall, under 44px.
+
+### Not a problem (checked and cleared, one line each)
+- Draw, Discard and Knock re-render the footer at once, so double taps do nothing.
+- Deadwood, gin bonus and undercut scoring read correctly.
+- Storage blocked: 0 errors; records are written but never shown.
+- No overflow on phone, iPad or landscape; no em dashes; Home pill now 44px.
+- Sound only after taps.
+
+### Version check
+Badge taps to check: yes / Checks on its own: 4s after open and on return / Tells user how: prompt with Update button. No service worker.
+
+### External hosts
+- None from the game. gc.zgo.at only after Home into index.html.
+
+### Since last month
+- Fixed: em dashes.
+- Fixed: Home pill size.
+- Fixed: no version badge.
+- Still open: New game during the bot's turn gives it an extra move.
+- Still open: intro on every open.
+
+## Go Fish break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- Grammar when it is your turn: "Go Fish: You draws a card." and "You fished the 7 they wanted!". Where: gofish.html:236 and :233 build the line from the seat name "You". Fix: use "You draw" / "you wanted" when turn is "A".
+
+### Improve (polish or feel)
+- Em dashes were swapped for colons in places that now read oddly: "Go Fish: and You fished..." (:233), "Show it: and your turn continues!" (:288). Use a period or comma.
+- Deck-box intro on every open (cardintro.js:10).
+- Badge is 36px tall, under 44px.
+
+### Not a problem (checked and cleared, one line each)
+- There is a real computer player now (vsComputer in the shim, botTurn at :210), and it favours ranks you asked for, as the hub promises.
+- Timers carry a game id (GID, :194-195), so New game mid-turn cannot leak a bot move.
+- busy flag blocks double taps on a rank.
+- Empty-hand refill and the "nobody can move" end read correctly; no endless bot loop is possible.
+- Storage blocked: 0 errors; records are written but never shown.
+- No overflow on phone, iPad or landscape; Home pill now 44px.
+
+### Version check
+Badge taps to check: yes / Checks on its own: 4s after open and on return / Tells user how: prompt with Update button. No service worker.
+
+### External hosts
+- None from the game. gc.zgo.at only after Home into index.html (the iPad run contacted nothing).
+
+### Since last month
+- Fixed: no computer player.
+- Fixed: em dashes.
+- Fixed: Home pill size.
+- Fixed: no version badge.
+- Still open: "You draws a card."
+- Still open: intro on every open.
+
+## Hearts break report
+Tested Jan 1 2027 · phone, iPad (the storage-blocked tap run hung on the test machine; I loaded it myself with storage blocked instead)
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- Trick cards sit on top of the seat labels and, in landscape, on your hand. In a 740x360 check North's and East's labels were hidden under their cards and East's card overlapped your 6♣; in a 390x844 check East's label was hidden too. Where: hearts.html:239 (trick positions on the same spots as the seats). Fix: move trick cards toward the middle of the table and keep them above the hand row.
+- The version badge lives only inside the Rules sheet, so it is invisible during play (vcheck: badge_visible false). Where: hearts.html:75. Fix: put the badge in the top bar or under the hand.
+
+### Improve (polish or feel)
+- A tie at the end that includes you is shown as "You win!" even when shared. Where: hearts.html:217. Fix: "You tie for the win" when more than one low score.
+- At 390px the Home pill wraps onto two lines ("⌂" over "Home"). Fix: white-space:nowrap on a.home.
+- No sound toggle; badge is 36px tall.
+
+### Not a problem (checked and cleared, one line each)
+- Double tap on the 4th card is blocked now (:257).
+- Storage blocked: I loaded it with storage throwing, passed 3 cards and played: 0 errors. The page uses no storage at all, so the tester hang was the machine.
+- 2 of clubs lead, no points on the first trick, hearts-broken and shoot-the-moon scoring read correctly.
+- Pass 3 button only works with exactly 3 picked, and rebuilding it blocks a double pass.
+- Sound starts after your first tap (first hand is a pass hand), so nothing plays on its own.
+- Rules sheet scrolls; Home and Rules now 44px; no em dashes; no overflow.
+
+### Version check
+Badge taps to check: yes, but only from inside Rules / Checks on its own: 4s after open and on return / Tells user how: prompt with Update button. No service worker.
+
+### External hosts
+- None from the game. gc.zgo.at only after Home into index.html.
+
+### Since last month
+- Fixed: double tap played two cards.
+- Fixed: Rules sheet could not scroll.
+- Fixed: small Home and Rules pills.
+- Fixed: no version badge (but it is hidden in Rules).
+- Still open: trick cards cover labels (now confirmed in landscape).
+
+## Texas Hold'em break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- A quick double tap on Check or Call can act on the next street too. When your tap closes the street, closeStreet deals the next card and, if you act first there, renders a new Check button in the same spot straight away, so the second tap checks the flop (or turn) for you. Where: holdem.html:155 and :189-190 (openStreet then render, no pause), buttons at :141. Fix: ignore action taps for about 350ms after a street opens, or draw the new buttons after a short delay.
+- An all-in bot folds when you bet, handing you the pot it should contest. With 0 chips it cannot call, so it folds. Where: holdem.html:176 (callOK && botChips>0). Fix: if botChips is 0, treat the bet as called and go to showdown (same for you at 0 chips).
+- "Bot · in 0" while both players have already posted 10. Where: holdem.html:124 with deal() at :112 not adding blinds to botChipsIn/youChipsIn. Fix: add the 10 to both counters at the deal.
+- Rules sheet still cannot scroll (.ov, holdem.html:38). At 640x360 it just fits (badge ends at 350px); any shorter screen or larger text pushes "Got it" off. Fix: overflow-y:auto and justify-content:flex-start.
+- The version badge lives only inside the Rules sheet (vcheck: badge_visible false). Where: holdem.html:77. Fix: move it to the table.
+
+### Improve (polish or feel)
+- No sound toggle; badge is 36px tall.
+
+### Not a problem (checked and cleared, one line each)
+- "Your best" hand is right on flop and turn now: best7 tries every 5-card set (:92).
+- Bet, raise, call and check flow closes each street correctly; one raise per street.
+- Sound resumes on first tap (:82, :221); the load-time deal beep stays silent.
+- No storage used; storage-blocked run identical. No em dashes; Home and Rules 44px; no overflow.
+
+### Version check
+Badge taps to check: yes, but only from inside Rules / Checks on its own: 4s after open and on return / Tells user how: prompt with Update button. No service worker.
+
+### External hosts
+- None from the game. gc.zgo.at only after Home into index.html.
+
+### Since last month
+- Fixed: wrong "Your best" hand on flop and turn.
+- Fixed: sound never played.
+- Fixed: small pills.
+- Still open: "Bot · in 0" ignores blinds.
+- Still open: Rules sheet cannot scroll.
+- Still open: all-in bot folds (was Improve, now listed as Fix).
+
+## Mancala break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- Tapping New game (or the Rules: Kalah/Avalanche button, which also starts a new game) while stones are being sown drops the rest of the old move into the new game. Confirmed in a browser: tap a pit, tap New game, pick Pass and play, and the fresh board holds 50 stones instead of 48. The old move can also end the game or hand the computer a turn. Where: mancala.html:252-262, the sowing setTimeout chain keeps running and writes to the new pits array; newGame (:210) does not stop it. Fix: bump a game id in newGame() and have step() stop when the id has changed.
+- The score in the footer never goes up. Where: mancala.html:224 counts from Store.load() ("mancala_games", :189), but endGame saves with GN.recordGame (:314) to "gnl_mancala_games" (:86). Fix: use `GN.readGames(KEY)` at :224.
+- The Rules never mention Avalanche, though the footer button switches to it. Where: Rules at mancala.html:378-386; Avalanche logic at :230-237. Fix: add a short section: "Avalanche: if your last stone lands in a pit that already had stones, scoop them all up and keep sowing; you stop in an empty pit or your store."
+- Version badge is 36px tall. Where: mancala.html:35. Fix: min-height:44px.
+
+### Improve (polish or feel)
+- Rules still say "your store (the big bowl on your right)" (:379); the board is vertical with stores top and bottom. Say "the big bowl at your end".
+- Switching Kalah/Avalanche mid-game restarts without asking (:393). Ask first, or apply the change from the next game.
+
+### Not a problem (checked and cleared, one line each)
+- Computer turn: its 650ms delayed move rechecks phase and turn (:307); taps are blocked on its turn (:370).
+- Kalah capture, free turn and end sweep match the Rules (:244-247, :264-266).
+- Storage blocked: 0 errors, mode and records guarded (:189-190, :227-228).
+- Phone landscape scrolls (max-height media query); no tiny tap targets; no sound on load.
+
+### Version check
+Badge taps to check: yes (meta build matches badge). Checks on its own 4s after opening and on return to the front. Tells the user with a toast and Update button.
+
+### External hosts
+None from mancala.html (gc.zgo.at came from navigating to index.html).
+
+### Since last month
+- Fixed: em dashes, Home link 44px, version badge added.
+- Still open: "big bowl on your right" in the Rules.
+
+## Old Maid break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- Header still says "You’s turn". Where: oldmaid.html:204 adds "’s turn" to the name "You". Fix: "Your turn" when turn is "A".
+- Timers from an old game act on a new one. Tapping New game right after the last pair (within 700ms) lets the pending finish() end the fresh deal with a result screen; tapping it while the Rival is about to draw can give the Rival two draws on a new deal where it goes first. Where: oldmaid.html:172, :220, :225 (timers) and botTurn at :230 (checks only phase and turn). Fix: keep a game counter, capture it in each setTimeout, and return if it changed (gofish.html:194-195 already does this).
+
+### Improve (polish or feel)
+- playerName is never declared; it works only because the page is not in strict mode. Where: oldmaid.html:158. Fix: add `let playerName="You";` with the other state.
+- Deck-box intro on every open (cardintro.js:10).
+- Badge is 36px tall, under 44px.
+
+### Not a problem (checked and cleared, one line each)
+- busy flag blocks double taps on the Rival's cards.
+- A real bot plays the Rival seat; the game ends when one card is left.
+- Storage blocked: 0 errors; records are written but never shown.
+- No overflow on phone, iPad or landscape; no em dashes; Home pill now 44px.
+- Sound only after taps.
+
+### Version check
+Badge taps to check: yes / Checks on its own: 4s after open and on return / Tells user how: prompt with Update button. No service worker.
+
+### External hosts
+- None from the game. gc.zgo.at only after Home into index.html.
+
+### Since last month
+- Fixed: em dashes.
+- Fixed: Home pill size.
+- Fixed: no version badge.
+- Still open: "You’s turn".
+- Still open: New game timer leak (was Improve, now Fix since it can show a false result).
+- Still open: intro on every open.
+
+## Poker break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- Rules sheet is cut off in phone landscape and cannot scroll. In a 640x360 check the title sat 12px above the top edge and the version badge ran 12px past the bottom, with no way to scroll to either. "Got it" was still visible there, but a shorter screen loses it. Where: poker.html:44 (.ov has no overflow). Fix: overflow-y:auto and justify-content:flex-start on .ov (the euchre/hearts sheets already do this).
+- A quick double tap on Draw or Stand pat can check for you. When you act first after the draw, doDraw renders Check and Bet in the same spot straight away, so the second tap lands on Check. Where: poker.html:223-224 with buttons at :205. Fix: ignore action taps for about 350ms after the draw, or draw the bet buttons after a short delay.
+- Calling a short bet costs you a full 10. If the bot bets its last 5 chips, youCall still takes 10. Where: poker.html:259. Fix: call the amount the bot actually put in (track the bet size).
+- The version badge lives only inside the Rules sheet (vcheck: badge_visible false). Where: poker.html:93. Fix: move it to the table.
+
+### Improve (polish or feel)
+- matchEnd() is still an empty function and can never run (award already ends the match). Delete it or wire it. Where: poker.html:304.
+- No sound toggle; badge is 36px tall.
+
+### Not a problem (checked and cleared, one line each)
+- Bot checking first no longer skips your turn: a checks counter needs both checks before showdown (:256-257, :273).
+- Draw limit of 3 with a toast; evaluator handles the A-2-3-4-5 wheel and tie breaks.
+- Sound resumes on first tap (:99, :312); the load-time deal beep stays silent.
+- No storage used; storage-blocked run identical. No em dashes; Home and Rules 44px; no overflow in portrait.
+
+### Version check
+Badge taps to check: yes, but only from inside Rules / Checks on its own: 4s after open and on return / Tells user how: prompt with Update button. No service worker.
+
+### External hosts
+- None from the game. gc.zgo.at only after Home into index.html.
+
+### Since last month
+- Fixed: bot checking first skipped your turn.
+- Fixed: sound never played.
+- Fixed: small pills.
+- Still open: Rules sheet cannot scroll (now confirmed cut off in landscape).
+- Still open: empty matchEnd().
+
+## Rummy break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- Bot card row still runs off the screen at the start of each round on phones (34px overflow on phone and storage-blocked runs). phone-1-load.png shows ten card backs touching the right edge and the "Bot: 10 cards" label pushed off the left. Where: rummy.html:20 (#oppRow is a non-wrapping centered flex row) and :211-214. Fix: overlap the backs (margin-left:-18px on .card.mini.back after the first) or add flex-wrap:wrap, and put the label on its own line.
+- The version badge lives only inside the Rules sheet (vcheck: badge_visible false). Where: rummy.html:105. Fix: move it to the table.
+
+### Improve (polish or feel)
+- The bot's meld sound is backwards: it beeps when it still holds cards, melded or not. Where: rummy.html:329 (if(hands[1].length)). Fix: beep only when it laid something down.
+- Drawing from an empty stock ends the round by count with no warning; the rules do not mention it. Say so in the rules.
+- Tie on a count goes to you (y<=b, :356). Fine as a house rule; say so.
+- No sound toggle; badge is 36px tall.
+
+### Not a problem (checked and cleared, one line each)
+- Going out by discarding your last card now ends the round, for you (:286) and the bot (:339).
+- Draw, Discard and Lay down rebuild at once; double taps land on disabled buttons.
+- Sound resumes on first tap (:116, :385).
+- Rules sheet scrolls now.
+- No storage used; storage-blocked run identical. No em dashes; Home and Rules 44px.
+
+### Version check
+Badge taps to check: yes, but only from inside Rules / Checks on its own: 4s after open and on return / Tells user how: prompt with Update button. No service worker.
+
+### External hosts
+- None from the game. gc.zgo.at only after Home into index.html (the storage-blocked run contacted nothing).
+
+### Since last month
+- Fixed: discarding your last card did not go out (the old Break).
+- Fixed: Rules sheet could not scroll.
+- Fixed: sound never played.
+- Fixed: small pills.
+- Still open: bot card row overflow.
+- Still open: backwards meld beep.
+
+## Shut the Box break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- In solo the header still reads "You's round" (seen in phone-3-landscape.png). Where: shutbox.html:238. Fix: "Your round" when the name is You.
+- Tapping New game in the short pause after a round ends lets the old round finish inside the new game. In pass and play the new game skips Player 1's round and goes straight to Player 2; in solo a "Round over" screen pops up over the new game. Where: the endRound timers at shutbox.html:282 and :293 are never cancelled by newGame (:224). Fix: keep the timer id and clearTimeout it in newGame(), or check a game counter inside the timer.
+- Rules "One die" say you "may" roll one die and that "the button appears" (:334), but there is no button: one die is rolled automatically once 7, 8 and 9 are down (:269). Fix the text: "Once 7, 8 and 9 are down, you roll one die."
+- Version badge is 36px tall. Where: shutbox.html:53. Fix: min-height:44px.
+
+### Improve (polish or feel)
+- Roll still plays the dice sound before checking whether a roll is allowed (:268), so mashing Roll rattles. Move S("dice") after the guard.
+
+### Not a problem (checked and cleared, one line each)
+- Phone landscape: the footer can now be scrolled to (max-height media query at :55).
+- Solo handles the missing second player (:258-259).
+- Roll is guarded against double taps while dice tumble (:268).
+- A shut box ending the match at once is what the Rules say (:337).
+- Storage blocked: 0 errors; no sound on load.
+
+### Version check
+Badge taps to check: yes (meta build matches badge). Checks on its own 4s after opening and on return to the front. Tells the user with a toast and Update button.
+
+### External hosts
+None from shutbox.html (gc.zgo.at came from navigating to index.html).
+
+### Since last month
+- Fixed: landscape footer unreachable; em dashes; Home link 44px; version badge added.
+- Still open: "You's round"; One die Rules text; dice sound before the guard.
+
+## Snakes & Ladders break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- Tapping New game while a token is still moving carries that move into the new game. Confirmed in a browser: roll, tap New game, pick Pass and play, and 3 seconds later Player 1 sits on square 6 of the "new" game, and the Roll button stays greyed out until the old move ends. Where: snakes.html:273-293, the die, walk and slide callbacks keep running, and newGame (:248) does not reset `rolling` or stop them. Fix: bump a game id in newGame(), set rolling=false there, and have the callbacks stop when the id has changed.
+- Version badge is 36px tall. Where: snakes.html:34. Fix: min-height:44px.
+
+### Improve (polish or feel)
+- Roll still plays the dice sound before checking whether a roll is allowed (:273). Move S("dice") after the guard.
+- Die placement on iPad was not rechecked this month (last month it sat in the far corner).
+
+### Not a problem (checked and cleared, one line each)
+- Rules now describe the bounce back from 100, with a correct example (:332 vs :267-269).
+- Six rolls again and the computer's turn both work (:291, :294-295); taps are blocked on the computer's turn.
+- Storage blocked: 0 errors.
+- Phone landscape scrolls (max-height media query); no tiny tap targets; no sound on load.
+
+### Version check
+Badge taps to check: yes (meta build matches badge). Checks on its own 4s after opening and on return to the front. Tells the user with a toast and Update button.
+
+### External hosts
+None from snakes.html (gc.zgo.at came from navigating to index.html).
+
+### Since last month
+- Fixed: Rules vs bounce-back mismatch; em dashes; Home link 44px; version badge added.
+- Still open: dice sound before the guard.
+
+## Solitaire break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- None found.
+
+### Improve (polish or feel)
+- The timer starts while the deck-box intro is still playing, so the first 4 to 5 seconds count against you. Where: solitaire.html:152 (GS.start at deal). Fix: start the clock on the first move.
+- No undo and no "no more moves" hint.
+- Deck-box intro on every open (cardintro.js:10).
+- Badge is 36px tall, under 44px.
+
+### Not a problem (checked and cleared, one line each)
+- Tapping the stock clears any selection, so a stale pick cannot move the wrong waste card (:308).
+- Only valid runs move; King-only to empty columns; foundations lock to the first Ace's suit.
+- Exposed tableau cards flip after a move; stock recycle is a bounded loop.
+- Storage blocked: 0 errors; win records are written but never shown.
+- No overflow on phone, iPad or landscape; no em dashes (the stats fallback is now "-"); Home pill 44px.
+- Sound only after taps.
+
+### Version check
+Badge taps to check: yes / Checks on its own: 4s after open and on return / Tells user how: prompt with Update button. No service worker.
+
+### External hosts
+- None from the game. gc.zgo.at only after Home into index.html (the iPad run contacted nothing).
+
+### Since last month
+- Fixed: em dashes.
+- Fixed: Home pill size.
+- Fixed: no version badge.
+- Still open: timer runs during the intro.
+- Still open: no undo.
+- Still open: intro on every open.
+
+## Spades break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- The bid box offers "Bid 0 (nil)", but nil is scored as an ordinary zero bid: any tricks you take just count as bags, with no nil bonus or penalty. The rules never mention nil either. Where: spades.html:229 (label) and :196 (scoring). Fix: either score nil (+100 if the bidder takes no tricks, -100 if they take any, scored apart from the partner) or drop the "(nil)" label and set the minimum bid to 1.
+- botPlay still declares a local `var over` (the spade list), which hides the global game-over flag, so the `if(over)return` at the top of botPlay never fires. Harmless today because no bot timer outlives a hand, but the guard is dead. Where: spades.html:170 (shadows :149). Fix: rename the local to `overs`.
+- Trick cards sit on top of the seat labels (same layout as hearts and euchre, confirmed there in a landscape check). Where: spades.html:220. Fix: move trick cards toward the middle of the table.
+- The version badge lives only inside the Rules sheet (vcheck: badge_visible false). Where: spades.html:67. Fix: move it to the table.
+
+### Improve (polish or feel)
+- Both teams past 500 on the same tied score shows "West + East win". Handle the tie.
+- No sound toggle; badge is 36px tall.
+
+### Not a problem (checked and cleared, one line each)
+- Double tap on the 4th card is blocked now (:235).
+- Confirm rebuilds at once, so a double tap cannot start play twice.
+- Spades-broken, follow-suit, trump and bag penalty (every 10 bags is -100) read correctly.
+- Sound starts after the Confirm tap, so it unlocks and nothing plays on its own.
+- Rules sheet scrolls; no storage used; storage-blocked run identical; no em dashes; Home and Rules 44px.
+
+### Version check
+Badge taps to check: yes, but only from inside Rules / Checks on its own: 4s after open and on return / Tells user how: prompt with Update button. No service worker.
+
+### External hosts
+- None from the game. gc.zgo.at only after Home into index.html.
+
+### Since last month
+- Fixed: double tap played two cards.
+- Fixed: Rules sheet could not scroll.
+- Fixed: small pills.
+- Still open: `var over` shadowing.
+- Still open: trick cards cover labels.
+- New: "nil" shown but not scored as nil.
+
+## Tonk break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- The version badge lives only inside the Rules sheet (vcheck: badge_visible false). Where: tonk.html:106. Fix: move it to the table.
+
+### Improve (polish or feel)
+- The bot's meld sound is backwards: it beeps when it still holds cards, melded or not. Where: tonk.html:349. Fix: beep only when it laid something down.
+- Ties go different ways: a count at an empty stock goes to you (y<=b, :382), but a tie on a drop counts as caught (:376, :318). Say which in the rules.
+- Drawing from an empty stock ends the round by count with no warning. Say so in the rules.
+- No sound toggle; badge is 36px tall.
+
+### Not a problem (checked and cleared, one line each)
+- Emptying your hand by discarding your last card wins the round now, for you (:298) and the bot (:359).
+- Rules sheet scrolls now; "Got it" reachable in landscape.
+- Instant Tonk and double Tonk redeal paths end cleanly; the Tonk beep at load stays silent until you tap.
+- Drop checks turn, phase and over, so a double tap cannot score twice.
+- Sound resumes on first tap (:117, :423).
+- No storage used; storage-blocked run identical. No em dashes; Home and Rules 44px; bot row is 5 cards so no overflow.
+
+### Version check
+Badge taps to check: yes, but only from inside Rules / Checks on its own: 4s after open and on return / Tells user how: prompt with Update button. No service worker.
+
+### External hosts
+- None from the game. gc.zgo.at only after Home into index.html.
+
+### Since last month
+- Fixed: discarding your last card did not win (old Break).
+- Fixed: Rules sheet cut off in landscape (old Break).
+- Fixed: sound never played.
+- Fixed: small pills.
+- Still open: tie rules not stated.
+
+## Ultimate Tic-Tac-Toe break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- The Rules say a full big board with no line is a draw (:282), but the game gives the win to whoever took more small boards (:253-255, "Most boards when the grid filled"). Fix: either change the Rules to "if the grid fills with no line, most small boards wins", or make it a draw.
+- In phone landscape the cells shrink to about 7px and the game is close to unplayable (phone-3-landscape.png: a tiny board in the middle of an empty screen). Where: uttt.html:212 sizes the board from `innerHeight-230`, which is about 130px on a 360px tall screen. Fix: let the page scroll in short screens and size from width, e.g. `Math.min(innerWidth-32, Math.max(innerHeight-230, 300), 440)`, or put the footer beside the board in landscape.
+- Version badge is 36px tall. Where: uttt.html:44. Fix: min-height:44px.
+
+### Improve (polish or feel)
+- "Board 2 awaits" still uses numbers that appear nowhere on the board (:258). The green outline already shows it; say "the outlined board".
+- Portrait phone cells are about 29px, small but workable for a 9x9 grid.
+
+### Not a problem (checked and cleared, one line each)
+- Forced board and free move logic is correct (:245-247, :256); taps on the wrong board do nothing.
+- Cells are disabled once played, so double taps cannot double-move (:231).
+- Storage blocked: 0 errors; resize rebuilds the board without losing the game (:274).
+- No sound on load.
+
+### Version check
+Badge taps to check: yes (meta build matches badge). Checks on its own 4s after opening and on return to the front. Tells the user with a toast and Update button.
+
+### External hosts
+None from uttt.html (gc.zgo.at came from navigating to index.html).
+
+### Since last month
+- Fixed: em dashes, Home link 44px, version badge added.
+- Still open: "board N awaits" numbering.
+
+## War break report
+Tested Jan 1 2027 · phone (the iPad and storage-blocked tap runs did not finish on the test machine; I loaded it myself with storage blocked instead)
+
+### Breaks (a real person gets stuck or loses something)
+- None found.
+
+### Fix (real defect, not blocking)
+- The win/loss line in the footer never moves with storage blocked: it is rebuilt from GN.readGames, which returns [] when storage throws, and recordGame has no memory fallback. Where: war.html:170-172, shim recordGame/readGames at :109-110. Fix: keep an in-memory array in the shim and use it when localStorage throws.
+- New game during a war keeps the old war running on the new decks. The pending fight() and award() timers still fire, pull cards from the fresh decks and push the old table cards into them (the deck can pass 52 cards), and can even end the new game. Where: war.html:188-191 and :197-198, New game at :216 (not blocked while busy). Fix: ignore New game while busy, or keep a game counter and have each timer return if it changed.
+
+### Improve (polish or feel)
+- Deck-box intro on every open (cardintro.js:10).
+- Badge is 36px tall, under 44px.
+
+### Not a problem (checked and cleared, one line each)
+- End text is honest at the 200-round cap now ("Round limit reached. X leads 30 to 22.", :208).
+- Rules now match the code for running dry: you put down what you have and your last card fights (:223).
+- Battle ignores taps while a round resolves (busy flag).
+- Storage blocked: 0 errors in my run, five battles played.
+- No overflow on phone or landscape; no em dashes; Home pill 44px.
+- Sound only after taps.
+
+### Version check
+Badge taps to check: yes / Checks on its own: 4s after open and on return / Tells user how: prompt with Update button. No service worker.
+
+### External hosts
+- None from the game. gc.zgo.at only after Home into index.html.
+
+### Since last month
+- Fixed: end text at the round cap.
+- Fixed: rules vs code on funding a war.
+- Fixed: em dashes.
+- Fixed: Home pill size.
+- Fixed: no version badge.
+- Still open: footer score with storage blocked.
+- Still open: New game during a war (was Improve, now Fix).
+- Still open: intro on every open.
+
+## Field Journal break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found. Phone 150 taps, iPad 50, no-storage 37: 0 uncaught errors, 0 console errors, 0 failed requests.
+
+### Fix (real defect, not blocking)
+- Badge check skips the "New version vY is ready" step. A tap shows "Checking for an update..." and, if the live build differs, toasts "Updating to vY..." and reloads 600ms later with no Update button and no close-and-reopen note. Where: index.html:1228-1235. Fix: show the live version with an Update button; Update calls reg.update(), posts SKIP_WAITING to a waiting worker, reloads on controllerchange, and says to close and reopen if the old number still shows. Notes already save on each keystroke, so no data is at risk.
+- Compares by string, not number, and fetches without ?vc=. If the server briefly hands back an older copy, m[1] !== VERSION still fires, the app "updates" to the older number and then says "The update isn't fully live yet". Where: index.html:1225-1228 (tap) and :1251-1253 (launch buster). Fix: fetch location.pathname+'?vc='+Date.now() with cache:'no-store' and act only when the live number is higher.
+- No automatic check a few seconds after opening or on return to the front. The only automatic check is the once-per-session launch buster (index.html:1248-1255). Fix: run the quiet check about 4 seconds after open and on visibilitychange to visible, prompting only when the live number is higher. Dropping in the shared Version check v1 block with VC_CFG={v:'v5.6 · Dec 1',badge:'#version-badge'} covers all three items.
+
+### Improve (polish or feel)
+- Version badge is still 32px tall, under the 44px standard, and covers the last line of the region-picker footer text until you scroll (phone-1-load.png). Where: index.html:379-391. Fix: min-height:44px, and add bottom padding to the setup screen equal to the badge height.
+- Filter chips (All, Seen, Not yet, Common...) are about 26px tall (padding 3px 10px, 13px font). Where: index.html:136-140. Fix: min-height:44px or padding:10px 12px.
+- With storage blocked the app works, but never tells the user sightings vanish when the tab closes (writes fall to memory silently, index.html:729-743). Show a one-line notice pointing to Export my list.
+- The worker stores every ?v= reload URL as its own shell cache entry (sw.js:87-93). Strip the query before cache.put.
+
+### Not a problem (checked and cleared, one line each)
+- Storage: store/recall wrap localStorage in try/catch with a memory fallback (index.html:729-743); no-storage run clean, Export downloaded a backup.
+- sessionStorage use in the checker is inside try/catch (index.html:1230, :1243, :1250).
+- Service worker deletes only caches starting with field-journal- (sw.js:43); cache version v5.6 matches badge, VERSION const (:715) and meta build (:7).
+- Worker is network-first for everything same-origin, so a version fetch always reaches the network when online.
+- Offline tap says "No connection, could not check"; a failed fetch says "Could not check right now". Never a false "latest".
+- Empty yellow strip under the header in the no-storage shot is the decorative header-tape (index.html:115), not a blank notice.
+- Filter row scrolls sideways by design (overflow-x:auto, index.html:131-134); nothing is cut off.
+- Fonts self-hosted (fonts.css + woff2). No em dashes in visible text. No sound. No horizontal overflow in any run. Fit check 0 problems.
+
+### Version check
+Badge taps to check: partial (Checking..., then "newest version" or an immediate reload with no Update button; string compare; no ?vc=) / checks on its own: once per session at launch only / tells user how: toast after a tap, silent one-time reload at launch.
+
+### External hosts
+- None. Every request stayed on the app's own origin in all three runs.
+
+### Since last month
+- Fixed: home card status now says v5.6, matching the badge.
+- Fixed: Spectra and RoughCut workers no longer delete Field Journal's caches (both now filter on their own prefix).
+- Still open: no Update button on tap, string compare, no ?vc=.
+- Still open: no check on return to the front.
+- Still open: badge 32px, no storage-blocked notice, ?v= entries piling up in the shell cache.
+
+## Spectra break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+### Breaks (a real person gets stuck or loses something)
+- None found. Phone 150 taps, iPad 50, no-storage run: 0 uncaught errors, 0 console errors. The only dialog was the intended "Leave this session?" confirm.
+
+### Fix (real defect, not blocking)
+- Google Fonts still load. Fraunces and Hanken Grotesk come from fonts.googleapis.com and fonts.gstatic.com on every load (seen in all three runs), and the worker caches them. Data leaves the device, and with no network the headings fall back to Times (phone-1-load.png shows the serif fallback). Where: index.html:17 (@import), sw.js:31-40. Fix: put the woff2 files in the repo (or use the site's fonts/ folder copies) with local @font-face rules, add them to SHELL, and delete the googleapis branch in sw.js.
+- Tapping Update mid-capture throws away the session with no warning. The version prompt can pop up on its own 4 seconds after open or on return to the front. Switching tabs asks "Leave this session? Progress so far is not saved." (index.html:1172), but Update reloads without that check, and VC_CFG has no save hook. Where: index.html:1240 (VC_CFG), update() in the block at :1279-1292. Fix: add save:()=>{} plus a guard, e.g. VC_CFG.save that confirms when draft is set, or hold the auto prompt while draft is non-null.
+- Small tap targets. Guide, Import and Export are 55 to 58 by 30px, Skip the tour is 82 by 16px, and the version badge is 107 by 12px (report.json tiny_tap_targets). Where: index.html:41-42 (.iconbtn), :208 (.ob-skip), :175-176 (#buildStamp). Fix: min-height:44px on .iconbtn; padding:12px 16px on .ob-skip; padding:14px 12px on #buildStamp span and raise its opacity.
+
+### Improve (polish or feel)
+- The storage banner still sits over Guide, Import and Export until the user taps the X (no-storage-1-load.png). It no longer traps anyone, but pushing the page down (body padding-top while .on) would keep the Export button it mentions visible. Where: index.html:170-172.
+- First tour slide: Next sits right of center because Back is visibility:hidden and still takes its space (phone-1-load.png). Where: index.html:1144. Use display:none.
+- Badge text is 10px at 55% opacity (index.html:175), hard to see.
+
+### Not a problem (checked and cleared, one line each)
+- Storage banner now has a 44px close button (index.html:173, :574-576); last month's trap is gone.
+- No errors with storage blocked: checkForUpdate's sessionStorage read is inside try (index.html:1216-1222).
+- localStorage goes through lsGet/lsSet helpers with in-memory fallback; finishing a session with storage blocked auto-exports.
+- Service worker deletes only spectra- caches (sw.js:18); cache name spectra-v2-4 matches badge v2.4 and home card "v2.4".
+- sw.js:29 lets ?vc= go straight to the network.
+- Launch check reloads silently only onto a higher number and only within 6 seconds of opening (index.html:1221): allowed one-time launch reload.
+- Badge text "Spectra v2.4 · Dec 1" and regex read "v2.4 · Dec 1" agree; tap online gave "You have the latest (v2.4 · Dec 1)", offline gave "Can't check right now".
+- No sound on load; notes play only after a tap. No visible em dashes. No horizontal overflow. Fit check 0 problems.
+
+### Version check
+Badge taps to check: yes (shared v1 block; Checking, latest, or New version with Update; offline "Can't check right now") / checks on its own: 4 seconds after open and on return to the front, plus a launch check that reloads onto a higher number within 6 seconds / tells user how: prompt with Update button (one-time silent reload at launch).
+
+### External hosts
+- fonts.googleapis.com and fonts.gstatic.com on every load (index.html:17). Remove by self-hosting.
+
+### Since last month
+- Fixed: worker no longer deletes other apps' caches (sw.js:18).
+- Fixed: storage banner has a close button.
+- Fixed: storage-blocked launch check no longer throws.
+- Fixed: badge has real tap-to-check; launch check now uses ?vc= and a number compare.
+- Still open: Google Fonts.
+- Still open: small tap targets (Guide/Import/Export, Skip the tour, badge).
+- Still open: off-center Next on the first tour slide; faint badge.
+
+## RoughCut break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Note: the test browser cannot encode AAC, so every run stopped at "This browser can't run RoughCut" and the tester could only tap the badge. The editor was reviewed from source.
+
+### Breaks (a real person gets stuck or loses something)
+- The app still reloads without asking when a new worker takes over off the editor screen. app.js calls reg.update() at launch; the new worker then precaches several MB (transformers.min.js, mediabunny.js, ort-web and the rest) and calls skipWaiting, so controllerchange can fire well after launch. On the Projects screen it calls location.reload() straight away, which can land mid "Open file...", mid new-project naming, or on the Settings/model download sheet. Where: app.js:21-24. Fix: drop the immediate reload and always take the "Update ready · tap" path (app.js:25-26), or reload silently only if controllerchange comes within the first few seconds after launch.
+
+### Fix (real defect, not blocking)
+- Home card files list still links ffmpeg/ffmpeg-core.wasm, which is not in the repo (only ffmpeg-core.wasm.gz), so that link 404s. Where: /home/claude/site/index.html:1006 (roughcut entry in APPINFO). Fix: change it to ffmpeg/ffmpeg-core.wasm.gz.
+- Four visible em dashes in toasts. Where: app.js:55, ui.js:1717, ui.js:1722, ui.js:1876 (written as \u2014). Fix: use a colon or a middle dot.
+- Badge tap target is 99 by 31px (report.json), smaller still in the editor. Where: app.css:71-74, :457. Fix: min-height:44px.
+- The badge's HTML fallback text is a stale "v0.49 · Oct 29". app.js replaces it, but if app.js or any imported module fails to load, the user sees the wrong version. Where: index.html:20. Fix: set it to "v0.50 · Dec 1" and bump it with every release.
+
+### Improve (polish or feel)
+- VC_CFG has no save hook, so Update does not flush the 400ms debounced autosave first. Where: index.html:480. Fix: expose flushSave and set VC_CFG.save to call it (the block already calls C.save before reloading).
+- The gate says it "needs Chrome or Edge on Android, Windows, or macOS" (index.html:365), while export.js has an Apple WebKit ffmpeg route and the home card says "Android and iPhone alike". Make them agree.
+- ffmpeg/ files are not precached (sw.js CORE), so on iPhone an offline export comes out silent (export.js:518-527 falls back to a silent video). Precache them or tell the user audio needs a connection the first time.
+
+### Not a problem (checked and cleared, one line each)
+- ffmpeg-audio.js is now in the precache list (sw.js:23), so the first offline launch works.
+- Service worker deletes only roughcut- caches (sw.js:60); cache roughcut-v50 matches badge v0.50, VERSION in app.js:9, meta build and home card "v0.50".
+- sw.js:72 lets ?vc= go to the network; navigation is cache-first but the version check bypasses it.
+- Badge tap runs the shared check through ui.js:2023 (VC_CFG badge:null on purpose, since the app wires it after initUI). Screenshot shows "You have the latest (v0.50 · Dec 1)" with OK.
+- Mid-edit worker takeover waits and turns the badge into "Update ready · tap" (app.js:25-26).
+- localStorage goes through a probed wrapper with in-memory fallback (state.js:20-50); no-storage run clean.
+- Fonts self-hosted woff2. No sound on load. No horizontal overflow. Fit check 0 problems.
+- The capability gate on the test machine is honest for a browser with no AAC encoder.
+
+### Version check
+Badge taps to check: yes (ui.js:2023 calls VC.check; Checking, latest, or New version with Update; offline "Can't check right now") / checks on its own: shared block 4 seconds after open and on return to the front, plus SW reg.update() at launch / tells user how: prompt with Update button, but a worker takeover still reloads silently on the Projects screen and shows "Update ready · tap" in the editor.
+
+### External hosts
+- huggingface.co (Whisper caption models) and cdn.jsdelivr.net (onnxruntime-web), only after the user opts in, size shown (models.js:13-15). captions-worker.js:37 allows remote models only if a stored file is missing. Footage never uploads.
+- Nothing contacted in the test runs.
+
+### Since last month
+- Fixed: ffmpeg-audio.js missing from precache.
+- Fixed: worker no longer deletes other apps' caches.
+- Fixed: badge now taps to check; home card status now v0.50.
+- Still open: silent reload on the Projects screen (now counted as a Break under this month's rule).
+- Still open: ffmpeg-core.wasm link on the home card, em dashes in toasts, 31px badge, gate text vs home card.
+
+## Game Shelf (family shelf, index.html) break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Test run note: the tap run froze twice (gs-index-hung1 stopped at step 19, gs-index at step 99). Both runs spent almost every tap opening another game and coming back. I ran my own single-page check with outside network and all navigation away from the shelf blocked: phone and storage-blocked both held 60 frames a second (longest frame 17 ms), no page errors, drawers open smoothly, landscape has no sideways overflow. Verdict: test-machine hang, not a loop in the shelf.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- Tapping the badge does not check for updates. One tap does nothing; a double tap opens the "Share the Game Shelf" QR card. Where: index.html:1157-1160 (badge at :431). Fix: add the shared "Version check v1" block with `VC_CFG={v:"v88 · Dec 24",badge:"#verBadge"}` plus a matching `<meta name="build">`, and move the share QR to a long press or its own button.
+- The open shelf only learns of an update when sw.js changes. The prompt listens for a new worker (index.html:957) and the sw.js comment still says CACHE is bumped only when the precache list changes (sw.js:5-6). An installed shelf left open never hears about an index.html-only edit. This month CACHE gameshelf-v88 does match the badge, so it works only as long as both are bumped together by hand. Fix: the Version check block above (checks ?vc= a few seconds after opening and on return), and change the sw.js comment to "bump CACHE with the badge on every deploy".
+- Badge is a 96x22 px tap target. Where: index.html:431 (11px text, 3px padding). Fix: padding 10px 12px and min-height 36px once it becomes the update button.
+
+### Improve (polish or feel)
+- First install now precaches 157 files, about 18.9 MB (was 12.9 MB last month). Where: sw.js:10-28. Consider a small core list and let the network-first handler cache games as they are played.
+- Offline, any missing file (script, image) is answered with index.html. Where: sw.js:57. Fall back to index.html only when `req.mode==='navigate'`.
+- Links inside closed "＋ N more" drawers are only hidden by max-height:0 and opacity:0 (index.html:313), so they stay in the tab order and screen readers read them. The tap robot "tapped" them and landed on the front-row game instead (Connect Four opened Solitaire). Add `visibility:hidden` to the closed .gsmore and `visible` when open.
+
+### Not a problem (checked and cleared, one line each)
+- Badge now has a number and a real date, "v88 · Dec 24" (was "v79").
+- sw.js now lets ?vc= go straight to the network (sw.js:52), so a future check cannot read a cached copy.
+- SW cache gameshelf-v88 matches the badge; activate deletes only old gameshelf-* caches (sw.js:39).
+- All 157 precache files exist, so install cannot fail.
+- controllerchange only shows the "Shelf updated" pill with a Refresh button; nothing reloads on its own (index.html:956-957).
+- Storage blocked: no errors in my check; reads and writes are in try/catch.
+- No em dashes. No Google Fonts (fonts from /fonts/). No sound on load.
+- Landscape: no sideways overflow at 915x412.
+
+### Version check
+Badge taps to check: no (single tap nothing, double tap share QR) / Checks on its own: SW registration.update() on focus and return to the front, only sees sw.js changes / Tells user how: prompt pill "Shelf updated" with Refresh.
+
+### External hosts
+- www.gstatic.com (Firebase SDK) and the buchanan-gameshelf Firebase project (firestore.googleapis.com, identitytoolkit.googleapis.com, securetoken.googleapis.com), only after Household sync or online rooms are turned on (gamenight.js). Expected for a synced shelf. Nothing else.
+
+### Since last month
+- Fixed: badge has a date. Fixed: sw.js answers ?vc= from the network only.
+- Still open: badge tap does not check; update prompt depends on sw.js changing; badge too small; index.html offline fallback for every file.
+
+## AstroMerge Realms break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Run: 155 phone taps, 50 iPad, 37 storage blocked. 0 crashes, 0 console errors, 0 overflow. File unchanged in substance since Dec 1 (same line numbers).
+
+### Breaks (a real person gets stuck or loses something)
+None found.
+
+### Fix (real defect, not blocking)
+- Badge has no tap-to-check. A tap only toasts "AstroMerge Realms v0.6 · Oct 25 (leaf)". Where: astromerge.html:2059. Fix: add the shared "Version check v1" block with VC_CFG {v, badge:"#verBadge", save: Save.write(S)} and a `<meta name="build">` tag.
+- Badge shows no date, just "v0.6", because the code keeps only the first word. The HTML placeholder still says "v0.1". Where: astromerge.html:2058, :179. Fix: show "v0.6 · Oct 25" and put that text in the HTML.
+- The "Tap Spawn Egg" hint sits on top of open dialogs. In phone landscape it covers the Daily Quests list (phone-3-landscape.png); in portrait it shows under the quests card while the Spawn Egg button is covered. Where: astromerge.html:128-130 (#hint z-index 55) vs overlays z-index 50 at :102. Fix: give #hint z-index 45, or hide it while any .overlay has .show.
+
+### Improve (polish or feel)
+- Daily quests "View" button is 50x25px on phone (tester flagged). The whole bar also opens the list, so nobody is stuck. Where: astromerge.html:58-59 area (#questBar buttons). Fix: min-height:44px.
+
+### Not a problem (checked and cleared, one line each)
+- Storage: load and save in try/catch with an in-memory copy (astromerge.html:362-406); storage-blocked run played.
+- Saves when hidden (:2106).
+- Sound only after a tap (AudioContext made on demand, :421) and has a mute button.
+- No em dashes, no Google Fonts, no outside requests.
+- Phone, iPad and landscape fit with no sideways scroll.
+- Shelf sw.js (gameshelf-v88) precaches this page and deletes only old gameshelf-* caches.
+
+### Version check
+Badge taps to check: no (toast only) / Checks on its own: none / Tells user how: none.
+
+### External hosts
+None.
+
+### Since last month
+- Still open: no tap-to-check (Fix).
+- Still open: badge has no date, "v0.1" placeholder (Fix).
+- Still open: hint covers dialogs (Fix).
+- Still open: View button 25px tall (Improve).
+
+## Bloodstream break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Run: 157 phone taps, 52 iPad, 38 storage blocked. 0 crashes, 0 console errors, 0 overflow. Now v1.1 · Dec 24, 2026 (was v0.9 last month).
+
+### Breaks (a real person gets stuck or loses something)
+- Tapping the badge mid-trip can reload the page and throw the trip away. The new badge checker reloads on its own 0.9 s after it sees any build text that differs from the current one; there is no Update button. save() stores only the profile P; the current trip R lives in memory only (R is built at :270 and never saved), so oxygen, coins, stars and position on the current trip are lost. It also compares text, not numbers, so it would "update" to an older build. Where: bloodstream.html:1396-1413 (loadNewBuild at :1397-1400, string compare at :1409). Fix: replace this with the shared "Version check v1" block (VC_CFG {v:VERSION, badge:"#badge", save:function(){bankTrip();save();}}), which shows "New version is ready" with an Update button and compares numbers.
+
+### Fix (real defect, not blocking)
+- No automatic check. The app only checks when the badge is tapped, and the shared SW update is not surfaced. Fix: the shared block adds the 4-second and return-to-front checks.
+- Coach pill "Tap a glowing organ to travel" still runs off the right edge on phones. The bob animation sets transform:translateY only, which wipes out the pill's translateX(-50%) centering. Where: bloodstream.html:63 (@keyframes bob) used by .coach at :79. Fix: use a separate keyframe for the coach with translate(-50%,0) and translate(-50%,-4px).
+
+### Improve (polish or feel)
+- Today's Body Report card shows the date as "2027-1-1". Where: bloodstream.html:589 (todayKey at :580). Fix: show "Jan 1" on screen and keep todayKey only as the save key.
+- Checker messages use the small toast; "checking" and the answer can overlap if tapped twice. The shared block's card fixes this.
+
+### Not a problem (checked and cleared, one line each)
+- Badge shows number and date, 44px tall (:146, :195); VERSION is read from the meta build tag (:218), so badge, meta and checker agree.
+- The checker uses ?vc= with cache:'no-store' (:1404) and the shelf sw.js lets ?vc= through; offline it says "Could not check for updates", never a false "newest".
+- Storage: load/save in try/catch with memory fallback (:223-224, :268); storage-blocked run played.
+- Sound waits for a tap (AudioContext made on demand, :448) and has an on/off setting.
+- No em dashes, no Google Fonts; phone, iPad and landscape fit.
+- Menu blocks Stamps/Quests mid-minigame with a toast instead of losing the game (:1390-1391).
+
+### Version check
+Badge taps to check: partial (checks, but reloads with no Update button and compares text) / Checks on its own: none / Tells user how: toast, then reload without asking.
+
+### External hosts
+None in the test. Through gamenight.js (:215), only on a device where household Sync was turned on: www.gstatic.com (Firebase SDK) and the Firebase services it calls (firestore.googleapis.com, identitytoolkit.googleapis.com, securetoken.googleapis.com). Expected for a synced shelf app.
+
+### Since last month
+- Fixed: badge now checks (partly), shows number and date, 44px.
+- Still open: coach pill off the right edge (Fix).
+- Still open: raw date format (Improve, now on the Body Report card).
+- New: badge checker reloads mid-trip without an Update button (Break).
+
+## Bot Lab break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Run: 150 phone taps, 50 iPad, 37 storage blocked. 0 crashes, 0 console errors, 0 overflow. Code unchanged since Dec 1.
+
+### Breaks (a real person gets stuck or loses something)
+None found.
+
+### Fix (real defect, not blocking)
+- Badge has no tap-to-check. A tap only toasts "Bot Lab v18.3 · Oct 25". The version is typed twice with no const or meta build tag, so the two can drift. Where: botlab.html:152 (badge), :1365 (toast). Fix: add `<meta name="build" content="v18.3 · Oct 25">`, a VERSION const that writes #ver, and the shared "Version check v1" block with VC_CFG {badge:"#ver", save:save}.
+
+### Improve (polish or feel)
+- The badge is a div with 11px text and 3px padding, about 20px tall: hard to hit and not reachable by screen readers. Where: botlab.html:24, :152. Fix: make it a button with min-height:44px (the shared block also adds role and tabindex).
+- No save when hidden or closed. The world saves every 5 seconds while running (:1210), so up to 5 seconds of training can be lost. Fix: call save() on visibilitychange (hidden) and pagehide.
+- With storage blocked, the 11-step guide reopens every launch. Acceptable; noting it.
+
+### Not a problem (checked and cleared, one line each)
+- Storage reads and writes are all in try/catch (:674-712); storage-blocked run played.
+- Guide fits phone portrait, iPad and phone landscape.
+- Wipe and reset actions ask first (:1344-1352).
+- No em dashes, no Google Fonts, no sound on its own, no outside requests.
+- Shelf sw.js (gameshelf-v88) precaches botlab.html and deletes only old gameshelf-* caches.
+
+### Version check
+Badge taps to check: no (toast only) / Checks on its own: none / Tells user how: none.
+
+### External hosts
+None.
+
+### Since last month
+- Still open: no tap-to-check, version typed twice (Fix).
+- Still open: no save on hide (Improve).
+
+## Rock Paper Scissors (buzz.html) break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Run: 150 phone taps, 50 iPad, 37 storage blocked. 0 crashes, 3 console errors per run (the blocked Firebase SDK). New page since last month; not linked from the shelf index and not in the sw.js precache, so it is a two-phone test page reached by URL only.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed. (See the first Fix: with no connection the page is dead but says nothing.)
+
+### Fix (real defect, not blocking)
+- With no connection, Join does nothing and nothing says why. The whole script is one module that imports Firebase from www.gstatic.com first; if that import fails the module never runs, so the Join listener is never attached. In every run the robot typed a name and tapped Join 20+ times and stayed on the name screen (all screenshots). Where: buzz.html:89-93 (static imports) and :255 (Join handler). Fix: attach the Join handler in a small plain script first, then load Firebase with a dynamic import() in try/catch and show "Can't reach the game server. Check your connection." on failure.
+- Phone landscape cuts off the game screen. The body is overflow:hidden and centered, and the game column is about 440px tall. At 640x360 the title sits at -43px, the top of the score cards is cut, and the status line and "reset game" link are below the screen with no way to scroll (checked with a direct render of the game screen). Where: buzz.html:10-14 (body overflow:hidden, justify-content:center). Fix: `@media (max-height:500px){body{overflow-y:auto;justify-content:flex-start} .pick{height:80px} #gameScreen{gap:8px}}`.
+- "reset game" wipes both seats and scores with one tap and no question, and anyone who opens the page sees it (the "Game full" watcher is told to tap it). A third person can end a match in progress. Where: buzz.html:246-253. Fix: confirm("Clear both seats and scores?") first, and for watchers show it only after a long press or a second tap.
+- Badge has no tap-to-check and no date ("RPS v0.4"). A tap writes to the status line, which is hidden on the name screen, so the tap looks dead. It is also about 22px tall (11px text, 4px padding). Where: buzz.html:15-16, :55, :116. Fix: add a `<meta name="build">` tag and badge text with the number and the real date of the build, min-height:44px, and the shared "Version check v1" block (needs no save).
+
+### Improve (polish or feel)
+- All players share one fixed room doc (rps/room). Fine for two family phones; a second pair of players would collide. Noting it.
+- With storage blocked, each reload is a new anonymous user, so old seats stay filled until someone taps reset.
+
+### Not a problem (checked and cleared, one line each)
+- Name storage is in try/catch (:120, :257); the storage-blocked run behaved like the others.
+- Scoring runs in a Firestore transaction guarded by resolvedRound, so a point is never counted twice (:155-172).
+- Names are written with textContent, so a typed name cannot inject markup.
+- Sound only after the Join or pick tap (:124, :236-238); no em dashes; no Google Fonts.
+- Pick buttons are 98x104px.
+
+### Version check
+Badge taps to check: no (tap writes "RPS v0.4 · secret pick, then reveal" to a status line) / Checks on its own: none / Tells user how: none.
+
+### External hosts
+- www.gstatic.com (Firebase SDK 10.12.2 modules).
+- Firebase project buzz-836cf (its own project, not the shelf's buchanan-gameshelf): firestore.googleapis.com, identitytoolkit.googleapis.com and securetoken.googleapis.com via anonymous sign-in. Expected for a synced game; flag only that it is a separate Firebase project from the rest of the shelf.
+
+### Since last month
+- New page; no earlier review.
+
+## Clump break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+All three runs counted (phone 1.53 s per tap, iPad 4.06, storage blocked not slow). No crashes, console errors, missing files, overflow or outside requests. The phone run left twice through "Back to the Game Shelf", so phone-2 and phone-3 show the shelf's player picker, not Clump. That is normal. The game code is one minified line (clump.html:4576), and every finding below is inside it.
+
+### Breaks (a real person gets stuck or loses something)
+- Offline, tapping the version badge says "You have the newest version" without really checking. The check fetches clump.html?_=... The Game Shelf service worker (scope /gameshelf/) only lets ?vc= through untouched. Offline it answers everything else with the cached clump.html, which carries the same build, so the check "passes". Anyone who opened Clump from the installed shelf gets a false "latest" with no connection. Where: clump.html:4576 (p0: fetch(location.pathname+"?_="+Date.now())) and gameshelf/sw.js:52-57. Fix: change "?_=" to "?vc=" in p0, and the worker will send it straight to the network.
+
+### Fix (real defect, not blocking)
+- Tapping the version in the menu during a room reloads at once when a newer build exists. There is no Update button, and the room in progress is lost (settings and progress are written first, the room is not). Where: clump.html:4576 (p0 with i true skips the Y.started guard). Fix: when Y.started && !Y.ended, show "New version vY is ready" with Update and Later, or "Finish this room first", instead of reloading.
+
+### Improve (polish or feel)
+- A badge tap shows nothing until the fetch returns, so there is no "Checking..." step. Add ei("Checking for a newer version...") before the fetch.
+- No check on return to the front. Add a visibilitychange call to p0(false), which already refuses to reload mid-room.
+- The date in the badge is hard-coded (hy="Dec 24 2026") separately from meta build "1.2", so the two can drift on the next bump. Consider reading both from the meta tag.
+
+### Not a problem (checked and cleared, one line each)
+- The launch check only reloads when no room has started, once per version, onto a higher number (uT number compare). Otherwise it tells you to tap the badge.
+- The regex reads meta build "1.2", which matches the badge "v1.2 · Dec 24".
+- Storage: load and write are in try/catch with an in-memory flag (et.mem), and games are recorded through GN or a guarded localStorage. The storage-blocked run played.
+- Sound: the AudioContext is created in wt.start(), after a tap. Nothing plays on its own.
+- Tap targets: none flagged. Menu buttons and #mVer are min-height 44px.
+- 0 em dashes. No outside hosts. The shelf service worker deletes only old gameshelf-* caches.
+
+### Version check
+Badge taps to check: partial (it checks and compares numbers, but gives a false "latest" offline under the shelf worker, and updates with no Update button) / Checks on its own: at launch only (guarded) / Tells user how: toast, with a one-time silent reload at launch when no room has started.
+
+### External hosts
+None.
+
+### Since last month
+New game, first review.
+
+## Coloring Book break report
+Tested Jan 1 2027 · phone only (the test browser froze after 28 taps; iPad, storage-blocked and landscape sessions never ran). Filled in with a code read and a short direct check: phone and 640x360 landscape, normal and storage blocked, open a sample page, switch tools, draw.
+
+The freeze is a test-machine issue: the driver pipe broke (EPIPE in stdout.txt) right after a Brush tap. The fill loop (coloringbook.html:1118-1131) marks every pixel it visits and cannot spin, and the same taps ran in the direct check in under 100 ms each with no errors.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- Tapping Update in the version prompt throws away a coloring in progress. The Version check v1 block calls C.save before reloading, but VC_CFG has no save, and the page only keeps work on Save, Shelf or the menu items. If a new build lands while a child is coloring, the "New version is ready" card appears on its own and Update reloads the page. Where: coloringbook.html:1297 (VC_CFG). Fix: `window.VC_CFG={v:"v0.12.1 · Dec 1",badge:"#badge",save:function(){if(cbDirty)savePage();}}` (savePage at :1180 is async, so it races the reload; better to have update() wait on it, or save to the gallery and then call VC.update).
+
+### Improve (polish or feel)
+- Closing the app or swiping it away still loses unsaved coloring: there is no draft save on pagehide or visibilitychange (hidden). Fix: on hidden, call savePage() when cbDirty is set.
+- Phone landscape leaves a very small picture: the color row, size slider and tool row take most of the 360px height, so the page is about 90x115px (direct check at 640x360). Fix: at max-height:500px, move the tools to a side column or shrink the swatch row.
+- Fast taps select toolbar label text in blue ("Fill" and "Stamp" in the landscape check). Add user-select:none to the toolbars and overlay sheets (no user-select rule exists in the file).
+- store.get only uses the memory copy when reading throws (:333). If reads work but writes fail (storage full), "seen help" never sticks. Read mem first when it holds the key.
+
+### Not a problem (checked and cleared, one line each)
+- Shelf link, New from photos and New from camera now save the coloring to the gallery first (:750-752 cbDirty, :1193 keepWork, :1282-1285).
+- Storage blocked: flags fall back to memory (:333-334) and the gallery failure returns empty lists; the page loads and draws normally in the direct check.
+- Badge is a 93x32 button showing "v0.12.1 · Dec 1", same as VERSION (:323), meta build (:5) and VC_CFG (:1297); the block's regex reads v0.12.1.
+- No em dashes in visible text, no Google Fonts, no sound, no outside requests.
+- Phone portrait and landscape have no sideways scroll; the home screen scrolls in landscape.
+- Shelf sw.js (gameshelf-v88) precaches this page, lets ?vc= through, and deletes only old gameshelf-* caches.
+
+### Version check
+Badge taps to check: yes (Version check v1; harness: online "You have the latest (v0.12.1 · Dec 1)", offline "Can't check right now") / Checks on its own: 4 s after opening and on return to the front (10 min throttle) / Tells user how: prompt card with Update and Later.
+
+### External hosts
+None. Photos stay on the device.
+
+### Since last month
+- Fixed: Shelf link and New/Open items throwing away a coloring (was a Break).
+- Fixed: badge now taps to check.
+- Still open: text selection on fast taps (Improve).
+- Still open: store.get memory read order (Improve).
+
+## Creature Home break report
+Tested Jan 1 2027 · phone only (the test browser froze after 51 taps; iPad, storage-blocked and landscape sessions never ran). Filled in with a code read and a short direct check: phone and 640x360 landscape, normal and storage blocked, with and without a creature from Creature Lab, 25 fast taps on the care buttons.
+
+The freeze looks like a test-machine issue: the last step was the Room button after a return from the shelf; in the direct check 25 taps across Cook, Splash, Paint, Music, Sleep, Gravity, Powers and Room ran in 0.3 s with no errors. The only loops are requestAnimationFrame and short timers.
+
+### Breaks (a real person gets stuck or loses something)
+- Offline, the badge check can say "You have the newest version" without checking. checkUpdate fetches the plain page address with no ?vc=, so once the shelf's service worker controls the page, an offline fetch is answered from the cache with the same build text, and the app toasts "newest". Where: creature-home.html:735-740 (fetch at :737); gameshelf/sw.js only skips the cache for ?vc= (sw.js fetch handler). Fix: fetch location.pathname+'?vc='+Date.now(), or swap in the shared "Version check v1" block.
+
+### Fix (real defect, not blocking)
+- A newer build reloads 0.7 s after the badge tap with no Update button, and it compares text, not numbers (an older build would also "update"). It does save first. Where: creature-home.html:738. Fix: use the shared block with VC_CFG {v:BUILD, badge:"#verTop, #ver", save:hsaveNow}; it shows "New version is ready" with Update.
+- The launch reload has no time limit. On first open each session it fetches its own page and calls location.replace if the build differs, with no deadline and no save, so on a slow connection it can land after the child has started playing. Where: creature-home.html:1167-1171. Fix: only reload if the answer arrives within about 2 seconds, call hsaveNow() first, otherwise leave it to the badge prompt.
+- No automatic check on return to the front, and the launch check is skipped when sessionStorage is blocked (:1169). The shared block covers both.
+
+### Improve (polish or feel)
+- The top badge reads "v0.4 · Dec 21 2026" in 11px text over the room; fine, but it sits on the play area next to the speech bubble.
+
+### Not a problem (checked and cleared, one line each)
+- Storage: every read and write is in try/catch (:755, :758, :773, :1166); with storage blocked a "Saving is not working here" note shows and play continues from memory.
+- Saves on hide and pagehide (:1162-1163), and re-reads the creature from Creature Lab on return.
+- Badge (44px tall) and Menu version both show BUILD from the meta tag (:7, :102, :1150, :1161), so the checker's regex reads the same number.
+- Sound only from taps (Music, care actions) and has a mute setting (:1015).
+- No em dashes, no Google Fonts, no outside requests. Phone portrait and landscape fit with no sideways scroll; all buttons 44px or more.
+- Empty state ("No creature yet") links to Creature Lab.
+- Shelf sw.js (gameshelf-v88) precaches creature-home.html and deletes only old gameshelf-* caches.
+
+### Version check
+Badge taps to check: partial (checks, but no ?vc=, reloads with no Update button, string compare, can claim "newest" offline) / Checks on its own: once at launch per session (silent reload) / Tells user how: toast, then reload.
+
+### External hosts
+None.
+
+### Since last month
+- New page; no earlier review.
+
+## Creature Lab break report
+Tested Jan 1 2027 · phone only (the test browser froze after 16 taps; iPad, storage-blocked and landscape sessions never ran). Filled in with a code read and a short direct check: phone and 640x360 landscape, normal and storage blocked, Build/Play toggled 8 times, 25 fast taps on the stage in Play.
+
+The freeze looks like a test-machine issue: the last step was a stage tap in Play; in the direct check 25 stage taps ran in 0.2 s with no errors. The only loops are requestAnimationFrame and short timers.
+
+### Breaks (a real person gets stuck or loses something)
+- Offline, the badge check can say "You have the newest version" without checking. checkUpdate fetches the plain page address with no ?vc=, so once the shelf's service worker controls the page, an offline fetch is answered from the cache with the same build text. Where: creature-lab.html:1133-1138 (fetch at :1135). Fix: fetch location.pathname+'?vc='+Date.now(), or swap in the shared "Version check v1" block.
+
+### Fix (real defect, not blocking)
+- A newer build reloads 0.7 s after the badge tap with no Update button, and it compares text, not numbers. It does save first. Where: creature-lab.html:1136. Fix: use the shared block with VC_CFG {v:BUILD, badge:"#verTop, #ver", save:saveNow}.
+- The launch reload has no time limit and does not save first. It can land after the child has started building on a slow connection; saves are debounced 250 ms (:256), so the last change can be lost. Where: creature-lab.html:1148-1152. Fix: reload only if the answer comes back within about 2 seconds, and call saveNow() first.
+- No automatic check on return to the front; the launch check is skipped when sessionStorage is blocked. The shared block covers both.
+
+### Improve (polish or feel)
+- In phone landscape the build panel sits beside the stage and its chip grid scrolls inside a short column; usable, but only two rows of shapes show at a time.
+
+### Not a problem (checked and cleared, one line each)
+- Storage: load and save in try/catch (:202, :240, :257); on failure a "Saving is not working here" note shows and the creature stays in memory.
+- Saves on hide and pagehide (:1143-1144).
+- Badge (44px) and About both show BUILD from the meta tag (:7, :1130, :1140), so the checker reads the same number.
+- No em dashes, no Google Fonts, no outside requests, no sound on its own.
+- Phone portrait and landscape have no sideways scroll; tabs and chips are 40px or more.
+- Shelf sw.js (gameshelf-v88) precaches creature-lab.html and deletes only old gameshelf-* caches.
+
+### Version check
+Badge taps to check: partial (checks, but no ?vc=, reloads with no Update button, string compare, can claim "newest" offline) / Checks on its own: once at launch per session (silent reload) / Tells user how: toast, then reload.
+
+### External hosts
+None.
+
+### Since last month
+- New page; no earlier review.
+
+## Cozy Critter Garden break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Run: 150 phone taps, 50 iPad, 37 storage blocked. 0 crashes, 0 console errors, 0 overflow. Code unchanged since Dec 1 (same line numbers).
+
+### Breaks (a real person gets stuck or loses something)
+None found.
+
+### Fix (real defect, not blocking)
+- Badge has no tap-to-check. A tap only toasts "v0.8.2 · Oct 25". Where: critter-garden.html:1740. Fix: add `<meta name="build" content="v0.8.2 · Oct 25">` and the shared "Version check v1" block with VC_CFG {v:VERSION, badge:"#version", save:saveState}.
+- The badge is a faint 0.6em label at 75% opacity tucked above the coin pill (phone-1-load.png): hard to read and far too small to tap. Where: critter-garden.html:395-399, :619. Fix: make it a button at least 44px tall, readable size, clear of the coin pill.
+
+### Improve (polish or feel)
+- The merge toast ("seeds grew into a sprout! +23") sits over the bottom nav and hides Match while it shows (no-storage-2-after.png). Taps pass through (pointer-events:none, :390), but raise it above the nav. Where: critter-garden.html:383-394.
+
+### Not a problem (checked and cleared, one line each)
+- Storage: save and load in try/catch with a memory fallback; the storage-blocked run played and merged tiles.
+- Read-aloud is off by default (:1040) and speaks only after taps; gentle sounds only after taps.
+- Fonts come from the site's /fonts/fonts.css (:10), not Google.
+- Registers the shared ./sw.js on https or localhost only (:1744-1748); shelf sw.js gameshelf-v88 deletes only old gameshelf-* caches.
+- Name modal, settings, board and My Garden fit phone, landscape and iPad. No em dashes.
+
+### Version check
+Badge taps to check: no (toast only) / Checks on its own: none (registers the SW but ignores its update events) / Tells user how: none.
+
+### External hosts
+None.
+
+### Since last month
+- Still open: no tap-to-check (Fix).
+- Still open: tiny faint badge (Fix).
+- Still open: toast over the bottom nav (Improve).
+
+## Creature Daycare break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Run: 157 phone taps, 52 iPad, 39 storage blocked. 0 crashes. 6 console errors on phone, all "ERR_FAILED" from the Creature Maker's Google Fonts link (blocked on the test machine). 0 overflow.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- Tapping Update in the version prompt mid-day throws the day away. The Version check v1 block can show "New version is ready" on its own (4 s after opening, or on return to the front), and Update reloads the page. VC_CFG has no save, and the running day (G) lives only in memory (daycare.html:861). Where: daycare.html:1339. Fix: hold the prompt while a day is running: set `auto:false` in VC_CFG and, from renderTitle(), run `VC.live().then(function(v){ if(VC.newer(v,VC.current)) { if(confirm('New version '+v+' is ready. Update now?')) VC.update(v); } })` so the prompt only appears on the title screen (or have Update ask "Finish today first?" while G is running).
+- The Creature Maker (creature-guide.html, opened in the daycare's frame) still loads Google Fonts. Where: creature-guide.html:15-17. Fix: link /fonts/fonts.css instead (Nunito is in the site set; add Baloo 2 to /fonts or use Fredoka).
+
+### Improve (polish or feel)
+- In the Creature Maker the sticky "Add to guide" bar still covers the bottom row of chips; taps aimed there hit Save and pop a native alert "Give your creature at least a name first." (3 alerts on phone). Where: creature-guide.html:212 (.save-bar sticky), :1245 (alert). Fix: bottom padding under the form equal to the bar height, and an in-page message instead of alert().
+- Badge is 32px tall; Mot's standard is 44px. Where: daycare.html:118. It also sits fixed over the bottom-left of lists on phone.
+- The version is typed twice: meta build (:6) and VC_CFG (:1339). They match today; set VC_CFG.v from the meta tag so they cannot drift.
+
+### Not a problem (checked and cleared, one line each)
+- The launch reload is now safe: only within 6 s of opening, only on the title screen, only onto a higher number, once per session (:1320-1331).
+- Storage: store get/set fall back to memory (:645-648); storage-blocked run played.
+- Badge, meta build, BUILD and VC_CFG all read "v0.5.1 · Dec 1 2026" (:6, :643, :1333, :1339); the block's regex reads v0.5.1.
+- Sign-in sheet, creature card and title fit phone, landscape and iPad. No em dashes.
+- Shelf sw.js (gameshelf-v88) precaches daycare.html and creature-guide.html, lets ?vc= through, and deletes only old gameshelf-* caches.
+
+### Version check
+Badge taps to check: yes (Version check v1; harness: online "You have the latest (v0.5.1 · Dec 1 2026)", offline "Can't check right now") / Checks on its own: 4 s after opening and on return to the front, plus a guarded launch reload / Tells user how: prompt card with Update and Later.
+
+### External hosts
+fonts.googleapis.com and fonts.gstatic.com, from creature-guide.html inside the Creature Maker. The daycare page itself contacts nothing outside.
+
+### Since last month
+- Fixed: launch reload could land mid-day; now guarded and compares numbers.
+- Fixed: badge now taps to check.
+- Partly fixed: badge 17px to 32px tall (standard is 44px).
+- Still open: Google Fonts in creature-guide.html (Fix).
+- Still open: Add to guide bar covers chips and uses alert() (Improve).
+
+## Dollhouse break report
+Tested Jan 1 2027 · phone only (the test browser froze after 15 taps; iPad, storage-blocked and landscape sessions never ran). Filled in with a code read and a short direct check: 412x915, 320x568 and 640x360, normal and storage blocked, every tab, the Add a person and Add a pet sheets.
+
+The freeze looks like a test-machine issue: the last step was the Family tab; in the direct check every tab and its first 12 buttons ran in under 1 s each with no errors. There are no loops beyond normal event handlers.
+
+### Breaks (a real person gets stuck or loses something)
+- A household is only kept when the save icon is tapped, and nothing warns before leaving. Tapping "⌂ Shelf" (a plain link on every screen), closing the app or reloading throws away the story, family, looks and rooms since the last save. There is no autosave, no unsaved-changes check and no pagehide save. Where: dollhouse.html:177 (Shelf link), :780-789 (saveCurrent is the only writer, called only from #saveBtn at :931). Fix: call saveCurrent() quietly (no toast) on every change, or at least on pagehide and visibilitychange (hidden) and before the Shelf link navigates.
+
+### Fix (real defect, not blocking)
+- No version badge at all: no meta build, no VERSION, nothing on screen (the robot found no version text). Where: header at dollhouse.html:178-192. Fix: add `<meta name="build" content="v… · date">`, a badge button (44px) in the header, and the shared "Version check v1" block with VC_CFG {save:saveCurrent}.
+- In phone landscape the Add a pet sheet cuts off its last choice. openKindSheet swaps the body's class from "lives" (which scrolls) to "kind-picker" (which does not), so the list spills below the sheet. At 640x360 Bunny sits at 438px on a 360px screen and cannot be reached. Where: dollhouse.html:829 (box.className="kind-picker"), :133 (.kind-picker has no overflow). Fix: `.kind-picker{overflow-y:auto;min-height:0}`.
+- The sheets have no Close button; the only way out is tapping the dim band above the sheet, which is about 65px tall in phone landscape. Where: dollhouse.html:288-293. Fix: add a Close button in the sheet header.
+- The Shelf link is 31px tall. Where: dollhouse.html:177. Fix: padding 12px 14px (44px).
+
+### Improve (polish or feel)
+- The page box is 86px taller than the screen at every size (scrollHeight vs innerHeight), so the whole app can be dragged a little. Check #app height against the safe-area padding.
+
+### Not a problem (checked and cleared, one line each)
+- Storage: load and save in try/catch (:777-778); with storage blocked the app runs and Save shows "Can't save on this device".
+- Delete asks first (:804). Names are escaped before going into HTML (:839).
+- Fonts come from /fonts/fonts.css (:8), not Google.
+- No sound, no em dashes, no outside requests.
+- No sideways scroll at 320, 412 or 640 wide; the tab bar stays on screen in landscape.
+- Shelf sw.js (gameshelf-v88) precaches dollhouse.html and deletes only old gameshelf-* caches.
+
+### Version check
+No badge (no version anywhere on the page). Checks on its own: none. Tells user how: none.
+
+### External hosts
+None.
+
+### Since last month
+- New page; no earlier review.
+
+## Five Letters (Game Shelf copy) break report
+Tested Jan 1 2027 · phone only (the test browser froze after 15 taps; iPad, storage-blocked and landscape sessions never ran). Filled in with a code read and a short direct check: 412x915, 320x568 and 640x360, normal and storage blocked, typing and submitting guesses.
+
+The freeze looks like a test-machine issue: the last step was ENTER after a short guess; in the direct check the same keys gave the "Not enough letters" and "Not in the word list" toasts with no errors. Nothing in the file loops.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- No version badge. VERSION "v1.2 · Oct 25" exists but nothing shows it, and there is no meta build tag. Where: fiveletters.html:148 (not used anywhere else). Fix: add `<meta name="build">`, a badge button in #top that VERSION writes, and the shared "Version check v1" block.
+- The two copies have drifted further. The motbuchanan.com copy is now v1.2.4 · Dec 9 (site/fiveletters.html:5, :243) and differs from this one in about 640 lines; this shelf copy is still v1.2 · Oct 25. Fixes made on the site since October have not reached the shelf. Fix: pick one source of truth and copy it to both repos with one version number.
+
+### Improve (polish or feel)
+- Tapping Practice mid-game starts over with no warning, throwing away a Practice game in progress. Where: fiveletters.html:402-403 (newGame). Today is safe because it replays saved rows. Fix: ask first when a Practice game has guesses.
+- The toast sits over the first guess row (top:78px, :60), so "Not in the word list" covers the row you just typed. Move it just above the keyboard.
+
+### Not a problem (checked and cleared, one line each)
+- Toasts now show: the JS adds "on" and the CSS styles #toast.on (:63, :249).
+- Phone landscape fits: at 640x360 the grid ends at 237px and the keyboard starts at 243px (the landscape rule at :86-97 works); 320x568 also fits.
+- Storage: sGet/sSet fall back to memory (:192-193); page loads and plays with storage blocked.
+- Keys are 36 to 56px wide and 34 to 52px tall. No em dashes, no Google Fonts, no outside requests, no sound.
+- Shelf sw.js (gameshelf-v88) precaches fiveletters.html and words.js.
+
+### Version check
+No badge (VERSION const exists but is never shown). Checks on its own: none. Tells user how: none.
+
+### External hosts
+None.
+
+### Since last month
+- Still open: no version badge (Fix).
+- Still open, and worse: shelf and site copies drifted (site now v1.2.4 · Dec 9).
+- Still open: Practice restarts without asking (Improve).
+- Not applicable here: the site copy's invisible toast and landscape overlap Breaks; this shelf copy does not have either.
+
+## Haunt Inc. break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Run: 152 phone taps, 51 iPad, 40 storage blocked. 0 crashes, 0 console errors, 0 overflow, no slow taps.
+
+### Breaks (a real person gets stuck or loses something)
+None found.
+
+### Fix (real defect, not blocking)
+- The room "Manage" button is still a small target: 172x25px on phone (tester flagged). Where: hauntinc/index.html:185 (#p-site .room .manage min-height:24px, padding 5px 2px). Fix: min-height:44px (or 36px if the room cards get too tall, and make the whole room card open Manage).
+
+### Improve (polish or feel)
+- Backups still rotate on every 3-second autosave, so b1 to b3 end up seconds apart and cannot undo a bad play session. Where: hauntinc/index.html:444-446, :949. Fix: rotate at most once per launch or once an hour.
+- The version is typed in three places (meta :5, Settings text :273, VC_CFG :964, plus the badge :212). They match today; one VERSION const would stop drift.
+
+### Not a problem (checked and cleared, one line each)
+- Phone landscape now scrolls and keeps the dock and tabs on screen (the landscape rule at :30; phone-3-landscape.png shows HAUNT and Site/Staff/HQ/Wall).
+- Badge shows "v4.11 · Dec 1" (number and date), same as meta build and VC_CFG; the block's regex reads v4.11.
+- VC_CFG passes a save function (hiSave, :426), so Update saves first.
+- Storage: every read and write in try/catch (:406-447); storage-blocked run played from memory.
+- The only other reload is the confirmed Franchise action, which saves first (:530-536).
+- Audio starts only after a tap and has a sound toggle. No em dashes, no Google Fonts.
+- "Restore from a code" uses prompt(); empty or bad input is ignored (:905).
+- No sw.js of its own; the shelf sw.js (gameshelf-v88) precaches index.html and all its images and lets ?vc= through.
+
+### Version check
+Badge taps to check: yes (Version check v1; harness: online "You have the latest (v4.11 · Dec 1)", offline "Can't check right now") / Checks on its own: 4 s after opening and on return to the front / Tells user how: prompt card with Update and Later, saves first.
+
+### External hosts
+None.
+
+### Since last month
+- Fixed: phone landscape hid the tab bar and HAUNT (was a Break).
+- Fixed: badge shows a date and taps to check.
+- Still open: Manage button 25px tall (Fix).
+- Still open: backups rotate every 3 seconds (Improve).
+- Not re-seen: room panel see-through backdrop; the panel is still rgba .96 (:188) but the screenshots read cleanly now.
+
+## Jigsaw (Game Shelf copy) break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Run: 176 phone taps, 54 iPad, 39 storage blocked. 0 crashes, 0 console errors, 0 overflow. The robot cannot feed a photo to "Choose a photo" or "Take a picture", so every run stayed on the start screen; puzzle play is checked from source only. Code unchanged since Dec 1.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- Badge has no tap-to-check. A tap only pops a native alert "Jigsaw v1.1 · Oct 25 / Pictures and puzzles stay on this device." (10 alerts on phone from fast taps). Where: jigsaw.html:572. Fix: add `<meta name="build">` and the shared "Version check v1" block with VC_CFG {badge:"#ver"}.
+- Badge shows no date, only "v1.1", because the date half of VERSION is cut off. Where: jigsaw.html:171 (and the "v1.1" placeholder at :99). Fix: `$("ver").textContent=VERSION;`.
+- Badge is 37x26px (tester flagged). Where: jigsaw.html:22-23. Fix: min-height:44px and more padding.
+- The shelf and site copies have drifted further. The site copy is now v1.2.3 · Dec 9 (site/jigsaw.html:5, :192); this shelf copy is still v1.1 · Oct 25. Fix: pick one source of truth, copy it to both repos with one number.
+
+### Improve (polish or feel)
+- Picking "Draw it" and never drawing still cuts Classic pieces while the chip shows a straight line, because profileFor falls back to classic. Where: jigsaw.html:217-220 vs :510. Fix: fall back to PROFILES.simple in profileFor too.
+- "Save picture" (keep in the app) and "Save the picture" (download) sit close and read the same. Where: jigsaw.html:139, :154. Rename one, for example "Keep in library" and "Download".
+- Other messages also use alert() (:405, :432, :480). An in-page toast would not block the page.
+
+### Not a problem (checked and cleared, one line each)
+- Photos go in IndexedDB and every call has a .catch with a friendly message (:176-199, :423, :432); storage-blocked run loaded the empty library.
+- No localStorage use, nothing to guard.
+- Rotating mid-puzzle rescales and keeps progress (:581-607). Quit asks first when a puzzle is part done (:546).
+- No sound, no em dashes, no Google Fonts, no outside requests.
+- Phone portrait, phone landscape and iPad fit with big buttons.
+- Shelf sw.js (gameshelf-v88) precaches jigsaw.html and deletes only old gameshelf-* caches.
+
+### Version check
+Badge taps to check: no (native alert) / Checks on its own: none / Tells user how: none.
+
+### External hosts
+None.
+
+### Since last month
+- Still open: no tap-to-check, no date on the badge, 26px badge (Fix).
+- Still open, and worse: shelf and site copies drifted (site now v1.2.3 · Dec 9).
+- Still open: Draw-it fallback, two look-alike Save buttons, stacking alerts (Improve).
+
+## Marble Helpers break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Test run note: the tap run froze at step 28 (right after the badge alert and a "Take one away" tap). Only phone-1-load.png exists. I repeated those exact taps in my own single-page check: the alert closed in 78 ms, the next tap worked, and the Finding Flat tab held 60 frames a second. Verdict: test-machine hang. Everything below is from source plus my check.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- The picture box still collapses in phone landscape: my check measured the High-Fives stage at 2 px tall at 915x412, and 188 px in portrait where its shape asks for about 340. Cause: .stage has overflow:hidden inside the flex column .screen, so it shrinks to nothing. Where: marble-explainer.html:31-33 (.screen), :38-40 (.stage). Fix: add `.screen>*{flex-shrink:0}` (the screen already scrolls).
+- Badge tap only pops an alert ("Marble Helpers v1.1 · Oct 25"); no update check. Where: marble-explainer.html:146. Fix: add the shared "Version check v1" block with a meta build tag.
+- Badge shows only "v1.1"; the date is only in the alert. Where: marble-explainer.html:145. Fix: `$("ver").textContent=VERSION;`.
+- Badge is a small tap target (11px text, about 47x31). Where: marble-explainer.html:22-23. Fix: min-height 44px.
+
+### Improve (polish or feel)
+- "1 high-fives" on the 2-marble rung. Where: marble-explainer.html:209 (drawLadder). Fix: "high-five" when the count is 1.
+- Nothing links to this page; it only appears in the shelf sw.js precache list. Link it from Marble Arcade's help.
+- On the Finding Flat tab the canvas is resized every animation frame (sizeFlat inside drawFlat, marble-explainer.html:226), which reallocates the canvas 60 times a second. Size it once and on resize.
+
+### Not a problem (checked and cleared, one line each)
+- No storage use at all, so storage blocked behaves the same.
+- No sound. No em dashes. No Google Fonts. No page errors in my check.
+- The Flat tab animation stops when you switch back to High-Fives (cancelAnimationFrame, :289).
+- The Shelf link works.
+
+### Version check
+Badge taps to check: no (alert with the version) / Checks on its own: none / Tells user how: none.
+
+### External hosts
+None.
+
+### Since last month
+- Still open: landscape stage collapse, alert-only badge, no date on badge, small badge, "1 high-fives", page unreachable. Nothing fixed.
+
+## Bag of Marbles break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Run: 157 phone taps, 53 iPad, 38 storage blocked. 0 crashes, 0 console errors, 0 overflow. Code unchanged since Dec 1.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- Badge has no tap-to-check. A tap only pops a native alert with the version and marble count (8 alerts on phone from fast taps). Where: marbles.html:493. Fix: add the shared "Version check v1" block with VC_CFG {badge:"#ver"}.
+- No meta build tag, and the markup still says "v1.0" while the app is v1.5. The script swaps in "v1.5" at load (:118-119), so a check that reads the fetched HTML would see v1.0. Where: marbles.html:79. Fix: set the button text to the full version and add `<meta name="build" content="v1.5 · Oct 25">`.
+- Badge shows no date, only "v1.5". Where: marbles.html:119. Fix: `$("ver").textContent=VERSION;`.
+
+### Improve (polish or feel)
+- Removing every marble means the next launch quietly refills the 14-marble starter bag, because loadBag treats an empty list as never saved. Where: marbles.html:217-223. Fix: seed only when nothing was ever stored (check for null, not length).
+- Fast tapping on Collection selects text in blue. Fix: `user-select:none` on body or .cGrid (no user-select rule in the file).
+- The free + here adds to the same marbles_bag_v1 that Marble Arcade sells for coins. Decide if that is intended.
+
+### Not a problem (checked and cleared, one line each)
+- localStorage reads and writes in try/catch, bag lives in memory; storage-blocked run worked (:217, :225).
+- Pouring is capped at 18 marbles so the physics stays smooth (:117).
+- No sound, no em dashes, no Google Fonts, no outside requests.
+- Collection scrolls in landscape; controls wrap on narrow phones; +/- buttons 36px and none flagged as tiny.
+- Shelf sw.js (gameshelf-v88) precaches marbles.html and deletes only old gameshelf-* caches.
+
+### Version check
+Badge taps to check: no (native alert) / Checks on its own: none / Tells user how: none.
+
+### External hosts
+None.
+
+### Since last month
+- Still open: no tap-to-check; "v1.0" in markup; no date on the badge (Fix).
+- Still open: empty bag refills, text selection, shared bag with Marble Arcade (Improve).
+
+## Measure Up break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Run: 151 phone taps, 50 iPad, 38 storage blocked. 0 crashes, 0 console errors, 0 overflow. Code unchanged since Dec 1 (v1.67 · Nov 4).
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- The service worker is cache-first, so a new upload stays invisible until the browser happens to re-fetch sw.js; then the new worker takes over silently and the open copy stays old with no message. Any future ?vc= check would also be answered from the cache and could claim "latest". Where: measureup/sw.js:10-18. Fix: network-first for navigations (like the shelf sw.js), and `if(new URL(e.request.url).searchParams.has('vc'))return;` at the top of the fetch handler.
+- Badge has no tap-to-check. A tap only toasts "v1.67 · Nov 4 · Measure Up". There is no meta build tag. Where: measureup/index.html:1272. Fix: add `<meta name="build">` and the shared "Version check v1" block with VC_CFG {v:VERSION, badge:"#vbadge", save:save}.
+- The floating Elly and Home buttons still sit on top of open dialogs (z-index 150 vs .modal 50); in no-storage-2-after.png Elly covers the corner of "The neighbors moved in!" card. Where: measureup/index.html:552, :557 vs :173. Fix: hide #ellyBtn and #homeBtn while a .modal is open, or raise .modal above 150.
+- The version badge overlaps the bottom district bar and card text on map screens (no-storage-2-after.png, ipad-2-after.png). Where: measureup/index.html:184-187. Fix: move it into the top chrome or lift it above the bar.
+
+### Improve (polish or feel)
+- measureup-sw.js is still in the folder. Its activate step deletes every cache on the origin except its own, including gameshelf-v88. Nothing registers it today. Where: measureup/measureup-sw.js:7. Fix: delete the file.
+- The folder ships working files to the public site: four handoff .md files, ROADMAP.md, test-*.js, v135/v141/v142.js, shot-land.js and two preview PNGs. Move them out of the served repo.
+- The badge is a div about 25px tall; make it a 44px button.
+- Fast taps select modal text in blue (no-storage-2-after.png). Add user-select:none on .modal.
+
+### Not a problem (checked and cleared, one line each)
+- Save data: load() and save() in try/catch, state stays in memory; storage-blocked run played.
+- Badge, VERSION and SW cache name agree: v1.67 · Nov 4 = measureup-v1-67 (index.html:938, sw.js:1).
+- sw.js deletes only its own old measureup-* caches (sw.js:8).
+- Em dashes in the file are in code comments only; no Google Fonts; no sound on its own.
+- Phone, iPad and landscape have no sideways scroll; landscape screens scroll.
+
+### Version check
+Badge taps to check: no (toast only) / Checks on its own: only the browser's normal sw.js re-check (cache-first worker with skipWaiting and clients.claim, registered at index.html:4709-4710) / Tells user how: none.
+
+### External hosts
+None.
+
+### Since last month
+- Still open: cache-first SW with no ?vc= pass-through (Fix).
+- Still open: no tap-to-check (Fix).
+- Still open: Elly/Home buttons over dialogs (Fix).
+- Still open: badge over the district bar (Fix).
+- Still open: stray measureup-sw.js cache wiper (Improve).
+
+## Nazca (Game Shelf copy) break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Runs were clean: 150 phone taps, 50 iPad, 37 storage blocked, no errors, no overflow, no failed requests.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- Still no way back to the shelf. The top bar has title, version, depth, Fit and File only; an installed shelf on iPhone has no back button. Where: nazca/index.html:251-258. Fix: add the standard Shelf link to ../index.html at the start of #top with pointer-events:auto.
+- The shelf copy has fallen behind the site copy: shelf is v0.20 · Oct 25, site/nazca is v0.20.4 · Dec 9 with the Dec 8 and Dec 9 tap-size fixes (44px File/Fit/depth, 32px badge). The family gets none of them. Fix: copy site/nazca/index.html over, keeping the shelf's Shelf button, and bump sw.js CACHE.
+- Badge tap only toasts "Nazca v0.20 · Oct 25". Where: nazca/index.html:1344. Fix: add the shared "Version check v1" block with a meta build tag.
+- Offline, a ?vc= check would get the cached index.html back (the catch falls back to ./index.html), and every ?vc= response online is stored under its own URL. Where: nazca/sw.js:6-9. Fix: first line of the fetch handler: `if(new URL(e.request.url).searchParams.has('vc'))return;`.
+- Update toast says "Reopen to get the new version" with no button. Where: nazca/index.html:1514. Fix: a prompt with an Update button (the Version check block provides this).
+- Badge is an 18px-tall span. Where: nazca/index.html:29, :253. Fix: the site's min-height:32px rule or larger.
+
+### Improve (polish or feel)
+- The SW stores every response, even 404s (no res.ok check). Where: nazca/sw.js:8. Add `if(res.ok)` before caching.
+- Dark "Nazca" title disappears on a dark canvas (nazca/index.html:48). Add a light pill behind it like #ver.
+
+### Not a problem (checked and cleared, one line each)
+- Settings use a localStorage wrapper with in-memory fallback (nazca/index.html:405-406); storage-blocked run clean.
+- Badge, VERSION and SW cache agree: v0.20 = shelfnazca-v0.20.
+- SW deletes only shelfnazca-* and the old nazca-v0.19 cache.
+- Scale and note prompts only open on a tap. No sound on its own. No em dashes. No Google Fonts.
+
+### Version check
+Badge taps to check: no (toast) / Checks on its own: SW updatefound on https only / Tells user how: toast "Reopen to get the new version", no button.
+
+### External hosts
+None at runtime.
+
+### Since last month
+- Still open: no Shelf button, toast-only badge, small badge, ?vc= served from cache offline, toast with no button, dark title.
+- New: shelf copy now behind the site copy (v0.20 vs v0.20.4).
+
+## Noodle break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Runs were clean: 151 phone taps, 50 iPad, 37 storage blocked, no errors, no overflow, no failed requests.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- Badge tap only toasts "Noodle build v12.4 · Oct 25 · hold for diagnostics"; no update check. Where: noodle.html:2872-2880. Fix: keep hold-for-diagnostics, make a short tap run the shared "Version check v1" block (add `<meta name="build" content="v12.4 · Oct 25">` and VC_CFG).
+- "Simple" level button is 90x31 px (tiny-target list, phone). Where: noodle.html:118 (.pill padding), button at :554. Fix: `.pill{min-height:44px}` or at least `.pill.lvl`.
+
+### Improve (polish or feel)
+- The install manifest is a runtime blob: URL with start_url '.' and orientation 'portrait'. Relative URLs in a blob manifest do not resolve to the page, so Add to Home Screen may not install or may open the wrong address. Where: noodle.html:2858-2866. Ship a real noodle.webmanifest with an absolute start_url and orientation "any".
+
+### Not a problem (checked and cleared, one line each)
+- Every localStorage call is in try/catch with defaults; the storage-blocked run made beats normally.
+- Audio starts only from a tap; nothing plays on its own.
+- Work autosaves when the page is hidden; Shelf stops audio before leaving (noodle.html:2888).
+- Fonts from /fonts/fonts.css. No em dashes. Landscape fits.
+- Badge v12.4 · Oct 25 matches BUILD (noodle.html:905).
+
+### Version check
+Badge taps to check: no (toast; hold opens diagnostics) / Checks on its own: none (no service worker of its own; the shelf worker is network-first when it controls the page) / Tells user how: none.
+
+### External hosts
+None.
+
+### Since last month
+- Still open: toast-only badge, small Simple button, blob manifest. Nothing changed in the file (same v12.4).
+
+## Oops Lab break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Test run note: the tap run froze at step 26 (closing the Badges/Crew/Missions sheet). Only phone-1-load.png exists. My own single-page check repeated Badges, Crew, Missions, Lab, Workshop, Tales and Museum: 60 frames a second throughout, no errors. A 45-tap random run with storage blocked and one on iPad size also had no errors and no overflow. Verdict: test-machine hang.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- Badge tap only toasts "Oops Lab v0.9 · Nov 13" even though the page has a working checker. Where: oopslab.html:764. Fix: make the tap call checkUpdate with "Checking...", "You have the latest (v0.9 · Nov 13)", "New version ... ready" with Update, or "Can't check right now".
+- The checker compares builds as strings and hides failures. `m[1]===VERSION` means any different string, even an older one, triggers an update, and a failed fetch says nothing. Where: oopslab.html:1568, :1574. Fix: compare numbers (parseFloat or the Version check newer()), and show "Can't check right now" when the user asked.
+- The launch reload has no time limit. The check starts 1.5 s after load and reloads the page whenever the fetch answers, so on a slow connection it can land after the kid has started aiming. Progress is saved often (save() is called 43 times), so at most a shot in flight is lost. Where: oopslab.html:1570, :1575. Fix: only auto-reload if it is still within about 4 s of opening; otherwise show the banner.
+- The checker uses ?check= instead of ?vc=; the shelf worker strips the query and, offline, answers from the cached copy. Here that only means no prompt, but it should use ?vc= so it goes straight to the network (gameshelf/sw.js:52).
+
+### Improve (polish or feel)
+- Badge is 85x27 px. Where: oopslab.html:217. Fix: min-height 44px.
+- The font stack is quoted as one name "Trebuchet MS, Verdana, sans-serif", which matches nothing, so the page falls back to Verdana. Where: oopslab.html:13. Fix: `font-family:"Trebuchet MS",Verdana,system-ui,sans-serif`.
+
+### Not a problem (checked and cleared, one line each)
+- Storage blocked: save/load in try/catch with in-memory copy (oopslab.html:263-264); sessionStorage in the checker sits inside the promise chain, so a throw is caught.
+- No overflow on phone, iPad or landscape. No sound on its own. No em dashes.
+- Badge "v0.9 · Nov 13" matches meta build 0.9 (:6) and VERSION/VDATE (:257).
+- Uses the shelf worker only, which deletes only gameshelf-* caches.
+
+### Version check
+Badge taps to check: no (toast) / Checks on its own: yes, 1.5 s after load, every 5 minutes and on return to the front, fetching its own page with ?check= and cache:'no-store' (oopslab.html:1567-1577) / Tells user how: one silent reload at launch, then a banner with "Update now".
+
+### External hosts
+None (its own page for the version check).
+
+### Since last month
+- Still open: toast-only badge, string compare and silent failure, small badge, font stack. Nothing changed (same v0.9).
+
+## Pigment (Game Shelf copy) break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Runs were clean: 155 phone taps, 50 iPad, 37 storage blocked, no errors, no overflow, no failed requests.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- Badge shows "v1.2" with no date; boot keeps only the first word of "v1.2 · Oct 25". Where: pigment.html:1634. Fix: `$("ver").textContent=VERSION;`.
+- Badge tap toasts "Pigment v1.2 · 463 named colors" and does not check. Where: pigment.html:1633. Fix: add the shared "Version check v1" block with a meta build tag.
+- The shelf copy has fallen far behind the site copy: shelf v1.2 · Oct 25, site/pigment.html v1.5.5 · Dec 8. Fix: copy the site build over (keeping the shelf's Back to the Game Shelf link).
+
+### Improve (polish or feel)
+- None new.
+
+### Not a problem (checked and cleared, one line each)
+- Storage blocked: store wrapper in try/catch with in-memory copy (pigment.html:1200-1207).
+- No overflow on phone, iPad or landscape. No em dashes. System fonts, no Google Fonts.
+- Sound starts off and blips only after the user turns it on.
+- Uses the shelf worker only (deletes only gameshelf-* caches).
+
+### Version check
+Badge taps to check: no (toast) / Checks on its own: none / Tells user how: none.
+
+### External hosts
+None.
+
+### Since last month
+- Still open: no date on badge, toast-only badge. New: copy is now three versions behind the site.
+
+## Puff Collection break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Test run note: only the phone session finished (150 taps, clean). The iPad run froze right after coming back from the shelf, so there is no iPad, storage-blocked or iPad report. My own 45-tap runs at iPad size and with storage blocked (navigation blocked) had no errors, no overflow and held 56 to 61 frames a second. Verdict: test-machine hang.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- On a 412x915 phone in portrait the control bar still runs off the bottom. phone-1-load.png shows the middle column stacked one per line (GUARD, DROP, Map, Book, Pause...) with the Shelf button and the version badge below the screen edge, and the bottom of JUMP and the down arrow cut off. JUMP is still tappable and Pause has "Back to shelf", so nobody is stuck, but the badge cannot be reached on a phone. Where: puff/index.html:57 (portrait bar height), :40-45 (.mid, .meta), buttons at :168-178. Fix: in the portrait rule put Map/Book/Pause/Shelf/version in one wrapping row (or move Map, Book, Shelf and version into the Pause menu), and give #bar `grid-template-rows:100%` so it can never grow past the screen.
+- Badge tap only shows a "v1.2.2 loaded" hint line; no update check. Where: puff/index.html:2343. Fix: add the shared "Version check v1" block with a meta build tag.
+
+### Improve (polish or feel)
+- None new.
+
+### Not a problem (checked and cleared, one line each)
+- Storage blocked: settings in try/catch with in-memory defaults (puff/index.html:254-257); my run clean.
+- No sideways overflow; landscape fits.
+- No em dashes. Fonts from /fonts/fonts.css. No sound on its own.
+- Badge "v1.2.2 · Oct 25" matches VERSION and STAMP (puff/index.html:246).
+- No worker of its own; the shelf worker precaches puff/ and deletes only gameshelf-* caches.
+
+### Version check
+Badge taps to check: no (hint line) / Checks on its own: none / Tells user how: none.
+
+### External hosts
+- Loads the shelf's gamenight.js, so boss wins can go to the family ledger. Firebase (www.gstatic.com and the buchanan-gameshelf project) is contacted only if Household sync is on. Expected. Nothing else.
+
+### Since last month
+- Still open: portrait control bar clipped, hint-only badge. Nothing changed (same v1.2.2).
+
+## Smash (rageroom) break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+All three runs counted (phone 1.84 s per tap, iPad 3.07, storage blocked not slow). No crashes, console errors, missing files, overflow or outside requests. The runs left only through "BACK TO SHELF", which is normal. Replay and clip recording worked with storage blocked (no-storage-2-after). This is new since last month.
+
+### Breaks (a real person gets stuck or loses something)
+- Offline, tapping the version badge says "You have the newest version" without really checking. checkUpdate fetches location.pathname with no ?vc=. The Game Shelf service worker covers rageroom/ and, offline, answers with the cached rageroom/index.html, which carries the same build. Anyone who opened Smash from the installed shelf gets a false "latest". Where: rageroom/index.html:309-328 (fetch at :312), gameshelf/sw.js:52-57. Fix: fetch location.pathname+'?vc='+Date.now() with cache:'no-store'. The worker already sends ?vc= straight to the network.
+
+### Fix (real defect, not blocking)
+- The launch check can reload mid-round, and it compares strings. The version buster at the top reloads whenever its 160 KB fetch finishes (m[1] !== BUILD), with no time limit and no check of state. On a slow connection that can land after START SMASHING, and the round is lost. An older cached copy would also count as "different" and reload backwards. Where: rageroom/index.html:296-309. Fix: reload only while state==='menu', only within about 5 s of opening, and only when the live number is higher.
+- A badge tap also compares strings (:315) and, when it finds a difference, reloads by itself 0.7 s later with no Update button. badge2 sits in the PAUSED sheet, so a tap there throws away the paused round (persist() saves settings and bests, not the round). Where: rageroom/index.html:315-323, :198. Fix: compare numbers, then show "New version vY is ready" with Update and Later. Reload only on Update, and after recordPlay().
+
+### Improve (polish or feel)
+- No automatic check a few seconds after opening or on return to the front, only the launch buster. Add a visibilitychange check that prompts, guarded by state.
+- The version date is hard-coded (BUILD_DATE "Dec 24 2026", :242) apart from meta build "0.3.1". Keep them together so a bump cannot miss one.
+
+### Not a problem (checked and cleared, one line each)
+- Storage: the store wrapper has an in-memory fallback (:249-263), shelf plays are in try/catch (:3543-3577), and the storage-blocked run played and recorded a replay.
+- Sound: the AudioContext is made only on START SMASHING or the settings toggle (:337, :3644, :4573). Nothing plays on its own, and it pauses when hidden (:3413).
+- Badges are min-height 44px (:114). No tiny tap targets flagged. Landscape menu fits (phone-3-landscape).
+- The badge shows "v0.3.1 · Dec 24", and the regex reads meta build "0.3.1", which matches.
+- Offline with no worker it says "Could not check for updates (no connection)".
+- The shelf service worker precaches rageroom/ files and deletes only old gameshelf-* caches.
+- 0 em dashes in index.html and ROADMAP.md. No outside hosts. three.module.min.js and cannon-es.min.js are local.
+
+### Version check
+Badge taps to check: partial (it checks, but compares strings, gives a false "latest" offline under the shelf worker, and reloads by itself) / Checks on its own: at launch only (silent reload, no state or time guard) / Tells user how: toast, then a silent reload.
+
+### External hosts
+None.
+
+### Since last month
+New game, first review.
+
+## Heroes of Millbrook (rpg/) break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Runs were clean: 150 phone taps, 50 iPad, 37 storage blocked, no errors, no overflow, no failed requests, no slow-tap flag. The three.js dice drew and rolled.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- Badge tap only toasts "Heroes of Millbrook v1.7.0, built Nov 12 2026". Where: rpg/ui.js:262. Fix: add the shared "Version check v1" block (it can read VERSION from a `<meta name="build">` in index.html).
+- No check on focus or return to the front; only the browser's own sw.js check at load. Where: rpg/ui.js:329-337. Fix: the Version check block's auto check covers this.
+- Offline, the worker answers a ?vc= request from cache with ignoreSearch, so a future check would say "latest" from the cached copy; online, every ?vc= response is saved under its own URL and the cache grows. Where: rpg/sw.js:77-95. Fix: first line of the fetch handler: return early when the URL has a vc parameter.
+
+### Improve (polish or feel)
+- The "New version ready" pill reloads straight away. combat.js and board.js never save, so tapping it mid-fight drops that fight. Call save.write() first, or hide the pill during battle.
+- The SW version message is compared with `!==` (rpg/ui.js:334). Compare numbers.
+
+### Not a problem (checked and cleared, one line each)
+- Badge "v1.7.0 · Nov 12 2026" matches config.js VERSION/BUILD_DATE and sw.js cache rpg-v1.7.0.
+- SW deletes only old rpg-v* caches.
+- No reload without asking: controllerchange only shows the pill.
+- Storage: config.js store wraps everything in try/catch with an in-memory map; storage-blocked run clean.
+- Sound only after a press, with a toggle. Badge 32px min-height; tiny-target list empty.
+- No em dashes. System fonts. three.js and cannon-es are local files.
+
+### Version check
+Badge taps to check: no (toast) / Checks on its own: SW update at load only / Tells user how: prompt pill "New version ready. Tap to refresh."
+
+### External hosts
+None.
+
+### Since last month
+- Still open: toast-only badge, no focus check, ?vc= served from cache offline, pill reload without saving, string compare. Nothing changed (same v1.7.0).
+
+## Rock Paper Scissors break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Test run note: new this month. Only the phone session finished; it froze on iPad right after coming back from the shelf. On the test machine Firebase is blocked, so the page never gets past "Join". My own 45-tap runs at iPad size and with storage blocked had no page errors and no overflow. Verdict: test-machine hang. Online play is from source.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- Tapping the badge on the first screen does nothing visible. It writes to #status, which sits inside the hidden game screen until you Join. Where: rps.html:128 (status at :85). Fix: add the shared "Version check v1" block (badge "#ver", meta build "v0.6 · Oct 25"), which shows its own message box.
+- Badge has no tap-to-check. Same place. Fix: as above.
+- Badge is a div about 21 px tall (11px text, 4px padding) in the top corner. Where: rps.html:15-16, :61. Fix: make it a button with min-height 44px.
+
+### Improve (polish or feel)
+- Nothing links to rps.html (not on the shelf, not in sw.js), so it is reachable only by typing the address.
+- One shared room for everyone (rps/room). If a phone loses its seat (private mode gives a new sign-in each load), the other player sees "Game full" until someone taps the small "reset game" link.
+
+### Not a problem (checked and cleared, one line each)
+- Storage: the saved name read and write are both in try/catch (rps.html:132, :281); the storage-blocked run had no errors.
+- Offline: if the Firebase module never loads, Join and a 4 s timer show "Needs internet to play" instead of a dead button (rps.html:290-297).
+- Scoring runs in a transaction guarded by resolvedRound, so a double tap cannot score twice; the pick handler ignores taps after you have picked.
+- Sound only after the Join tap (audio unlocked there). No em dashes. System fonts.
+- Missing rock/paper/scissors pictures fall back to emoji (onerror); the PNGs exist.
+
+### Version check
+Badge taps to check: no (writes a status line that is hidden before Join) / Checks on its own: none / Tells user how: none.
+
+### External hosts
+- www.gstatic.com (Firebase SDK 10.12.2, loaded at page open, rps.html:101-105).
+- Firebase project buzz-836cf (the Buzz project, not the shelf's buchanan-gameshelf): identitytoolkit.googleapis.com and securetoken.googleapis.com for anonymous sign-in, firestore.googleapis.com for the room. Expected for an online two-phone game. Nothing else.
+
+### Since last month
+- New page; no review last month.
+
+## Star Stuff (Game Shelf copy) break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Runs were clean: 151 phone taps, 50 iPad, 38 storage blocked, no errors, no overflow, no failed requests.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- Badge tap toasts "Star Stuff v6.3 · Oct 25" and does not check. Where: starstuff.html:2591. Fix: add the shared "Version check v1" block with a meta build tag.
+- The shelf and site copies have split, and their numbers now run backwards: shelf v6.3 · Oct 25, site/starstuff.html v6.1.6 · Dec 9. The site has newer fixes under a lower number, so a number compare would call the older shelf copy "newer". Fix: pick one line of versions (copy the site build over as v6.4 or higher) before adding a version check.
+
+### Improve (polish or feel)
+- Badge is a 10px pill with 3px padding, about 18 px tall, bottom right. Where: starstuff.html:142 (#vbadge). Fix: padding so the tap area is at least 44 px.
+- The phone menu's skin row scrolls sideways with no hint that more skins are there. A right-edge fade would help.
+
+### Not a problem (checked and cleared, one line each)
+- Storage blocked: sget/sset in try/catch with an in-memory map; run clean.
+- No overflow on phone, iPad or landscape. No em dashes. No sound on its own (mute button).
+- Badge "v6.3 · Oct 25" matches VERSION (starstuff.html:291).
+- Uses the shelf worker only (deletes only gameshelf-* caches).
+
+### Version check
+Badge taps to check: no (toast) / Checks on its own: none / Tells user how: none.
+
+### External hosts
+None.
+
+### Since last month
+- Still open: toast-only badge, small badge, skin row hint. New: site and shelf copies split with the site on a lower number.
+
+## Stick break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Runs were clean: 157 phone taps, 50 iPad, 38 storage blocked, no errors, no overflow, no failed requests.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- The worker is still cache-first for the page itself. An Update tap does reach the new build (the ?v= address misses the cache), but the next normal launch opens the old cached index.html again unless sw.js CACHE was also bumped, and the badge check will then offer the same update again. Where: stick/sw.js:6. Fix: make navigations network-first with the cache as the offline fallback, like the shelf worker; keep cache-first for the wav files.
+- Small tap targets on the phone: version badge 90x27, tempo box 64x31, Tempo label 109x31. Where: stick/index.html:133, :144. Fix: min-height 44px on #verBadge and the tempo field.
+
+### Improve (polish or feel)
+- The worker also stores each ?v= update address as its own cache entry, so the cache grows by one page per update (stick/sw.js:6). Strip the query before cache.put, or skip caching when it has v=.
+- VC_CFG has no save hook; Stick saves on change, so nothing is lost today, but add `save:()=>save(P)` so an update mid-lesson is safe (stick/index.html:892).
+
+### Not a problem (checked and cleared, one line each)
+- Version check v1 block is in and works: harness tap online said "You have the latest (v0.6.1 · Dec 1)", offline said "Can't check right now". The regex reads v0.6.1 · Dec 1 from the meta tag, same as the badge.
+- The worker lets ?vc= go to the network (stick/sw.js:6) and deletes only stick-* caches (stick/sw.js:4).
+- Today card 3 now works: the Play-Along Beat menu lists book beats (stick/index.html:635) and Play says "Pick a beat first" when empty (:660).
+- Badge "v0.6.1 · Dec 1" matches VER (:304), VC_CFG and cache stick-v0-6-1.
+- Storage blocked: load/save in try/catch with in-memory copy; run clean.
+- Sound only from taps; leaving stops everything. No em dashes. All files local.
+
+### Version check
+Badge taps to check: yes / Checks on its own: yes, 4 s after opening and on return to the front (at most every 10 minutes) / Tells user how: message box with Update button and close-and-reopen note.
+
+### External hosts
+None.
+
+### Since last month
+- Fixed: Today step 3 blank Beat menu and crash. Fixed: worker wiping other apps' caches. Fixed: badge tap-to-check.
+- Still open: cache-first page worker, small tempo field and badge.
+
+## Thumbstack break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Test run note: the tap run froze at step 28 (right after tapping the player chip). Only phone-1-load.png exists. My own 45-tap runs at iPad size and with storage blocked (navigation blocked) had no errors and no overflow. Verdict: test-machine hang. The rest is from source.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- Badge shows only "v1.9"; tapping toggles the date on and off. Where: thumbstack.html:176, :969-971. Fix: start the badge as "v1.9 · Oct 25" and drop the toggle.
+- Badge tap does not check for updates. Same place. Fix: add the shared "Version check v1" block with a meta build tag.
+
+### Improve (polish or feel)
+- The player chip (#who) is an empty button about 15x8 until a player is picked. Where: thumbstack.html:176. Hide it until it has a name, or give it a min size.
+- The Shelf link is 72x31 on a phone. min-height 44px.
+- With storage blocked, bought palettes and pucks have no memory copy (coins do). Minor. Where: thumbstack.html:518-530.
+
+### Not a problem (checked and cleared, one line each)
+- Storage blocked: every read and write is in try/catch; my run clean.
+- No sideways overflow at phone or iPad size. No em dashes. No sound on its own (Sound button).
+- Leaving mid-game asks "Yes, end this game" first; coins are banked on pagehide (thumbstack.html:966).
+- Uses the shelf worker only (deletes only gameshelf-* caches).
+
+### Version check
+Badge taps to check: no (toggles the date) / Checks on its own: none / Tells user how: none.
+
+### External hosts
+- Loads the shelf's gamenight.js. Firebase (www.gstatic.com and the buchanan-gameshelf project) only if Household sync or online play is on. Expected. Nothing else.
+
+### Since last month
+- Still open: no date on badge, toggle-only badge, empty player chip, small Shelf link. Nothing changed (same v1.9).
+
+## Two Cans break report
+Tested Jan 1 2027 · phone, iPad, storage blocked, landscape
+
+Runs finished on all three sessions. The console errors are the blocked Firebase SDK (www.gstatic.com) and a 404 for push-key.js on every load; no uncaught errors, no overflow. The "Could not reach the message service" screen is the blocked host.
+
+### Breaks (a real person gets stuck or loses something)
+None confirmed.
+
+### Fix (real defect, not blocking)
+- push-key.js is requested on every load and is not in the repo, so the GitHub copy always logs a 404 and alerts stay off there. setup.sh writes it only into the Firebase-hosted copy (setup.sh:66), so this looks intended, but offline the worker answers the missing script with index.html (twocans/sw.js:24), which throws a syntax error. Where: twocans/index.html:511. Fix: commit a stub push-key.js containing `window.TWOCANS_PUSH_KEY='';` (or drop the tag from the GitHub copy), and only fall back to index.html for navigations.
+- Shelf and site copies have drifted again: shelf v0.23 · Dec 29, site/twocans v0.22, and the home card says "v0.22, practice version". Fix: sync the site copy and its APPINFO status.
+
+### Improve (polish or feel)
+- The badge lives in the chat header only (twocans/index.html:403), so on the setup and error screens there is nothing to tap. The automatic check still runs there, so this is minor.
+- In phone landscape the drawing area is short; tool rows could sit beside the canvas.
+
+### Not a problem (checked and cleared, one line each)
+- Version check v1 block is in and works: harness tap online said "You have the latest (v0.23 · Dec 29)", offline "Can't check right now". Regex reads v0.23 · Dec 29 from the meta tag; badge shows v0.23 / Dec 29.
+- Worker lets ?vc= (and other check params) go to the network (sw.js:12), deletes only twocans-* caches, cache twocans-v0.23 matches.
+- Em dashes are gone from game text (0 found).
+- "Try the practice version" is now a full button, and raw debug text moved behind "What went wrong".
+- Storage blocked: store.get/set in try/catch with an in-memory map.
+- No sound on its own (voice notes play from taps). No overflow.
+
+### Version check
+Badge taps to check: yes / Checks on its own: yes, 4 s after opening and on return to the front / Tells user how: message box with Update button and close-and-reopen note.
+
+### External hosts
+- www.gstatic.com (Firebase SDK).
+- Firebase project two-cans-7f3a5: identitytoolkit.googleapis.com and securetoken.googleapis.com (sign-in), firestore.googleapis.com (messages), two-cans-7f3a5.web.app (the new home check). All listed in the page CSP. Expected for the messenger. Nothing else.
+
+### Since last month
+- Fixed: em dashes, small practice link, raw debug footer, badge tap-to-check.
+- Still open: site card status behind the app (now v0.22 vs v0.23). New: push-key.js 404.
