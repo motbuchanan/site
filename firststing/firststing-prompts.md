@@ -1,6 +1,6 @@
 # First Sting image prompts (Dec 26 2026)
 
-23 images are made and placed; their prompts are kept here in case one needs a redo. The 7 at the bottom (v1.1) are still to make. Their frames stay hidden on the page until the photo is in the folder. Each block below is complete; copy one block, generate, and save the result under the file name above it. Send them to Claude in any order and they get sized and placed. Use Ben's portrait as the reference image only where a block says so.
+30 images, all made and placed. The prompts are kept here in case one needs a redo. Each block below is complete; copy one block, generate, and save the result under the file name above it. Send them to Claude in any order and they get sized and placed. Use Ben's portrait as the reference image only where a block says so.
 
 ## The story (2)
 
@@ -121,7 +121,7 @@ A single piece of New School tattoo flash, hand-painted in ink and bright marker
 A single piece of black and grey tattoo flash, drawn in black ink and grey wash on aged tan paper: one antique hourglass standing upright, front view and symmetrical, with turned wooden posts, sand running through the middle and two small roses resting against the base. Fine black linework, soft grey wash shading, small dot work in the sand, no color. The design sits in the center with wide empty margins. The paper is photographed flat from directly above in soft even light, showing paper grain and a few small stains. No text, no signature, no numbers, no watermark, no frame. Square, 1:1.
 ```
 
-## Still to make (7, added for v1.1)
+## Story photos, big pieces and cover-ups (7)
 
 ### firststing-practice.jpg (landscape, 3:2)
 ```

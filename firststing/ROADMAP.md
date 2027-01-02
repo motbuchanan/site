@@ -3,14 +3,14 @@
 A demo website for a made-up one-chair tattoo shop, built as a portfolio piece. Lives at motbuchanan.com/firststing/ (the firststing folder of the site repo). The shop, the artist, the address and the phone number are fiction.
 
 ## State
-- Current build: index.html v1.1 · Dec 26 (2026)
+- Current build: index.html v1.2 · Jan 1 (2027)
 - Plan: five phases, each ends in a build that gets tried before the next one starts. Phases 1 to 4 are done, and so is Phase 5 apart from the owner's lines on the about card and the showcase tile.
 
 ## What is in the folder
 - index.html: the whole site, one file
 - firststing-icon.svg: the favicon
 - firststing-og.jpg: the share image (a real screenshot of the top of the page)
-- 23 photos and flash images (firststing-*.jpg); seven more frames stay hidden until their photo is uploaded (practice, door, big-back, big-chest, big-arm, cover-before, cover-after)
+- 30 photos and flash images (firststing-*.jpg); every frame on the page is filled
 - firststing-prompts.md: the prompt for every image, kept in case one needs a redo
 - ROADMAP.md: this file
 - Fonts come from the site's shared fonts folder (Anton, Rye, Barlow, JetBrains Mono)
@@ -23,6 +23,7 @@ A demo website for a made-up one-chair tattoo shop, built as a portfolio piece. 
 - v0.9 (Dec 26 2026): 17 of the 18 remaining images placed. The snake flash became a ship's lantern (same size and price) because the generator could not draw a good snake. A "Got your own idea?" tile fills the last row of the flash wall. Ben's portrait no longer crops at the forehead. New share image.
 - v1.0 (Dec 26 2026): lantern placed, so no frame is empty. Three more flash designs: The beekeeper (pin-up, American Traditional), Ice cream cone (the wall's first New School), Hourglass (black and grey). The bee sheet is wide on phones too. Budget menu starts on "Not sure yet". Claimed flash prints as a flat price, not an estimate.
 - v1.1 (Dec 26 2026), from a four-view audit (new client, collector, web designer, portfolio visitor). Hero shows a healed tattoo beside the mark. The first-visit pop-up is gone; one hero line opens the about card, which now pairs each tool with the question it answers. Page order follows the client: story, Ben, work, flash, sting map, price, first-timer questions, house rules, the room, booking, aftercare. The slip measures in hands, shows the rate and minimum, switches off sizes a spot can't hold, warns first-timers off the neck, and notes when a flash design doesn't suit the spot. Gallery photos give hours and healed age, with "Price one like this". Body figure redrawn as one silhouette. Flash hangs on a green wall; aftercare is a paper sheet. House rules cover cover-ups and clean needles. New share image.
+- v1.2 (Jan 1 2027): the last seven photos are in (practice sheet, shop door, back, chest, collected arm, cover-up before and after). Their frames are ordinary frames now, so visitors without JavaScript see them too.
 
 ## Locked decisions
 - Name: First Sting Tattoo. Artist: Ben "Buzz" Kessler, 40. Three styles: American Traditional, New School, black and grey.
@@ -43,6 +44,4 @@ A demo website for a made-up one-chair tattoo shop, built as a portfolio piece. 
 ## Open queue
 - About card: the owner's own lines on why he built it and what he learned.
 - A tile for this site on the showcase page once that page exists.
-- The seven photos above (prompts at the bottom of firststing-prompts.md).
-- Once the seven photos are in: show them to visitors without JavaScript too (html:not(.js) .slot.wait and .bigger to display:block).
 - Later: back button closing the about card, a larger figure on small phones.
